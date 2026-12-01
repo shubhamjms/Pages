@@ -6090,16 +6090,141 @@ flowchart TD
 
 **Planned topics:**
 
-- **Requirements:** business outcomes, acceptance criteria, user personas, scope, and traceability from needs to components.
-- **Architecture:** data, application, automation, integration, reporting, and environment design; reuse standard capabilities before adding code or custom UI.
-- **Constraints:** expected volume, performance, scale, platform limits, capacity, licensing, and deployment-specific dependencies.
-- **Governance and security:** development/test/production responsibilities, identity, least privilege, DLP, privacy, and data handling.
-- **Decision evidence:** configuration-versus-code choices, alternatives, diagrams, assumptions, unresolved risks, and operational ownership.
-- **Review example:** assess whether the service-request app needs a plug-in, custom API, integration, or additional UI, and explain the trade-offs rather than using every technology.
+- **Trace the need:** outcomes, personas, measurable acceptance and explicit exclusions.
+- **Defend the design:** data ownership, configuration versus code, boundaries, dependencies and security.
+- **Review delivery risks:** capacity, performance, recovery, cost, environment responsibilities and named owners.
 
-**Practice goal:** review and document the project's architecture before data migration and release.
+#### Start here
 
-**Readiness check:** connect each component to a business requirement, identify dependencies and risks, explain permission/environment choices, and record measurable acceptance and performance targets.
+Architecture is the explanation of how the selected parts work together, not a requirement to use every technology in Parts 15-21. Keep the Customer Onboarding and Service-Request App as one bounded workload. Basic requirements already exist; this is the review before migration and release.
+
+Prepare a design workbook, not a new tenant. Diagrams, estimates and proposed targets can be completed locally. Connections, environment changes, security configuration, data access, load tests and deployments need separate approval. An approved design is not evidence that the solution has passed runtime acceptance.
+
+#### Step 1 - Write a one-page workload charter
+
+State the problem in business language: authorized staff register a synthetic customer's request, progress it, record a resolution, and give the right audience an accurate service report. Identify the business owner and who accepts the result.
+
+List Operator A, Operator B, a supervisor, an integration identity only if needed, and a support owner. Describe each persona's tasks and data scope before selecting roles. Record the expected number of users, working hours, supported devices, data sensitivity, source systems and environments.
+
+Write explicit exclusions: no ERP implementation, no real customer data, no mandatory AI, and no extra PCF/Canvas/custom-page build unless standard UX fails a documented task. Label unknown volumes or entitlements as assumptions with an owner and review date, not facts.
+
+**Expected result:** one charter with an owner, bounded scope, personas, assumptions and a business acceptance decision-maker.
+
+**Microsoft Learn:** [Power Platform Well-Architected](https://learn.microsoft.com/en-us/power-platform/well-architected/); [Architecture guidance](https://learn.microsoft.com/en-us/power-platform/architecture/).
+
+#### Step 2 - Connect requirements to components and tests
+
+Give requirements stable IDs and distinguish a business requirement from a suggested implementation. Start this traceability table; adapt the selected scope rather than copying all optional extensions into it.
+
+| Requirement | Acceptance evidence | Likely component and later evidence |
+|---|---|---|
+| REQ-01: staff work only with permitted requests | Allowed work succeeds; another team's restricted record cannot be read or changed | Model-driven forms/views plus actual role, team and row access; Parts 11 and 25 |
+| REQ-02: resolution has a meaningful summary | Valid resolution persists; blank/whitespace resolution is rejected through every approved write path | Reviewed server rule; selected Part 17/18 implementation and entry-point tests |
+| REQ-03: external delivery, only if justified | The five selected fixtures have accepted/duplicate receipts; failure is explicit | Part 19's bounded export and receiver contract |
+| REQ-04: migrated training data supports the report | Part 23's ten source requests become five eligible and five held; the five accepted requests reconcile to three open and two resolved | Approved keys/mapping, migration evidence and Part 24 report |
+| REQ-05: another person can release and support the app | Versioned target smoke tests, recovery evidence and independent handover | Parts 25-28 |
+
+Add test IDs, owner, risk and evidence location to each row. Link only selected requirements to the capstone. Removing an integration requirement needs business approval; marking a required but untested component "not applicable" is not a pass.
+
+**Expected result:** every selected requirement has a measurable result, component owner and planned test; every proposed component has a requirement.
+
+**Microsoft Learn:** [Well-Architected pillars](https://learn.microsoft.com/en-us/power-platform/well-architected/pillars); [Prepare-to-go-live acceptance](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live).
+
+#### Step 3 - Draw the boundaries and identify authoritative data
+
+Draw users, the model-driven app, Dataverse, chosen automation, any external receipt service, and reporting as separate boxes. Label every arrow with direction, identity, permitted data, synchronous/asynchronous behavior and failure owner. Add development, test and any approved production boundary; do not put credentials in the drawing.
+
+List the customer/request relationship, custom Request Stage versus system Status, ownership, keys, resolution fields and historical source timestamps. Identify which system owns each value and which process may change it. A copied reporting dataset and a receipt ledger are not automatically authoritative for business state.
+
+For each crossing, answer: what starts it, what transaction contains it, what can fail after a commit, how is a repeated attempt recognized, and who reconciles an unknown outcome? The form, synchronous plug-in, cloud flow and external endpoint do not share one automatic distributed transaction.
+
+**Expected result:** a readable context/data-flow diagram and data dictionary with explicit trust, transaction and ownership boundaries.
+
+**Microsoft Learn:** [Model-driven app architecture](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview); [Dataverse event framework](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework); [Environment strategy](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm).
+
+#### Step 4 - Record configuration-versus-code decisions
+
+Write a short architecture decision record (ADR): ID/date, requirement, options, chosen option, reason, consequences, dependencies, owner and a condition that would make you revisit it.
+
+For example, ADR-01 keeps the standard model-driven form because its supported fields/views meet the task. ADR-02 chooses server validation only where the rule must protect approved non-form writes; record the actual registration, bypass/concurrency limitations and tests from Part 17. A custom API is justified only when a named operation and contract are needed, not because every project must have one.
+
+Use the same reasoning for flows versus synchronous logic, integration versus a manual task, and PCF versus Canvas/custom pages versus no extra UI. Preserve Parts 14 and 18-21's limits: neither a trigger filter, an optimistic update, a delivery key nor client-side validation creates universal exactly-once processing or authorization.
+
+**Expected result:** at least three reviewed decisions, including one deliberately rejected customization and one documented failure/consistency trade-off.
+
+**Microsoft Learn:** [Operational Excellence guidance](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/); [Custom API purpose](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api).
+
+#### Step 5 - Review identity, privacy and environment responsibilities
+
+Make a matrix of persona, app access, table privileges, row scope, protected columns, operation privilege and expected deny cases. Review cumulative roles, teams, ownership and sharing; do not assume one restrictive role cancels another grant. Separate a deployment identity, a flow/connection owner, the runtime caller and a report consumer.
+
+Record the approved development/test targets, who may change configuration, allowed connectors/endpoints, data classification, retention and diagnostic access. Data policies govern connector use; they do not replace Dataverse row permissions or secure an already-exported file. Use approved secret handling, not passwords in environment-variable text, source code, ADRs or screenshots.
+
+Check actual licensing, capacity, host support and tenant policies with the responsible administrator. Do not enable a connector, relax a data policy, create a broad application user or provision an environment merely to remove a worksheet blocker.
+
+**Expected result:** a reviewed access/data-handling matrix with permission tests and named platform/security owners.
+
+**Microsoft Learn:** [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges); [Data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention); [Well-Architected Security](https://learn.microsoft.com/en-us/power-platform/well-architected/security/).
+
+#### Step 6 - Define measurable workload and performance budgets
+
+Record expected rows now/after a year, peak users, request rate, payload size, attachments, audit/log growth, reporting refresh and dependency latency. Distinguish storage capacity, licensed request entitlements, service-protection limits and the user's performance target.
+
+For a small approved training exercise, propose 30 measured operations at an agreed dataset size and concurrency, zero failures, and nearest-rank p95 at most 2,000 ms. Part 25 explains the exact calculation. These are project learning targets, not a Microsoft SLA or evidence that five fixtures represent production scale.
+
+Name the measured operation and start/end boundaries; separate cold/warm runs and browser/network/server time where possible. Record the planned tools, maximum test load, owner and stop conditions before any live measurement. Scale estimates are assumptions until representative testing validates them.
+
+**Expected result:** a budget sheet with units, volumes, measurement method, acceptance threshold and an approved test plan rather than "the app should be fast."
+
+**Microsoft Learn:** [Performance Efficiency](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/); [Dataverse service protection](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits); [Capacity management](https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage).
+
+#### Step 7 - Plan recovery and make unresolved risks visible
+
+List dependency outage, expired connection, denied permission, partial migration, repeated flow/integration delivery, stale report and bad release as separate risks. Record detection, containment, authorized recovery, verification, communication and owner for each. Never prescribe blind replay of a write whose outcome is unknown.
+
+Define RTO as the maximum acceptable time to restore the agreed service, including verification, and RPO as the acceptable recoverable-data loss window. Parts 27-28 use proposed training objectives of **240 minutes RTO** and **1,440 minutes RPO**. The platform owner must confirm feasibility; a diagram or backup icon does not establish either objective.
+
+Check the actual environment's backup eligibility, retention, capacity and restore destinations. Identify external data/effects and components outside the recovery scope. Capture risks as Open, Mitigated or Accepted with an authorized decision, owner and date; unknown recovery capability remains a release blocker where required.
+
+**Expected result:** a risk/recovery register that distinguishes proposed objectives, tabletop calculations and actual authorized recovery evidence.
+
+**Microsoft Learn:** [Reliability guidance](https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/); [Environment backup/restore constraints](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments).
+
+#### Step 8 - Hold the design review and publish the decision
+
+Walk the charter, traceability, boundary diagram, schema, ADRs, access matrix, budgets and recovery risks through a review with the business, data, security/platform and support owners. Ask each reviewer to explain one failure path, not just approve a happy-path screenshot.
+
+Record the design version/date, attendees, decisions, dependencies, actions and a clear **Ready for the next rehearsal** or **Blocked** result. Conditional design agreement must name its conditions; it is not release or production approval. Missing tenant access can leave a well-prepared design with host validation pending.
+
+Hand Parts 23-28 the same requirement IDs, selected scope and proposed targets. A later scope/identity/schema change must update affected decisions and tests instead of silently invalidating the approved design.
+
+**Expected result:** a versioned design pack with explicit decisions, owners and prerequisites for migration, testing and release.
+
+**Microsoft Learn:** [Well-Architected review framework](https://learn.microsoft.com/en-us/power-platform/well-architected/); [Go-live readiness review](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live).
+
+#### Official references for this part
+
+- [Power Platform Well-Architected](https://learn.microsoft.com/en-us/power-platform/well-architected/)
+- [Architecture guidance](https://learn.microsoft.com/en-us/power-platform/architecture/)
+- [Well-Architected pillars](https://learn.microsoft.com/en-us/power-platform/well-architected/pillars)
+- [Prepare to go live](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+- [Model-driven app overview](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview)
+- [Event framework](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework)
+- [Environment strategy](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm)
+- [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/)
+- [Custom APIs](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api)
+- [Security roles](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges)
+- [Data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention)
+- [Security pillar](https://learn.microsoft.com/en-us/power-platform/well-architected/security/)
+- [Performance Efficiency](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/)
+- [Service protection](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits)
+- [Dataverse capacity](https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage)
+- [Reliability](https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/)
+- [Backup and restore](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments)
+
+**Practice goal:** defend a requirement-led architecture with alternatives, boundaries, permissions, measurable targets and owned risks before migration/release.
+
+**Readiness check:** another reviewer can trace every selected component to a need, find its failure/recovery owner, and distinguish design approval from unperformed environment validation.
 
 ### 23 - Data migration and data quality
 
@@ -6121,17 +6246,159 @@ flowchart TD
 
 **Planned topics:**
 
-- **Preparation:** inspect source quality, ownership, duplicates, missing values, status, and permitted data use.
-- **Mapping:** transformations, identifiers/keys, choices, lookups, relationship sequencing, and target validation.
-- **Execution:** choose appropriate import/migration tools, plan batches and bulk processing, and account for rejected records.
-- **Reconciliation:** compare source/target totals, values, relationships, duplicates, and rejected rows; correct causes rather than hiding failures.
-- **Cutover planning:** source freeze, load order, validation, business approval, contingencies, and a rehearsed recovery approach.
-- **Working/failing examples:** import a small synthetic customer/request dataset, then inspect a broken lookup, invalid value, or duplicate scenario.
-- **Safety:** auditing, privacy, retention, and approved cleanup. Do not delete production data or perform destructive bulk changes as an assumed migration step.
+- **Prepare deliberately:** source profiling, explicit mappings, active keys, relationships and business validation.
+- **Account for every row:** separate preflight holds, submissions, accepted/rejected/unknown outcomes and repeat effects.
+- **Rehearse cutover:** freezes, approved identities, reconciliation, recovery, sign-off and retained evidence.
 
-**Practice goal:** rehearse a sample migration with mapping, accepted/rejected totals, and a documented cutover checklist.
+#### Start here
 
-**Readiness check:** reconcile counts, key values, and relationships; account for every rejected record; test a repeat/recovery scenario and explain the approved cutover decisions.
+Migration is a controlled change to data, not just a successful file upload. Use this new synthetic batch independently of Part 09's earlier import exercise. Do not add its counts to that exercise's counts.
+
+Use two small worksheets/files below. Display labels are teaching aliases, not guaranteed target metadata. Reuse reviewed source-key columns where possible; otherwise request approval for the needed schema and mapping. No import, connection, real data export, bulk update, cleanup or production cutover is performed by reading this lesson.
+
+#### Step 1 - Inventory the source and freeze a training manifest
+
+Create batch **TRAIN-B01** with a source-system identifier, extract time, file names/digests, row counts, owner and classification. Keep the original unchanged; do transformations in a separately versioned working copy. Agree whether a complete replacement, one-time migration or ongoing synchronization is actually needed.
+
+The parent fixture contains two customers:
+
+```csv
+AccountKey,AccountName
+C001,Northwind Demo
+C002,Contoso Demo
+```
+
+The request fixture contains ten source rows, not ten unique valid requests. `Row` identifies the input line; `RequestKey` is the proposed external business identifier.
+
+```csv
+Row,RequestKey,AccountKey,Stage,Priority,SourceCreatedAt,ResolutionSummary
+M01,MIG-001,C001,New,Normal,2026-11-30T23:30:00Z,
+M02,MIG-002,C001,In progress,High,2026-12-01T00:15:00Z,
+M03,MIG-003,C002,Resolved,Normal,2026-11-30T10:00:00Z,Training issue resolved
+M04,MIG-004,C002,New,High,2026-12-01T08:00:00Z,
+M05,MIG-005,C001,Resolved,Normal,2026-11-30T20:00:00Z,Training setup completed
+M06,MIG-006,C999,New,Low,2026-12-01T01:00:00Z,
+M07,MIG-007,C001,New,Urgent,2026-12-01T02:00:00Z,
+M08,MIG-008,C002,Resolved,Normal,2026-12-01T03:00:00Z,
+M09,MIG-009,C001,New,Normal,2026-12-01T04:00:00Z,
+M10,MIG-009,C001,New,Normal,2026-12-01T05:00:00Z,
+```
+
+Use an approved empty batch namespace for the golden exercise, or record the existing key baseline and adjust created/updated expectations. Never delete existing records to force an empty target.
+
+**Expected result:** immutable originals with **two parent rows and ten request rows**, a batch identity, and a known target baseline.
+
+**Microsoft Learn:** [Import/export approaches](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data); [Data access privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges).
+
+#### Step 2 - Write the mapping before opening an import wizard
+
+Map the source-system plus source key to reviewed alternate-key columns, AccountKey to the actual customer lookup, Stage to the custom Request Stage choice, and Priority to verified Low/Normal/High options. Generate the required title as `Training MIG-001`, and so on. Add the approved training batch marker without overwriting unrelated rows.
+
+Map `SourceCreatedAt` to an approved **Source Created At** timestamp column, not directly to the system Created On field. Record its actual DateTime behavior and the import tool's timezone interpretation; the reporting exercise assumes a verified UTC instant with User Local behavior. Date Only and Time Zone Independent are different contracts.
+
+Record required fields, maximum lengths, trimming/null rules, owners, lookup matching and actual numeric choice values. Never match a customer by a non-unique display name or turn an unknown choice into zero. If current server policy requires a specific resolution operation, agree an authorized historical-data route; do not disable validation to make the fixture import.
+
+**Expected result:** a signed mapping with actual table/column/key/choice/lookup/timezone metadata and no guessed target fields.
+
+**Microsoft Learn:** [Define alternate keys](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records); [Date/time behavior](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field).
+
+#### Step 3 - Select the tool and rehearse parent-first loading
+
+For this small exercise, use the approved Excel/CSV import experience supported by the actual table/editor. Read its create/update and key-mapping behavior before running it. Larger recurring transformations may justify dataflows or a reviewed integration tool; tool choice does not remove reconciliation or licensing/identity requirements.
+
+In the correct approved environment/solution, verify table access, create/update/lookup/ownership privileges and key status. Wait for alternate keys to become **Active**; creation is asynchronous and an unsuccessful key is a blocker. Load or match the two parents first and record their actual GUIDs against C001/C002 before loading children.
+
+Keep the execution identity, batch size, dependencies, business rules, plug-ins and flows in the rehearsal plan. Do not select "skip" or bypass options merely to get a green job. A migration tool's "upsert" label must be verified against its actual target matching behavior.
+
+**Expected result:** a justified tool/identity plan and two verified parent mappings, with actual loading still approval-gated.
+
+**Microsoft Learn:** [Excel/CSV import experience](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export); [Import and dataflow choices](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data); [Alternate-key definition/status](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/define-alternate-keys-entity).
+
+#### Step 4 - Classify valid and held rows without silently repairing them
+
+Profile all source rows before submission. The training policy holds **every occurrence** of a duplicate RequestKey; it does not arbitrarily keep the first or last copy. Check missing parents, approved choices and the resolved-summary rule independently.
+
+| Rows | Preflight disposition | Reason |
+|---|---|---|
+| M01-M05 | Eligible: 5 | Unique keys, known parents, approved values and summaries |
+| M06 | Held: 1 | C999 has no approved parent mapping |
+| M07 | Held: 1 | Urgent is not an approved Priority choice |
+| M08 | Held: 1 | Resolved has no meaningful summary |
+| M09-M10 | Held: 2 | Both occurrences of MIG-009 are quarantined |
+
+Verify **10 = 5 eligible + 5 held**. Keep row-level reason and owner; held rows were never submitted and are not target import errors. Correcting a held source row creates a new reviewed manifest/version, not a retroactive change to the original accounting.
+
+Duplicate-detection rules and alternate-key uniqueness are different mechanisms. Neither excuses a documented source deduplication policy or validates lookup/business meaning.
+
+**Expected result:** exactly the stated five eligible and five held rows, including both duplicate occurrences and a resolvable issue owner.
+
+**Microsoft Learn:** [Alternate keys](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records); [Duplicate detection rules](https://learn.microsoft.com/en-us/power-platform/admin/set-up-duplicate-detection-rules-keep-data-clean).
+
+#### Step 5 - Submit only the eligible batch and capture real outcomes
+
+After approval, map/import the five eligible requests using the reviewed tool. Retain the job/run ID, batch, identity, UTC start/end, target GUID, source key and per-row result. Do not infer success from the file upload finishing.
+
+The golden first load into the empty selected namespace has **5 submitted = 5 accepted + 0 rejected + 0 unknown**. Keep the five preflight holds in a separate ledger. Accepted means the target result was verified, not merely queued.
+
+Use a separate controlled failure rehearsal: an explicit target rejection for MIG-004 would give **5 = 4 accepted + 1 rejected + 0 unknown**. A timeout without a confirmed result instead gives **5 = 4 accepted + 0 rejected + 1 unknown** and blocks completion. These are alternative scenarios, not additional rows in the golden load.
+
+**Expected result:** every submitted row has an accepted, explicit rejected, or unresolved-unknown outcome and sanitized evidence; no partial batch is reported as complete.
+
+**Microsoft Learn:** [Import results and supported mapping](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export); [Upsert behavior](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record).
+
+#### Step 6 - Reconcile keys, relationships and values, not just totals
+
+Read back only the permitted TRAIN-B01 rows. Match each accepted source key to exactly one actual GUID. Check the mapped title, stage, priority, summary, customer GUID, batch marker and source timestamp; a total of five can still conceal a missing row plus a duplicate or wrong relationship.
+
+For the golden accepted requests expect **C001: 3**, **C002: 2**, **New: 2**, **In progress: 1**, **Resolved: 2** and **High priority: 2**. Verify that held keys did not appear through this import. Reconcile parents separately: two parent mappings, not seven combined "request" rows.
+
+Have the data owner sign the exceptions report, including actual target rejections and unknowns. Keep permitted target evidence and transformation version with the manifest; do not export unrelated customer records as proof.
+
+**Expected result:** five unique accepted request keys with exact value/relationship/time matches, zero unexplained differences, and five separately accounted preflight holds.
+
+**Microsoft Learn:** [Import/export verification](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export); [Date/time semantics](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field).
+
+#### Step 7 - Rehearse repeat and unknown-outcome recovery
+
+Before any repeat, inspect the stored result by the approved key and compare intended values. With an active reviewed key and a tool configured for the intended upsert, repeating the same five golden keys must still leave **five unique requests and zero additional created requests**. Record actual matched/updated behavior; do not assume the tool skipped writes.
+
+Standard-table Upsert can execute Create/Update processing. Stable keys prevent duplicate identity; they do not guarantee that flows, approvals, notifications or external effects execute once. Check those effects using Parts 14 and 19's ledgers/contracts.
+
+For the unknown MIG-004 scenario, establish whether a matching row committed and reconcile it before a permitted retry. A missing/unreadable result is not proof of no commit. Stop/escalate unresolved conflicts; do not change keys, manufacture a new request or blindly replay the whole batch. Observe the actual service's throttling and approved retry budget.
+
+**Expected result:** a repeat/recovery record showing unchanged request cardinality, inspected side effects and explicit handling of unknown/conflicting outcomes.
+
+**Microsoft Learn:** [Standard versus elastic Upsert behavior](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record); [Service-protection limits](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits).
+
+#### Step 8 - Produce a cutover checklist and a go/no-go decision
+
+Write a timed checklist: approved source freeze/change capture; package/schema/key readiness; backup/recovery eligibility; parent load; child load; row/value/relationship reconciliation; automation/integration/report checks; business approval; controlled reopening; and hypercare ownership.
+
+Name the person who can stop the run, the last safe checkpoint and the authorized contingency for partial data or already-sent external effects. A solution import does not move this business dataset, and deleting the imported rows is not a universal rollback.
+
+Archive eight items: manifest, original/working files, mapping, key/parent proof, preflight ledger, target outcome ledger, reconciliation/repeat evidence, and signed cutover/recovery decision. Without actual target access, finish the local profiling and mark import/cutover **Not run / Blocked**, not "migration successful."
+
+**Expected result:** a repeatable, approved rehearsal with every source/submitted row accounted for and a truthful cutover decision.
+
+**Microsoft Learn:** [Go-live and cutover readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Backup/restore scope](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments).
+
+#### Official references for this part
+
+- [Import/export approach selection](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data)
+- [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges)
+- [Maker alternate-key configuration](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records)
+- [Date/time behavior](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field)
+- [Excel/CSV import/export](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export)
+- [Alternate-key metadata/status](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/define-alternate-keys-entity)
+- [Duplicate detection](https://learn.microsoft.com/en-us/power-platform/admin/set-up-duplicate-detection-rules-keep-data-clean)
+- [Upsert](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record)
+- [Service protection](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits)
+- [Prepare to go live](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+- [Backup/restore](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments)
+
+**Practice goal:** profile and rehearse TRAIN-B01 with exact 10/5/5 source accounting, verified target outcomes, relationship/value checks and a controlled repeat/cutover plan.
+
+**Readiness check:** distinguish held, rejected and unknown rows; prove key/value/lookup reconciliation and repeat effects; do not substitute a successful job badge for migration acceptance.
 
 ### 24 - Reporting and analytics
 
@@ -6152,16 +6419,140 @@ flowchart TD
 
 **Planned topics:**
 
-- **Operational reporting:** model-driven charts, dashboards, views, and Excel/Word templates where appropriate.
-- **Analytics:** Power BI data/semantic-model basics, relationships, measures, refresh, and deployment/access requirements for the selected connection method.
-- **Accuracy:** reconcile report totals against validated records; check filters, status definitions, date/time behavior, and refresh freshness.
-- **Security:** audience/workspace access and row-level security where applicable. Application restrictions must not be assumed to carry automatically into imported/exported reporting data.
-- **Permission tests:** distinguish report consumers from editors/admins. Power BI RLS testing only as a workspace administrator is insufficient.
-- **Working/failing examples:** report on open/resolved requests, then inspect an incorrect filter, stale refresh, or unintended audience exposure.
+- **Answer the question:** choose a standard operational chart/dashboard or a justified analytical model.
+- **Prove the numbers:** explicit grain, filters, choices, timezone, relationships and freshness.
+- **Prove the audience:** actual consumer access, separate reporting security, exports and publication evidence.
 
-**Practice goal:** build and verify an operational service report/dashboard; add Power BI only with approved access and a justified reporting need.
+#### Start here
 
-**Readiness check:** match report results to source data, demonstrate refresh and filters, verify allowed/denied audience access, and document any separate reporting security rules.
+First build the simplest operational report that meets the task. Power BI is an alternative/addition only with a justified analytical need and approved access, not an extra licensing prerequisite for every learner.
+
+Use only Part 23's **five accepted TRAIN-B01 requests**, not held rows, all rows in the environment or the earlier import fixture. Local worksheet calculations establish expected numbers; they do not prove a Dataverse chart, semantic model, refresh or permission test has run.
+
+#### Step 1 - Define the reporting question, grain and definitions
+
+Write: "For the selected training batch, how many requests are open or resolved, for which customer, as of what source cutoff?" The grain is **one row per accepted request key**, not one row per approval, activity or relationship.
+
+Define Open as the reviewed custom stages New, In progress and Waiting; Resolved is the reviewed Resolved value. Unknown/unmapped stages belong in a separate diagnostic category, not silently in Open. Do not substitute system Status or localized display text without an approved mapping.
+
+Record batch filter, audience, customer scope, source cutoff, timezone, refresh target and acceptance owner. A date slicer, customer filter or security filter changes the population; label those changes visibly.
+
+**Expected result:** a reporting contract whose row population, measures and business stage definitions are unambiguous.
+
+**Microsoft Learn:** [Model-driven reporting options](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview); [Power BI star-schema/grain guidance](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema).
+
+#### Step 2 - Calculate the expected result before building visuals
+
+From the accepted fixture, build this independent reconciliation sheet:
+
+| Audience/population | Requests | Open | Resolved | High priority |
+|---|---|---|---|---|
+| All five accepted TRAIN-B01 requests | 5 | 3 | 2 | 2 |
+| C001 only: MIG-001, MIG-002, MIG-005 | 3 | 2 | 1 | 1 |
+| C002 only: MIG-003, MIG-004 | 2 | 1 | 1 | 1 |
+
+Prove **5 = 3 + 2** and **5 = 3 for C001 + 2 for C002** using keys, not just chart labels. Count requests, not distinct customers. If a join produces six rows, fix the model/grain rather than hiding the issue with a favorable visual.
+
+For a separate negative fixture, add one unique request with an unmapped stage: expect six total, three Open, two Resolved and one Unmapped. The unclassified remainder must be visible and block the original five-row acceptance until resolved.
+
+**Expected result:** expected totals and membership sets that can catch missing rows, join multiplication, wrong measures and hidden unknown stages.
+
+**Microsoft Learn:** [Data-model relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand); [Star-schema design](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema).
+
+#### Step 3 - Build the operational chart and dashboard
+
+In the approved solution/table designer, create or select a view restricted to the intended batch and appropriate columns. Verify its actual filters and effective non-admin row access first.
+
+Using the supported chart designer, create a chart named **Training requests by stage**: category = actual Request Stage column; series = Count of the actual request primary ID; view = the reviewed training population. Save/publish through the approved designer. If an editor differs, follow the current chart documentation rather than enabling a legacy feature.
+
+Add the chart and supporting request list to an appropriate model-driven dashboard, associate it with the app where required, and publish the intended changes. As an approved consumer, check all five keys, stage segments and drill-down records against Step 2. Chart visibility alone does not grant data access.
+
+**Expected result:** a working approved operational chart/dashboard whose count and drill-down population match the source sheet for that user.
+
+**Microsoft Learn:** [Create/edit system charts](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart); [Create/edit dashboards](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards).
+
+#### Step 4 - Add Power BI only when the analytical need justifies it
+
+For the optional lane, record environment URL, allowed identity, minimum table/column set and Import versus DirectQuery decision. The Dataverse connector requires an enabled TDS endpoint and approved network/access configuration; do not enable settings or open ports just for this lesson without approval.
+
+In Power BI Desktop use **Get data > Dataverse**, authenticate through the supported approved method, select the reviewed tables and choose Load/Transform as appropriate. Start with one request fact row per key and a unique customer dimension if needed. Review cardinality, filter direction, unmatched keys and data types; avoid a convenient many-to-many or bidirectional relationship that changes totals.
+
+Use a count of the nonblank request ID at the established grain, a stage bar chart, and customer/batch filters. If using quick measures or DAX, document the exact formula and validate it in the actual model. Do not add an untested formula merely to finish the worksheet.
+
+Import stores a separate copy; DirectQuery is not a promise of per-viewer source identity or zero cache. Verify the supported authentication/SSO and cache behavior of the selected configuration.
+
+**Expected result:** either a justified, validated analytical model with recorded identity/mode/grain, or an approved decision to keep the operational dashboard only.
+
+**Microsoft Learn:** [Dataverse connector requirements and modes](https://learn.microsoft.com/en-us/power-query/connectors/dataverse); [Relationship behavior](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand); [Semantic-model modes](https://learn.microsoft.com/en-us/power-bi/connect-data/service-dataset-modes-understand).
+
+#### Step 5 - Test timezone boundaries and freshness separately
+
+Use the verified **Source Created At** instant, not Dataverse's import-time Created On. For these five fixtures, the UTC calendar day 2026-12-01 contains **two** rows: MIG-002 and MIG-004.
+
+For an explicitly agreed India Standard Time calendar day 2026-12-01, use the half-open UTC window **[2026-11-30T18:30:00Z, 2026-12-01T18:30:00Z)**. It contains **four** rows: MIG-001, MIG-002, MIG-004 and MIG-005. Include the start and exclude the end. Use the actual audience/timezone model; do not hardcode a fixed offset for every user or for zones with daylight-saving changes.
+
+For an Import freshness worksheet, source cutoff 10:00Z, refresh completed 10:05Z and viewed 10:30Z gives source age 30 minutes and refresh age 25 minutes. An agreed source-age limit of 60 minutes passes. Viewed at 11:30Z, source age is 90 minutes and fails. These are synthetic times on the same day, not observed refresh results.
+
+Show source cutoff, last successful refresh/query evidence and an explicit stale/failed state. Maximum business-record timestamp is not proof of a successful refresh, and a successful refresh may still load an intentionally old source snapshot.
+
+**Expected result:** exact date-boundary membership and a separately tested freshness rule with visible timezone/as-of information.
+
+**Microsoft Learn:** [Dataverse date/time behavior](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field); [Power BI data refresh](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data).
+
+#### Step 6 - Verify the real consumer and reporting security boundary
+
+For the model-driven report, repeat allowed/denied record and protected-column tests under the intended personas. A view filter or hidden chart is not security. Do not test only as a maker or administrator.
+
+For the optional imported Power BI model, define an approved training role using **Modeling > Manage roles**, filter the reviewed customer key to C001, publish the intended model/report, and assign the intended consumer to that role in the service. Test the role and then the actual permitted consumer: the C001 fixture population is three, not five.
+
+Power BI RLS applies to workspace Viewers, not Admins, Members or Contributors. Verify workspace/app access, role membership, export/build permissions and any cumulative role effects separately; administrator-only "it works" evidence is insufficient. Report/workspace sharing does not automatically implement Dataverse's row rules on an imported copy.
+
+**Expected result:** recorded allowed/denied tests under actual consumer identities, including the three-row C001 population where that RLS lane is selected.
+
+**Microsoft Learn:** [Dataverse role/row privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges); [Power BI row-level security](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security).
+
+#### Step 7 - Reproduce and correct controlled reporting failures
+
+In a permitted test copy, try a wrong stage filter, an extra relationship row, an unmapped stage and a stale source cutoff. For each, save expected versus actual keys/counts, root cause, correction and retest. Never modify production data to manufacture a demonstration.
+
+Use a deliberately incorrect audience configuration only within an explicitly authorized test scope containing synthetic data. Unexpected broader access is a failed test: stop sharing, preserve sanitized evidence and ask the responsible owner to correct grants. Do not "fix" it with a visual-level filter.
+
+When Excel/Word templates or exported files are justified, test their permitted population and access separately. Downloaded copies do not inherit future Dataverse permission changes or live refresh automatically; document approved storage, sharing and retention.
+
+**Expected result:** at least one accuracy failure, one freshness failure and the relevant permitted/denied access evidence, each with a verified resolution or explicit blocker.
+
+**Microsoft Learn:** [Reporting options and templates](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview); [RLS testing and limitations](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security); [Refresh troubleshooting](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data).
+
+#### Step 8 - Publish the report contract and evidence pack
+
+Record the report/dashboard/model versions, solution or workspace location, population/measure definitions, mapped source fields, dependencies, audience, timezone, freshness target, owners and recovery steps. Power BI artifacts, workspace permissions and refresh credentials are not automatically transported by importing the Dataverse solution.
+
+Ask a second authorized consumer to reproduce the appropriate Step 2 totals and the date/freshness checks. Capture actual publication, source/refresh and allowed/denied evidence without exporting unrelated rows.
+
+Mark **Ready** only for the selected reporting lane with its required evidence. Otherwise use **Blocked**, identify the missing model/access/host test and retain the locally prepared expected-results sheet without claiming a deployed report.
+
+**Expected result:** a reproducible reporting pack with proven accuracy, freshness, consumer access and operational ownership.
+
+**Microsoft Learn:** [Operational reporting](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview); [Power BI refresh operations](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data); [Go-live readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live).
+
+#### Official references for this part
+
+- [Reporting options](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview)
+- [Star schema and grain](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
+- [Model relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand)
+- [System charts](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart)
+- [Dashboards](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards)
+- [Dataverse connector](https://learn.microsoft.com/en-us/power-query/connectors/dataverse)
+- [Semantic-model modes](https://learn.microsoft.com/en-us/power-bi/connect-data/service-dataset-modes-understand)
+- [Date/time behavior](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field)
+- [Data refresh](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data)
+- [Dataverse security roles](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges)
+- [Power BI RLS](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security)
+- [Prepare to go live](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+
+**Practice goal:** build the justified report and reconcile the five-row training population, date/freshness boundaries and actual consumer access.
+
+**Readiness check:** explain every number and filter, demonstrate allowed/denied audience behavior, and distinguish a local calculation or admin preview from a published, fresh, securely shared report.
 
 ### 25 - Testing and quality assurance
 
@@ -6182,16 +6573,166 @@ flowchart TD
 
 **Planned topics:**
 
-- **Test planning:** map business requirements to repeatable cases, expected results, datasets, personas, and ownership.
-- **Functional coverage:** positive/negative paths, UI, business rules, flows, selected plug-ins/custom APIs, integration, migration, and reporting.
-- **Quality checks:** security, regression, end-to-end behavior, performance targets, accessibility, and mobile behavior.
-- **User acceptance:** business-user walkthroughs, documented UAT results, defects, retesting, and approval decisions.
-- **Evidence:** expected/actual results, sanitized diagnostics, defect reproduction, traceability, and release readiness. Reuse Stage 3 developer tests rather than postponing or duplicating them.
-- **Failure cases:** denied access, rejected approvals, missing data, failed connections, repeated events, and a downstream outage.
+- **Plan coverage:** requirements, risks, personas, data, entry points and supported tools.
+- **Test beyond the happy path:** stored results, denied access, failures, repeats, performance and accessibility.
+- **Make an evidence-based decision:** actual results, defects, retests, UAT approval and explicit release blockers.
 
-**Practice goal:** execute and record a solution-level test/UAT pack for the service-request project.
+#### Start here
 
-**Readiness check:** pass the defined criteria across relevant personas and entry points, account for unresolved defects, and record an explicit approved or blocked release decision.
+Developer tests started in Stage 3. This part reuses those tests and adds solution-level integration, nonfunctional and business acceptance. A local helper test, solution-checker report or screenshot is not an end-to-end or non-admin security pass.
+
+Create a test workbook with case ID, requirement, build/environment, persona, prerequisites, exact input/actions, expected result, actual result, stored-result evidence, status, defect and tester/time. Use **Pass**, **Fail**, **Blocked**, **Not run** or **Not applicable - reviewed**; never convert an unexecuted case into Pass.
+
+#### Step 1 - Agree scope, risks and release gates
+
+Copy Part 22's selected requirements and component inventory. Build a coverage matrix across each approved entry point: model-driven UI, selected Canvas/custom page, imports, flows, selected server operations and integration. Do not assume a form test covers an API or a code unit test covers actual registration.
+
+Prioritize cross-team access, invalid resolution, unknown write outcome, repeated delivery, wrong environment/configuration, inaccurate reporting and recovery. Identify who can authorize test data, failures, load, diagnostic access and reset procedures.
+
+For the training release, require every mandatory selected case to pass, zero unresolved Critical/High defects, no unresolved data/access violation, and business/security/platform approval. These are project gates, not Microsoft certification rules.
+
+**Expected result:** a reviewed coverage/gate matrix with owners and explicit scope for optional components.
+
+**Microsoft Learn:** [Go-live testing and acceptance](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Well-Architected review](https://learn.microsoft.com/en-us/power-platform/well-architected/).
+
+#### Step 2 - Choose the right evidence layer and supported tools
+
+Reuse relevant language, SDK, Power Fx and DOM tests from Parts 15-21 as developer evidence. Preserve their limits: mocks do not validate actual Dataverse metadata, authentication, delegation, transactions or persistence.
+
+Run solution checker on the reviewed exportable unmanaged solution when authorized; triage every relevant finding. It performs static analysis, not a live UAT, security-permission or full runtime test. A clean report does not replace the rest of this lesson.
+
+Canvas Test Studio is for Canvas apps, not a universal model-driven/custom-page host validator. Check actual feature/host support before selecting automation. **Power Platform Test Engine is deprecated**; do not make a new course dependency on it. Follow the current deprecation notice and replacement automation guidance rather than old setup tutorials. Manual repeatable cases remain necessary where automation is unavailable.
+
+**Expected result:** each test has an appropriate execution/evidence layer and a supported, recorded tool/version or a justified manual procedure.
+
+**Microsoft Learn:** [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker); [Canvas Test Studio scope](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/test-studio); [Test Engine deprecation notice](https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-test-engine).
+
+#### Step 3 - Prepare isolated data, identities and a reproducible baseline
+
+Record the actual app/solution/component versions, environment and connection identities. Obtain approved non-admin test personas with known role/team/sharing/field permissions. Do not change the same account's privileges mid-test and treat cached sessions as independent identities.
+
+Keep the five accepted TRAIN-B01 requests frozen for migration/report reconciliation. Use separately identified QA records/keys for edits, invalid resolution, repeated events and deletion/reset tests; record creation and cleanup approval. Seed expected state explicitly instead of depending on yesterday's run.
+
+Give each run an ID and preserve relevant correlation/run IDs, expected row snapshots and a sanitized evidence location. No credentials, real customer payloads or full authorization headers belong in the test pack.
+
+**Expected result:** a reproducible, permitted baseline with clearly separated golden and mutable QA data and actual persona/session evidence.
+
+**Microsoft Learn:** [Security-role behavior](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges); [Environment separation](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm).
+
+#### Step 4 - Execute functional, negative and repeated-processing cases
+
+Adapt this minimum matrix to the selected scope; attach the actual steps and stored-result check to each case.
+
+| Case | Action | Required result/evidence |
+|---|---|---|
+| QA-01 | Authorized user updates a dedicated QA request | Correct GUID/fields persist; no unrelated row changes |
+| QA-02 | Resolve with blank/whitespace, then a valid summary | Invalid operation is rejected with unchanged intended state; valid selected path persists |
+| QA-03 | Other-team persona attempts restricted read/write | Access is denied according to platform behavior; no restricted values leak |
+| QA-04 | Missing input, pending request or failed UI save | Correct validation/error state; no fabricated success or silent draft loss |
+| QA-05 | Selected approval succeeds, rejects, fails and repeats | Actual outcome/attempt identity is recorded; duplicate effects are accounted for |
+| QA-06 | Selected custom API gets invalid/unauthorized/stale/repeated input | Contract, caller checks, conflict behavior and stored result match Part 18 |
+| QA-07 | Selected export delivers five fixtures, repeats and loses a response | Receipts/ledger reconcile; no unbounded retry or assumed exactly-once behavior |
+| QA-08 | Migration golden and rejected/unknown scenarios | Separate 10/5/5 preflight accounting and exact submitted-outcome equations |
+| QA-09 | Reporting filters, timezone, freshness and audience | Expected 5/3/2 totals and applicable allowed/denied consumer results |
+| QA-10 | Required target dependency/connection is missing | Deployment/runtime blocks visibly; diagnosis and correction are recorded |
+| QA-11 | Keyboard, assistive technology and supported device/host | Task, focus, labels, errors and layout work in the actual selected host |
+| QA-12 | Controlled incident/recovery exercise | Detection, authorized action, data/effect reconciliation and verification are evidenced |
+
+For a non-selected extension, record the scope decision and reviewer instead of inventing a pass. For a selected but inaccessible environment or device, use Blocked/Not run. A denied read may surface as unavailable/not found rather than one mandatory HTTP status; prove the data is not exposed.
+
+**Expected result:** actual positive, negative, repeat and stored-result evidence for every selected case, with honest statuses for the rest.
+
+**Microsoft Learn:** [Go-live integration/UAT readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Dataverse event execution](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework); [RLS consumer testing](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security).
+
+#### Step 5 - Calculate the exact performance gate and then measure honestly
+
+First use this **synthetic worksheet**, not a fabricated benchmark. Durations are milliseconds for 30 operations, all successful:
+
+```json
+{
+  "fixtureOnly": true,
+  "method": "nearest-rank",
+  "percentile": 95,
+  "requiredSamples": 30,
+  "targetMs": 2000,
+  "successfulOperations": 30,
+  "failedOperations": 0,
+  "durationMs": [
+    1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200,
+    1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200,
+    1800, 1800, 1800, 1800, 1800, 1800, 1800, 1800, 1900, 2200
+  ]
+}
+```
+
+Sort the 30 values, calculate `ceil(0.95 * 30) = 29`, and take the **29th** value: **p95 = 1,900 ms**, so the stated p95 threshold passes. Maximum is still 2,200 ms and must be reported. Replacing the 1,900 value with 2,100 makes p95 2,100 and fails. Exactly 2,000 meets this inclusive threshold; 2,001 does not.
+
+The overall case also requires 30 successful operations, zero failures and valid complete measurements. A fast error, missing timeout duration, dropped outlier or 29 samples cannot be turned into a performance pass.
+
+For actual testing, obtain an approved load budget, representative data/concurrency, named operation/start-end boundaries and stop conditions. Record the real samples, errors, cold/warm conditions and bottlenecks. Do not launch load against a shared/production tenant merely to replace these fixture values.
+
+**Expected result:** a correct fixture calculation plus separately labeled actual measurements or an explicit blocked live-performance case.
+
+**Microsoft Learn:** [Performance Efficiency](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/); [Service-protection limits](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits).
+
+#### Step 6 - Validate accessibility, devices and complete business journeys
+
+With the actual intended users/hosts, test keyboard-only operation, visible focus, meaningful labels, reading order, error announcements, contrast and zoom/reflow. An automated scan or screenshot alone cannot establish screen-reader usability.
+
+Test the agreed browser/device sizes and each selected host. Record actual dimensions/device and supported features; a viewport request that did not resize is not a mobile pass. Recheck custom-page/Canvas/PCF host limitations from their modules instead of advertising unsupported offline/device behavior.
+
+Run a whole journey as the intended persona: open the app, find an allowed request, complete the valid task, inspect its stored result, observe selected downstream work and consume the permitted report. Test interrupted navigation/unsaved work without assuming every host supports the same exit prompt.
+
+**Expected result:** actual accessibility/device/journey results with known host restrictions, blocked tests and remediation owners.
+
+**Microsoft Learn:** [Experience Optimization](https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/); [Canvas accessibility](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/accessible-apps); [Custom-page limitations](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues).
+
+#### Step 7 - Run UAT and manage defects through retest
+
+Give a business tester task-based scripts and expected outcomes, not a demonstration to watch. Record the actual build, persona, keys, time, result and business acceptance. A maker's successful session is not the business owner's signature.
+
+For each defect record severity/impact, requirement/case, reproducible steps, sanitized evidence, expected/actual state, owner, fix build and retest. Retest the original failure and relevant regression paths; do not close a defect because its code changed.
+
+A lower-risk exception needs an authorized owner, reason, mitigation and expiry/review date. It does not erase the failed result or override mandatory data/access/recovery gates. Critical/High issues remain blockers under this training release policy.
+
+**Expected result:** reproducible UAT results and defect histories showing verified fixes or explicit outstanding blockers.
+
+**Microsoft Learn:** [Business acceptance and readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/).
+
+#### Step 8 - Publish the test summary and release recommendation
+
+Summarize selected cases by Pass/Fail/Blocked/Not run/reviewed exclusion, requirement coverage, persona/entry-point coverage, checker findings, performance/device/accessibility results, defects and UAT decisions. Count statuses against the agreed denominator; a high pass percentage cannot hide one mandatory failed case.
+
+Attach exact build/environment and evidence references, named reviewers and a **Recommend release** or **Blocked** decision. Part 26 still requires target-specific validation and release approval; this report cannot authorize production changes by itself.
+
+Without tenant execution, retain the prepared test plan and local fixture/developer results as such. Do not fill the Actual column with the expected text or infer approval from missing feedback.
+
+**Expected result:** an auditable test/UAT summary that makes every unresolved required check visible before deployment.
+
+**Microsoft Learn:** [Go-live checklist](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist); [Solution checker scope](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker).
+
+#### Official references for this part
+
+- [Prepare to go live](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+- [Well-Architected](https://learn.microsoft.com/en-us/power-platform/well-architected/)
+- [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker)
+- [Canvas Test Studio](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/test-studio)
+- [Test Engine deprecation](https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-test-engine)
+- [Security roles](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges)
+- [Environment strategy](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm)
+- [Event framework](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework)
+- [Power BI RLS](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security)
+- [Performance Efficiency](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/)
+- [Service protection](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits)
+- [Experience Optimization](https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/)
+- [Canvas accessibility](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/accessible-apps)
+- [Custom-page limitations](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues)
+- [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/)
+- [Go-live checklist](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist)
+
+**Practice goal:** execute the selected solution-level test/UAT pack with exact expected outcomes, meaningful failures, performance calculations and a defensible release recommendation.
+
+**Readiness check:** required cases actually passed across intended identities/entry points, defects were retested, and missing host/device/approval evidence remains visibly blocked.
 
 ### 26 - ALM, deployment, and releases
 
@@ -6214,17 +6755,145 @@ flowchart TD
 
 **Planned topics:**
 
-- **Lifecycle:** development/test/production responsibilities, component inventory, versioning, source control, solution unpacking, and automated checks.
-- **Packaging:** managed solutions, layers, dependencies, upgrades, patches, and the appropriate update strategy.
-- **Configuration:** environment variables, connection references, execution identities, permissions, and environment-specific values.
-- **Release process:** choose appropriate pipelines/tooling, enforce approval and test gates, validate imports, and perform target-environment smoke tests.
-- **Working/failing examples:** deploy a versioned project to an approved test environment; diagnose a missing dependency, connection, or permission instead of reporting success.
-- **Recovery:** document contingencies and backup/recovery responsibilities. Do not assume every solution update has a simple rollback or use destructive uninstallation as a default recovery step.
-- **Safety:** production releases, billing changes, and destructive operations require separate explicit approval.
+- **Package the reviewed work:** source control, versions, dependencies, managed artifacts and layers.
+- **Configure the actual target:** environments, variables, connections, runtime identities and deployment gates.
+- **Verify and recover safely:** target smoke tests, approvals, failed imports and explicitly authorized contingencies.
 
-**Practice goal:** deploy to another approved environment without manually recreating components or hardcoding environment-specific values.
+#### Start here
 
-**Readiness check:** verify package/version, dependencies, identities, permissions, connections, configuration, and end-to-end behavior in the target; retain release approval and an appropriate recovery plan.
+ALM moves reviewed components through a controlled lifecycle. An imported package is not proof of correct connections, permissions, data, runtime behavior or release acceptance.
+
+Use an existing approved development environment and a **different approved test environment**. Work unmanaged in development and deploy the reviewed managed artifact downstream. A managed solution and a Managed Environment are different concepts. Do not create/convert environments, grant consent, change billing or release to production merely to complete this lesson.
+
+#### Step 1 - Inventory environments, identities and release scope
+
+Record source and target tenant/environment IDs/URLs, type, purpose, region where relevant, platform owner, access, capacity, licensing and release window. Verify them in the current UI immediately before each permitted operation; similar display names are not sufficient.
+
+List the solution unique name, publisher, selected components, current/next versions and Part 25 evidence. Illustrative version **1.2.0.0** is a teaching example, not your actual deployed version.
+
+Identify who approves, who deploys, who owns each flow/connection, who runs end-user tests and who can recover. Use least privilege; a successful administrator import does not certify the runtime identity.
+
+**Expected result:** an approved release scope with distinct source/target identities and accountable deployment/runtime/recovery owners.
+
+**Microsoft Learn:** [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm); [Environment strategy](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm).
+
+#### Step 2 - Review solution contents, dependencies and layers
+
+Open the development solution and inventory actual tables/columns/keys, relationships, forms/views/charts, app/navigation, roles, rules, selected flows, variables and connection references. Include selected web resources, commands, PCF, plug-in assembly/types/steps/images and custom API metadata/main-handler association where used; do not assume one assembly export automatically includes every registration.
+
+Inspect required dependencies and supported component inclusion. Resolve missing dependencies at the source. Review target layers and unmanaged overrides that could mask the intended managed change.
+
+Choose the servicing operation deliberately. **Update** changes included components but leaves previously installed components omitted from the new package. **Upgrade** can remove those obsolete components; **Stage for Upgrade** defers that removal until the upgrade is applied. Review dependencies and possible table/column data loss before approving removal, not only when planning rollback. Use a patch strategy only when its parent/layer/version rules meet the project need.
+
+Business rows, connection credentials, users/team memberships and separate reporting artifacts are not all packaged as solution components.
+
+**Expected result:** a reviewed component/dependency/layer inventory and an explicit servicing approach with data/configuration separated.
+
+**Microsoft Learn:** [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm); [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm); [Update or upgrade](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions).
+
+#### Step 3 - Create reproducible source and a versioned artifact
+
+Use the team's approved source-control workflow for the unpacked unmanaged solution and selected code/tests. Record CLI/build tool and dependency versions, component version, source commit, build ID and sanitized configuration templates. Preserve the supported package layout; do not manually edit generated solution metadata to manufacture a successful import.
+
+Run relevant builds/tests and authorized solution checker. Triage findings and verify that the package contains exactly the reviewed selected components. Export/build the managed artifact using supported tooling and record its digest and immutable artifact location.
+
+Promote that same reviewed artifact through the intended gates; do not quietly re-export a newer development state between test and release. Source control and a managed package are not backups of the business dataset.
+
+**Expected result:** traceable source plus an identifiable managed build artifact with version/digest, test evidence and no secrets.
+
+**Microsoft Learn:** [Source-control ALM](https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files); [PAC solution tooling](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution); [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker).
+
+#### Step 4 - Map target configuration and verify runtime ownership
+
+List each environment variable's schema name/type, intended default/current target value, consumer and owner. Keep environment-specific URLs/IDs out of source code where the supported variable pattern applies. Plain-text variable values are not a secret store; use approved supported secret handling and never export credentials.
+
+Map every connection reference to an actual authorized target connection. Check connector authentication support, connection owner, required consent, flow ownership, service-principal/application-user permissions where applicable, licensing and expiry. A connection reference is a binding, not a transported credential or permission grant.
+
+Review app/page publication, app sharing, roles, team/user setup and report/workspace configuration as separate steps where required. Correct configuration is target-specific; do not point test integrations at production endpoints to bypass missing setup.
+
+**Expected result:** a reviewed target configuration matrix with no unresolved bindings, secrets or unexpected runtime principals.
+
+**Microsoft Learn:** [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables); [Connection references](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference); [Security roles](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges).
+
+#### Step 5 - Choose the supported delivery path and enforce gates
+
+Use an administrator-approved Power Platform pipeline where prerequisites are met, or the team's supported Build Tools/CLI/manual-import process for a small controlled rehearsal. Do not introduce a new CI service merely for this course.
+
+For pipelines, verify current environment, Managed Environment, licensing, host, delegated-deployment and target-enforcement requirements. Current guidance includes target Managed Environment enforcement; do not enable paid/admin features or rely on an expired grace period without approval. Built-in pipelines do not support cross-tenant delivery; use the documented appropriate approach if that is the actual requirement.
+
+Before deploying, require the intended artifact, reviewed dependency/configuration mapping, Part 25 gate, authorized target approval, permitted data plan, backup/recovery readiness and named smoke-test owner. A pipeline prevalidation success is not end-to-end business acceptance.
+
+**Expected result:** a supported delivery route with explicit artifact, identity, configuration, approval and recovery gates.
+
+**Microsoft Learn:** [Pipeline capabilities/prerequisites](https://learn.microsoft.com/en-us/power-platform/alm/pipelines); [Target-enforcement guidance](https://learn.microsoft.com/en-us/power-platform/alm/admin-deployment-hub#managed-environments-enforcement-for-pipelines); [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools).
+
+#### Step 6 - Deploy to the approved test target and inspect the real result
+
+After approval, verify target identity again, select the reviewed managed artifact through the approved path, provide reviewed configuration and start the import/deployment. Retain the actual run/import ID, timestamps, artifact digest and complete final status.
+
+Review post-import plug-in/flow activation options against the rollout plan; do not enable outbound processing before target bindings, identities and effects are approved. Managed customizations arrive in a published state; verify the intended app/page/version rather than making unnecessary target customizations.
+
+Inspect warnings, dependency/configuration failures and solution history. Do not recreate missing components manually in the target as an undocumented shortcut or call an import complete while an asynchronous operation is still pending.
+
+If prevalidation/import fails, record the exact sanitized fault and state, correct the source/configuration under review and rerun through the gate. Before retrying an ambiguous result, inspect history and installed version/layers; do not assume a timeout means nothing changed.
+
+Business data loading from Part 23 follows its separately approved sequence once target schema is ready. Package import does not automatically migrate the five training requests.
+
+**Expected result:** an inspected successful target deployment or an explicit diagnosed failure/unknown state, never a success-shaped placeholder.
+
+**Microsoft Learn:** [Import solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions); [Solution history](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-history); [Solution dependency concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm).
+
+#### Step 7 - Run target smoke tests as the real intended users
+
+Verify installed unique name/version, component/layer presence, connection/variable values, owner/identities and app publication. Check each selected plug-in step/image, API contract, command and app/page reference against the reviewed inventory.
+
+As approved non-admin personas, open the target app, locate permitted data, perform a dedicated QA write and invalid/denied case, and read back the stored result. Verify selected flow/integration effects and reporting accuracy/freshness/audience using the target's actual configuration.
+
+Record at least one controlled failure such as a missing test connection or dependency only when explicitly permitted. A correctly blocked deployment/test is useful negative evidence, not a passing release. After correction, retest the failed case and the affected happy path.
+
+**Expected result:** target-specific component/configuration, allowed/denied and end-to-end evidence tied to the exact deployed artifact.
+
+**Microsoft Learn:** [Go-live validation](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Connection-reference operation](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference); [Security privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges).
+
+#### Step 8 - Close the release and document non-destructive-first contingencies
+
+Archive eight items: scope/approval, source/build/version, managed artifact/digest, dependency/layer inventory, configuration/identity mapping, import history, target test/UAT results, and recovery/hypercare ownership. Record **Released to the approved target** or **Blocked**, with actual environment and approver.
+
+Do not assume importing an older ZIP is a universal downgrade. A documented pipeline prior-version redeploy exists only when its prerequisites/settings are met, and it can remove newer components/tables and their data with irreversible loss. Managed-solution uninstall can also remove customizations and associated custom-table/column data.
+
+Prefer a reviewed configuration correction or forward fix where appropriate. Any prior-version redeploy, uninstall, restore or other destructive recovery needs separate impact review, data/effect reconciliation, backup eligibility and explicit authorization. A solution change cannot unsend an email or undo an external receipt automatically.
+
+Without the second environment or approvals, keep the release pack prepared and the deployment/target tests Not run. Do not label the fictional 1.2.0.0 artifact as installed.
+
+**Expected result:** a versioned, target-verified release record or truthful blocker, with a specific approved recovery plan instead of a generic "rollback" button.
+
+**Microsoft Learn:** [Prior-version redeploy prerequisites/data-loss warning](https://learn.microsoft.com/en-us/power-platform/alm/redeploy-past-solution-versions); [Managed uninstall/data effects](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm); [Backup/restore](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments).
+
+#### Official references for this part
+
+- [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm)
+- [Environment strategy](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm)
+- [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm)
+- [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm)
+- [Update/upgrade behavior](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions)
+- [Source control](https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files)
+- [PAC solution commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution)
+- [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker)
+- [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables)
+- [Connection references](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference)
+- [Security roles](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges)
+- [Pipelines](https://learn.microsoft.com/en-us/power-platform/alm/pipelines)
+- [Pipeline target enforcement](https://learn.microsoft.com/en-us/power-platform/alm/admin-deployment-hub#managed-environments-enforcement-for-pipelines)
+- [Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools)
+- [Import solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions)
+- [Solution history](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-history)
+- [Prepare to go live](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+- [Prior-version redeploy warning](https://learn.microsoft.com/en-us/power-platform/alm/redeploy-past-solution-versions)
+- [Backup/restore](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments)
+
+**Practice goal:** deliver one reviewed version to a different approved target, with reproducible source/artifact, target bindings, actual smoke tests and authorized contingencies.
+
+**Readiness check:** prove what version runs where and as whom; distinguish managed solution, Managed Environment, import success, runtime acceptance and destructive recovery.
 
 ### 27 - Operations, monitoring, and support
 
@@ -6246,17 +6915,145 @@ flowchart TD
 
 **Planned topics:**
 
-- **Monitoring:** flow history, plug-in traces, integration logs, app diagnostics, alerts, and correlation across the selected components.
-- **Incident handling:** reproduce symptoms, distinguish permissions/configuration/data failures, collect sanitized evidence, escalate, and communicate service impact.
-- **Operational governance:** capacity, service limits, connection/identity maintenance, licensing, auditing, retention, and appropriate access.
-- **Recovery planning:** backup/restore responsibilities, environment-type limitations, approvals, and validation after recovery. Do not assume every trial/learning environment supports the same backup features.
-- **Recovery objectives:** RTO is the acceptable recovery time; RPO is the acceptable data-loss window. Define realistic targets and owners rather than promising automatic recovery.
-- **Working/failing examples:** diagnose a failed flow or integration in the approved test environment and follow a documented runbook or recovery rehearsal.
-- **Support ownership:** incident procedures, known limitations, routine maintenance, and tested handoff to the responsible team.
+- **Observe and diagnose:** correlated runs, traces, outcomes, alerts and sanitized evidence.
+- **Recover with authority:** controlled failures, replay safety, backup limitations and measured recovery objectives.
+- **Operate continuously:** identity/capacity maintenance, runbooks, escalation and tested support ownership.
 
-**Practice goal:** prepare a support runbook and rehearse diagnosis/recovery for a controlled sample failure.
+#### Start here
 
-**Readiness check:** locate useful diagnostics, explain the failure, record authorized recovery and verification steps, and identify owners, escalation, and backup limitations. Do not perform unapproved production restores.
+Support is the ability to detect a problem, explain its impact, act within authority, verify the stored/business result and communicate clearly. It is not leaving verbose tracing on permanently or repeatedly pressing Resubmit.
+
+Start with a locally prepared runbook and tabletop scenarios. Real tracing/auditing changes, outbound failures, replay, connection repair, backup/restore or production actions require their own approval. A local incident worksheet is not evidence that a tenant was recovered.
+
+#### Step 1 - Assign service ownership and define operational signals
+
+List each selected app, flow, plug-in/API, integration, report and connection with a business owner, technical support owner, platform/admin owner and escalation contact. Include service hours, severity rules, access request route and communication responsibilities.
+
+For each component choose a meaningful signal: failed/stuck runs, age of pending work, rejected/unknown outcomes, receipt backlog, stale report, denied legitimate work, capacity pressure or connection expiry. A green scheduled job is not enough if expected business output is absent.
+
+As a training alert policy, define **three consecutive failed observations within five minutes** with an owner and deduplication/recovery rule. Review the real workload before applying that policy; repeated notifications must not become an unbounded alert storm.
+
+**Expected result:** an owned service/component register with actionable signals, alert recipients and a clear escalation path.
+
+**Microsoft Learn:** [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/); [Check service health](https://learn.microsoft.com/en-us/power-platform/admin/check-online-service-health).
+
+#### Step 2 - Find the right diagnostics and control their lifetime
+
+For flows, inspect the actual run history, trigger/input scope, failed action, retry details and final status under approved access. For selected server code, use the authorized plug-in traces/system jobs and actual correlation/message/type details. Use app diagnostics and approved integration/receiver logs for their own boundaries.
+
+Enable or increase tracing only with an owner, purpose, time window, permitted level and stop/cleanup plan. Check current retention, access and storage; traces are not a permanent archive. Some diagnostic details may be restricted, so blank detail is not proof that no execution occurred.
+
+Dataverse auditing requires appropriate environment/table/column configuration and permissions. It is not automatically a log of every read, every external action or every failed transaction, and is not a backup. Never put tokens, passwords, full connector bodies or unrelated personal data in traces or support exports.
+
+**Expected result:** a diagnostic-access/retention map that distinguishes run history, code tracing, business audit and external evidence.
+
+**Microsoft Learn:** [Cloud-flow failure diagnosis](https://learn.microsoft.com/en-us/power-automate/fix-flow-failures); [Plug-in logging/tracing](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing); [Manage Dataverse auditing](https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing).
+
+#### Step 3 - Correlate an incident without assuming all IDs are equal
+
+Open an incident record with detection time, earliest known disruption time, affected environment/version, symptom, scope, user/business impact, reporter and severity. Record what still works and what is deliberately paused.
+
+Map request GUID/business key, flow run ID, API correlation/operation ID, integration delivery key and receiver receipt to the same incident where applicable. These are different identifiers; cross-service correlation needs explicit propagation or a mapping, not matching timestamps alone.
+
+Compare expected versus actual persisted state. Distinguish invalid data, access denial, expired/broken connection, throttling, dependency outage and platform service health. State "unknown" when evidence cannot establish whether a write/notification completed.
+
+**Expected result:** one sanitized incident timeline with correlated evidence, an impact statement and a defensible failure classification.
+
+**Microsoft Learn:** [Tracing/correlation evidence](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing); [Service-protection responses](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits); [Platform service health](https://learn.microsoft.com/en-us/power-platform/admin/check-online-service-health).
+
+#### Step 4 - Rehearse detection, diagnosis and safe remediation
+
+Choose one authorized synthetic test failure or a clearly labeled tabletop: a test connection is unavailable, an integration dependency rejects work, or a required value fails validation. Record the fault boundary, affected keys, expected alert and strict stop condition before starting.
+
+Exercise the three-in-five-minute alert policy: two consecutive failures are below threshold; the third within the window raises one incident. Use UTC observation times and an inclusive five-minute boundary. A success breaks the sequence and allows rearming; further failures during the same open incident must not create duplicate incidents.
+
+Use the incident evidence to propose the smallest approved correction. Preserve least privilege: do not replace the runtime connection with a broad administrator connection to make an access error disappear. After correction, run a permitted probe and inspect the stored/receiver result.
+
+Do not blindly resubmit a flow or write after a timeout; earlier actions may have committed even if a later action failed. Reconcile approval IDs, request state and receipt/delivery identity before replay under the actual component contract.
+
+**Expected result:** a controlled incident with observed or tabletop-labeled detection, root cause, authorized action, duplicate-effect checks and verification.
+
+**Microsoft Learn:** [Fix cloud-flow failures](https://learn.microsoft.com/en-us/power-automate/fix-flow-failures); [Service limits/retry signals](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits); [Operational guidance](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/).
+
+#### Step 5 - Review backup eligibility and the complete recovery scope
+
+With the authorized administrator, record actual environment type, backup availability, retention, valid recovery points, supported destination, capacity, privileges and restore procedure. Trial-type environments do not support the documented system/manual backup path; manual/default and restore-destination restrictions also matter. Do not convert an environment or change licensing for this lesson without approval.
+
+Identify everything outside the recovery operation: external receipt service/data, emails/approvals already sent, source/package repository, separate Power BI artifacts, identities/secrets and components not covered by the documented backup scope. Only solution-contained apps/flows are included in the documented Dataverse environment backup scope for those assets.
+
+Before an authorized restore/replay, agree containment, owner approval, impact on unrelated apps/data, recovery point, external-effect reconciliation and the isolated validation plan. Verify connections/endpoints and automation state before allowing a restored test environment to send real outbound work.
+
+Actual restore duration can exceed a day depending on size/scope. Do not promise Part 22's proposed four-hour objective because a tiny tabletop calculation passes.
+
+**Expected result:** an administrator-reviewed recovery scope/eligibility record, or an explicit unsupported/blocked capability with an alternative decision owner.
+
+**Microsoft Learn:** [Backup/restore support, scope and restrictions](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments); [Reliability planning](https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/).
+
+#### Step 6 - Calculate RTO and RPO from explicit recovery evidence
+
+Use this **tabletop fixture** to learn the arithmetic:
+
+```json
+{
+  "exerciseType": "Tabletop",
+  "disruptionStartedAt": "2026-12-01T10:00:00Z",
+  "lastVerifiedRecoverablePoint": "2026-11-30T18:00:00Z",
+  "serviceValidatedAt": "2026-12-01T11:30:00Z",
+  "rtoTargetMinutes": 240,
+  "rpoTargetMinutes": 1440
+}
+```
+
+Observed recovery time is disruption start to **validated usable service**, not merely the operator starting a restore: **90 minutes**, within 240. The recoverable-data gap is last verified good recoverable point to disruption: **960 minutes (16 hours)**, within 1,440.
+
+A service validated at 14:01Z instead gives 241 minutes and misses this RTO. A good recoverable point at 09:59Z on the preceding day gives 1,441 minutes and misses this RPO. Equality meets the stated targets. Missing/invalid timestamps make the result unknown, not zero.
+
+For a real rehearsal, prove the data cutoff and restored records, dependencies, permissions, pending work and external effects. Backup job completion time is not automatically the recoverable-data cutoff. Label this fixture **tabletop arithmetic passed** only; actual restore feasibility, authorization and service recovery remain separate evidence.
+
+**Expected result:** exact time/data-gap calculations with inclusive boundaries and a clear distinction between objectives, tabletop results and real verified recovery.
+
+**Microsoft Learn:** [Reliability objectives](https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/); [Backup/restore verification limits](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments).
+
+#### Step 7 - Schedule maintenance and close incidents with evidence
+
+Create an owned calendar for connection/identity expiry, owner departure, license/capacity review, service updates, failed/stuck work, report freshness, trace/audit retention, backup/recovery readiness and supported dependency versions. Record approvals for changes; do not turn off validation, auditing or controls as routine cleanup.
+
+For each closed incident retain the symptom/impact, cause, timeline, authorized correction, actual verification, remaining data/effect reconciliation, communications and follow-up action. Separate restoring service from proving no duplicate/lost business work.
+
+Record known limitations and recurrence-prevention actions with owners/dates. A workaround is not automatically a permanent fix, and a platform service-health resolution is not proof that the app's queued work recovered.
+
+**Expected result:** an operational calendar and incident record that another support person can use without reconstructing the original investigation.
+
+**Microsoft Learn:** [Capacity management](https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage); [Auditing administration](https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing); [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/).
+
+#### Step 8 - Have a second support person execute the runbook
+
+Include eight runbook sections: service/owners; access and permissions; healthy signals and alert policy; diagnostic/correlation steps; fault classification; approved remediation/replay limits; recovery/verification/communications; maintenance and escalation.
+
+Ask a second authorized person to identify the affected component/version, locate permitted evidence, explain a failed/unknown outcome, choose the safe escalation/action and reproduce the tabletop or approved test incident without using the maker's credentials.
+
+Record the attempt, gaps, corrected instructions and retest. Mark actual operating/recovery capability Ready only when its required environment tests and owner approvals exist; keep unsupported backups, untested restores and missing diagnostic access visible.
+
+**Expected result:** a tested, owned runbook and truthful support/recovery readiness decision, not an unreviewed document dump.
+
+**Microsoft Learn:** [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/); [Production support readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Backup/restore constraints](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments).
+
+#### Official references for this part
+
+- [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/)
+- [Service health](https://learn.microsoft.com/en-us/power-platform/admin/check-online-service-health)
+- [Cloud-flow failures](https://learn.microsoft.com/en-us/power-automate/fix-flow-failures)
+- [Plug-in tracing](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing)
+- [Dataverse auditing](https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing)
+- [Service protection](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits)
+- [Backup/restore](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments)
+- [Reliability](https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/)
+- [Capacity](https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage)
+- [Go-live/support readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+
+**Practice goal:** prepare and independently rehearse an owned incident/recovery runbook, with correlated evidence, safe replay decisions and exact tabletop RTO/RPO calculations.
+
+**Readiness check:** diagnose without leaking data or escalating privilege, identify authorized recovery limits, and distinguish mathematical/tabletop success from a proven recoverable service.
 
 ### 28 - Capstone, documentation, and handover
 
@@ -6277,15 +7074,141 @@ flowchart TD
 
 **Planned topics:**
 
-- **Demonstration:** complete the customer/request lifecycle with the selected configuration, automation, code, integration, and reporting.
-- **Acceptance evidence:** migration reconciliation, allowed/denied access, success/rejection/failure paths, repeated processing, test/UAT results, and approved target-environment delivery.
-- **Design explanation:** requirements, diagrams, trade-offs, component dependencies, and why each customization is necessary.
-- **Documentation:** user guidance, technical setup, release/configuration notes, test evidence, known limitations, and sanitized operational instructions.
-- **Handover:** support ownership, monitoring/runbooks, recovery responsibilities, training, and an agreed improvement backlog.
+- **Demonstrate the selected solution:** business workflow, permitted users and justified extensions.
+- **Defend the evidence:** design, migration/report accuracy, tests, release and recovery limitations.
+- **Transfer ownership:** usable documentation, independent user/support exercises, approvals and improvement backlog.
 
-**Practice goal:** complete and defend the shared project, then hand over a usable documentation and support pack.
+#### Start here
 
-**Readiness check:** demonstrate the business workflow, verify the recorded evidence, explain design choices, and show that another authorized person can operate and support the solution without relying on undocumented knowledge.
+The capstone joins prior evidence; it does not require every application branch, AI feature or UI technology. The result is a supported learning solution that another authorized person can use, explain and maintain.
+
+Agree two distinct outcomes: **locally prepared learning pack** and **environment-verified operational handover**. The first is valuable preparation, but it cannot be relabeled as the second without actual approved environment, user, release and recovery evidence.
+
+#### Step 1 - Freeze the capstone scope and acceptance rubric
+
+Write the selected business scenario, requirement IDs, persona matrix, components, environment/version, dataset, limitations and reviewers on the cover sheet. Link the Part 22 decisions and Parts 25-27 gates.
+
+For each optional integration/API/PCF/Canvas/custom-page/AI branch, state Included or Not selected with an approved reason. A smaller justified solution is better than an untested collection of features. Not selected is not the same as a required component that failed.
+
+Set the rubric: traceable design; correct allowed/denied business behavior; reconciled data/report; repeat/failure handling for selected automation; required test/UAT evidence; target release proof; owned operations/recovery; independent user/support handover. All mandatory items require evidence, not a weighted average that hides a data/access blocker.
+
+**Expected result:** one reviewed scope/rubric with clear inclusion, reviewers and truthful local-versus-operational outcomes.
+
+**Microsoft Learn:** [Success by Design](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/success-by-design); [Go-live checklist](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist).
+
+#### Step 2 - Assemble a traceable eight-section evidence pack
+
+Use the existing project repository/approved document location. Create an index with section, owner, version/date, evidence location, requirement/case IDs, actual environment/build, status and reviewer.
+
+| Pack section | Minimum content |
+|---|---|
+| 1. Business and design | Charter, requirements, context/data-flow diagram, ADRs, risks and acceptance targets |
+| 2. Schema and access | Actual metadata/keys/choices/relationships, persona/role/row/field matrix and allowed/denied results |
+| 3. App and selected extensions | Configuration/build instructions, supported registrations/contracts, developer tests and host limitations |
+| 4. Automation and integration | Selected flow/API/export contracts, identities, attempts/receipts, repeat/unknown-outcome evidence |
+| 5. Migration and reporting | Manifest/mapping, held/submitted outcomes, key/value/lookup reconciliation, report definitions/access/freshness |
+| 6. Quality and UAT | Cases, actual results, defects/retests, performance/accessibility/device evidence and business decisions |
+| 7. Release and configuration | Source/build/artifact version/digest, approved target mappings, import/smoke tests and recovery plan |
+| 8. User and support handover | Task guides, owners/contacts, monitoring/runbook, recovery limits, training and improvement backlog |
+
+Keep secrets out of the pack; provide access-request/secret-reference procedures through approved systems. Missing evidence remains Not run/Blocked, not an empty link or copied expected result.
+
+**Expected result:** a navigable pack where a reviewer can trace an assertion to actual appropriately scoped evidence.
+
+**Microsoft Learn:** [Operational documentation/ownership](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/); [ALM traceability](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm).
+
+#### Step 3 - Demonstrate the business journey with separate demo data
+
+Use a separately marked synthetic DEMO/QA population for writes so the frozen TRAIN-B01 report fixture remains reproducible. Identify the actual user, environment, solution version and intended row before each action.
+
+Show an authorized customer/request journey, valid progression/resolution and read-back of the stored result. Demonstrate blank/invalid resolution and another persona's restricted read/write. Show useful feedback without exposing restricted data. If a custom API, flow, integration or extra UI is selected, demonstrate its real registered/published behavior and one meaningful failure.
+
+Keep the operator non-admin. An administrator may explain approved configuration separately, but must not silently perform the operator's denied action to rescue the demonstration. A toast, dialog close or successful HTTP response alone is not final business-state evidence.
+
+**Expected result:** reproducible positive/negative business behavior under intended personas, with exact stored-result and selected downstream evidence.
+
+**Microsoft Learn:** [Security-role behavior](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges); [Event/transaction execution](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework); [Business acceptance](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live).
+
+#### Step 4 - Defend data, report and repeated-processing correctness
+
+Explain the independent ledgers: ten source requests become five eligible plus five preflight holds; the golden first target load has five accepted and no unresolved rejected/unknown outcomes. Show the five unique keys and actual customer/value/time matches, not just totals.
+
+Demonstrate the report population **5 = 3 Open + 2 Resolved**, C001's three/C002's two, the UTC versus agreed local-day boundary and current freshness evidence. For selected Power BI, demonstrate actual consumer/RLS behavior rather than administrator visibility.
+
+For selected automation/integration, explain how stable attempts/keys and receipts are used, what an unknown write outcome means, what is safe to retry, and what is not guaranteed exactly once. Show actual repeat/outage evidence under the selected contract. Do not mix the independent migration/report and Part 19 export fixtures just because both contain five accepted items.
+
+**Expected result:** a reviewer can reconcile every population/effect and identify the documented limits of the selected repeat/recovery design.
+
+**Microsoft Learn:** [Import/export evidence](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export); [Upsert processing](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record); [Reporting RLS](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security).
+
+#### Step 5 - Prove quality and target delivery for the same version
+
+Walk the Part 25 summary: selected mandatory case statuses, denied/invalid paths, fixed and retested defects, real performance/device/accessibility evidence, checker findings and UAT approvers.
+
+Match that evidence to Part 26's source/build, managed artifact/digest, actual target environment/version, configuration/identities, final import history and non-admin smoke tests. If the code/configuration changed after testing, identify affected checks and rerun them.
+
+State pending approvals and recovery gaps explicitly. A locally calculated p95, prepared managed package or tabletop RTO/RPO is not proof of actual target performance, deployment or restore capability. A production release is outside this capstone unless separately authorized.
+
+**Expected result:** one consistent version/evidence chain or an explicit blocked chain with owned actions.
+
+**Microsoft Learn:** [Go-live readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live); [Managed solution lifecycle](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm); [Backup/restore limits](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments).
+
+#### Step 6 - Train another authorized user using the task guide
+
+Write short role-specific instructions for opening the correct app, locating permitted work, entering valid values, saving/verifying results, understanding rejection/validation, protecting unsaved work and requesting help. Include actual supported host/device limitations and sanitized screenshots where approved.
+
+Ask a second user to complete one valid and one invalid/denied task using only that guide and their own approved identity. Record where they hesitate, the actual outcome and whether the instructions correctly distinguish "saved", "pending" and "failed/unknown."
+
+Revise the guide and repeat the problematic task. Do not hand over the maker's account, a privileged connection or passwords as a substitute for provisioning the correct approved role.
+
+**Expected result:** independently tested user instructions with real feedback, corrections and evidence of the intended access boundary.
+
+**Microsoft Learn:** [Experience Optimization](https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/); [Security roles and permissions](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges); [Training/go-live preparation](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live).
+
+#### Step 7 - Transfer support through an independent runbook exercise
+
+Have the named support owner use Part 27's runbook to identify the version/component, inspect permitted diagnostics, correlate a sample incident, explain business impact and choose an authorized action/escalation.
+
+Use a labeled tabletop or separately approved test failure. Ask the owner to explain unknown-outcome replay safety, alert thresholds, backup eligibility, the 240/1,440-minute proposed objectives and which actual recovery evidence exists. They must not promise a restore the environment cannot support.
+
+Record contact/escalation coverage, access gaps, maintenance calendar, connection/owner changes, external dependencies and unresolved limitations. Correct the runbook and retest gaps. Ownership is accepted by the receiving person, not merely assigned by the author.
+
+**Expected result:** a receiving support owner can operate the documented procedure independently and explicitly accepts its scope and limits.
+
+**Microsoft Learn:** [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/); [Backup/restore responsibilities](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments); [Support transition/readiness](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live).
+
+#### Step 8 - Record the final decision and the next learning branch
+
+Review every mandatory rubric item with the business, quality, platform/security and support owners. Record actual signatures/decisions, versions, dates, unresolved defects/risks, accepted lower-risk exceptions and next review. Do not infer acceptance from silence.
+
+Use **Ready for the agreed operational handover** only when mandatory runtime, UAT, release, access and required recovery evidence is complete. Otherwise record **Locally prepared / Operational handover blocked** with specific missing checks, owner and next action. Course reading completion is not a vendor certification, production approval or evidence of environment work.
+
+Create a prioritized improvement backlog with business value, risk and owner. After the core roadmap, select an appropriate existing application or AI branch according to the job and actual entitlements. Specializations remain optional and separate from the 28 core parts.
+
+**Expected result:** a defensible handover decision, independently usable documentation/support ownership and an honest next-step backlog.
+
+**Microsoft Learn:** [Go-live checklist and decisions](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist); [Dynamics 365 guidance and specializations](https://learn.microsoft.com/en-us/dynamics365/guidance/).
+
+#### Official references for this part
+
+- [Success by Design](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/success-by-design)
+- [Go-live checklist](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist)
+- [Operational Excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/)
+- [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm)
+- [Security roles](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges)
+- [Event framework](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework)
+- [Prepare to go live](https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live)
+- [Import/export](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export)
+- [Upsert](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record)
+- [Power BI RLS](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security)
+- [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm)
+- [Backup/restore](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments)
+- [Experience Optimization](https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/)
+- [Dynamics 365 guidance](https://learn.microsoft.com/en-us/dynamics365/guidance/)
+
+**Practice goal:** complete and defend the selected project, then transfer a traceable eight-section pack through independent user/support exercises and an explicit acceptance decision.
+
+**Readiness check:** another authorized person can use, explain and support the actual agreed solution without undocumented knowledge; missing runtime/release/recovery evidence remains blocked rather than disguised as completion.
 
 ## Stage 4 completion exercise
 
