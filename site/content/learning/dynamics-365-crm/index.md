@@ -3376,18 +3376,386 @@ flowchart TD
 
 **Planned topics:**
 
-- Web resources, registration, execution context, and form context.
-- Form events, attributes, controls, and notifications.
-- Supported data APIs, asynchronous behavior, and meaningful errors.
-- Navigation, dialogs, commands, and Power Fx where appropriate.
-- Script organization, browser testing, and unsupported patterns to avoid.
-- **Configuration versus code:** check standard forms, quick views, business rules, and commands before introducing a script.
-- **Working/failing examples:** retrieve permitted customer context asynchronously for a request; handle a missing lookup, denied access, or failed request with meaningful feedback.
-- **Debugging and tests:** browser breakpoints, asynchronous errors, helper-function tests, form tests, and permission-aware data access.
+- **Form scripting:** JavaScript web resources, execution/form context, events, attributes, controls, and notifications.
+- **On-demand behavior:** supported navigation and a permission-aware, read-only account snapshot command.
+- **Safe verification:** configuration before code, explicit errors, asynchronous context limits, local tests, and actual non-admin form tests.
 
-**Practice goal:** add justified request-form guidance and command behavior using supported APIs.
+#### Start here
 
-**Readiness check:** test normal, missing-data, denied-access, and failure cases, and record the expected user feedback. Do not rely on browser code for security or cross-entry-point validation.
+Client-side JavaScript customizes the **model-driven app experience where it is registered**. It is not a security boundary or proof that a rule applies through imports, APIs, other forms, or background operations.
+
+This part has two bounded examples:
+
+- A synchronous reminder when the approved **Request Stage** is Resolved and **Resolution Summary** is blank. It changes no values and does not block saving.
+- A separately invoked command that reads only the selected Account's name and shows an explicitly labeled snapshot. It does not update the request or account.
+
+Reuse the actual custom Choice/text columns from Part 12; do not substitute the system Status, Status Reason, or a business-process-flow stage. All code/schema names here are teaching examples. Obtain approval before creating resources, registering handlers/commands, publishing, or reading even synthetic environment records. Without that approval, complete local mock tests and mark environment work Blocked.
+
+#### Step 1 - Decide whether configuration can meet the requirement
+
+| Requirement | First option to investigate | Boundary |
+|---|---|---|
+| Show related account information continuously | Standard form/quick view configuration | May avoid a script and a custom command entirely |
+| Show/hide or require a supported field conditionally | Business rule and form configuration | Review scope and existing Part 12 behavior |
+| Show a small, deliberately nonblocking reminder | Documented form notification, if code is justified | Not table validation or authorization |
+| Run a user-selected action | Standard command, Power Fx, or JavaScript action | Visibility is not data permission |
+| Enforce a rule across entry points | Appropriate table/server mechanism | Not a browser-only handler |
+
+For the learning exercise, agree that the first example is **advisory only**. Existing Part 12 requirements/table validation remain independent; do not disable them to make a demonstration save succeed.
+
+Justify the second example only when an **on-demand snapshot** is useful and a quick view/standard command does not meet the approved interaction. If configuration suffices, record that decision rather than installing redundant production code. Power Fx is a supported modern-command option within its documented functions/limitations; do not add JavaScript merely because it is available.
+
+Avoid unsupported access to the host app's DOM, private/internal APIs, browser storage containing credentials, or copied administrative scripts. Use documented Client APIs, not `Xrm.Page` in new form scripts.
+
+**Expected result:** two precise learning behaviors, their configuration alternatives, and explicit limits on security, validation, writes, and deployment.
+
+**Microsoft Learn:** [Supported customizations](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations); [Quick view forms](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms); [Modern commanding](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview); [Power Fx commands](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx).
+
+#### Step 2 - Prepare the actual schema, form, solution, and test scope
+
+Record the approved environment, Part 08 solution/publisher, app, request table, main form, and non-admin test persona. Use a user-owned local source folder and synthetic fixtures.
+
+| Dependency | Inspect and record | Do not guess |
+|---|---|---|
+| Request Stage | Actual logical name and single-Choice type | A display label, system Status, or BPF stage is not the column contract |
+| Resolved option | Actual stored numeric Choice value | Neither `"Resolved"` nor a tutorial's sample number is the stored value |
+| Resolution Summary | Actual logical name and text/multiline type | A missing attribute is not the same as an empty value |
+| Customer lookup for the command | Actual logical name, lookup type, and supported targets | The column may be custom; do not assume `customerid` exists |
+| Account read | Approved synthetic Account row and Read access | Being able to see a lookup label does not prove the subsequent read succeeds |
+| Form/app scope | All main forms where the handler/command can run | Quick create, grids, mobile, and offline behavior are not automatically covered |
+
+Put required attributes on the intended form and review field access for the test persona. An attribute is the data value exposed on the form; a control is a UI instance displaying it. One attribute can have multiple controls, and another form may not include it at all.
+
+Use the approved prefix for JavaScript web resources, for example `learn_/scripts/requestGuidance.js` and `learn_/scripts/accountSnapshot.js` only if `learn` is the actual prefix. Record source version, names, dependencies, and a rollback plan. A solution is not an isolated sandbox; publishing can affect other users of the same form.
+
+The code deliberately contains `REPLACE_...` logical-name placeholders and a `null` Resolved mapping. Configure them from verified metadata **before environment registration**. Local mocks may use clearly labeled synthetic names/values; those are not deployable metadata.
+
+**Expected result:** an approved dependency/mapping sheet and test boundary, or a clear Blocked status without guessed names, values, or privileges.
+
+**Microsoft Learn:** [JavaScript web resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources); [Attribute values and lookup shapes](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue); [Form context](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context); [Create/edit web resources](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources).
+
+#### Step 3 - Understand context and choose the right event
+
+For a **form event**, request the execution context and call `executionContext.getFormContext()` during that event. A **main-form command** configured with `PrimaryControl` receives the form context directly; it is not the same parameter contract.
+
+| Surface | Relevant behavior | This exercise |
+|---|---|---|
+| Form OnLoad | Runs on initial load and after a new row is first saved | Refresh the synchronous reminder |
+| Request Stage OnChange | Usually follows a value change and loss of focus | Refresh the reminder |
+| Resolution Summary OnChange | Reevaluate when the entered text changes | Clear or show the same owned reminder |
+| Form OnSave | Has its own event arguments and save-mode behavior | Not registered by these examples |
+| Main-form command | User explicitly chooses the action | Snapshot the lookup, then perform a separate asynchronous read |
+
+`setValue` does **not** automatically fire OnChange. If other approved code changes a dependent value, explicitly design the refresh or `fireOnChange` behavior without recursion; the examples here do not call `setValue`.
+
+OnChange is synchronous. Do not put an awaited network-dependent decision or a synchronous network request into this reminder. OnLoad/OnSave have documented opt-in asynchronous support with returned-Promise/time-limit requirements; a promise or `async` keyword alone is not a save-cancellation strategy. `preventDefault` for OnSave must be called synchronously, and this lab does not introduce save cancellation.
+
+Do not retain execution/form context and assume it is still valid after an event, an `await`, or navigation. The command below copies only the selected GUID before starting its read, never uses form context afterward, and labels the result as that original selection's snapshot rather than current form state.
+
+**Expected result:** an event/parameter map distinguishing synchronous guidance, deliberate commands, asynchronous lifetime, and independent save behavior.
+
+**Microsoft Learn:** [Execution context and asynchronous cautions](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context); [OnLoad](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload); [OnChange](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange); [OnSave](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave); [setValue](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue); [Command parameters](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions).
+
+#### Step 4 - Write the synchronous, nonblocking reminder
+
+Create the local source for the request-guidance web resource. Replace the three configuration values only with the approved mappings. Keep the namespace distinct from existing libraries.
+
+```javascript
+var LearningRequestGuidance = (function () {
+  "use strict";
+  const stageColumn = "REPLACE_REQUEST_STAGE_LOGICAL_NAME";
+  const summaryColumn = "REPLACE_RESOLUTION_SUMMARY_LOGICAL_NAME";
+  const resolvedValue = null;
+  const notificationId = "learning.request.resolution";
+
+  function needsSummary(stage, summary, resolved) {
+    if (!Number.isInteger(resolved)) {
+      throw new TypeError("Configure the numeric Resolved option.");
+    }
+    if (stage !== null && !Number.isInteger(stage)) {
+      throw new TypeError("Request Stage must be a single Choice value.");
+    }
+    if (summary !== null && typeof summary !== "string") {
+      throw new TypeError("Resolution Summary must be text.");
+    }
+    return stage === resolved && (summary === null || summary.trim() === "");
+  }
+
+  function notify(form, text, level) {
+    if (level === "ERROR") console.error("LEARN-GUIDANCE: " + text);
+    if (!form.ui.setFormNotification(text, level, notificationId)) {
+      throw new Error("The learning form notification could not be displayed.");
+    }
+  }
+
+  function refresh(executionContext) {
+    if (!executionContext ||
+        typeof executionContext.getFormContext !== "function") {
+      throw new Error("Register refresh with execution context as first parameter.");
+    }
+    const form = executionContext.getFormContext();
+    const stage = form.getAttribute(stageColumn);
+    const summary = form.getAttribute(summaryColumn);
+    if (!stage || !summary) {
+      notify(form, "Learning guidance setup is incomplete: verify both form columns.", "ERROR");
+      return;
+    }
+    const stageValue = stage.getValue();
+    const summaryValue = summary.getValue();
+    let missing;
+    try {
+      missing = needsSummary(stageValue, summaryValue, resolvedValue);
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+      notify(form, error.message, "ERROR");
+      return;
+    }
+    form.ui.clearFormNotification(notificationId);
+    if (missing) {
+      notify(form, "Add a resolution summary before completing this request. This is a reminder, not save validation.", "WARNING");
+    }
+  }
+
+  return { needsSummary, refresh };
+})();
+```
+
+The small helper is independently testable. It treats null, empty, and whitespace-only summary text as blank, but only shows the reminder for the actual Resolved option. An unset stage clears this reminder; existing required-field/business validation still applies separately.
+
+The handler uses one stable notification ID, clears only its own previous message, and reports missing dependencies or invalid configuration explicitly. Repeated refreshes must not accumulate messages or alter other scripts' notifications.
+
+`formContext.ui.setFormNotification` is form-level feedback. It is **not** the control-level `setNotification` method, which can block form saving. Do not substitute the latter and accidentally create a hidden/unfixable validation error. This handler neither sets required levels nor saves, changes values, calls data APIs, or cancels an event.
+
+**Expected result:** an explainable, locally tested reminder whose configuration errors are visible and whose valid behavior is strictly advisory.
+
+**Microsoft Learn:** [Form notifications](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification); [Clear a form notification](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/clearformnotification); [Control notification/save-blocking distinction](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/controls/setnotification).
+
+#### Step 5 - Register only the intended handlers and publish deliberately
+
+Perform these actions only in the approved learning environment:
+
+1. In the project solution, create or update the JavaScript web resource from the reviewed local source; verify its actual name, type, content, and dependencies.
+2. Save/publish that resource with approval, then add it to the intended request main form's libraries.
+3. Configure the following enabled handlers with the function name **without parentheses**:
+
+| Registration | Function | Required argument |
+|---|---|---|
+| Form OnLoad | `LearningRequestGuidance.refresh` | Pass execution context as first parameter |
+| Actual Request Stage column OnChange | `LearningRequestGuidance.refresh` | Pass execution context as first parameter |
+| Actual Resolution Summary column OnChange | `LearningRequestGuidance.refresh` | Pass execution context as first parameter |
+
+4. Do not register this function on OnSave, grid events, or quick-create forms merely by copying the main-form configuration.
+5. Use these designer registrations once; do not also add the same handlers dynamically on every load. Review ordering/dependencies against existing business rules and scripts.
+6. Save/publish the intended form and any changed app components. Open the correct app/form as the non-admin test persona and verify the loaded library/version, parameters, and actual behavior.
+
+Saving a local file, uploading a library, associating it with a form, and publishing are different steps. If an expected handler does not run, inspect scope, enabled state, exact function/library names, load/version, and context setting before adding duplicate registrations or broad privileges.
+
+**Expected result:** three documented registrations in the approved form, with verified runtime invocation or an explicit unperformed/Blocked record.
+
+**Microsoft Learn:** [Configure form event handlers](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy); [JavaScript resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources); [Form events](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids).
+
+#### Step 6 - Add a separate, read-only account snapshot command
+
+Create the second local library with the actual customer-lookup logical name. This bounded command supports **Account only**; a Contact selection needs a separately designed table/column contract, not an Account query with the wrong GUID.
+
+```javascript
+var LearningAccountSnapshot = (function () {
+  "use strict";
+  const customerColumn = "REPLACE_CUSTOMER_LOOKUP_LOGICAL_NAME";
+
+  function dialog(text) {
+    return Xrm.Navigation.openAlertDialog({
+      title: "Learning account read",
+      text: text
+    }).catch(function (error) {
+      console.error("LEARN-ACCOUNT-DIALOG-FAILED");
+      throw error;
+    });
+  }
+
+  function blocked(text, code) {
+    console.error(code);
+    return dialog(text);
+  }
+
+  async function readAccount(accountId) {
+    let account;
+    try {
+      account = await Xrm.WebApi.retrieveRecord("account", accountId, "?$select=name");
+    } catch (error) {
+      const code = error && Number.isInteger(error.errorCode)
+        ? error.errorCode : "not supplied";
+      console.error("LEARN-ACCOUNT-READ-FAILED", code);
+      return dialog("The account read failed. Access may be denied, the row may be unavailable, or a request error may have occurred. No data was changed; ask the learning owner to review the error code.");
+    }
+    if (!account || typeof account.name !== "string" || account.name.trim() === "") {
+      return blocked("The response did not contain a readable account name. No data was changed.", "LEARN-ACCOUNT-NAME-UNAVAILABLE");
+    }
+    return dialog("Account selected when the command started:\n" + accountId +
+      "\nName: " + account.name +
+      "\nRead-only snapshot. Changing the form does not retarget this request.");
+  }
+
+  function show(primaryControl) {
+    if (!primaryControl || typeof primaryControl.getAttribute !== "function") {
+      return blocked("Configure this main-form command with PrimaryControl.", "LEARN-ACCOUNT-CONTEXT-MISSING");
+    }
+    const attribute = primaryControl.getAttribute(customerColumn);
+    if (!attribute) {
+      return blocked("The configured customer lookup is missing from this form.", "LEARN-ACCOUNT-COLUMN-MISSING");
+    }
+    const values = attribute.getValue();
+    if (values === null || (Array.isArray(values) && values.length === 0)) {
+      return dialog("No customer is selected. Select an approved synthetic Account first. No data was read.");
+    }
+    if (!Array.isArray(values) || values.length !== 1 || !values[0]) {
+      return blocked("The lookup is not a supported single-record selection.", "LEARN-ACCOUNT-LOOKUP-INVALID");
+    }
+    const selected = values[0];
+    if (selected.entityType !== "account") {
+      return dialog("This learning command supports Account selections only. No data was read.");
+    }
+    if (typeof selected.id !== "string") {
+      return blocked("The selection has no usable record identifier.", "LEARN-ACCOUNT-ID-INVALID");
+    }
+    const id = selected.id.startsWith("{") && selected.id.endsWith("}")
+      ? selected.id.slice(1, -1) : selected.id;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      return blocked("The selection identifier is not a GUID.", "LEARN-ACCOUNT-ID-INVALID");
+    }
+    return readAccount(id);
+  }
+
+  return { show };
+})();
+```
+
+`retrieveRecord` takes the table **logical name**, actual row GUID, and query options. The minimal `$select=name` avoids retrieving unrelated columns. It uses the supported client identity/data-access surface; there are no embedded credentials or attempts to bypass row/column permissions.
+
+The command snapshots the selected Account's GUID synchronously and passes only that string to a separate asynchronous function. It never uses retained form context after the read and never writes an old result into a newly selected customer/form. A slow response is explicitly a snapshot for the original GUID, not a live panel or a claim that the current selection is unchanged. Test that interaction and label; a live-updating panel needs a separate lifecycle/cancellation design.
+
+The read's failure boundary reports a sanitized platform error code, not customer payloads/tokens/raw exception messages. Do not assume every rejected request is access denied or that an error code is an HTTP status. Dialog failures are logged and rethrown, not reported as successful reads.
+
+`Xrm.WebApi.updateRecord` performs a server write; `attribute.setValue` changes a form value. Neither appears in these examples. An update lab would require separate authorization, payload, dirty-form/stale-data handling, save/automation impact, and success/failure verification. Do not add a write or automatic retry to make this read exercise look useful.
+
+**Expected result:** a permission-aware read-only command with explicit missing/unsupported/failed outcomes and no retained form context, fabricated name, or data changes.
+
+**Microsoft Learn:** [retrieveRecord and select](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrieverecord); [Alert dialog](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/openalertdialog); [Lookup values](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue); [Context lifetime](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context); [updateRecord/write boundary](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/updaterecord).
+
+#### Step 7 - Wire the command and test helper, form, and identity boundaries
+
+After local tests and explicit publishing/read approval, add the second web resource to the approved solution. In the app designer, edit the request table's **Main form** command bar:
+
+1. Create a clearly labeled action, for example **Show account snapshot**, with an accessible tooltip explaining that it is read-only/on-demand.
+2. Choose the supported JavaScript action, select the second library, and use `LearningAccountSnapshot.show` without parentheses.
+3. Pass **PrimaryControl** as the form-context parameter, not a form-event execution context or a grid selection.
+4. Save/publish the command and affected app components; test that app and main-form location as the non-admin persona.
+5. Verify behavior on every applicable main form. Do not assume an app-scoped command exists in all apps or that hiding it grants/revokes data access.
+
+Use the project's existing test convention. Local mocks can verify function behavior and API calls, but cannot prove actual Dataverse access, loaded resources, or designer wiring. With Node.js, a local test fixture can evaluate each library with a mocked `Xrm` and form surface; do not paste a mocked `Xrm` object into a real app.
+
+For a first local helper test, save the Step 4 source as `requestGuidance.js`. Beside it, create `requestGuidance.test.cjs` with the following code and run `node --test requestGuidance.test.cjs` from that folder. It needs no tenant connection or extra test package.
+
+```javascript
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const scope = vm.createContext({});
+vm.runInContext(fs.readFileSync("requestGuidance.js", "utf8"), scope);
+
+test("resolution reminder helper", () => {
+  const resolved = 900000001;
+  const needs = scope.LearningRequestGuidance.needsSummary;
+  assert.equal(needs(resolved, null, resolved), true);
+  assert.equal(needs(resolved, " ", resolved), true);
+  assert.equal(needs(resolved, "Synthetic issue explained", resolved), false);
+  assert.equal(needs(null, null, resolved), false);
+  assert.throws(() => needs(resolved, null, null), /numeric Resolved/);
+  assert.throws(() => needs("Resolved", null, resolved), /single Choice/);
+  assert.throws(() => needs(resolved, 42, resolved), /must be text/);
+});
+```
+
+Expect **one passing test with seven checks**. `900000001` is only this helper test's synthetic option number; do not copy it into the environment mapping. This test passes explicit arguments to the pure helper, so it does not prove that the configured `refresh` handler works. Extend tests with form/API mocks for the following matrix, then run the separately approved real-form tests.
+
+At minimum, test these cases:
+
+| Case | Expected evidence |
+|---|---|
+| Non-Resolved or unset stage | No owned resolution reminder; other messages remain |
+| Resolved with null, empty, or whitespace-only summary | One warning, no value changes |
+| Resolved with meaningful summary, or stage changed back | Owned warning clears |
+| Missing columns, unconfigured Choice mapping, wrong value shape | Visible setup error; no silent no-op |
+| Repeated form load/change | No duplicate handlers/messages or unexpected writes |
+| Blank customer | Explanatory dialog; zero read calls |
+| Unsupported Contact selection or malformed GUID | No Account read; explicit explanation |
+| Approved readable Account | One call for exact GUID with `?$select=name`; labeled name snapshot |
+| Denied/deleted/unavailable row or network/API failure | Failure feedback and sanitized code; no invented success |
+| Missing/unreadable account name | Explicit unavailable-name feedback |
+| Selection changes A to B while A's read is pending | A's result is labeled A; no access to the later form context or overwrite |
+| Dialog rejects | Explicit diagnostic/rejected operation, not a completed-read success label |
+
+Also test the wrong/missing command parameter and a main form without the lookup. A restricted persona may be unable to select a denied account at all; use an approved fixture/access test arrangement, never temporarily grant broad rights to manufacture a pass.
+
+For the reminder, distinguish its advisory behavior from existing business rules/control notifications/server validation when observing save results. Inspect manual save/autosave and form refresh only with approval; this lab does not install an OnSave handler or itself bypass/block the platform save.
+
+Use browser breakpoints to verify the event parameter, mapped values, handler invocation count, exact read options, and failure path. Inspect only permitted synthetic data and sanitize diagnostic records. Online main-form results do not certify quick-create, grids, offline, mobile, or cross-entry-point validation; mark unsupported/unperformed targets explicitly.
+
+**Expected result:** separate local, designer/runtime, and non-admin access evidence with normal, negative, repeat, and delayed-response cases.
+
+**Microsoft Learn:** [Command designer and JavaScript actions](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer); [Main-form command parameters](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions); [Debug JavaScript resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/debug-javascript-webresources); [Dataverse security](https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds).
+
+#### Step 8 - Complete the eight-item client-customization evidence pack
+
+1. Approved UX requirements and why configuration/quick views/Power Fx did or did not meet them.
+2. Environment, solution, app/form scope, exact logical names/types, stored Resolved value, and test personas.
+3. Reviewed local source/resource versions, namespaces, dependencies, and no credentials.
+4. Three handler registrations, library/function/context settings, no duplicate/dynamic additions, and publish evidence.
+5. Notification behavior, null/whitespace/repeat cases, and distinction from blocking/table validation.
+6. Command definition, Main form/PrimaryControl wiring, exact read/selection contract, and context-lifetime explanation.
+7. Local results plus actual form/access/failure/delayed-response results, with unperformed targets marked honestly.
+8. Sanitized diagnostics, known limitations, owner-approved rollback, and Ready or Blocked status.
+
+Rollback means reviewing/removing or disabling only the relevant registrations/command and restoring the approved resource/form version through the project's solution process. Do not delete shared resources with active dependencies or alter security/business rules as a shortcut.
+
+Completion does not mean merely seeing the button or obtaining a green helper test. Without approved environment tests, this remains **locally verified only**, not a deployed/accepted form customization. No actual environment operations have been performed by writing this lesson.
+
+**Expected result:** a reproducible client-customization record with correct scope, supported APIs, meaningful user feedback, and explicit deployment/testing gaps.
+
+**Microsoft Learn:** [Event-handler configuration](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy); [Command actions and publishing](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer); [Web-resource dependency limitations](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources); [Supported customization boundaries](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations).
+
+#### Official references for this part
+
+- [Supported customization boundaries](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations)
+- [Quick view forms](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms)
+- [Modern commanding overview](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview)
+- [Power Fx commands](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx)
+- [JavaScript web resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources)
+- [Create/edit web resources](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources)
+- [Form context](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context)
+- [Execution context and asynchronous lifetime](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context)
+- [Attribute values and lookup shapes](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue)
+- [Attribute setValue and event behavior](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue)
+- [Form OnLoad](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload)
+- [Column OnChange](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange)
+- [Form OnSave and asynchronous requirements](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave)
+- [Form notifications](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification)
+- [Clearing owned form notifications](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/clearformnotification)
+- [Control notifications and save blocking](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/controls/setnotification)
+- [Configure form event handlers](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy)
+- [Events in forms and grids](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids)
+- [Command parameters and PrimaryControl](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions)
+- [Command designer/JavaScript actions](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer)
+- [retrieveRecord, query options, and failures](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrieverecord)
+- [updateRecord/write boundary](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/updaterecord)
+- [Alert dialogs](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/openalertdialog)
+- [Debugging JavaScript web resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/debug-javascript-webresources)
+- [Dataverse security](https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds)
+
+**Practice goal:** locally test justified request-form guidance and the read-only Account snapshot; register/publish/test them only with explicit environment approval, then complete the eight evidence items.
+
+**Readiness check:** verify actual mappings, event/command parameters, notification ownership, non-admin access, failure feedback, and delayed-response behavior. No unsupported host DOM access, retained asynchronous form context, client-only security claims, or unapproved data writes. Keep local-only results separate from runtime acceptance.
 
 ### 17 - Plug-ins and server-side logic
 
@@ -3408,17 +3776,356 @@ flowchart TD
 
 **Planned topics:**
 
-- Execution pipeline, stages, transactions, and synchronous/asynchronous processing.
-- Plug-in creation, registration, filtering attributes, and pre/post images.
-- Related data, execution identity, privileges, recursion, and duplicate execution.
-- Tracing, exceptions, debugging, automated tests, and performance limits.
-- **Configuration versus code:** choose a plug-in only when supported configuration/automation cannot meet the required validation, transaction, or event-processing behavior. Custom business-operation APIs are covered separately in Part 18.
-- **Working/failing examples:** allow a resolved request with a resolution summary and reject an invalid resolution through forms, imports, and API operations.
-- **Verification:** developer tests, registration checks, execution-identity tests, trace/correlation evidence, and bounded performance. Distinguish synchronous transaction behavior from asynchronous processing.
+- **Server foundations:** pipeline stages, transactions, execution identity, and supported plug-in tooling.
+- **Validation example:** merge sparse request values with a pre-image, then reject an invalid resolution without issuing another write.
+- **Verification:** precise registrations, local tests, actual form/import/API evidence, tracing, repeats, and performance.
 
-**Practice goal:** enforce a rule across forms, imports, and API operations.
+#### Start here
 
-**Readiness check:** prove consistent valid/invalid behavior through each tested entry point, verify permissions and trace output, and test repeated execution without recursion or duplicate side effects.
+A Dataverse plug-in is server-side .NET code invoked by a **registered message-processing step**. Compiling a class does not make it run; registering an assembly does not by itself define which message, table, stage, or identity invokes it.
+
+Reuse the custom **Request Stage** single Choice and **Resolution Summary** text column from Part 12. The learning policy is:
+
+> When the effective Request Stage is Resolved, Resolution Summary must contain non-whitespace text.
+
+This is not a system Status/Status Reason transition, a BPF stage, an approval, or a call to a standard Case-resolution message. Use a synthetic request on the approved custom table, not a Dynamics application table with different lifecycle rules.
+
+This lesson includes local code/tests and an **approval-gated registration lab**. Creating steps, enabling tracing, importing fixtures, changing records, and testing through APIs all need explicit approval. Authoring the lesson performs none of those environment actions.
+
+#### Step 1 - Justify the server rule and bound the supported operations
+
+| Mechanism | Appropriate question | Limit for this example |
+|---|---|---|
+| Standard configuration/table business rule | Can supported declarative validation meet the complete requirement? | Prefer it when it suffices; review Part 12 rather than duplicate it |
+| Part 16 form reminder | How can the user get immediate guidance? | Browser-only guidance does not enforce imports/API operations |
+| Cloud flow/asynchronous step | What can happen after the original operation? | A later failure cannot reject an already committed original save |
+| Synchronous plug-in | Must the current supported write fail when the policy is violated? | Requires correct message/table/stage/image configuration and testing |
+| Custom API | Is a named reusable business operation required? | Covered separately in Part 18 |
+
+For this lab, document why whitespace-aware validation and effective values across the selected entry points need code. Do not remove existing business rules or grant broader privileges merely to make the plug-in appear responsible for a result.
+
+The bounded implementation handles **Create and Update** on the approved custom standard table. An import or client request is covered only when its actual operation reaches that pipeline without authorized bypass. Microsoft documents merged single/bulk message pipelines, but bulk operations still require their own table/client tests; do not register this single-Target adapter directly on a `Targets` collection message.
+
+Review defaults, earlier/later plug-ins, specialized operations, concurrent writers, and privileged bypass. In particular, verify that an omitted Request Stage on Create has an approved **non-Resolved default** and that no later component changes either policy field after this check. Otherwise extend/review the design before deployment. This is not a proof of a database-wide invariant under every privileged or concurrent code path.
+
+**Expected result:** an agreed server-validation requirement, selected entry points, known pipeline dependencies, and a justified configuration-versus-code decision.
+
+**Microsoft Learn:** [Plug-in/event framework](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework); [Exception behavior](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions); [Single/bulk plug-in pipelines](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plugin-multiple-operation); [Privileged bypass boundary](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bypass-custom-business-logic).
+
+#### Step 2 - Prepare the project, actual mappings, and execution identity
+
+Record the environment, solution/publisher, custom table logical name, both column logical names/types, stored numeric Resolved value, existing defaults/data, and approved test personas. Display labels and sample Choice numbers are not executable metadata.
+
+1. Use approved Power Platform tools/CLI or the project's existing plug-in template in a user-owned local source folder.
+2. Verify the supported target, SDK package/version, build tooling, output assembly/package, and signing/dependency approach.
+3. Keep the validation helper and adapter in the same plug-in project/namespace; exclude the console test entry point from the deployable project.
+4. Build and review locally before any tenant login, registration, or push.
+
+Current Microsoft guidance supports **.NET Framework 4.6.2 through 4.8** for plug-in assemblies and recommends **.NET Framework 4.8** for new plug-in projects. This is not a modern `.NET`/`.NET Core` plug-in target. Recheck the supported tooling/runtime guidance when building; a Part 15 console application's target is not automatically suitable.
+
+`Microsoft.CrmSdk.CoreAssemblies` supplies SDK references. The platform supplies its core SDK assemblies at runtime; do not upload private copies or use ILMerge as a shortcut. Standalone assembly signing and dependent-assembly packaging have different documented rules. Follow the generated/project packaging approach rather than mixing them.
+
+Use the approved **Calling User** step context for this exercise. Record `UserId` versus `InitiatingUserId` when diagnosing execution; they are not interchangeable under impersonation. The sample reads only Target/pre-image data and creates no organization service. If later logic must retrieve related data, deliberately create the service for the reviewed identity, request only needed columns, and test denied access. Do not silently switch to a privileged/system identity.
+
+All `REPLACE_...` strings and the `null` Resolved mapping below must be configured from verified metadata before registration. Leave missing approval/tooling/mapping explicitly Blocked.
+
+**Expected result:** a reproducible supported local build plan, verified schema/defaults, packaging record, and least-privilege execution-identity decision.
+
+**Microsoft Learn:** [Write a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in); [Supported framework targets](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations); [Build/package constraints](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package); [Power Platform CLI plug-in commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/plugin); [Impersonation and identity](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user).
+
+#### Step 3 - Understand pipeline stages, sparse Target values, and images
+
+| Stage | What to understand | Decision for this bounded lab |
+|---|---|---|
+| PreValidation | Usually before the initial transaction; nested operations may already be in one | Microsoft generally recommends early rejection here when sufficient |
+| PreOperation | Before the main operation, inside its transaction | The example checks the merged working values here; rejection causes rollback |
+| MainOperation | Platform operation | Not a general custom validation registration point |
+| PostOperation, synchronous | After the main operation but still in its transaction | Avoid a second Update merely to correct the same row |
+| PostOperation, asynchronous | Separate later execution outside the original transaction | Not a gate that can reject the original committed write |
+
+The example deliberately uses **synchronous PreOperation (20)** to study a minimal pre-image and Target together after any reviewed earlier preprocessing. This is a tradeoff, not a blanket recommendation: rejection here incurs rollback cost. If early validation is sufficient, design/test a PreValidation version instead; do not just move the step while leaving its code/assumptions unchanged. Inspect `IsInTransaction` rather than assuming all PreValidation executions are outside a transaction.
+
+On Update, `Target` is a **sparse payload**, not a complete record. An absent key means "not supplied in this payload"; a key explicitly present with null means "clear this value." Never use null-coalescing to replace an explicit clear with the old value.
+
+| Operation/input | Effective values to validate |
+|---|---|
+| Update supplies only Resolved stage | New stage plus existing summary from the pre-image |
+| Update supplies only summary | Existing stage plus new summary, including an explicit null |
+| Update supplies both | Both Target values take precedence |
+| Create | Supplied values plus the reviewed default assumptions; there is no pre-image |
+
+For Update, register a **Pre Image** with alias `Before`, selecting exactly the two policy columns. A pre-image is a snapshot supplied by the step configuration, not a live query. A Post Image is available only in the appropriate PostOperation context; it cannot replace the pre-image in this PreOperation adapter.
+
+Null-valued columns can be absent from an image's attribute dictionary. Absence alone does not tell code whether the column was null or mistakenly excluded from the image projection. Inspect the actual registered image columns and test summary-only updates on an already Resolved row; merely finding an image named `Before` is insufficient.
+
+**Expected result:** an explained stage/transaction choice and exact merge/image contract that preserves explicit nulls and does not invent existing values.
+
+**Microsoft Learn:** [Pipeline stages/transactions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework); [Images, aliases, and availability](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in); [Execution context](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context); [Rejection/rollback guidance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions).
+
+#### Step 4 - Write the independent validation helper
+
+Save this source as `ResolutionRule.cs` in the local project. It has no Dataverse connection, SDK service, or external side effect:
+
+```csharp
+namespace Learning.Plugins
+{
+    public static class ResolutionRule
+    {
+        public static bool NeedsSummary(int? stage, string summary, int resolved)
+        {
+            return stage == resolved && string.IsNullOrWhiteSpace(summary);
+        }
+    }
+}
+```
+
+Predict the outcomes before running tests:
+
+| Stage | Summary | Expected result |
+|---|---|---|
+| Resolved | Null, empty, or whitespace-only | NeedsSummary is true; adapter must reject |
+| Resolved | Meaningful synthetic text | False; this rule permits continuation |
+| Open/non-Resolved | Blank | False; other requirements still apply |
+| Unset | Blank | False; review Create default/required-field behavior separately |
+
+The helper does not decode `OptionSetValue`, merge payloads, verify registration, authorize a user, or prove that a write committed. Those responsibilities belong to the adapter/platform and their own tests. Null stage here is not a way to guess a missing pre-image or an unreviewed server default.
+
+**Expected result:** a small, explainable rule with deterministic blank/whitespace and stage behavior, independently testable without an environment.
+
+**Microsoft Learn:** [C# methods](https://learn.microsoft.com/en-us/dotnet/csharp/methods); [IsNullOrWhiteSpace](https://learn.microsoft.com/en-us/dotnet/api/system.string.isnullorwhitespace); [Separate plug-in execution responsibilities](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in).
+
+#### Step 5 - Connect the rule to a stateless IPlugin adapter
+
+Save this as `ValidateRequestResolution.cs` alongside the helper. Replace the three schema strings and the Resolved number from the approved mapping sheet; do not register the deliberately unconfigured source.
+
+```csharp
+using System;
+using Microsoft.Xrm.Sdk;
+
+namespace Learning.Plugins
+{
+    public sealed class ValidateRequestResolution : IPlugin
+    {
+        private const string TableName = "REPLACE_REQUEST_TABLE_LOGICAL_NAME";
+        private const string StageColumn = "REPLACE_REQUEST_STAGE_LOGICAL_NAME";
+        private const string SummaryColumn = "REPLACE_RESOLUTION_SUMMARY_LOGICAL_NAME";
+        private static readonly int? ResolvedValue = null;
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            if (serviceProvider == null)
+                throw new InvalidPluginExecutionException("Plug-in services are missing.");
+            var context = serviceProvider.GetService(typeof(IPluginExecutionContext))
+                as IPluginExecutionContext;
+            var trace = serviceProvider.GetService(typeof(ITracingService))
+                as ITracingService;
+            if (context == null || trace == null)
+                throw new InvalidPluginExecutionException("Plug-in context or tracing is missing.");
+
+            trace.Trace("LEARN-RESOLUTION Correlation={0} Message={1} Stage={2} Depth={3} InTransaction={4}",
+                context.CorrelationId, context.MessageName, context.Stage,
+                context.Depth, context.IsInTransaction);
+            if (!ResolvedValue.HasValue || TableName.StartsWith("REPLACE_", StringComparison.Ordinal) ||
+                StageColumn.StartsWith("REPLACE_", StringComparison.Ordinal) ||
+                SummaryColumn.StartsWith("REPLACE_", StringComparison.Ordinal))
+                throw Reject(trace, "CONFIG", "Configure the learning table, columns, and numeric Resolved value.");
+
+            bool create = string.Equals(context.MessageName, "Create", StringComparison.OrdinalIgnoreCase);
+            bool update = string.Equals(context.MessageName, "Update", StringComparison.OrdinalIgnoreCase);
+            if ((!create && !update) || context.Stage != 20 || context.Mode != 0 ||
+                !string.Equals(context.PrimaryEntityName, TableName, StringComparison.OrdinalIgnoreCase))
+                throw Reject(trace, "REGISTRATION", "Review the learning plug-in's table, message, stage, and mode.");
+            if (!context.InputParameters.Contains("Target") ||
+                !(context.InputParameters["Target"] is Entity))
+                throw Reject(trace, "TARGET", "The learning step requires a single Entity Target.");
+            var target = (Entity)context.InputParameters["Target"];
+            if (!string.Equals(target.LogicalName, TableName, StringComparison.OrdinalIgnoreCase))
+                throw Reject(trace, "TABLE", "The learning Target table does not match its registration.");
+
+            Entity before = null;
+            if (update)
+            {
+                if (!context.PreEntityImages.Contains("Before") ||
+                    context.PreEntityImages["Before"] == null)
+                    throw Reject(trace, "IMAGE", "Configure the Before pre-image with both policy columns.");
+                before = context.PreEntityImages["Before"];
+            }
+            object stage = EffectiveValue(target, before, StageColumn);
+            object summary = EffectiveValue(target, before, SummaryColumn);
+            if ((stage != null && !(stage is OptionSetValue)) ||
+                (summary != null && !(summary is string)))
+                throw Reject(trace, "TYPE", "Review the learning Choice/text column mappings.");
+
+            int? stageNumber = stage == null ? (int?)null : ((OptionSetValue)stage).Value;
+            if (ResolutionRule.NeedsSummary(stageNumber, (string)summary, ResolvedValue.Value))
+                throw Reject(trace, "SUMMARY", "Add a resolution summary before setting Request Stage to Resolved.");
+            trace.Trace("LEARN-RESOLUTION accepted by this rule.");
+        }
+
+        private static object EffectiveValue(Entity target, Entity before, string column)
+        {
+            object value;
+            if (target.Attributes.TryGetValue(column, out value))
+                return value;
+            if (before != null && before.Attributes.TryGetValue(column, out value))
+                return value;
+            return null;
+        }
+
+        private static InvalidPluginExecutionException Reject(
+            ITracingService trace, string code, string message)
+        {
+            trace.Trace("LEARN-RESOLUTION rejected: {0}", code);
+            return new InvalidPluginExecutionException(message);
+        }
+    }
+}
+```
+
+The instance holds no per-execution record/service/context state. Only fixed mappings are static/read-only; platform-cached instances must not retain one invocation's data for the next.
+
+The adapter checks its registration contract, overlays Target keys on `Before`, and validates SDK value types before calling the helper. Returning null from the merge means neither source supplied a value; it is not an error fallback or a fabricated successful record. The Step 3 image/default prerequisites remain mandatory.
+
+Expected policy/setup failures throw `InvalidPluginExecutionException` with a plain, useful message and a sanitized trace reason. Unexpected failures are not swallowed or turned into successful writes. A successful return only permits the pipeline to continue; another component may still reject or alter the operation.
+
+There are **zero organization-service queries, zero extra writes, no external calls, and no parallel/async work** in this adapter. In particular, do not call `Update` on the same row or add `if (Depth > 1) return;`: depth is diagnostic context, not a valid general-purpose exemption from business validation.
+
+**Expected result:** a locally built, stateless SDK adapter that rejects invalid effective values explicitly while leaving the approved operation unchanged when valid.
+
+**Microsoft Learn:** [IPlugin implementation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in); [Stateless implementations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/develop-iplugin-implementations-stateless); [Meaningful synchronous exceptions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions); [Depth cautions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.iexecutioncontext.depth).
+
+#### Step 6 - Register exact steps, minimal images, and solution components
+
+Stop here without explicit environment/deployment approval. Registration can begin rejecting real operations immediately; prepare isolated synthetic fixtures, the actual mapping/build, impact review, and rollback first.
+
+Using approved tools and credentials, verify the target environment, register the reviewed assembly/package, then configure:
+
+| Property | Create step | Update step |
+|---|---|---|
+| Message | Create | Update |
+| Primary table | Actual custom request logical name | Same actual table |
+| Stage/mode | PreOperation / Synchronous | PreOperation / Synchronous |
+| Run in user's context | Approved Calling User | Approved Calling User |
+| Execution order | Reviewed unique order relative to other steps | Reviewed unique order relative to other steps |
+| Filtering attributes | Not an Update filter | Both actual Request Stage and Resolution Summary logical names |
+| Pre-image | None: no row exists yet | Pre Image alias `Before`, containing exactly both policy columns |
+| Deployment/isolation | Supported configuration for the actual online environment/project | Same reviewed configuration |
+
+1. Verify the class, message/table, stage/mode, rank, identity, and enabled status rather than accepting defaults.
+2. For Update filtering, either listed column being **included in the payload** triggers the step. It is not proof its value changed. Do not include the primary key or filter only on stage: summary-only clears must also be checked.
+3. Review all earlier/later writers of both columns. A later Target mutation can invalidate an earlier check; ordering is part of the design, not a magic assurance.
+4. Add the actual assembly/package, processing steps, image definitions/dependencies, and related schema to the project solution through supported tooling. Assembly registration alone does not prove the steps/images will move with the solution.
+5. Inspect exported/imported component configuration in the approved target and verify actual runtime invocation. Do not create duplicate steps while troubleshooting.
+
+If existing invalid Resolved rows predate the rule, an unrelated update may not trigger a filtered step. Inventory/remediate old invalid data with approval; this validation is not a bulk repair job.
+
+**Expected result:** two precisely documented, solution-contained registrations and a minimal verified image, or explicit unperformed/Blocked deployment evidence.
+
+**Microsoft Learn:** [Register steps, images, identity, and solution components](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in); [Filtering-attribute semantics](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/include-filtering-attributes-plugin-registration); [Avoid duplicate registration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/do-not-duplicate-plugin-step-registration); [Impersonation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user).
+
+#### Step 7 - Test the helper, sparse adapter, and actual entry points
+
+For a first local check, put only the helper and the following `Program.cs` in an approved console test project. Build/run it with that project's supported tools, for example `dotnet run --project .\ResolutionRuleChecks.csproj` for an SDK-style project. Do not deploy this console entry point with the plug-in.
+
+```csharp
+using System;
+using Learning.Plugins;
+
+public static class Program
+{
+    private static void Check(bool condition)
+    {
+        if (!condition)
+            throw new InvalidOperationException("Resolution rule check failed.");
+    }
+
+    public static void Main()
+    {
+        const int resolved = 900000001;
+        Check(ResolutionRule.NeedsSummary(resolved, null, resolved));
+        Check(ResolutionRule.NeedsSummary(resolved, "", resolved));
+        Check(ResolutionRule.NeedsSummary(resolved, " \t\r\n", resolved));
+        Check(!ResolutionRule.NeedsSummary(resolved, "Synthetic issue explained", resolved));
+        Check(!ResolutionRule.NeedsSummary(900000000, null, resolved));
+        Check(!ResolutionRule.NeedsSummary(null, null, resolved));
+        Console.WriteLine("6 helper checks passed.");
+    }
+}
+```
+
+The two numbers are **synthetic test values**, not recommended environment Choice mappings. Six passing helper checks are only the first layer. Compile the actual adapter against the approved SDK and use the project's test convention/mocked execution context to verify:
+
+| Adapter case | Expected outcome |
+|---|---|
+| Create Resolved with blank/whitespace summary | Policy exception |
+| Create Resolved with meaningful summary | This rule permits continuation |
+| Update only stage to Resolved, old summary present | Before summary is used; continuation permitted |
+| Update only stage to Resolved, old summary null | Policy exception |
+| Clear summary with explicit null/whitespace on already Resolved row | Policy exception; do not fall back to old text |
+| Update both to Resolved plus meaningful summary | Target wins over old values |
+| Reopen and clear summary together | This rule permits continuation; other rules still apply |
+| Missing Target/image, wrong message/table/stage/mode/type, or unconfigured mapping | Explicit configuration failure, not silent success |
+| Repeated execution, including a nested depth | Same relevant validation, no cached state or duplicate writes |
+
+Then, only with approval, run normal and negative cases through the **actual main form, bounded import, and SDK/Web API client** as non-admin personas. Include partial updates, default/omitted values, field-access restrictions, and a denied operation. A permission failure is not proof that this policy ran.
+
+For each attempted write, record the operation/payload category, persona, correlation evidence, expected/actual result, and a permitted re-read of the stored row. A rejected Update must leave the prior persisted values intact; a rejected Create must not leave the intended row. Reconcile imports by actual created/updated/rejected counts and row errors; import success banners alone are insufficient.
+
+Test relevant bulk/upsert/specialized paths and concurrent writers separately if the application uses them. Do not claim untested paths are enforced or solve concurrent cross-field updates by adding a depth exemption or blindly retrying failed writes.
+
+Use approved, time-bounded tracing and sanitized correlation/reason data; do not trace summaries, tokens, or whole Target/image payloads. Tracing settings affect the environment and storage, and profiler captures can contain data: approve them, restrict access, and restore the previous settings afterward.
+
+Agree a **numeric per-execution performance budget** before live tests, for example at most 500 ms for this tiny lab adapter. Measure at least ten representative executions and record actual maximum/durations against that agreed budget; this example budget is not a platform guarantee. Microsoft's guidance recommends keeping plug-ins under two seconds; the broader operation limit is not a performance target. A local helper stopwatch does not certify tenant performance.
+
+**Expected result:** distinct helper/SDK-adapter and actual form/import/API results, with stored-row verification, identity, failure, repeat, and measurable performance evidence.
+
+**Microsoft Learn:** [Debug plug-ins](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/debug-plug-in); [Logging/tracing and retention](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing); [Performance guidance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance); [Bulk-operation plug-ins](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plugin-multiple-operation); [Exception/rollback behavior](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions).
+
+#### Step 8 - Complete the eight-item server-validation evidence pack
+
+1. Policy, configuration alternatives, selected entry points, existing validation, and concurrency/bypass/default limitations.
+2. Actual table/column/Choice mappings, supported target/SDK/build/package versions, and approved environment/personas.
+3. Pure helper/source tests and the reviewed stateless adapter, with no secrets or unneeded service writes.
+4. Create/Update step inventory: stage, mode, rank, identity, filters, exact `Before` alias/columns, and dependencies.
+5. Local adapter tests proving sparse merge, explicit-null precedence, errors, repeat behavior, and no depth-based exemption.
+6. Actual form/import/API evidence, allowed/denied access, correlation IDs, and persisted-state/import reconciliation.
+7. Trace/privacy settings, measured durations versus the numeric budget, outstanding targets/issues, and owners.
+8. Solution/export/import verification, approved rollback procedure, and Ready or Blocked status.
+
+If another rule rejects first, record that fact; do not disable safeguards just to obtain a plug-in screenshot. A local pass cannot prove deployed registration, platform transactions, permissions, bulk behavior, or tenant performance.
+
+Rollback must be approved and scoped to this customization: review affected users/operations, disable or restore only the intended custom steps/package through the solution process, and restore trace settings. Removing an assembly from a solution is not the same as unregistering it. Do not unregister unrelated/shared components or Microsoft system steps.
+
+**Expected result:** an auditable, accurately scoped server-rule implementation record, with unperformed deployment/runtime checks explicitly Blocked rather than assumed complete.
+
+**Microsoft Learn:** [Registration, solution inclusion, updates, and disabling](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in); [Packaging/dependencies](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package); [Statelessness](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/develop-iplugin-implementations-stateless); [Tracing controls](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing).
+
+#### Official references for this part
+
+- [Event framework and pipeline stages](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework)
+- [Synchronous/asynchronous exceptions and rollback](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions)
+- [Write a plug-in and SDK services](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in)
+- [Supported framework targets](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations)
+- [Build/package/signing/dependency constraints](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package)
+- [Power Platform CLI plug-in commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/plugin)
+- [Execution context](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context)
+- [Steps, images, identities, solution inclusion, and rollback](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in)
+- [C# methods](https://learn.microsoft.com/en-us/dotnet/csharp/methods)
+- [IsNullOrWhiteSpace](https://learn.microsoft.com/en-us/dotnet/api/system.string.isnullorwhitespace)
+- [Stateless implementations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/develop-iplugin-implementations-stateless)
+- [Depth property cautions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.iexecutioncontext.depth)
+- [Filtering attributes](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/include-filtering-attributes-plugin-registration)
+- [Avoid duplicate steps](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/do-not-duplicate-plugin-step-registration)
+- [Impersonation and service identity](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user)
+- [Debugging/profiling](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/debug-plug-in)
+- [Logging/tracing](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing)
+- [Performance guidance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance)
+- [Single/bulk operation pipelines](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plugin-multiple-operation)
+- [Privileged bypass limitations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bypass-custom-business-logic)
+
+**Practice goal:** build/test the pure rule and SDK adapter locally; with explicit approval, register the two reviewed steps and verify selected form/import/API operations plus the eight evidence items.
+
+**Readiness check:** prove the relevant effective-value and explicit-null cases, actual registration/identity/transaction behavior, stored results, and measured performance without recursion, extra writes, guessed defaults/images, or blanket cross-entry-point claims. No environment operations are implied by this authored lesson.
 
 ### 18 - Custom APIs and business operations
 
@@ -3440,17 +4147,474 @@ flowchart TD
 
 **Planned topics:**
 
-- **Purpose and choice:** define a reusable business operation instead of duplicating logic across callers; use standard Dataverse operations or supported configuration when they already satisfy the requirement.
-- **API contract:** unique names, actions versus functions, typed request parameters, response properties, and global/table/collection bindings.
-- **Implementation:** plug-in-backed business logic where needed, validation, execution context, transactions, and allowed extension points. Business-event-only APIs are an advanced variation, not a requirement for this lab.
-- **Authorization:** execution privileges, caller identity, row/table permissions, and business-policy checks. Do not treat API visibility as a security boundary.
-- **Invocation:** call the operation through an appropriate Web API/SDK client; use an action when the scenario needs invocation from Power Automate.
-- **Working/failing examples:** resolve a sample request through a defined action; reject missing input, unauthorized access, and invalid request state.
-- **Debugging and tests:** trace the operation, test its contract and repeated calls, and version/package the definition with its solution.
+- **Operation contract:** choose an action and binding, then define exact typed inputs and outputs.
+- **Implementation:** caller-scoped authorization, valid state transitions, conditional updates, and explicit failures.
+- **Verification:** SDK/Web API/flow invocation, repeated calls, stored results, and solution/version boundaries.
 
-**Practice goal:** define and call a justified Resolve Request operation with an explicit request/response contract and authorization checks.
+#### Start here
 
-**Readiness check:** demonstrate valid, missing-input, denied-access, invalid-state, and repeated-call behavior. Verify the stored result rather than treating a returned message as proof of success.
+A custom API defines a **named Dataverse message**, not just a public URL or a plug-in class. Its definition, request parameters, response properties, implementing plug-in type, and calling clients must agree.
+
+This example resolves the learning **custom Service Request table** by changing the approved **Request Stage** from In Progress to Resolved and storing a meaningful **Resolution Summary**. It does not close a standard Case, change system Status, complete a BPF, create an approval, or notify an external service.
+
+The bounded policy permits callers who hold the API's reviewed execution privilege and have Read/Write access to the target row, subject to normal column permissions and validation. It does **not** implement a separate manager-only approval policy. If the requirement is stricter, design that additional server authorization before deploying.
+
+API/plug-in creation, invocation, record reads/writes, connector activation and tracing all require separate environment approval. The examples can be compiled/tested with local SDK mocks without connecting to a tenant.
+
+#### Step 1 - Choose an action, binding, and justified business boundary
+
+| Choice | Meaning | This example |
+|---|---|---|
+| Standard operation/configuration | Use existing capabilities when they meet the requirement | Do not replace standard Dynamics lifecycle operations with a custom field update |
+| Action | Can change state; invoked with POST through Web API | Resolve Request is an action, not a function |
+| Function | Read-oriented computation/retrieval, without intended side effects | Not appropriate for this write |
+| Global binding | No implicit row target | A different contract would need its own target input |
+| Entity binding | Bound to one row; implicit `Target` is an EntityReference | Bind to the actual custom request table |
+| EntityCollection binding | Bound to a table collection | Does not automatically pass a selected EntityCollection to the plug-in |
+
+Use a named operation when callers need one reviewed state-transition contract rather than independently composing writes and retry behavior. A custom API is not automatically more secure than a standard Update; its implementation and permissions determine the boundary.
+
+The chosen action has no emails, external HTTP calls, child-record creation, or background work. Dataverse rollback cannot undo an external side effect. Business-event-only custom APIs are a separate advanced pattern, not the implementation for this synchronous write.
+
+**Expected result:** a justified entity-bound action on the custom request table, with a precise business policy and no implied standard-product or external operation.
+
+**Microsoft Learn:** [Custom API concepts, actions/functions, and bindings](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Web API actions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions); [Web API functions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-functions).
+
+#### Step 2 - Write the exact request, response, and repeat contract
+
+Record the actual publisher prefix, API unique name, table logical name and Web API entity-set name. For example, `learn_ResolveRequest` is only a naming illustration; use the approved publisher's actual prefix.
+
+| Direction | Exact parameter/property name | Type/meaning |
+|---|---|---|
+| Input, implicit | `Target` | EntityReference to the bound custom request row; generated by Entity binding |
+| Input, required | `ResolutionSummary` | String; trim outside whitespace, require nonblank text within the actual column's maximum length |
+| Input, required | `ExpectedRowVersion` | String; exact numeric SDK row-version token observed by the caller, not a timestamp or invented counter |
+| Output | `RequestId` | Guid of the same target request |
+| Output | `Outcome` | String: exactly `Resolved` or `AlreadyResolved` |
+
+Parameter/property unique names and casing are part of the contract. Do not manually create a second `Target` parameter for an Entity-bound API. Required metadata alone does not prove a string contains useful text.
+
+Define behavior before writing code:
+
+- In Progress plus valid input: perform one conditional update to stage/summary using the supplied expected version.
+- Already Resolved with **stored summary text exactly matching the normalized input**: return `AlreadyResolved` without another write, but still require the caller's row Read/Write access. Existing whitespace/case is not silently rewritten.
+- Already Resolved with different summary, or another stage: reject; this operation is not a correction/reopen command.
+- A stale version on a needed update: conflict, no blind overwrite. The same-state no-write branch deliberately does not require the old version to remain current.
+- Unknown network outcome: inspect permitted stored state before retrying. Do not silently refresh the token and reissue a conflicting business decision.
+
+Verify `IsOptimisticConcurrencyEnabled`, actual In Progress/Resolved numeric Choice values, summary MaxLength, readable/writable columns, and the behavior of Part 17/other Update handlers. The two options must differ.
+
+This is **bounded same-state repeat handling**, not a durable idempotency key or exactly-once guarantee. A later reopen, another writer, asynchronous automation, or additional external side effects would need a separate lifecycle/deduplication design.
+
+**Expected result:** an exact typed contract, accepted transition, normalization/version rules, and explicit repeat/conflict semantics.
+
+**Microsoft Learn:** [API/parameter/response metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [Implicit Target and SDK invocation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Optimistic concurrency](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency).
+
+#### Step 3 - Design authorization and the main-operation association
+
+Keep three different checks visible:
+
+1. **API execution privilege:** set Execute Privilege Name to an approved **existing** privilege verified from environment metadata. There is no supported mechanism for ordinary solution developers to invent a new privilege merely by entering its name.
+2. **Data access:** create the organization service for the reviewed execution `UserId`, not a hard-coded/system user. Check the caller's Read/Write row rights even for the no-write repeat branch; normal SDK reads/writes still enforce their own permissions.
+3. **Business authorization:** the agreed caller policy, allowed stage and summary/version requirements. A Guid, an API name, or a connection that authenticates is not authorization.
+
+`IsPrivate` controls discoverability/support expectations, **not access security**. A caller who knows a private message can still compose an invocation. Likewise, Entity binding does not itself prove access to the target row.
+
+For this bounded action, associate the main plug-in through the custom API's **Plugin Type** lookup. Do not add a separate ordinary message-processing step for its main implementation. The handler expects the API message at **MainOperation (30), synchronous**, and refuses to write if its actual context is not transactional.
+
+Choose **Allowed Custom Processing Step Type = None** so other custom steps cannot extend this API message. This does not disable Part 17 or other handlers triggered by the child Update, nor does it mean those handlers cannot fail or change behavior.
+
+Use the supported .NET Framework/SDK/package approach from Part 17. Custom API main plug-ins do not receive ordinary step configuration strings; the example therefore keeps verified mappings in the reviewed build. No credentials belong in that source.
+
+**Expected result:** an explicit privilege/data/business policy and a correctly associated main handler, without relying on privacy, binding, or identity alone.
+
+**Microsoft Learn:** [Privilege, privacy, extension, and main-handler rules](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Custom API metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [Service identity/impersonation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user); [Row access check](https://learn.microsoft.com/en-us/dotnet/api/microsoft.crm.sdk.messages.retrieveprincipalaccessrequest).
+
+#### Step 4 - Validate local input and implement the caller-scoped operation
+
+Start with this independent helper in `ResolutionInput.cs`:
+
+```csharp
+using System;
+
+namespace Learning.Plugins
+{
+    public static class ResolutionInput
+    {
+        public static string NormalizeSummary(string value, int maximumLength)
+        {
+            if (maximumLength < 1)
+                throw new ArgumentOutOfRangeException(nameof(maximumLength));
+            if (string.IsNullOrWhiteSpace(value))
+                throw new ArgumentException("ResolutionSummary must contain text.");
+            string normalized = value.Trim();
+            if (normalized.Length > maximumLength)
+                throw new ArgumentException("ResolutionSummary exceeds the approved column length.");
+            return normalized;
+        }
+
+        public static bool IsRowVersion(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return false;
+            foreach (char character in value)
+                if (character < '0' || character > '9') return false;
+            return true;
+        }
+    }
+}
+```
+
+`IsRowVersion` checks only token shape; it does not prove the token is current or belongs to the target. Preserve the observed token exactly. The API's update uses the server's concurrency mechanism to check it.
+
+Add the following `ResolveRequest.cs` to the same approved plug-in project. Configure every `REPLACE_...` string and nullable mapping/length from actual metadata before environment association.
+
+```csharp
+using System;
+using System.ServiceModel;
+using Microsoft.Crm.Sdk.Messages;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Messages;
+using Microsoft.Xrm.Sdk.Query;
+
+namespace Learning.Plugins
+{
+    public sealed class ResolveRequest : IPlugin
+    {
+        private const string ApiName = "REPLACE_API_UNIQUE_NAME";
+        private const string TableName = "REPLACE_REQUEST_TABLE_LOGICAL_NAME";
+        private const string StageColumn = "REPLACE_REQUEST_STAGE_LOGICAL_NAME";
+        private const string SummaryColumn = "REPLACE_RESOLUTION_SUMMARY_LOGICAL_NAME";
+        private static readonly int? InProgressValue = null;
+        private static readonly int? ResolvedValue = null;
+        private static readonly int? SummaryLimit = null;
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            if (serviceProvider == null)
+                throw new InvalidPluginExecutionException("API services are missing.");
+            var context = serviceProvider.GetService(typeof(IPluginExecutionContext)) as IPluginExecutionContext;
+            var trace = serviceProvider.GetService(typeof(ITracingService)) as ITracingService;
+            if (context == null || trace == null)
+                throw new InvalidPluginExecutionException("API context or tracing is missing.");
+            trace.Trace("LEARN-RESOLVE Correlation={0} Stage={1} InTransaction={2}",
+                context.CorrelationId, context.Stage, context.IsInTransaction);
+            if (!InProgressValue.HasValue || !ResolvedValue.HasValue ||
+                InProgressValue == ResolvedValue || !SummaryLimit.HasValue || SummaryLimit.Value < 1 ||
+                ApiName.StartsWith("REPLACE_", StringComparison.Ordinal) ||
+                TableName.StartsWith("REPLACE_", StringComparison.Ordinal) ||
+                StageColumn.StartsWith("REPLACE_", StringComparison.Ordinal) ||
+                SummaryColumn.StartsWith("REPLACE_", StringComparison.Ordinal))
+                throw Fail(trace, "CONFIG", "Configure the API name, schema, stages, and summary length.");
+            if (!string.Equals(context.MessageName, ApiName, StringComparison.Ordinal) ||
+                context.Stage != 30 || context.Mode != 0 || !context.IsInTransaction ||
+                context.UserId == Guid.Empty)
+                throw Fail(trace, "CONTEXT", "Review the synchronous transactional API association and caller.");
+
+            var inputs = context.InputParameters;
+            var target = inputs.Contains("Target") ? inputs["Target"] as EntityReference : null;
+            if (target == null || target.Id == Guid.Empty ||
+                !string.Equals(target.LogicalName, TableName, StringComparison.OrdinalIgnoreCase))
+                throw Fail(trace, "TARGET", "Supply the bound request record.");
+            string rawSummary = inputs.Contains("ResolutionSummary") ? inputs["ResolutionSummary"] as string : null;
+            string version = inputs.Contains("ExpectedRowVersion") ? inputs["ExpectedRowVersion"] as string : null;
+            if (!ResolutionInput.IsRowVersion(version))
+                throw Fail(trace, "VERSION", "Supply the observed SDK row-version string.");
+            string summary;
+            try
+            {
+                summary = ResolutionInput.NormalizeSummary(rawSummary, SummaryLimit.Value);
+            }
+            catch (ArgumentException error)
+            {
+                throw Fail(trace, "INPUT", error.Message);
+            }
+            var factory = serviceProvider.GetService(typeof(IOrganizationServiceFactory)) as IOrganizationServiceFactory;
+            var service = factory == null ? null : factory.CreateOrganizationService(context.UserId);
+            if (service == null)
+                throw Fail(trace, "SERVICE", "A caller-scoped data service is required.");
+            try
+            {
+                Run(context, trace, service, target, summary, version);
+            }
+            catch (FaultException<OrganizationServiceFault> error)
+            {
+                int code = error.Detail == null ? 0 : error.Detail.ErrorCode;
+                trace.Trace("LEARN-RESOLVE service fault code={0}", code);
+                throw new InvalidPluginExecutionException(code == -2147088254
+                    ? "The request changed. Refresh and review it before deciding whether to try again."
+                    : "The operation failed. Ask the learning owner to review access, availability, and the correlation trace.");
+            }
+        }
+
+        private static void Run(IPluginExecutionContext context, ITracingService trace,
+            IOrganizationService service, EntityReference target, string summary, string version)
+        {
+            var access = service.Execute(new RetrievePrincipalAccessRequest
+            {
+                Principal = new EntityReference("systemuser", context.UserId),
+                Target = target
+            }) as RetrievePrincipalAccessResponse;
+            AccessRights required = AccessRights.ReadAccess | AccessRights.WriteAccess;
+            if (access == null || (access.AccessRights & required) != required)
+                throw Fail(trace, "ACCESS", "Read and Write access to this request are required.");
+            Entity current = Read(service, target, trace);
+            int stage = current.GetAttributeValue<OptionSetValue>(StageColumn).Value;
+            string outcome;
+            if (stage == ResolvedValue.Value)
+            {
+                if (!string.Equals(current.GetAttributeValue<string>(SummaryColumn), summary, StringComparison.Ordinal))
+                    throw Fail(trace, "DIFFERENT", "The request is already resolved with different summary text.");
+                outcome = "AlreadyResolved";
+            }
+            else
+            {
+                if (stage != InProgressValue.Value)
+                    throw Fail(trace, "STATE", "Only an In Progress request can be resolved by this operation.");
+                var change = new Entity(TableName, target.Id) { RowVersion = version };
+                change[StageColumn] = new OptionSetValue(ResolvedValue.Value);
+                change[SummaryColumn] = summary;
+                service.Execute(new UpdateRequest
+                {
+                    Target = change,
+                    ConcurrencyBehavior = ConcurrencyBehavior.IfRowVersionMatches
+                });
+                Entity saved = Read(service, target, trace);
+                if (saved.GetAttributeValue<OptionSetValue>(StageColumn).Value != ResolvedValue.Value ||
+                    !string.Equals(saved.GetAttributeValue<string>(SummaryColumn), summary, StringComparison.Ordinal))
+                    throw Fail(trace, "VERIFY", "The update did not produce the agreed result; the API must fail.");
+                outcome = "Resolved";
+            }
+            context.OutputParameters["RequestId"] = target.Id;
+            context.OutputParameters["Outcome"] = outcome;
+            trace.Trace("LEARN-RESOLVE completed outcome={0}", outcome);
+        }
+
+        private static Entity Read(IOrganizationService service, EntityReference target, ITracingService trace)
+        {
+            Entity row = service.Retrieve(TableName, target.Id, new ColumnSet(StageColumn, SummaryColumn));
+            object stage;
+            object summary;
+            if (row == null || row.Id != target.Id ||
+                !string.Equals(row.LogicalName, TableName, StringComparison.OrdinalIgnoreCase) ||
+                !row.Attributes.TryGetValue(StageColumn, out stage) || !(stage is OptionSetValue))
+                throw Fail(trace, "READ", "The request stage is unavailable or has an unexpected type.");
+            row.Attributes.TryGetValue(SummaryColumn, out summary);
+            if ((summary != null && !(summary is string)) || !ResolutionInput.IsRowVersion(row.RowVersion))
+                throw Fail(trace, "READ", "Review readable column types and optimistic concurrency.");
+            return row;
+        }
+
+        private static InvalidPluginExecutionException Fail(ITracingService trace, string code, string message)
+        {
+            trace.Trace("LEARN-RESOLVE rejected reason={0}", code);
+            return new InvalidPluginExecutionException(message);
+        }
+    }
+}
+```
+
+The service uses the actual reviewed execution user; the handler never accepts a caller-supplied user ID. Row rights are checked before retrieving business fields, including when a repeated call needs no write. Field permissions and child Update validation still apply.
+
+The no-write branch proves the row-writer gate and readable result, not permission to change every secured column. Column update permission is exercised on the write branch; a stricter replay-authorization policy needs its own explicit field/business checks.
+
+For a needed transition, the update includes **only two fields**, the actual row ID, and the supplied RowVersion with `IfRowVersionMatches`. It re-reads those two fields and refuses success if the observed result differs. Output is assigned only after the operation's branch completes. The handler requires a transactional context so a later verification failure must abort the child write; local mocks cannot prove platform rollback.
+
+Only the narrow service-fault boundary maps failures to safe messages and numeric diagnostics. It does not retry, swallow an exception, log summaries/tokens, or turn failure into `AlreadyResolved`. There is no per-call cached state, duplicate custom API step, depth exemption, parallel work, external call, or automatic notification.
+
+**Expected result:** locally compiled input/helper and SDK handler code with explicit authorization, state, concurrency, verification, and failure paths.
+
+**Microsoft Learn:** [Implement a custom API main plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Caller-scoped services](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user); [Principal row access](https://learn.microsoft.com/en-us/dotnet/api/microsoft.crm.sdk.messages.retrieveprincipalaccessrequest); [Minimal reads](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/entity-operations-retrieve); [Conditional SDK updates](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/entity-operations-update-delete); [Concurrency faults](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency).
+
+#### Step 5 - Create the API definition and associate the reviewed build
+
+Stop without approval. Use the supported PRT custom API designer or solution experience in the **verified learning environment**, not a model-driven app created for internal CustomAPI tables.
+
+| API setting | Bounded learning choice |
+|---|---|
+| Solution / unique name | Approved solution/prefix and exact message name matching the build |
+| Binding Type / Bound Entity | Entity / actual custom request table logical name |
+| Is Function | No: this is an action |
+| Allowed Custom Processing Step Type | None |
+| Plugin Type | Reviewed `Learning.Plugins.ResolveRequest` type in the registered assembly/package |
+| Execute Privilege Name | Approved existing privilege name, verified separately from row/column permissions |
+| Is Private | False for this discoverable learning contract; never used as the authorization check |
+| Enabled for Workflow | Choose deliberately; not a substitute for testing connector discoverability/invocation |
+
+1. Register the reviewed assembly/package using Part 17's supported framework/dependency process.
+2. Create the API in the approved solution and select the main plug-in type. Do not register an extra main-operation processing step.
+3. Add required String parameters `ResolutionSummary` and `ExpectedRowVersion`, and response properties `RequestId` (Guid) and `Outcome` (String).
+4. Verify the implicit bound `Target`, exact casing/types, required flags, API privilege, and all immutable design choices before saving.
+5. Include the API, both request parameters, both response properties, implementing assembly/type and schema dependencies in the solution; inspect the actual metadata in the target environment.
+
+Many settings, including binding/function/extension choices, cannot be edited after creation. Do not delete/recreate a used API as a casual fix: callers, parameters, responses and dependencies may break. For released contracts, manage customization properties, supported consumers and compatible version changes deliberately.
+
+**Expected result:** one correctly associated, solution-contained API definition matching the code/contract, or an explicit unperformed/Blocked deployment record.
+
+**Microsoft Learn:** [PRT API designer](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt); [Solution/maker creation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal); [Immutable metadata choices](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [API customization/version responsibilities](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api).
+
+#### Step 6 - Invoke the same contract through the SDK, Web API, or a flow
+
+For an approved SDK client, construct the request with this local helper; it creates no connection and does not execute anything:
+
+```csharp
+using System;
+using Microsoft.Xrm.Sdk;
+
+public static class ResolveRequestCall
+{
+    public static OrganizationRequest Build(string apiName, string tableName,
+        Guid requestId, string summary, string observedVersion)
+    {
+        if (string.IsNullOrWhiteSpace(apiName) || string.IsNullOrWhiteSpace(tableName) ||
+            requestId == Guid.Empty)
+            throw new ArgumentException("Supply the verified API, table, and request identifier.");
+        return new OrganizationRequest(apiName)
+        {
+            ["Target"] = new EntityReference(tableName, requestId),
+            ["ResolutionSummary"] = summary,
+            ["ExpectedRowVersion"] = observedVersion
+        };
+    }
+}
+```
+
+In the authorized client, obtain a permitted fresh row snapshot and its `Entity.RowVersion`, build the request using the **actual** unique/table names, and call the existing authenticated service's `Execute`. Inspect the response's exact `RequestId` and `Outcome`, then perform a permitted re-read of the stored fields. Do not put credentials in the helper, fabricate versions, or treat a returned sentence as a stored result.
+
+The equivalent Web API request is an **illustrative template, not an executable URL**:
+
+```http
+POST [Organization URI]/api/data/v9.2/[ActualEntitySet]([ActualRowGuid])/Microsoft.Dynamics.CRM.[ActualApiUniqueName]
+Accept: application/json
+Content-Type: application/json
+OData-Version: 4.0
+OData-MaxVersion: 4.0
+
+{
+  "ResolutionSummary": "Synthetic issue explained",
+  "ExpectedRowVersion": "[ObservedSdkRowVersionDigits]"
+}
+```
+
+The entity-set name is metadata, not necessarily the table logical name with `s` appended. The target comes from the bound URL; do not duplicate `Target` in that body. Use the fully qualified operation name and an already approved authenticated API client. If using a Web API ETag as the source, extract the actual version token from the documented `W/"digits"` wrapper; do not send the wrapper or confuse it with a timestamp.
+
+A successful response contains the declared Guid/String properties, possibly with OData metadata. Accept only the agreed outcomes for the matching request ID. HTTP success alone does not certify permissions, future row state, or unrelated automation.
+
+For Power Automate, use the Dataverse **Perform a bound action** operation, actual table, row ID, API action, and mapped required strings. Review the connection's execution identity, metadata availability and supported types; a flow does not automatically run as the person who last edited the row. Protect row-version input and retry behavior, obtain activation/write approval, and verify stored data rather than only a green run icon.
+
+**Expected result:** one consistent SDK/Web API/connector contract with correct binding, actual identity/version mapping, and inspected output plus persisted state.
+
+**Microsoft Learn:** [Custom API SDK/Web API invocation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Bound Web API actions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions); [Conditional requests and ETags](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api); [Dataverse bound/unbound flow actions](https://learn.microsoft.com/en-us/power-automate/dataverse/bound-unbound).
+
+#### Step 7 - Test the operation, failures, repeat calls, and concurrency
+
+Use the project's existing test convention. First test the exact helper/SDK adapter locally with a fake caller-scoped organization service; never use a real environment as a substitute for a unit-test fixture.
+
+For a first offline check, put only `ResolutionInput.cs` and this `Program.cs` in an approved console test project, then run its build/run command, for example `dotnet run --project .\ResolutionInputChecks.csproj` for an SDK-style project. Keep the console entry point out of the deployable plug-in.
+
+```csharp
+using System;
+using Learning.Plugins;
+
+public static class Program
+{
+    private static void Check(bool value)
+    {
+        if (!value) throw new InvalidOperationException("Input contract check failed.");
+    }
+
+    private static void Reject(Action action)
+    {
+        try { action(); }
+        catch (ArgumentException) { return; }
+        throw new InvalidOperationException("Expected input rejection.");
+    }
+
+    public static void Main()
+    {
+        Check(ResolutionInput.NormalizeSummary("  abc  ", 3) == "abc");
+        Reject(() => ResolutionInput.NormalizeSummary(" \t ", 3));
+        Reject(() => ResolutionInput.NormalizeSummary("abcd", 3));
+        Check(ResolutionInput.IsRowVersion("12345"));
+        Check(!ResolutionInput.IsRowVersion("W/\"12345\""));
+        Check(!ResolutionInput.IsRowVersion(""));
+        Console.WriteLine("6 input helper checks passed.");
+    }
+}
+```
+
+These six checks cover normalization/length and token shape only. They do not prove that `12345` is a real row version or that any record was read or resolved. Extend testing to the actual SDK handler and request builder:
+
+| Case | Expected local evidence |
+|---|---|
+| Summary null/empty/whitespace, too long, or wrong type | Explicit input failure; no update |
+| Target missing/wrong table/empty GUID, version missing/wrong shape | Explicit contract failure |
+| Wrong API message/stage/mode, nontransactional context, unconfigured mappings | Explicit setup failure before data work |
+| Factory receives execution UserId | No null/system or caller-input impersonation |
+| No Read/Write row access, including an already-matching row | No success outcome or write |
+| Column update denied on a needed transition | SDK write fails; no success outputs |
+| In Progress + valid summary/version | One minimal conditional Update, verified result, `Resolved` output |
+| Already Resolved + stored text exactly equals trimmed input | `AlreadyResolved`, no second Update, rights still checked |
+| Already Resolved + different summary; Open/unset/other stage | Explicit rejection, no overwrite |
+| Stale expected version on needed transition | Concurrency fault, no success outputs or retry |
+| Child Update/verification read fails or result differs | API fails; live transactional rollback must be separately proved |
+| Repeat/nested invocation with the same handler instance | No retained caller/record state or depth-based exemption |
+| SDK request builder | Exact message name and three input names/types; no execution |
+
+Local tests must model the conditional-update check and count writes. They must not claim to emulate Dataverse security, transactions, locking, metadata validation, or the execution privilege gate completely.
+
+With explicit approval, test the actual API using at least two non-admin personas: allowed row writer and denied/read-only caller. Verify API privilege denial separately from row/column access, missing parameters and business-state errors. A platform rejection before the handler runs is not evidence that the handler's state check executed.
+
+Record one successful transition, same-state repeat, conflicting summary, stale-version conflict and a controlled child-operation failure. Compare request/response/correlation evidence with actual saved values and the absence of partial changes after failures. Prove two competing requests do not blindly overwrite one another; when a response is lost, inspect state before retrying and keep external effects out of this lab.
+
+Test each actual client used: an SDK test does not certify Web API route/body mapping or a flow's connection identity. Capture only permitted synthetic data and sanitized reason/fault codes; time-limit tracing and restore prior settings. Measure against the project's approved synchronous-operation performance budget.
+
+**Expected result:** separate local and approved runtime evidence for input, privilege/data access, state, write/response, replay, conflict, rollback and each used caller.
+
+**Microsoft Learn:** [Concurrency behavior/faults](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency); [Synchronous failure/rollback](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions); [Debug plug-ins](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/debug-plug-in); [Tracing controls](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing); [Performance guidance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance).
+
+#### Step 8 - Complete the eight-item custom-operation evidence pack
+
+1. Requirement/alternatives, custom-table scope, approved caller policy, and no external side effects.
+2. Actual API/binding/table/entity-set names, parameter/property types/casing, state/length/concurrency mappings, and repeat contract.
+3. Execution privilege, privacy/extension choices, execution identity, and row/column authorization tests.
+4. Reviewed helper/main-handler/request-builder source, supported SDK/framework/package versions, and local results.
+5. Actual API/parameter/response/Plugin Type metadata and solution/dependency inventory; no duplicate main step.
+6. Used SDK/Web API/flow clients, identities, request/response/correlation evidence, and persisted outcomes.
+7. Conflict/replay/rollback/concurrency/performance results, remaining gaps/owners, and restored diagnostic settings.
+8. Compatible contract/release/rollback plan and Ready or Blocked status.
+
+For managed releases, protect the API and its request/response definitions with the reviewed managed properties. Adding optional fields and changing required names/types/binding have very different compatibility consequences. Do not remove a used API or silently repurpose an existing outcome.
+
+Rollback must consider consumers and data as well as code: restore only approved components/associations, review in-flight clients and completed writes, and do not assume deleting an API reverses earlier business operations. Local success means **locally verified only** until live metadata, access, transaction and client tests actually run.
+
+**Expected result:** a versioned, auditable operation contract and evidence pack with deployment/runtime gaps explicitly recorded, not inferred from a compiled class or returned message.
+
+**Microsoft Learn:** [API solution/customization/compatibility guidance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Definition tables and immutable fields](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [Build/package dependencies](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package); [Creation/association review](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt).
+
+#### Official references for this part
+
+- [Custom API concepts, security, binding, implementation, invocation, and compatibility](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api)
+- [API/request/response metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables)
+- [PRT custom API designer](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt)
+- [Solution/maker creation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal)
+- [Web API actions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions)
+- [Web API functions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-functions)
+- [Principal row access](https://learn.microsoft.com/en-us/dotnet/api/microsoft.crm.sdk.messages.retrieveprincipalaccessrequest)
+- [Service identity/impersonation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user)
+- [Minimal SDK reads](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/entity-operations-retrieve)
+- [SDK updates and concurrency](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/entity-operations-update-delete)
+- [Optimistic concurrency and faults](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency)
+- [Conditional Web API requests and ETags](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api)
+- [Dataverse flow action invocation](https://learn.microsoft.com/en-us/power-automate/dataverse/bound-unbound)
+- [Exceptions/rollback](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions)
+- [Debugging](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/debug-plug-in)
+- [Tracing](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing)
+- [Performance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance)
+- [Build/package/dependencies](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package)
+
+**Practice goal:** define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.
+
+**Readiness check:** distinguish execution privilege, identity, data access and business policy; demonstrate exact typed output, allowed/missing/denied/invalid/repeated/conflicting behavior, and verified transaction/client results. Do not claim privacy, success messages, same-state retries or local mocks prove universal authorization, rollback or exactly-once effects.
 
 ### 19 - Dataverse APIs and external integration
 
@@ -3473,18 +4637,482 @@ flowchart TD
 
 **Planned topics:**
 
-- Web API/SDK options, application users, and least-privilege access.
-- CRUD, related data, OData, FetchXML, pagination, and batching.
-- Concurrency, service-protection limits, retries, and idempotency.
-- Custom connectors, webhooks, Azure Functions, and messaging where justified.
-- Secret storage, logging, monitoring, and integration tests.
-- **Architecture choice:** use supported connectors for straightforward needs; justify direct API calls, webhooks, Azure Functions, or messaging by the requirements.
-- **Working/failing examples:** synchronize an approved sample request with an external service; inspect an expired/invalid credential, a rejected operation, and a transient downstream failure.
-- **Developer verification:** test request/response mapping, record permissions, pagination, repeat delivery, retry limits, and sanitized diagnostic logs. Full release/deployment testing remains in Stage 4.
+- **Connection and data:** approved identities, least privilege, Web API/SDK queries, and minimal mappings.
+- **Reliable movement:** complete paging, conditional writes, bounded retries, stable delivery identities, and explicit unknown outcomes.
+- **Integration choices:** connectors before custom infrastructure; test failures, receipts, and recovery without exposing credentials.
 
-**Practice goal:** connect the project to a small external service.
+#### Start here
 
-**Readiness check:** test authentication failure, denied access, pagination, repeated delivery, and a transient downstream failure. Verify final data and retry behavior without hardcoded secrets or unexplained duplicate work.
+Integration moves information between systems whose **identities, contracts, failure modes, and transactions differ**. A successful sign-in, HTTP response, or flow run does not prove that the correct records reached the destination once.
+
+The bounded learning exercise is a **one-way export of five unchanged synthetic requests to a small receipt service**. Read three pages containing 2 + 2 + 1 rows, project only source identity/version/reference, then reconcile five accepted receipts. Repeating the same manifest should produce five Duplicate receipts, not five additional entries.
+
+This is not bidirectional synchronization, a current-state replica, a production outbox, or an exactly-once guarantee. The receiver records immutable delivery receipts, not a mutable "latest request" projection. A versioned receipt does not prove which version is newest.
+
+Use local fixtures first. Real authentication/app-user changes, Dataverse reads/writes, outbound data transfer, connector activation, Azure resources and secret/monitoring configuration require explicit approval. The code below has **no default network connection or embedded credentials**.
+
+#### Step 1 - Agree the integration direction, contract, and simplest architecture
+
+| Question | Learning decision |
+|---|---|
+| Direction/source of truth | Dataverse to receipt service; no write-back |
+| Scope | Five approved synthetic request rows, stable during the exercise |
+| Data minimization | Actual request GUID, opaque ETag/version, synthetic reference only |
+| Expected reconciliation | Five distinct source GUIDs; five receipts; repeated manifest adds zero entries |
+| Failure ownership | Named operator reviews incomplete/unknown work; no silent drop or automatic privilege change |
+| Environment boundary | Explicitly approved source origin and destination endpoint, policies, licensing and retention |
+
+Prefer the existing Dataverse connector/Power Automate for straightforward supported workflows. Use direct Web API or SDK code when the requirements justify control over query, paging, mapping, concurrency, or execution. A custom connector packages an approved external API; it does not remove that API's authentication, availability, billing, or data-policy requirements.
+
+Before creating components, record the source environment, table/entity-set/column names, five fixture IDs, destination schema, permitted identities, expected counts, and allowed operations. A reference such as `LEARN-001` is a human label, **not the Dataverse row GUID or a safe uniqueness key**.
+
+Freeze only the approved synthetic fixture arrangement for the test. Ordinary ordered paging is not snapshot isolation over a changing production table; do not lock or disable other users' work to manufacture a pass.
+
+**Expected result:** a five-row, one-way, least-data integration agreement and a justified connector-versus-code decision.
+
+**Microsoft Learn:** [Dataverse Web API](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview); [SDK for .NET](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview); [Custom connectors](https://learn.microsoft.com/en-us/connectors/custom-connectors/); [Data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention).
+
+#### Step 2 - Separate authentication, application users, and data authorization
+
+| Caller | What to verify | Do not assume |
+|---|---|---|
+| Interactive developer/client | Approved Entra app, delegated sign-in, MSAL configuration, correct resource/environment and user permissions | A copied token, password script, or successful login is a supported long-term connection |
+| Unattended service | Approved application identity, supported credential mechanism and Dataverse application-user mapping/roles | A service principal automatically has access in every environment |
+| Flow/connector | Actual connection identity, references, consent, policies and allowed operations | It runs as the person who last changed a request |
+| Destination client | Its own approved identity/credential/audience | A Dataverse bearer token should be forwarded to the external receiver |
+
+Use supported authentication libraries and approved configuration, not hand-built token/password workarounds. Let the library manage token acquisition/cache/expiry according to the selected flow. Do not retry a 401 forever, suppress MFA/tenant policy, or grant Administrator to make a connection work.
+
+For unattended access, an administrator must review the application-user and least-privilege role arrangement. For this read-only source exercise, do not request Create/Update/Delete merely because later lessons discuss them. Row scope, column security, environment policy, request allocation, connector entitlements and hosting costs remain relevant.
+
+Keep tokens, passwords, private keys and connection secrets out of source, URLs, export manifests, browser screenshots and logs. Prefer approved secret/certificate/identity storage and rotation; managed identity or federation is an option only where the actual host/Dataverse setup supports it. A `.gitignore` entry does not remove an already committed secret.
+
+Keep the approved API root and receiver endpoint in trusted application configuration, not in message payloads. Validate destinations before attaching credentials, disable unexpected redirects, and never forward a bearer token to a paging URL on another origin. Missing setup/approval remains Blocked.
+
+**Expected result:** a documented authentication/identity/permission plan with separate source/destination credentials and no unnecessary data privileges.
+
+**Microsoft Learn:** [Dataverse OAuth](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth); [MSAL overview](https://learn.microsoft.com/en-us/entra/identity-platform/msal-overview); [Server-to-server authentication](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-web-applications-server-server-s2s-authentication); [Application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users); [Key Vault concepts](https://learn.microsoft.com/en-us/azure/key-vault/general/basic-concepts).
+
+#### Step 3 - Read actual metadata and choose supported data operations
+
+| Operation/concept | Supported approach | Important boundary |
+|---|---|---|
+| Create | POST to the actual entity set, or SDK Create | A lost response does not prove the row was not created |
+| Read | GET with narrow selection/filter, or SDK Retrieve/RetrieveMultiple | One successful page is not necessarily the complete result |
+| Update | Minimal PATCH or SDK UpdateRequest | For optimistic concurrency, use the actual observed ETag/RowVersion |
+| Delete | Explicitly approved DELETE/SDK operation | Not included in this read-only lab; do not use deletion as casual rollback |
+| Related rows | Documented navigation properties, lookup bindings, `$expand` or SDK queries | A display label or `_lookup_value` read property is not automatically a writable navigation property |
+| Upsert | Supported primary/active alternate-key matching | Not a general duplicate-delivery or external-side-effect guarantee |
+
+An illustrative first request is:
+
+```http
+GET [Organization URI]/api/data/v9.2/[ActualEntitySet]?$select=[PrimaryId],[ReferenceColumn]&$filter=[ApprovedSyntheticFixtureFilter]&$orderby=[PrimaryId] asc
+Accept: application/json
+OData-Version: 4.0
+OData-MaxVersion: 4.0
+Prefer: odata.maxpagesize=2
+```
+
+Replace the bracketed metadata/filter only after review; this is not an executable URL. Select the actual primary GUID and reference column and verify that the filter returns only the approved fixture. Do not guess entity-set pluralization, concatenate unescaped user input into OData, or retrieve all columns.
+
+Use OData for supported selections/filters/ordering and small expansions. FetchXML is another supported query option for richer joins/aggregation; use its documented encoding and paging-cookie behavior, not an OData skip counter copied into a FetchXML query. SDK paging likewise needs MoreRecords/PagingCookie handling.
+
+Batching reduces round trips, but a successful outer `$batch` response is not proof every item succeeded. Inspect each operation; a change set has different transaction semantics from an ordinary batch. Neither spans an external service transaction or bypasses service-protection limits. Keep the first lab sequential rather than introducing unnecessary parallel/batch complexity.
+
+**Expected result:** a verified minimal query and operation map, with writes/deletes/related-data operations understood but not accidentally executed.
+
+**Microsoft Learn:** [OData query options](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/overview); [FetchXML](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/fetchxml/overview); [Web API table operations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-operations-web-api); [Related-row associations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/associate-disassociate-entities-using-web-api); [Batch/change sets](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/execute-batch-operations-using-web-api).
+
+#### Step 4 - Collect all pages with an explicit read-only retry budget
+
+For this fixed exercise, require **exactly five rows within at most three pages**. Do not use `$skip`, or combine `$top` with `Prefer: odata.maxpagesize`. Follow the server's `@odata.nextLink` unchanged, preserving its encoded skip token and the same page-size preference.
+
+Save this first block as the beginning of `integration.cjs`; append Step 5 before importing it:
+
+```javascript
+function absoluteUrl(value) {
+  if (typeof value !== "string" || value === "" || /[\u0000-\u0020\u007f]/.test(value)) {
+    throw new Error("READ_URL_INVALID");
+  }
+  try {
+    return new URL(value);
+  } catch (error) {
+    if (error instanceof TypeError) throw new Error("READ_URL_INVALID");
+    throw error;
+  }
+}
+
+function checkPageUrl(value, root, entityPath) {
+  const url = absoluteUrl(value);
+  if (url.protocol !== "https:" || url.origin !== root.origin ||
+      url.username || url.password || url.hash ||
+      !url.pathname.startsWith(root.pathname) || url.pathname === root.pathname ||
+      (entityPath && url.pathname !== entityPath)) {
+    throw new Error("READ_URL_OUTSIDE_APPROVED_ENTITY");
+  }
+  return url.pathname;
+}
+
+function retryDelay(value, now = Date.now()) {
+  if (typeof value !== "string") throw new Error("READ_RETRY_AFTER_MISSING");
+  const header = value.trim();
+  let milliseconds;
+  if (/^[0-9]+$/.test(header)) {
+    milliseconds = Number(header) * 1000;
+  } else {
+    const time = Date.parse(header);
+    if (!Number.isFinite(time) || new Date(time).toUTCString() !== header) {
+      throw new Error("READ_RETRY_AFTER_INVALID");
+    }
+    milliseconds = Math.max(0, time - now);
+  }
+  if (!Number.isSafeInteger(milliseconds) || milliseconds < 0 || milliseconds > 5000) {
+    throw new Error("READ_RETRY_BUDGET_EXCEEDED");
+  }
+  return milliseconds;
+}
+
+async function requestPage(url, sendGet, sleep) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const reply = await sendGet(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        "OData-Version": "4.0",
+        "OData-MaxVersion": "4.0",
+        Prefer: "odata.maxpagesize=2"
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!reply || !Number.isInteger(reply.status) || reply.status < 100 || reply.status > 599) {
+      throw new Error("READ_REPLY_INVALID");
+    }
+    if (reply.status === 200) return reply.body;
+    if (reply.status !== 429 && reply.status !== 503) {
+      throw new Error("READ_HTTP_" + reply.status);
+    }
+    if (attempt === 2) throw new Error("READ_RETRIES_EXHAUSTED");
+    await sleep(retryDelay(reply.retryAfter));
+  }
+}
+
+async function readBoundedPages(apiRoot, firstUrl, sendGet, sleep) {
+  if (typeof sendGet !== "function" || typeof sleep !== "function") {
+    throw new TypeError("Supply the approved read transport and wait function.");
+  }
+  const root = absoluteUrl(apiRoot);
+  if (root.protocol !== "https:" || root.username || root.password || root.search ||
+      root.hash || root.pathname !== "/api/data/v9.2/") {
+    throw new Error("READ_API_ROOT_INVALID");
+  }
+  const entityPath = checkPageUrl(firstUrl, root);
+  const seen = new Set();
+  const rows = [];
+  let next = firstUrl;
+  for (let pageNumber = 0; pageNumber < 3; pageNumber++) {
+    checkPageUrl(next, root, entityPath);
+    if (seen.has(next)) throw new Error("READ_PAGING_LOOP");
+    seen.add(next);
+    const page = await requestPage(next, sendGet, sleep);
+    if (!page || typeof page !== "object" || Array.isArray(page) || !Array.isArray(page.value)) {
+      throw new Error("READ_PAGE_INVALID");
+    }
+    if (rows.length + page.value.length > 5) throw new Error("READ_ROW_BUDGET_EXCEEDED");
+    rows.push(...page.value);
+    if (!Object.hasOwn(page, "@odata.nextLink")) {
+      if (rows.length !== 5) throw new Error("READ_COUNT_MISMATCH");
+      return rows;
+    }
+    if (typeof page["@odata.nextLink"] !== "string" || page["@odata.nextLink"] === "") {
+      throw new Error("READ_NEXT_LINK_INVALID");
+    }
+    next = page["@odata.nextLink"];
+  }
+  throw new Error("READ_PAGE_BUDGET_EXCEEDED");
+}
+```
+
+`sendGet(url, options)` is an **injected transport contract**, not an authentication implementation. The real approved adapter must honor the method/headers/redirect policy/deadline, obtain a token through the selected library for the approved source only, perform the GET, and return `{ status, retryAfter, body }` with parsed JSON on 200. It must not log tokens or raw paging URLs. The local test supplies fixtures instead of using fetch/network.
+
+Use a correctly URL-encoded initial query. Raw whitespace/control characters are rejected before transport rather than silently stripped by the URL parser; server continuation links are validated but never repaired, decoded, re-encoded, or appended to.
+
+The five-second maximum wait, three attempts per page, three pages, and five rows are **learning limits**, not Dataverse limits. Dataverse documents delta-seconds Retry-After on 429; this helper also accepts a canonical HTTP-date. A missing/invalid/too-long hint stops the job for review/deferred scheduling; it is never shortened to send early.
+
+Only GET responses 429/503 are retried by this narrow policy. Authentication/authorization/validation errors and transport exceptions are not blindly retried. A production policy may add reviewed transient cases, bounded jitter, cancellation, overall deadlines and payload limits. Check SDK/connector built-in retry behavior first; stacked retry layers can multiply traffic.
+
+The maximum is nine transport attempts and six retry waits of up to five seconds each across the three pages. Transport deadlines do not by themselves bound every authentication/library/worker activity. Any page/count/loop/error aborts the collection; do not export a partial result as a completed five-row batch.
+
+**Expected result:** complete bounded collection, unchanged approved paging links, and measured retry/error behavior without token forwarding or silent truncation.
+
+**Microsoft Learn:** [OData paging and nextLink](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/page-results); [Service protection and Retry-After](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits); [Retry design boundaries](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry).
+
+#### Step 5 - Project minimal data and require stable, verified receipts
+
+For this fixture, the outgoing contract contains:
+
+| Field | Meaning |
+|---|---|
+| sourceSystem | Stable, approved identifier for this one source environment; never reuse it for another environment |
+| sourceId | Canonical Dataverse row GUID, not the reference label |
+| sourceVersion | Exact observed `@odata.etag`; opaque, not a sortable sequence |
+| reference | Approved synthetic `LEARN-001`-style label |
+| deliveryId | Stable SHA-256 identity of source environment + row GUID + observed version |
+
+Append this block to the **same** `integration.cjs`:
+
+```javascript
+const { createHash } = require("node:crypto");
+
+function makeDelivery(sourceSystem, sourceId, sourceVersion, reference) {
+  if (typeof sourceSystem !== "string" || !/^[a-z0-9-]{1,64}$/.test(sourceSystem)) {
+    throw new Error("MAP_SOURCE_INVALID");
+  }
+  if (typeof sourceId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sourceId) ||
+      sourceId.toLowerCase() === "00000000-0000-0000-0000-000000000000") {
+    throw new Error("MAP_ID_INVALID");
+  }
+  if (typeof sourceVersion !== "string" || !/^W\/"[0-9]+"$/.test(sourceVersion)) {
+    throw new Error("MAP_VERSION_INVALID");
+  }
+  if (typeof reference !== "string" || !/^LEARN-[0-9]{3}$/.test(reference)) {
+    throw new Error("MAP_REFERENCE_INVALID");
+  }
+  const payload = {
+    sourceSystem,
+    sourceId: sourceId.toLowerCase(),
+    sourceVersion,
+    reference
+  };
+  const deliveryId = createHash("sha256")
+    .update(JSON.stringify([payload.sourceSystem, payload.sourceId, payload.sourceVersion]))
+    .digest("hex");
+  return { deliveryId, payload };
+}
+
+function prepareDeliveries(rows, sourceSystem, idColumn, referenceColumn) {
+  if (!Array.isArray(rows) || rows.length !== 5 ||
+      typeof idColumn !== "string" || !/^[a-z][a-z0-9_]*$/.test(idColumn) ||
+      typeof referenceColumn !== "string" || !/^[a-z][a-z0-9_]*$/.test(referenceColumn) ||
+      idColumn === referenceColumn) {
+    throw new Error("MAP_CONTRACT_INVALID");
+  }
+  const deliveries = rows.map((row) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error("MAP_ROW_INVALID");
+    return makeDelivery(sourceSystem, row[idColumn], row["@odata.etag"], row[referenceColumn]);
+  });
+  if (new Set(deliveries.map((item) => item.payload.sourceId)).size !== 5) {
+    throw new Error("MAP_DUPLICATE_SOURCE_ID");
+  }
+  return deliveries;
+}
+
+async function deliverAll(deliveries, sendDelivery) {
+  if (!Array.isArray(deliveries) || deliveries.length !== 5 || typeof sendDelivery !== "function") {
+    throw new Error("DELIVERY_BATCH_INVALID");
+  }
+  const validated = deliveries.map((item) => {
+    if (!item || typeof item !== "object" || !item.payload ||
+        Object.keys(item).length !== 2 || Object.keys(item.payload).length !== 4) {
+      throw new Error("DELIVERY_SHAPE_INVALID");
+    }
+    const value = item.payload;
+    const expected = makeDelivery(value.sourceSystem, value.sourceId, value.sourceVersion, value.reference);
+    if (item.deliveryId !== expected.deliveryId) throw new Error("DELIVERY_ID_MISMATCH");
+    return expected;
+  });
+  if (new Set(validated.map((item) => item.payload.sourceSystem)).size !== 1 ||
+      new Set(validated.map((item) => item.payload.sourceId)).size !== 5) {
+    throw new Error("DELIVERY_SCOPE_INVALID");
+  }
+  const receipts = [];
+  for (const item of validated) {
+    const receipt = await sendDelivery(item, { signal: AbortSignal.timeout(10000) });
+    if (!receipt || receipt.deliveryId !== item.deliveryId ||
+        (receipt.outcome !== "Accepted" && receipt.outcome !== "Duplicate")) {
+      throw new Error("DELIVERY_RECEIPT_INVALID");
+    }
+    receipts.push(receipt);
+  }
+  return receipts;
+}
+
+module.exports = { retryDelay, readBoundedPages, prepareDeliveries, deliverAll };
+```
+
+Map the actual logical columns, not display/formatted labels. Missing/secured/unexpected fields must fail validation rather than become blank/default successful records. All five rows are mapped and checked before any outbound delivery. The receiver must enforce its own input/identity checks too.
+
+Before a real send, compare the **exact source GUID set and projected values** with the independently approved fixture inventory. Five well-formed rows can still be the wrong five rows; these helpers do not prove the query's business scope or authorization.
+
+Persist the reviewed, protected export manifest **before the first real send**, keeping the original payload, source version and delivery ID together. It contains data, not secrets, and still needs access/retention controls. Production persistence, crash recovery and manifest integrity are separate requirements; these array helpers do not implement a durable outbox.
+
+`sendDelivery(item, options)` must use the separately approved receiver endpoint/identity, honor its deadline and reject failed HTTP/transport outcomes. It returns an acknowledgment only after the receiver's contract is satisfied. This module does not automatically retry a POST. Verify the receipt ID and permitted outcome, not only a 2xx or a human message.
+
+The receiver contract must atomically record the unique delivery ID **with** its receipt/effect: same ID + same payload means Duplicate; same ID + different payload is a conflict, not an overwrite. An in-memory Set/Map or "check then insert" race is not durable duplicate prevention. After a response is lost, the producer's state is Unknown until reconciled; resubmit/query the **original** manifest with the same IDs only under the receiver's reviewed recovery contract.
+
+An ETag change produces a different delivery identity, not proof the new receipt should overwrite an older one. Dataverse explicitly warns against inferring version ordering from ETag values. A mutable destination projection needs a separate ordering/conflict policy.
+
+**Expected result:** five minimal, distinct deliveries with stable source/version identity and verified receipts, without fabricated values, unprotected manifests, or exactly-once claims.
+
+**Microsoft Learn:** [Opaque ETags and conditional operations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api); [Alternate-key identity](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/define-alternate-keys-entity); [Upsert scope/behavior](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record); [Broker duplicate-detection boundaries](https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection).
+
+#### Step 6 - Design writes, conflicts, and event-driven extensions separately
+
+For an approved write extension, distinguish:
+
+- **Optimistic concurrency:** PATCH with the actual observed `If-Match` ETag, or SDK RowVersion/IfRowVersionMatches. A 412/conflict needs refresh/review, not an automatic overwrite.
+- **Existence guards:** `If-Match: *` can prevent an unintended create, but is not a comparison with a particular observed version. `If-None-Match: *` has different create-only semantics.
+- **Business operations:** use Part 18's reviewed Resolve action when that operation's policy is needed; do not scatter direct stage updates across integrations.
+- **Alternate keys/upsert:** verify the actual unique fields, non-null values, active key and standard-versus-elastic table behavior. Upsert does not make downstream emails or repeated event handling exactly-once.
+- **Unknown write outcome:** timeout/connection loss does not prove "nothing happened." Inspect permitted state/correlation/receiver evidence before retrying.
+
+| Extension | Appropriate reason to consider it | Additional work |
+|---|---|---|
+| Custom connector | Reuse an approved external API through Power Platform | Authentication, schemas, policies, connection identity and limits |
+| Webhook | Deliver a Dataverse event to a reviewed handler | Endpoint authentication, bounded work, retries, data minimization and error handling |
+| Azure Service Bus | Buffer/decouple event processing and handle scale | Message identity, receive/complete behavior, durable dedupe, dead-lettering and monitoring |
+| Azure Functions/worker | Host justified custom integration logic | Supported trigger/identity/configuration, timeouts, deployment, cost and operations |
+
+Treat queue/event redelivery as possible. Broker duplicate-detection windows are not the same as committing a destination effect exactly once forever. Keep slow/unreliable downstream work out of synchronous save paths when the requirement permits asynchronous processing; external calls do not join a Dataverse database transaction.
+
+These are design choices, not instructions to provision every service. Do not add a webhook, Function, queue, app registration, key, custom connector, write-back or bidirectional flow without its separate requirement and approval.
+
+**Expected result:** an explicit concurrency/recovery policy and justified future integration architecture, without expanding this read-only source lab into unapproved writes/infrastructure.
+
+**Microsoft Learn:** [Conditional write semantics](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api); [Webhooks](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks); [Dataverse/Azure integration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration); [Function Service Bus trigger behavior](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger); [Custom connectors](https://learn.microsoft.com/en-us/connectors/custom-connectors/).
+
+#### Step 7 - Run offline tests, then verify the approved real connections
+
+After combining Steps 4-5, save this as `integration.test.cjs` beside `integration.cjs` and run `node --test integration.test.cjs` with the approved Node.js runtime. No extra test package, token, tenant, DNS lookup or server is needed.
+
+```javascript
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { retryDelay, readBoundedPages, prepareDeliveries, deliverAll } = require("./integration.cjs");
+
+test("five-fixture export and repeat receipts", async () => {
+  const root = "https://learning.example.invalid/api/data/v9.2/";
+  const first = root + "fixture_requests?$select=fixtureid,reference";
+  const second = first + "&$skiptoken=%252Fpage2";
+  const third = first + "&$skiptoken=%252Fpage3";
+  const rows = Array.from({ length: 5 }, (_, index) => ({
+    fixtureid: "00000000-0000-0000-0000-" + String(index + 1).padStart(12, "0"),
+    reference: "LEARN-" + String(index + 1).padStart(3, "0"),
+    "@odata.etag": 'W/"' + String(100 + index) + '"'
+  }));
+  const pages = new Map([
+    [first, { value: rows.slice(0, 2), "@odata.nextLink": second }],
+    [second, { value: rows.slice(2, 4), "@odata.nextLink": third }],
+    [third, { value: rows.slice(4) }]
+  ]);
+  let reads = 0;
+  const collected = await readBoundedPages(root, first, async (url, options) => {
+    reads++;
+    assert.equal(options.method, "GET");
+    assert.equal(options.headers.Prefer, "odata.maxpagesize=2");
+    return { status: 200, body: pages.get(url) };
+  }, async () => { throw new Error("Unexpected retry in the success fixture."); });
+  assert.equal(reads, 3);
+  const deliveries = prepareDeliveries(collected, "learning-sandbox", "fixtureid", "reference");
+  const ledger = new Map();
+  const receive = async (item) => {
+    const serialized = JSON.stringify(item.payload);
+    if (ledger.has(item.deliveryId)) {
+      assert.equal(ledger.get(item.deliveryId), serialized);
+      return { deliveryId: item.deliveryId, outcome: "Duplicate" };
+    }
+    ledger.set(item.deliveryId, serialized);
+    return { deliveryId: item.deliveryId, outcome: "Accepted" };
+  };
+  const accepted = await deliverAll(deliveries, receive);
+  const repeated = await deliverAll(deliveries, receive);
+  assert.equal(accepted.length, 5);
+  assert.ok(accepted.every((item) => item.outcome === "Accepted"));
+  assert.ok(repeated.every((item) => item.outcome === "Duplicate"));
+  assert.equal(ledger.size, 5);
+  assert.equal(retryDelay("2", 0), 2000);
+  assert.throws(() => retryDelay("6", 0), /READ_RETRY_BUDGET_EXCEEDED/);
+});
+```
+
+Expect one passing test, three GET callbacks, five Accepted receipts, then five Duplicate receipts with five ledger entries. All URLs/columns/versions/source aliases are local fixture values, not deployable metadata. The Map is deliberately an **in-memory test double**, not production persistence or proof of atomic receiver behavior.
+
+Extend the local tests and record exact counts/outcomes:
+
+| Case | Expected evidence |
+|---|---|
+| 401/403 or other non-retryable response | One attempt, explicit failure, no export |
+| 429/503 with valid permitted Retry-After | Honor the delay; at most three attempts for that page |
+| Repeated throttling/long or malformed hint | Stop at the stated attempt/wait budget; never shorten the server wait |
+| Timeout/network rejection or malformed page | Explicit failure, no completed partial batch |
+| Cross-origin/path/credential/fragment nextLink, relative link or paging loop | Reject before dispatching that next request |
+| More than three pages, more/fewer than five rows, duplicate source GUID | Explicit budget/count/mapping failure |
+| Missing/wrong-type ID/reference/ETag, changed environment identity | Reject or produce a correctly different delivery identity; no guessed fallback |
+| Same ID/version but changed payload | Receiver conflict, not a silent duplicate success |
+| Invalid receipt ID/outcome or downstream failure | Stop; already committed receipts may need reconciliation |
+| Lost response after receiver commit | Unknown producer outcome, same-manifest recovery, no new delivery key |
+
+For live tests, first verify consent/roles/environment/endpoint/policies and the restricted source query. Keep token acquisition and a single permitted read separate from "all five rows exported." Then run the five-row manifest, denied/expired credential tests, paging, repeated delivery and a controlled downstream failure only with approval.
+
+Verify actual receiver entries/receipts and fields against the exact approved source GUIDs, versions and references, not just HTTP status or callback counts. Test the real durable receiver with duplicate/concurrent delivery and crash/restart before claiming recovery. Distinguish accepted = 5, repeated = 5, distinct entries = 5, added-on-repeat = 0. Account for all failed/unknown items and compare expected/actual data before declaring completion.
+
+**Expected result:** reproducible local normal/negative cases plus separately approved identity/paging/receipt/failure/recovery evidence from the actual systems.
+
+**Microsoft Learn:** [Authentication requirements](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth); [Paging rules](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/page-results); [Throttling/retry behavior](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits); [Retry/recovery design](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry).
+
+#### Step 8 - Complete the eight-item integration evidence pack
+
+1. Direction, source of truth, fixture inventory, permitted data/operations, expected counts and owners.
+2. Source/destination authentication, application users/connections, scopes/roles/policies, secret storage and rotation ownership.
+3. Actual table/entity-set/column/query mappings, GUID/version/reference semantics, and minimal request/response contracts.
+4. Paging completeness/ordering limits, exact nextLink behavior, measured attempts/delays/deadlines, and no partial-success reporting.
+5. Protected original manifest, environment-scoped delivery identities, receiver atomicity/dedupe contract and unknown-outcome recovery.
+6. Local test commands/results plus actual permitted/denied/expired credential, paging, repeated/concurrent delivery and downstream-failure evidence.
+7. Sanitized correlation/status/count/timing diagnostics, reconciliation, alert/dead-letter/escalation rules and outstanding issues.
+8. Approved activation/rollback/retention/performance plan, remaining owners/gaps, and Ready or Blocked status.
+
+Log event/correlation identifiers, safe status/reason codes, counts, attempts and durations. Do not dump authorization headers, secrets, full paging URLs/skip tokens, arbitrary payloads, or real personal data. Manifests, receipt stores and profiler/log exports are data assets even if they contain no password.
+
+Stop/rollback the intended job or integration components through the approved process. Disabling a job does not undo already accepted receiver entries; deleting Dataverse rows or resetting delivery IDs is not a safe generic repair. Review partial/unknown work and actual state before any replay or compensating operation.
+
+Local success means **locally verified only** until real identities, policies, data scopes, durable receipts and recovery are tested. Full ALM/operational release gates remain in Stage 4. No real environment, Azure resource, credential, outbound integration or record operation has been changed by authoring this lesson.
+
+**Expected result:** an auditable, accurately scoped integration record with count-based reconciliation and explicit deployment/recovery gaps.
+
+**Microsoft Learn:** [Service protection/monitoring concerns](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits); [Application identity management](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users); [Secret-storage concepts](https://learn.microsoft.com/en-us/azure/key-vault/general/basic-concepts); [Data-policy boundary](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention).
+
+#### Official references for this part
+
+- [Dataverse Web API](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview)
+- [SDK for .NET](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview)
+- [OAuth authentication](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth)
+- [MSAL](https://learn.microsoft.com/en-us/entra/identity-platform/msal-overview)
+- [Server-to-server authentication](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-web-applications-server-server-s2s-authentication)
+- [Application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users)
+- [Key Vault concepts](https://learn.microsoft.com/en-us/azure/key-vault/general/basic-concepts)
+- [OData query options](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/overview)
+- [FetchXML](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/fetchxml/overview)
+- [Web API table operations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-operations-web-api)
+- [Related-row operations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/associate-disassociate-entities-using-web-api)
+- [Paging and nextLink](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/page-results)
+- [Batch/change sets](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/execute-batch-operations-using-web-api)
+- [Service protection and Retry-After](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits)
+- [Retry design](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry)
+- [ETags and conditional writes](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api)
+- [Alternate keys](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/define-alternate-keys-entity)
+- [Upsert](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record)
+- [Broker duplicate detection](https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection)
+- [Custom connectors](https://learn.microsoft.com/en-us/connectors/custom-connectors/)
+- [Webhooks](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks)
+- [Dataverse/Azure integration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration)
+- [Function Service Bus triggers](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger)
+- [Data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention)
+
+**Practice goal:** build/test the five-row one-way receipt export locally; only with explicit approval connect the real source/receiver, reconcile normal/repeated/failed/unknown outcomes and complete the eight evidence items.
+
+**Readiness check:** distinguish authentication from authorization, complete all pages, enforce actual budgets, preserve version/identity, and verify receiver state without duplicate effects or secret exposure. Do not claim a cached Map, an HTTP success, upsert, or a retry loop proves durable synchronization or exactly-once processing.
 
 ### 20 - PCF components
 
@@ -3505,17 +5133,445 @@ flowchart TD
 
 **Planned topics:**
 
-- **Choice:** use standard controls when they suffice; build a PCF component only for a justified reusable UI requirement. Canvas apps and custom pages are covered separately in Part 21.
-- PCF manifests, properties, lifecycle, field components, and dataset fundamentals.
-- Input/output binding, change notifications, rendering, cleanup, and dataset behavior.
-- Local/platform tests, accessibility, and performance.
-- Packaging, deployment, and maintenance.
-- **Working/failing examples:** a useful request-status component with valid input, missing/invalid input, and an unavailable-data case.
-- **Verification:** test component logic, inspect browser diagnostics, validate keyboard behavior and binding, and check the supported host and user permissions.
+- **Choose the component:** standard UI first; field versus dataset, supported host, and a bounded read-only request-stage card.
+- **Build the contract:** manifest, generated types, lifecycle, localized text, safe rendering, and intentional output behavior.
+- **Verify and deliver:** local logic/DOM/harness tests, actual permissions/accessibility, production packaging, and solution dependencies.
 
-**Practice goal:** build a justified reusable request component, or document why a standard control is the better choice.
+#### Start here
 
-**Readiness check:** verify its purpose, input/output behavior, error feedback, accessibility, performance, and packaging. A PCF build is scenario-dependent, not mandatory when configuration already solves the requirement.
+Power Apps component framework (PCF) creates **code components hosted by Power Apps**. It is not a plug-in, form-event library, web resource page, Canvas app, or custom page. PCF is not supported for on-premises environments.
+
+The first example is deliberately a **read-only Request Stage summary** on the approved model-driven custom request form. It displays Open, In Progress or Resolved using verified numeric Choice mappings, and gives explicit missing/setup/unsupported/unavailable feedback. It does not resolve a request, call a service, change a column, or replace Part 17/18 validation and authorization.
+
+Local source generation/builds and synthetic tests need no tenant connection. Importing/pushing components, adding them to a form, configuring environments and testing actual records require explicit approval. Do not treat a successful local harness as deployment or acceptance.
+
+#### Step 1 - Decide whether custom UI is justified and choose the host
+
+| Choice | Typical purpose | Boundary |
+|---|---|---|
+| Standard Choice control/form configuration | Ordinary selection/display of Request Stage | Prefer it when it meets the UX requirement |
+| Field code component | A reusable presentation/editor around one bound value and declared inputs | This lab is a read-only presentation, not an editor |
+| Dataset code component | A collection experience such as a specialized grid/calendar | Requires record/column/loading/paging/selection design |
+| React/platform-library component | Justified richer UI using the supported rendering model | Not required for this small static card |
+| Canvas app/custom page | A separate task/app surface | Part 21; do not build it merely to demonstrate PCF |
+
+Agree why a compact reusable summary and explicit state feedback help this learning scenario. If the standard control already suffices, record that decision and keep PCF as a local learning exercise instead of adding redundant production UI.
+
+For a dataset variation, use the dataset's records, columns, sorted IDs, loading/error and paging APIs. Do not assume it is a single field or copy Part 19's raw OData continuation loop into a host-managed dataset. Repeated refresh/load calls from every updateView can create loops and performance problems.
+
+This example targets a **model-driven online main form**. Canvas/Power Pages/mobile/offline support and API availability must be checked separately; a component's framework-level availability does not certify every API or host combination. No WebAPI, formContext, browser storage, or external service is needed here.
+
+**Expected result:** a documented UI requirement, field/dataset distinction, supported target host, and standard-control alternative.
+
+**Microsoft Learn:** [PCF overview/availability](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview); [Dataset API](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/dataset); [React/platform libraries](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries); [Host limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/limitations).
+
+#### Step 2 - Scaffold an isolated local project and record the tooling
+
+Use an approved user-owned source folder, not this website's source or a production solution checkout. Verify supported Node.js LTS/npm, Power Platform CLI, editor, package source/policies and the solution-build tools before installing anything.
+
+In the new folder, the supported scaffold command is:
+
+```powershell
+pac pcf init --namespace Learning --name RequestStageCard --template field --framework none
+npm.cmd install
+```
+
+The scaffold creates the dependency manifest before install. Record actual CLI/Node/package/build-tool versions and retain the generated lockfile. Do not install arbitrary global tooling, approve unexpected install scripts, disable TLS checks, or connect to a tenant merely because a local command fails.
+
+| Generated item | Purpose |
+|---|---|
+| `.pcfproj` | Component project/build integration |
+| Component folder and `ControlManifest.Input.xml` | Declared component identity, properties and resources |
+| `index.ts` | StandardControl lifecycle adapter |
+| `generated/ManifestTypes.d.ts` after generation | Types derived from the manifest, not hand-authored substitutes |
+| `package.json` / lockfile / TypeScript and lint configuration | Repeatable local tooling |
+
+Use the namespace/class/folder names consistently. `Learning` is a teaching namespace; actual publisher/solution identities must be reviewed before deployment. `--framework none` deliberately uses native markup without adding a rendering library for three paragraphs.
+
+**Expected result:** a reproducible local field project with supported tools, no environment connection, and understood generated-versus-authored files.
+
+**Microsoft Learn:** [PCF CLI scaffold/options](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf); [Create/build a component](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/create-custom-controls-using-pcf); [First-component prerequisites/workflow](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/implementing-controls-using-typescript).
+
+#### Step 3 - Define the manifest and actual binding contract
+
+Replace the component's manifest with this teaching contract:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="Learning" constructor="RequestStageCard" version="0.0.1"
+           display-name-key="ControlDisplayName" description-key="ControlDescription"
+           control-type="standard">
+    <external-service-usage enabled="false" />
+    <property name="requestStage" display-name-key="StageProperty"
+              description-key="StageDescription" of-type="OptionSet" usage="bound" required="true" />
+    <property name="openValue" display-name-key="OpenProperty"
+              description-key="MapDescription" of-type="Whole.None" usage="input" required="true" />
+    <property name="inProgressValue" display-name-key="InProgressProperty"
+              description-key="MapDescription" of-type="Whole.None" usage="input" required="true" />
+    <property name="resolvedValue" display-name-key="ResolvedProperty"
+              description-key="MapDescription" of-type="Whole.None" usage="input" required="true" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <css path="css/RequestStageCard.css" order="1" />
+      <resx path="strings/RequestStageCard.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>
+```
+
+The manifest property name `requestStage` is the component contract, **not an assumed Dataverse logical column name**. In the actual form configuration, bind it to the approved custom Request Stage single Choice from Part 12. Do not substitute system Status/Status Reason or a BPF stage.
+
+Set the three numeric inputs to the actual stored Open/In Progress/Resolved option values, not localized labels or tutorial fixture numbers. They must be distinct valid 32-bit integers; zero is a possible numeric value, not "missing." No numeric default is silently assumed.
+
+Bound properties can participate in output changes; input properties configure the component. This component deliberately never notifies an output change and supplies no updated bound value. That design is not an editor template; later editing would need its own value/disabled/security/null/persistence contract.
+
+All resource paths/class names must match the authored files. Regenerate types after manifest changes instead of editing ManifestTypes or adding casts to hide a mismatch.
+
+**Expected result:** one actual Choice binding, three reviewed input mappings, and declared code/CSS/localization resources with no external-service feature.
+
+**Microsoft Learn:** [Property types/usage](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/property); [Resources](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resources); [Model-driven field component/metadata/security](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/tutorial-create-model-driven-field-component).
+
+#### Step 4 - Separate state classification from the PCF lifecycle
+
+Add `StageState.ts` inside the component folder:
+
+```typescript
+export interface StageMapping {
+  open: number | null;
+  inProgress: number | null;
+  resolved: number | null;
+}
+
+export type StageState =
+  | "open" | "inProgress" | "resolved"
+  | "missing" | "setup" | "unsupported" | "unavailable";
+
+function isChoiceInteger(value: number | null): value is number {
+  return typeof value === "number" && Number.isInteger(value) &&
+    value >= -2147483648 && value <= 2147483647;
+}
+
+export function classifyStage(value: number | null, mapping: StageMapping): StageState {
+  const codes = [mapping.open, mapping.inProgress, mapping.resolved];
+  if (!codes.every(isChoiceInteger) || new Set(codes).size !== 3) return "setup";
+  if (value === null) return "missing";
+  if (!isChoiceInteger(value)) return "unsupported";
+  if (value === mapping.open) return "open";
+  if (value === mapping.inProgress) return "inProgress";
+  if (value === mapping.resolved) return "resolved";
+  return "unsupported";
+}
+```
+
+The helper does not read records or infer permissions. Null may mean a field is unset **or temporarily not ready**; do not invent Open/zero or permanently cache an earlier record's stage.
+
+Replace `index.ts` with:
+
+```typescript
+import type { IInputs, IOutputs } from "./generated/ManifestTypes";
+import { classifyStage } from "./StageState";
+import type { StageState } from "./StageState";
+
+export class RequestStageCard implements ComponentFramework.StandardControl<IInputs, IOutputs> {
+  private root?: HTMLDivElement;
+  private title?: HTMLParagraphElement;
+  private status?: HTMLParagraphElement;
+  private help?: HTMLParagraphElement;
+
+  public init(
+    context: ComponentFramework.Context<IInputs>,
+    _notifyOutputChanged: () => void,
+    _state: ComponentFramework.Dictionary,
+    container: HTMLDivElement
+  ): void {
+    if (this.root) throw new Error("RequestStageCard is already initialized.");
+    const document = container.ownerDocument;
+    this.root = document.createElement("div");
+    this.root.className = "learning-stage-card";
+    this.root.setAttribute("role", "group");
+    this.title = document.createElement("p");
+    this.title.className = "learning-stage-card__title";
+    this.status = document.createElement("p");
+    this.status.className = "learning-stage-card__state";
+    this.status.setAttribute("role", "status");
+    this.status.setAttribute("aria-live", "polite");
+    this.status.setAttribute("aria-atomic", "true");
+    this.help = document.createElement("p");
+    this.help.className = "learning-stage-card__help";
+    this.root.append(this.title, this.status, this.help);
+    container.appendChild(this.root);
+    this.updateView(context);
+  }
+
+  public updateView(context: ComponentFramework.Context<IInputs>): void {
+    if (!this.root || !this.title || !this.status || !this.help) {
+      throw new Error("Initialize RequestStageCard before updateView.");
+    }
+    const stage = context.parameters.requestStage;
+    const access = stage.security;
+    let state: StageState;
+    if (stage.error || access?.readable === false ||
+        (access?.secured === true && access.readable !== true)) {
+      state = "unavailable";
+    } else if (context.parameters.openValue.error ||
+               context.parameters.inProgressValue.error ||
+               context.parameters.resolvedValue.error) {
+      state = "setup";
+    } else {
+      state = classifyStage(stage.raw, {
+        open: context.parameters.openValue.raw,
+        inProgress: context.parameters.inProgressValue.raw,
+        resolved: context.parameters.resolvedValue.raw
+      });
+    }
+    if (this.root.dataset.state !== state) {
+      this.root.dataset.state = state;
+      this.status.textContent = "";
+      this.help.textContent = "";
+    }
+    const name = this.text(context, "ControlDisplayName");
+    const label = this.text(context, "State_" + state);
+    const helpKey = state === "open" || state === "inProgress" || state === "resolved"
+      ? "ReadOnlyNote" : "Help_" + state;
+    const help = this.text(context, helpKey);
+    if (this.root.getAttribute("aria-label") !== name) this.root.setAttribute("aria-label", name);
+    if (this.title.textContent !== name) this.title.textContent = name;
+    if (this.status.textContent !== label) this.status.textContent = label;
+    if (this.help.textContent !== help) this.help.textContent = help;
+  }
+
+  public getOutputs(): IOutputs {
+    return {};
+  }
+
+  public destroy(): void {
+    this.root?.remove();
+    this.root = undefined;
+    this.title = undefined;
+    this.status = undefined;
+    this.help = undefined;
+  }
+
+  private text(context: ComponentFramework.Context<IInputs>, key: string): string {
+    const value = context.resources.getString(key);
+    if (!value || value === key || value.trim() === "") {
+      throw new Error("Missing RequestStageCard resource: " + key);
+    }
+    return value;
+  }
+}
+```
+
+The adapter checks unreadable/error states **before reading the stage raw value** and clears the old status/help on a state change before looking up new resource strings. A missing resource must not leave the previous record's stage visible after access is lost. It does not show raw error payloads. These client checks are respectful presentation behavior, not a substitute for Dataverse security.
+
+Creating/updating DOM **inside the supplied component container** is different from manipulating the host app's HTML. Do not search the surrounding form DOM, use Xrm/formContext/private APIs, or store records/tokens in localStorage/sessionStorage.
+
+**Expected result:** a typed, independently testable classifier and a small adapter with explicit state feedback, no default stage, no retained record context, and no data calls/writes.
+
+**Microsoft Learn:** [StandardControl lifecycle](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control); [updateView and temporary nulls](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/updateview); [Best practices/security/host DOM](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices); [Localized getString/fallback behavior](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/resources/getstring).
+
+#### Step 5 - Add scoped styling and localized, accessible feedback
+
+Create `css\RequestStageCard.css` inside the component folder:
+
+```css
+.learning-stage-card {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.learning-stage-card .learning-stage-card__title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+.learning-stage-card .learning-stage-card__state {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.learning-stage-card .learning-stage-card__help {
+  margin: 0.5rem 0 0;
+  line-height: 1.4;
+}
+```
+
+Create `strings\RequestStageCard.1033.resx` with the declared English resources:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ControlDisplayName" xml:space="preserve"><value>Request stage summary</value></data>
+  <data name="ControlDescription" xml:space="preserve"><value>Read-only summary of the configured custom Request Stage.</value></data>
+  <data name="StageProperty" xml:space="preserve"><value>Request Stage</value></data>
+  <data name="StageDescription" xml:space="preserve"><value>Bind the approved custom single Choice column.</value></data>
+  <data name="OpenProperty" xml:space="preserve"><value>Open option value</value></data>
+  <data name="InProgressProperty" xml:space="preserve"><value>In Progress option value</value></data>
+  <data name="ResolvedProperty" xml:space="preserve"><value>Resolved option value</value></data>
+  <data name="MapDescription" xml:space="preserve"><value>Use the actual numeric Choice value, not a fixture number.</value></data>
+  <data name="State_open" xml:space="preserve"><value>Open</value></data>
+  <data name="State_inProgress" xml:space="preserve"><value>In Progress</value></data>
+  <data name="State_resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="State_missing" xml:space="preserve"><value>Stage not available yet</value></data>
+  <data name="State_setup" xml:space="preserve"><value>Stage mapping needs attention</value></data>
+  <data name="State_unsupported" xml:space="preserve"><value>Unsupported stage value</value></data>
+  <data name="State_unavailable" xml:space="preserve"><value>Stage unavailable</value></data>
+  <data name="ReadOnlyNote" xml:space="preserve"><value>Read-only summary. Use approved application behavior to make changes.</value></data>
+  <data name="Help_missing" xml:space="preserve"><value>Wait for data or check that a stage is set.</value></data>
+  <data name="Help_setup" xml:space="preserve"><value>Review the three actual, distinct Choice mappings.</value></data>
+  <data name="Help_unsupported" xml:space="preserve"><value>Review the current value and configured stage mappings.</value></data>
+  <data name="Help_unavailable" xml:space="preserve"><value>Ask the learning owner to check column access and data availability.</value></data>
+</root>
+```
+
+Use these keys consistently; getString otherwise returns a missing key's identifier, so the adapter explicitly surfaces incomplete resources instead of presenting that as finished UI. Add reviewed translations/LCIDs for actual supported locales; one 1033 resource is not a claim of full multilingual acceptance.
+
+The card uses visible text, not color alone, to convey state. It has no fake button, positive tabindex, hidden interactive control or keyboard handler. It should add **zero tab stops**, preserve surrounding focus and avoid repeated live-region announcements for unchanged updates. Native markup is intentional for a read-only summary; richer interactive components need their own keyboard, labeling, focus and screen-reader design.
+
+Inherit host colors and use scoped selectors, wrapping text and relative sizing. Test real contrast/high-contrast themes and 200% zoom rather than assuming CSS or a screenshot proves accessibility.
+
+**Expected result:** complete resource keys and bounded styling, with meaningful readable state/help and an explicit locale/accessibility test plan.
+
+**Microsoft Learn:** [Resource declarations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resources); [RESX localization](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resx); [Code-component accessibility guidance](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices).
+
+#### Step 6 - Build, understand outputs, and run local lifecycle tests
+
+Run the generated project's scripts, not a handwritten substitute type definition:
+
+```powershell
+npm.cmd run refreshTypes
+npm.cmd run build -- --buildMode production
+```
+
+Verify actual manifest validation, generated IInputs/IOutputs, lint, TypeScript and bundle results. Do not hide a mismatch with `any`, edit generated types, disable rules, or deploy a development bundle to make the check appear successful.
+
+| Lifecycle surface | Example behavior | What an editor would additionally need |
+|---|---|---|
+| init | Create one owned root with three text paragraphs, then render the current context | Register owned interaction handlers once |
+| updateView | Reevaluate current values/access/resources; reuse the same elements | Reconcile authoritative host updates with pending user changes |
+| notifyOutputChanged | **Never called** by this read-only card | Notify deliberately after a valid permitted user change, not on every render |
+| getOutputs | `{}`: no updated bound value is supplied | Return the correctly typed changed bound property with reviewed null/clear semantics |
+| destroy | Remove the owned root and release element references | Also remove listeners, timers, subscriptions or framework mounts the editor owns |
+
+Output notification is not a saved-record receipt. The host's binding/dirty/save behavior and server validation still decide persistence. Do not turn the read-only example into a stage editor by merely changing getOutputs or adding an OnChange loop.
+
+For a first classifier test, compile the authored helper with the project's installed compiler:
+
+```powershell
+.\node_modules\.bin\tsc.cmd .\RequestStageCard\StageState.ts --target ES2020 --module commonjs --outDir .\.local-tests --skipLibCheck --types node
+node --test .\tests\stage-state.test.cjs
+```
+
+Create `tests\stage-state.test.cjs` with:
+
+```javascript
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { classifyStage } = require("../.local-tests/StageState.js");
+
+test("configured stage classification", () => {
+  const mapping = { open: 0, inProgress: 1, resolved: 2 };
+  assert.equal(classifyStage(0, mapping), "open");
+  assert.equal(classifyStage(1, mapping), "inProgress");
+  assert.equal(classifyStage(2, mapping), "resolved");
+  assert.equal(classifyStage(null, mapping), "missing");
+  assert.equal(classifyStage(99, mapping), "unsupported");
+  assert.equal(classifyStage(1, { ...mapping, resolved: 1 }), "setup");
+});
+```
+
+Expect one passing test with six checks. The option numbers are synthetic test values, not environment mappings. This test proves neither PCF host security nor Dataverse binding.
+
+Extend local tests with the real PCF types and an appropriate DOM/test fixture:
+
+- All three mapped values, valid zero, null, unknown/noninteger values, missing/out-of-range/duplicate mappings.
+- Error/unreadable properties, readable-but-not-editable data, delayed null-to-value and record/security changes; unreadable data must not expose an old value.
+- init/update/destroy/remount, multiple component instances, no growth beyond one root/three paragraphs, no output notifications or record writes.
+- At least 100 identical updates: same root/text nodes, no redundant text/attribute mutations and no focus movement.
+- No added tab stops, complete localized keys, literal text rather than HTML injection, and explicit missing-resource failures.
+
+Use `npm.cmd start` or the generated harness script for local visual checks. Harness metadata/security/API availability and exact layout differ from a deployed host; an unsupported harness capability should be recorded and checked with a focused mock or approved platform test, not replaced with guessed production values.
+
+**Expected result:** a genuine component build plus helper/lifecycle/DOM/harness evidence, clearly separated from actual form/save/security acceptance.
+
+**Microsoft Learn:** [Lifecycle methods](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control); [getOutputs contract](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/getoutputs); [destroy cleanup](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/destroy); [Harness/debugging limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/debugging-custom-controls); [Build/release practices](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-alm).
+
+#### Step 7 - Package, attach and verify only in the approved environment
+
+Obtain approval before push/import/form changes. A local `.pcfproj` build or bundle is not itself a configured form experience.
+
+1. Use the reviewed publisher/solution and supported solution project (`.cdsproj`) referencing the component project; create the intended production/release solution artifact.
+2. Record component/resource/solution versions, package contents, dependencies and build mode. `npm build` produces component artifacts; it does not prove a solution ZIP was built or imported.
+3. If using `pac pcf push` for an explicitly approved development test, verify environment, publisher prefix and target solution first. Without a solution selection it can use a temporary PowerAppsTools solution; it is not a production ALM shortcut.
+4. Import the reviewed artifact, add the code component to the intended custom Request Stage field on the actual main form, and configure all three numeric inputs from verified metadata.
+5. Save/publish only the intended form/app components and test as approved non-admin personas. Keep a usable standard-control route for actual stage changes; this card intentionally provides no editor.
+6. Verify fresh/empty records, known/unknown stage values, readonly and unreadable columns, record switching, form navigation and actual loaded version.
+
+Prove that loading, rerendering, errors, unmounting and remounting cause **no dirty field, output-driven value clearing or unintended save**. Local `{}` outputs and a callback counter are not a substitute for this actual host check. Existing Part 16 guidance and Part 17/18 rules remain independent.
+
+Check keyboard navigation past the card, screen-reader name/state/help announcements, 200% zoom, narrow containers, themes/high contrast and any intended device. Multiple instances must not collide or alter neighboring controls. A web-only test does not certify mobile/offline/Canvas/Power Pages.
+
+Set a numeric performance budget appropriate to the approved host and measure actual load/update behavior. The local 100-update structural test is useful but does not prove tenant/browser/device timing or eliminate solution dependency costs.
+
+**Expected result:** a reviewed package and verified form binding/version/no-write UX, or an explicit unperformed/Blocked deployment and host-test record.
+
+**Microsoft Learn:** [Component ALM/build modes](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-alm); [Package/import a component](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/import-custom-controls); [Add code components to model-driven apps](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity); [PCF push behavior](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf).
+
+#### Step 8 - Complete the eight-item component evidence pack
+
+1. Requirement/standard-control alternative, field/dataset choice, target host and intentionally read-only scope.
+2. Tool/runtime/package/lockfile versions, generated project/types, source inventory and build/lint results.
+3. Manifest identity/properties/resources, actual Choice binding/mappings, no guessed defaults or external features.
+4. Pure helper and adapter evidence for missing/setup/unknown/unavailable states, lifecycle and resource failures.
+5. Output/no-write/cleanup/focus behavior, multiple instances and the measured 100-update structural test.
+6. Actual package/import/form/version/persona/binding/dirty-state tests, with unavailable host capabilities recorded honestly.
+7. Keyboard/screen-reader/zoom/theme/device/localization and numeric performance results or explicit gaps/owners.
+8. Approved solution/version/dependency/rollback plan and Ready or Blocked status.
+
+Rollback should restore the intended form's standard control or reviewed previous component/solution version, with dependencies and other component instances checked first. Do not delete a shared component or assume removing a bundle reverses form configuration.
+
+PCF is a scenario-dependent extension, not a compulsory deliverable when standard controls satisfy the requirement. Local type/DOM/harness success means **locally verified only** until actual host, security, persistence and accessibility tests run. Authoring this lesson does not import, push, publish, change a record or enable a tenant feature.
+
+**Expected result:** an auditable component decision and evidence pack with supported APIs, explicit no-write behavior, meaningful failure feedback and honest deployment/accessibility gaps.
+
+**Microsoft Learn:** [Best practices/host/API/accessibility boundaries](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices); [Host limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/limitations); [Component ALM/versioning](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-alm); [Framework overview/licensing](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview).
+
+#### Official references for this part
+
+- [PCF overview/availability/licensing](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview)
+- [PCF CLI/scaffold/push](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf)
+- [Create/build component tooling](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/create-custom-controls-using-pcf)
+- [First-component workflow](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/implementing-controls-using-typescript)
+- [Manifest property types/usage](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/property)
+- [Manifest resources](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resources)
+- [RESX localization](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resx)
+- [StandardControl lifecycle](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control)
+- [updateView/null behavior](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/updateview)
+- [getOutputs](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/getoutputs)
+- [destroy](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/destroy)
+- [getString/missing keys](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/resources/getstring)
+- [Model-driven field metadata/security tutorial](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/tutorial-create-model-driven-field-component)
+- [Dataset API](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/dataset)
+- [React/platform libraries](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries)
+- [Best practices/accessibility/security/host DOM](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices)
+- [Harness/debugging limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/debugging-custom-controls)
+- [Host limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/limitations)
+- [Build modes/solutions/versioning](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-alm)
+- [Packaging/import](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/import-custom-controls)
+- [Model-driven form association](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity)
+
+**Practice goal:** justify and locally build/test the read-only stage card, or retain the standard control; only with explicit approval package/import/configure it and verify all eight evidence items.
+
+**Readiness check:** explain manifest/binding/lifecycle/output behavior; test real mappings, null/invalid/unavailable input, no-write behavior, accessibility, cleanup, performance and solution dependencies. Do not treat a successful build, DOM mock, disabled field or attractive status card as proof of deployment, security or persistence.
 
 ### 21 - Canvas apps and custom pages
 
@@ -3537,16 +5593,464 @@ flowchart LR
 
 **Planned topics:**
 
-- **Choice:** standard model-driven pages, a standalone canvas app, or a custom page inside a model-driven app. Prefer existing forms/views when they already support the task.
-- **Canvas foundations:** screens, controls, properties, Power Fx formulas, variables, data connections, and data operations.
-- **Data and permissions:** Dataverse access, connection identity, delegation/query limits, validation, and meaningful error feedback. Hiding a control does not secure the underlying data.
-- **Custom pages:** solution components, navigation parameters, record context, page/dialog/pane experiences, and host limitations.
-- **Working/failing examples:** a justified request-triage experience with valid input, missing context, denied access, and a failed data operation.
-- **Debugging and tests:** inspect app diagnostics, verify formulas and permissions, test keyboard/mobile behavior, and package the selected app surface. Full release gates remain in Stage 4.
+- **Choose one surface:** standard model-driven UX, a standalone Canvas screen, or a task-focused custom page.
+- **Build safely:** Power Fx, typed Dataverse records, delegation, validated context, and correct read/save/error behavior.
+- **Verify the real host:** permissions, unsaved work, accessibility, responsive layout, publication and solution dependencies.
 
-**Practice goal:** build a justified request-triage canvas app or custom page, or explain why the existing model-driven interface should remain.
+#### Start here
 
-**Readiness check:** verify navigation/context, data operations, permissions, failure feedback, accessibility, and mobile behavior. Additional UI is scenario-dependent; do not build both surfaces merely to demonstrate the technology.
+A **Canvas app** is a separately designed app experience. A **custom page** uses Canvas capabilities as a solution component inside a model-driven app; it is not the same thing as an embedded Canvas app, PCF control, or external website.
+
+Choose **one** bounded learning path:
+
+- **Canvas lane:** one screen to browse permitted synthetic requests and edit an existing request's approved text fields using an Edit form.
+- **Custom-page lane:** a read-only review dialog for the saved request supplied by the host. Return to the standard model-driven form for changes.
+
+Do not build both merely to finish the roadmap. Keep the standard app when its forms/views already meet the task. This part does not change system Status, bypass the Part 17 rule, implement a second Resolve operation, or make client formulas an authorization boundary.
+
+App/page creation, connections, sharing, commands, publication, record reads/writes and tenant features all require their own approval. Local formula/navigation tests are not evidence that an app has been created or a tenant operation performed.
+
+#### Step 1 - Choose the surface and define a measurable task
+
+| Surface | Appropriate reason | Learning boundary |
+|---|---|---|
+| Standard form/view/dashboard | Existing supported UX already meets the need | No new app required |
+| Standalone Canvas app | A justified task-led layout outside the model-driven shell | Separate sharing/navigation/app lifecycle |
+| Custom page | A task inside the model-driven app, inline/dialog/pane as supported | Host parameters, limitations and publication apply |
+| Embedded Canvas/PCF | A different supported extension with its own contract | Not interchangeable with a custom page |
+
+For Canvas, agree the selected existing-row fields and save/discard behavior. The example uses Request Title and Resolution Summary only; Request Stage remains read-only. Server validation still decides whether a summary change is allowed.
+
+For the custom page, agree that it reviews **exactly the supplied saved request**, not the first row in a table. Missing/malformed/wrong-table context and unavailable data must produce explicit feedback and no guessed record.
+
+Record target devices, roles, data scope, allowed operations, expected request IDs and the reason a standard form is insufficient. Neither an attractive screen nor a successful launch proves the correct row or permission was used.
+
+**Expected result:** one selected surface and an exact task/record/behavior agreement, without unnecessary UI technologies.
+
+**Microsoft Learn:** [Canvas app foundations](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/getting-started); [Custom-page overview and embedded-app distinction](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-overview); [Custom-page supported controls/layout](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/design-page-for-model-app).
+
+#### Step 2 - Prepare the approved solution, schema, connection and controls
+
+Create only the selected app/page in the reviewed learning solution/environment. For a custom page, create it through the supported solution/model-driven app designer and add it to the intended host app.
+
+These are **teaching aliases**, not instructions to rename actual components:
+
+| Example name | Verify/substitute the actual value |
+|---|---|
+| `'Service Requests'` | Dataverse data-source/table display name in the formula editor |
+| `'Request Id'` | GUID primary-key column, not the primary-name text |
+| `'Request Title'` / `'Resolution Summary'` | Actual text columns and their permissions/constraints |
+| `learn_servicerequest` | Actual request table logical name for navigation/context validation |
+| `galRequests`, `txtSearch`, `frmRequest` | Controls created for the Canvas lane |
+| `varRequest`, `varLoadState`, `varBusy` | Deliberate app variables, not Dataverse columns |
+
+Use the formula editor's typed names/IntelliSense. Display names, logical names, Choice values, GUIDs and lookup records are different contracts. Do not compare a Choice to an English string or paste a numeric OptionSet value into an unrelated Canvas formula.
+
+Verify actual connection/environment identity, roles, row/column permissions, policies, licenses and intended read/write scope. Canvas app sharing does **not** grant Dataverse permissions. A custom page's host-app availability is not proof of data access, and other connector/flow connections can have their own execution identities.
+
+For the Canvas examples, use a classic text input (`txtSearch.Text`) and classic Edit form properties. Modern controls can have different property names; do not copy a `.Text` formula onto a control that expects another property. Custom pages also support only their documented control/API set.
+
+Use containers, explicit labels and a visible status/error area. For the Canvas lane, keep the gallery/form on the first screen in this small example; this also avoids assuming cross-screen exit-confirmation references work under delayed-loading settings.
+
+**Expected result:** a verified data/control naming sheet and least-privilege app setup, or explicit Blocked status without guessed bindings or new privileges.
+
+**Microsoft Learn:** [Native Dataverse connection/types/delegation](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-common-data-service); [Canvas sharing and data permissions](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/share-app); [Add a custom page](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-page-to-model-app); [Edit form properties](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/control-form-detail).
+
+#### Step 3 - Learn Power Fx values, behavior, scope and delegation
+
+| Concept | Meaning/example |
+|---|---|
+| Property formula | Calculates a value such as Text, Items, Visible or DisplayMode |
+| Behavior formula | Runs an action such as Set, Navigate or SubmitForm from an appropriate event |
+| Record/table | One typed row versus a set of typed rows |
+| With | Names values within the formula's local scope |
+| Set / UpdateContext | App-wide variable versus screen-context variable |
+| Blank / Error | Missing value versus a failed computation/operation; do not merge them into fake success |
+| IfError | Handles a failure explicitly; replacement/result types still need to be compatible |
+
+Examples use English-style commas for function arguments and semicolons for behavior chaining. Authoring locales can use different separators. Do not "fix" a locale/type error by changing GUID columns to text or disabling formula-level error handling.
+
+For the Canvas lane, use this **galRequests.Items** formula after mapping the aliases:
+
+```powerfx
+Filter(
+    'Service Requests',
+    StartsWith('Request Title', txtSearch.Text)
+)
+```
+
+Check delegation for the exact Dataverse data source, functions, types and operators. Convert a supplied identifier to a GUID **outside** the row predicate, then compare the GUID key directly; avoid a conversion of every key to text.
+
+Do not use `ClearCollect` over the entire remote table as a delegation fix. A collection/literal fixture is local data; its correct Filter/LookUp result says nothing about a remote query's completeness. Raising the app's row limit is not a substitute for delegable formulas.
+
+Inspect warnings and Live Monitor queries. In an approved test, temporarily use a low data-row limit such as 1, select/search for a known fixture outside the first locally returned row, and compare the exact expected GUIDs with the server-backed result. Restore settings afterward; no warning or five visible rows alone proves completeness.
+
+**Expected result:** understood formula/property/behavior scope and a typed, deliberately tested query rather than a silently truncated client-side copy.
+
+**Microsoft Learn:** [Power Fx overview](https://learn.microsoft.com/en-us/power-platform/power-fx/overview); [Behavior formulas](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-formulas-in-depth); [With](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-with); [Filter/LookUp](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-filter-lookup); [Delegation](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview); [IfError and type compatibility](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-iferror).
+
+#### Step 4 - Canvas lane: select and load an existing record deliberately
+
+Skip this lane when building only the custom page. Configure the Canvas form:
+
+- **DataSource:** `'Service Requests'`; **Item:** `varRequest`; **DefaultMode:** `FormMode.Edit`.
+- Include only the reviewed text fields/cards. Preserve generated data-field/update/type/validation bindings; do not substitute defaults or expose a New/Defaults path.
+- Show the form for Ready or ReviewRequired state; allow editing only when Ready, not busy, and without an unhandled app error.
+- Set a visible error banner from `varLoadState` / `varAppError`, not from a guessed interpretation of a blank gallery.
+
+For example, set **frmRequest.Visible** to `varLoadState = "Ready" || varLoadState = "ReviewRequired"`. For each intended editable data card, set its **DisplayMode** to `If(varBusy || varAppError || varLoadState <> "Ready", DisplayMode.Disabled, Parent.DisplayMode)` and preserve the inner controls' generated inheritance. A form's DisplayMode is derived from Mode and cannot be set independently. Disable Save for the same guards and when the form is invalid or has no changes; its OnSelect still rechecks them below.
+
+Initialize the app's learning state in **App.OnStart**:
+
+```powerfx
+Set(varBusy, false);
+Set(varAppError, false);
+Set(varReadFailed, false);
+Set(varRequest, Blank());
+Set(varLoadState, "NoSelection")
+```
+
+The other typed assignments below establish varRequest's actual Dataverse record type. A blank selection is not permission to insert or display the first row.
+
+Use this **gallery row OnSelect** pattern:
+
+```powerfx
+If(
+    varBusy || frmRequest.Unsaved || varAppError,
+    Notify("Finish or explicitly discard existing work and review any app error first.", NotificationType.Warning),
+    Set(varTargetId, ThisItem.'Request Id');
+    Set(varLoadState, "Loading");
+    Set(varRequest, Blank());
+    Set(varReadFailed, false);
+    Set(
+        varRequest,
+        IfError(
+            LookUp('Service Requests', 'Request Id' = varTargetId),
+            Set(varReadFailed, true);
+            Blank()
+        )
+    );
+    Set(
+        varLoadState,
+        If(varReadFailed, "ReadError", IsBlank(varRequest), "Unavailable", "Ready")
+    );
+    If(varLoadState = "Ready", EditForm(frmRequest))
+)
+```
+
+The error replacement ends in Blank so the record-valued result remains compatible, **and** sets a separate failure flag. An unavailable row is not automatically "not found": access filtering, deletion, consent or data availability can also matter. Do not fall back to ThisItem, First, a previous record, or fabricated default data after a failed read.
+
+For unexpected runtime errors, configure **App.OnError**:
+
+```powerfx
+Set(varAppError, true);
+Notify("The app encountered an error. Review the data connection and permitted diagnostics before continuing.", NotificationType.Error)
+```
+
+Inspect sanitized diagnostics in Live Monitor. Hide/disable the list and save controls while that flag is set; keep a clear error banner. Do not clear the flag merely to obtain a success state or discard a draft automatically.
+
+**Expected result:** a deliberately selected, freshly queried typed existing row, with loading/read-error/unavailable states and preserved unsaved-work boundaries.
+
+**Microsoft Learn:** [Form control/item/mode](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/control-form-detail); [Set](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-set); [Error handling](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-iferror); [App lifecycle/error/exit properties](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/object-app).
+
+#### Step 5 - Custom-page lane: validate host context before any lookup
+
+Skip this lane when building only the standalone Canvas screen. This branch is **read-only**, avoiding custom-page unsaved-edit/close limitations.
+
+The selected route is **Xrm.Navigation.navigateTo** with `pageType: "custom"`, the actual custom-page **logical name**, `entityName` and `recordId`. This route exposes `Param("entityName")` and `Param("recordId")`. Other navigation routes can use different parameter contracts; do not mix the `id`/`etn` examples with this route without a separate verified adaptation.
+
+Create a named formula **TriageContext** in App.Formulas: enter `TriageContext =`, the following expression, and the final formula separator required by the authoring locale. Substitute the actual expected table logical name:
+
+```powerfx
+With(
+    {
+        rawId: Param("recordId"),
+        rawEntity: Param("entityName"),
+        expectedEntity: "learn_servicerequest"
+    },
+    With(
+        { candidate: IfError(GUID(rawId), Blank()) },
+        If(
+            IsBlank(rawId),
+            { State: "MissingContext", RequestId: Blank() },
+            rawEntity <> expectedEntity,
+            { State: "WrongTable", RequestId: Blank() },
+            IsBlank(candidate) || candidate = GUID("00000000-0000-0000-0000-000000000000"),
+            { State: "InvalidContext", RequestId: Blank() },
+            { State: "Ready", RequestId: candidate }
+        )
+    )
+)
+```
+
+Param values are untrusted context, not authorization. The data source stays the explicitly configured request table; never select a dynamic table or connection from URL input.
+
+On the review screen's **OnVisible**, clear old data and query only validated context:
+
+```powerfx
+Set(varRequest, Blank());
+Set(varReadFailed, false);
+Set(varLoadState, TriageContext.State);
+If(
+    varLoadState = "Ready",
+    Set(varLoadState, "Loading");
+    Set(
+        varRequest,
+        IfError(
+            LookUp('Service Requests', 'Request Id' = TriageContext.RequestId),
+            Set(varReadFailed, true);
+            Blank()
+        )
+    );
+    Set(
+        varLoadState,
+        If(varReadFailed, "ReadError", IsBlank(varRequest), "Unavailable", "Ready")
+    )
+)
+```
+
+Bind review labels/display content only when `varLoadState = "Ready"`; otherwise show a specific context/read/unavailable message. Ready means a row was returned, not that every secured field is readable or the user may edit it. Provide an actual-host Back/close action and use the standard model-driven form for approved changes.
+
+Do not capture the record only once in App.OnStart. Test A, close, B, blank context, denied row and reopen using the same published page/session. If the actual host's parameter/lifecycle behavior does not update correctly, keep the lane Blocked rather than displaying A for B or using private host APIs.
+
+For a form-command launcher after Part 16, add this reviewed library and pass **PrimaryControl**. It snapshots strings synchronously; it never reuses form context after the dialog promise:
+
+```javascript
+var LearningTriageNavigation = (function () {
+  "use strict";
+  const tableName = "REPLACE_REQUEST_TABLE_LOGICAL_NAME";
+  const pageName = "REPLACE_CUSTOM_PAGE_LOGICAL_NAME";
+
+  class TriageContextError extends Error {}
+
+  function buildInput(entityName, recordId) {
+    if (tableName.startsWith("REPLACE_") || pageName.startsWith("REPLACE_")) {
+      throw new TriageContextError("Configure the actual request table and custom-page logical names.");
+    }
+    if (entityName !== tableName || typeof recordId !== "string") {
+      throw new TriageContextError("Open review from the intended saved request form.");
+    }
+    const id = recordId.startsWith("{") && recordId.endsWith("}")
+      ? recordId.slice(1, -1) : recordId;
+    if (id.length !== 36 ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ||
+        id === "00000000-0000-0000-0000-000000000000") {
+      throw new TriageContextError("A saved request GUID is required.");
+    }
+    return { pageType: "custom", name: pageName, entityName: tableName, recordId: id.toLowerCase() };
+  }
+
+  function stop(text, code) {
+    console.error(code);
+    return Xrm.Navigation.openAlertDialog({ title: "Request review unavailable", text: text }).then(
+      function () { throw new Error(code); },
+      function (error) {
+        console.error("LEARN-TRIAGE-ALERT-FAILED");
+        throw error;
+      }
+    );
+  }
+
+  function open(primaryControl) {
+    const entity = primaryControl?.data?.entity;
+    if (!entity || typeof entity.getId !== "function" ||
+        typeof entity.getEntityName !== "function" || typeof entity.getIsDirty !== "function") {
+      return stop("Configure this main-form command with PrimaryControl.", "LEARN-TRIAGE-CONTEXT");
+    }
+    if (entity.getIsDirty()) {
+      return stop("Save or cancel parent-form edits before opening request review.", "LEARN-TRIAGE-DIRTY");
+    }
+    const entityName = entity.getEntityName();
+    const recordId = entity.getId();
+    let input;
+    try {
+      input = buildInput(entityName, recordId);
+    } catch (error) {
+      if (!(error instanceof TriageContextError)) throw error;
+      return stop(error.message, "LEARN-TRIAGE-CONTEXT");
+    }
+    return Xrm.Navigation.navigateTo(input, {
+      target: 2,
+      width: { value: 70, unit: "%" },
+      height: { value: 80, unit: "%" },
+      position: 1,
+      title: "Request review"
+    }).catch(function () {
+      return stop("The review dialog could not be opened. Ask the learning owner to inspect the navigation configuration.", "LEARN-TRIAGE-NAV");
+    });
+  }
+
+  return { buildInput, open };
+})();
+```
+
+Configure both placeholders before publishing; do not use a page's display name, another table's GUID or an unsaved parent row. An inline page, centered dialog, side dialog and persistent app side pane are different UX/API choices. This launcher uses a centered dialog only.
+
+A custom-dialog promise resolves when the dialog **closes**, not when a record saves; it returns no custom-page save receipt. Do not attach a success toast, automatic retry or stale parent-form refresh to that promise.
+
+**Expected result:** validated route/context and a cleared, permission-aware single-row review, with explicit missing/invalid/denied/navigation failures and no first-row fallback.
+
+**Microsoft Learn:** [navigateTo inputs/results](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto); [Custom-page navigation examples](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples); [Param](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-param); [GUID](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-guid); [Custom-page Power Fx navigation](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/page-powerfx-in-model-app).
+
+#### Step 6 - Canvas lane: save only through the form's completion events
+
+Skip this write lane for the read-only custom page. Obtain explicit synthetic-record write approval before testing it.
+
+Allow the Canvas save action only when the row is Ready, the form is valid/unsaved, there is no app error and no submit is already pending. Recheck on **Save.OnSelect**, not only in the button's appearance:
+
+```powerfx
+If(
+    varBusy || varLoadState <> "Ready" || varAppError,
+    Notify("The request is not ready to save.", NotificationType.Warning),
+    !frmRequest.Valid,
+    Notify("Review the required fields and validation messages.", NotificationType.Warning),
+    !frmRequest.Unsaved,
+    Notify("There are no changes to save.", NotificationType.Information),
+    Set(varBusy, true);
+    SubmitForm(frmRequest)
+)
+```
+
+Use **frmRequest.OnSuccess**:
+
+```powerfx
+Set(varBusy, false);
+If(
+    frmRequest.LastSubmit.'Request Id' = varRequest.'Request Id',
+    Set(varRequest, frmRequest.LastSubmit);
+    Notify("The selected request was saved.", NotificationType.Success),
+    Set(varLoadState, "ReviewRequired");
+    Notify("The save result requires review. Verify the stored row before trying again.", NotificationType.Error)
+)
+```
+
+Use **frmRequest.OnFailure**:
+
+```powerfx
+Set(varBusy, false);
+Set(varLoadState, "ReviewRequired");
+Notify("Save failed or could not be confirmed. Keep the draft and review form diagnostics and stored state before retrying.", NotificationType.Error)
+```
+
+Keep the form/draft visible but disable further saving in ReviewRequired. Include the form's user-facing **Error** message in the intended feedback area and use ErrorKind/Monitor for diagnosis; do not dump full connector payloads or raw error collections into logs. Do not ResetForm, navigate away, fabricate LastSubmit or display success immediately after SubmitForm. A rejected operation and a network-unknown outcome are different; use the actual error/Monitor and permitted stored-row evidence rather than assuming either committed or rolled back.
+
+Provide a clearly labeled **Discard edits and refresh** action, not an automatic failure handler:
+
+```powerfx
+If(
+    varBusy,
+    Notify("Wait for the pending operation or have its outcome reviewed first.", NotificationType.Warning),
+    ResetForm(frmRequest);
+    Set(varRequest, Blank());
+    Set(varLoadState, "NoSelection");
+    Refresh('Service Requests')
+)
+```
+
+That action intentionally discards the local draft; explain it in the UX. After root-cause review, the user selects/reloads the intended row again before another save. If refresh itself fails, surface the app error and do not claim a fresh successful state.
+
+For the standalone Canvas lane, review App.ConfirmExit / ConfirmExitMessage for unsaved/busy work and test the published player. Do not assume the dialog appears in Studio or every host. **ConfirmExit is not supported in custom pages**, one reason this custom-page example is read-only.
+
+SubmitForm is not a general expected-version/concurrency contract, a multi-record transaction, or a replacement for Part 18. Do not add a second Patch/flow call after it and assume the two actions are atomic. Choices/lookups/required fields and all server-side rules/permissions still need actual tests.
+
+**Expected result:** one explicit existing-row submit, callback-only success/failure feedback, preserved failed drafts and reviewed discard/recovery behavior without duplicate writes or false success.
+
+**Microsoft Learn:** [SubmitForm/EditForm/ResetForm semantics](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-form); [LastSubmit/Error/Unsaved properties](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/control-form-detail); [App exit/error properties](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/object-app); [Custom-page limitations](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues); [Refresh](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-refresh).
+
+#### Step 7 - Test formula semantics, data scope, host behavior and accessibility
+
+Start without a connection using permitted literal fixtures in a scratch Studio expression/control. For the context gate, replace only the two Param calls with quoted fixture values and inspect the resulting **State and RequestId**, not a generic "formula ran" indicator. Do not publish the fixture substitution.
+
+| Gate input | Expected result |
+|---|---|
+| Correct table and valid nonzero GUID | Ready and that typed GUID |
+| Blank/missing record ID | MissingContext and no usable target |
+| Another entity logical name | WrongTable and no lookup |
+| Invalid/zero GUID | InvalidContext and no lookup |
+
+A local Power Fx engine can test portable With/GUID/IfError/Filter/LookUp semantics using literal tables or mocked host parameters. A JavaScript mock can test the launcher contract, dirty/new/wrong-form guards and navigation failures. Neither certifies Power Apps controls, parameter caching, Dataverse delegation/security, asynchronous SubmitForm callbacks or real record persistence.
+
+In the actual selected app/page with approval, record:
+
+| Case | Expected evidence |
+|---|---|
+| Correct saved request | Exact requested GUID and permitted fields, not another row with the same title |
+| Missing/wrong/invalid context | Clear state, no old record, no fallback query |
+| Denied/deleted/unavailable row or read failure | No previous record or blank-as-success claim |
+| Search/lookup beyond a low client-row limit | Expected server-backed GUIDs plus delegation/Monitor evidence |
+| Canvas valid/invalid/server-rejected submit | Correct callback and stored result, no duplicate attempt |
+| Canvas unknown save outcome | Preserved draft/ReviewRequired; reconcile before retry/discard |
+| Record A then B / close and reopen / same page session | Correct new context and cleared old data |
+| Read-only/secured fields and different non-admin users | Actual permissions respected; UI visibility is not the test |
+| Navigation failure or dialog close | Failure surfaced; close is not reported as a save |
+
+Use responsive containers, readable labels, meaningful AccessibleLabel values and sensible focus order. Check keyboard operation, screen-reader status/error feedback, 200% zoom, narrow windows and the **actual supported** devices/hosts. Do not assume a desktop preview proves mobile/offline support.
+
+Use App checker, formula diagnostics and Live Monitor with sanitized event/status/correlation evidence. Avoid logging tokens, raw connector payloads or real personal data. Confirm that local fixture queries and record counts are not being presented as tenant or delegation tests.
+
+**Expected result:** distinct local formula/navigation evidence and approved app/host/data/accessibility results, with unperformed targets explicitly marked.
+
+**Microsoft Learn:** [App checker/testing tools](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/monitoring-testing); [Live Monitor](https://learn.microsoft.com/en-us/power-apps/maker/monitor-overview); [Delegation guidance](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview); [Responsive layouts](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/create-responsive-layout); [Canvas accessibility](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/accessible-apps).
+
+#### Step 8 - Publish the selected surface and complete the eight-item evidence pack
+
+Do not publish/share or change host navigation without approval. Save and publish the selected app/page, include its actual dependencies in the solution and test the version the non-admin user actually opens.
+
+For a custom page, publishing the page alone does **not** update the version consumed by an already-published model-driven app: republish the host app through the supported process. Do not silently use cross-environment references, unsupported controls or a different navigation route to work around a limitation.
+
+Current custom-page guidance lists mobile behavior as preview/limited and offline/device capabilities as unsupported; App for Outlook and other host restrictions also matter. Verify the current host/product release rather than advertising universal support or changing browser/device policy to force a pass.
+
+Finish these eight evidence items:
+
+1. Selected surface/task/standard-form alternative and exact read/write scope.
+2. Actual solution/app/page/table/column/connection/environment identities and permitted users/roles.
+3. Controls/properties/types, formula locale/error behavior, context route and allowed record IDs.
+4. Read/query/delegation behavior, loading/error/unavailable states and no stale/first-row fallback.
+5. Canvas save/validation/callback/draft/discard results, or the custom page's deliberate read-only boundary.
+6. Local formula/navigation tests plus actual non-admin/record-switching/failure/stored-result evidence.
+7. App checker/Monitor/accessibility/responsive/device/host tests, known limitations and owners.
+8. Published app/page/host versions, sharing/security/dependencies, rollback plan and Ready or Blocked status.
+
+Rollback must consider the actual page/app/command/solution references and already-completed record changes. Restoring an app version does not undo a successful data write. Keep actual host/security/persistence tests separate from successful local formula parsing or mocked navigation.
+
+**Expected result:** a published and verified selected surface only when approved, or an accurate locally verified/Blocked record with all dependencies and acceptance gaps visible.
+
+**Microsoft Learn:** [Save/publish Canvas apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/save-publish-app); [Custom-page app association](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-page-to-model-app); [Custom-page publishing/host limitations](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues); [App sharing/data boundary](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/share-app).
+
+#### Official references for this part
+
+- [Canvas app foundations](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/getting-started)
+- [Custom-page overview](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-overview)
+- [Custom-page controls/layout](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/design-page-for-model-app)
+- [Add a custom page](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-page-to-model-app)
+- [Custom-page known limitations/publication](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues)
+- [Native Dataverse connection/types/delegation](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-common-data-service)
+- [Canvas sharing/data permissions](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/share-app)
+- [Power Fx overview](https://learn.microsoft.com/en-us/power-platform/power-fx/overview)
+- [Behavior formulas](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-formulas-in-depth)
+- [With](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-with)
+- [Set](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-set)
+- [Filter/LookUp](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-filter-lookup)
+- [IfError/types](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-iferror)
+- [GUID](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-guid)
+- [Param/launch parameters](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-param)
+- [Form behavior functions](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-form)
+- [Form control/LastSubmit/Error/Unsaved](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/control-form-detail)
+- [App properties/OnError/ConfirmExit/Formulas](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/object-app)
+- [Refresh](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-refresh)
+- [Delegation](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview)
+- [navigateTo contract](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto)
+- [Navigate to custom pages](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples)
+- [Custom-page Power Fx navigation](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/page-powerfx-in-model-app)
+- [App checker/testing tools](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/monitoring-testing)
+- [Live Monitor](https://learn.microsoft.com/en-us/power-apps/maker/monitor-overview)
+- [Responsive layout](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/create-responsive-layout)
+- [Accessible apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/accessible-apps)
+- [Save/publish](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/save-publish-app)
+
+**Practice goal:** choose and implement the justified Canvas screen or read-only custom-page review, then verify the exact record/context/data/error behavior and eight evidence items under separate environment approval.
+
+**Readiness check:** explain the UI choice, Power Fx types/delegation, connection/user access, context and stored outcomes. Prove the selected host's save/navigation/publishing/accessibility behavior rather than treating a hidden button, closed dialog, local engine test or success toast as security or persistence evidence.
 
 ## Stage 3 completion exercise
 
