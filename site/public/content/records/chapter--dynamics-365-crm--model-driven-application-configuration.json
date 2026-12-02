@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "model-driven-application-configuration",
+  "order": 10,
+  "title": "10 - Model-driven application configuration",
+  "summary": "configure the approved service-request app and complete the eight-item record, including actual normal/negative user tests and clearly pending access work.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/model-driven-application-configuration",
+  "recordFile": "chapter--dynamics-365-crm--model-driven-application-configuration",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Define the app's users and acceptance checks",
+      "id": "step-1-define-the-apps-users-and-acceptance-checks"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Create the app inside the project solution",
+      "id": "step-2-create-the-app-inside-the-project-solution"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Design a clear main request form",
+      "id": "step-3-design-a-clear-main-request-form"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Add quick and related experiences only when useful",
+      "id": "step-4-add-quick-and-related-experiences-only-when-useful"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Configure public views and verify their filters",
+      "id": "step-5-configure-public-views-and-verify-their-filters"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Introduce charts, dashboards, and commands",
+      "id": "step-6-introduce-charts-dashboards-and-commands"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Save, publish, and test the actual app experience",
+      "id": "step-7-save-publish-and-test-the-actual-app-experience"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the eight-item app-configuration record",
+      "id": "step-8-complete-the-eight-item-app-configuration-record"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 10,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Model-driven application components\n    APP[\"Application\"] --&gt; NAV[\"Navigation\"]\n    APP --&gt; FORMS[\"Forms\"]\n    APP --&gt; VIEWS[\"Views\"]\n    FORMS --&gt; RELATED[\"Related records\"]\n    VIEWS --&gt; CHARTS[\"Charts\"]\n    CHARTS --&gt; DASH[\"Dashboards\"]\n</pre></div><p><strong>Prerequisites:</strong> Part 09 and the project solution.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Application:</strong> app designer, navigation, and selecting relevant components.</li>\n<li><strong>Forms:</strong> main, quick-create, and quick-view forms; tabs, sections, and controls.</li>\n<li><strong>Related records:</strong> subgrids, timelines, and related-record experiences.</li>\n<li><strong>Views and grids:</strong> public/personal views, filters, and displayed columns.</li>\n<li><strong>Visualization:</strong> charts and dashboards.</li>\n<li><strong>Commands and publishing:</strong> supported commands, saving, publishing, and checking the application as a user. Business-rule logic is covered separately in Part 12.</li>\n<li><strong>Usability:</strong> accessibility and mobile behavior.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Part 09 established the learning data model. This part turns it into a <strong>usable model-driven app</strong> with appropriate navigation, forms, views, related information, and verified user behavior.</p>\n<p>Configure only the approved project solution and components. App creation/publishing and synthetic record tests need explicit scope and appropriate permissions. If runtime user roles are not ready, retain that acceptance check as pending for Part 11 instead of granting broad access.</p>\n<h2 id=\"step-1-define-the-apps-users-and-acceptance-checks\">Step 1 - Define the app’s users and acceptance checks</h2>\n<p>Agree who uses the app and what they must accomplish: find a request, inspect its customer/context, create or update permitted work, and recognize the next action.</p>\n<p>Verify the Part 09 table/column/relationship definitions and unresolved validation issues before designing around them. A diagram or saved schema is not proof that users can access the data.</p>\n<p>Record the app/environment, required tables, essential fields, intended navigation, and test personas. Avoid modifying a shared/vendor app simply to reuse its name.</p>\n<p><strong>Expected result:</strong> a short app brief and measurable user tasks tied to the approved data model.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Create an app and prerequisites</a>.</p>\n<h2 id=\"step-2-create-the-app-inside-the-project-solution\">Step 2 - Create the app inside the project solution</h2>\n<ol>\n<li>Open the Part 08 unmanaged project solution in the approved environment.</li>\n<li>Select <strong>New &gt; App &gt; Model-driven app</strong> in the available maker experience.</li>\n<li>Enter the approved name, such as Learning Service Requests, and a useful description, then select <strong>Create</strong>.</li>\n<li>Use <strong>Add page &gt; Dataverse table</strong> for the relevant tables and review the navigation order.</li>\n<li>Save the definition and verify the actual app is included in the solution.</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Page</th>\n<th>Purpose</th>\n<th>Access/design consideration</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Service Requests</td>\n<td>Primary work list and record experience</td>\n<td>Show relevant work, not every unrelated table</td>\n</tr>\n<tr>\n<td>Accounts</td>\n<td>Customer organizations</td>\n<td>Include only the appropriate customer experience</td>\n</tr>\n<tr>\n<td>Contacts</td>\n<td>Customer people</td>\n<td>Verify permitted relationship/context access</td>\n</tr>\n<tr>\n<td>Request Categories</td>\n<td>Reference information</td>\n<td>Editing rights differ from merely reading categories</td>\n</tr>\n</tbody>\n</table></div><p>App navigation is not data security. Adding a table page does not grant record privileges, and hiding a page does not revoke them.</p>\n<p><strong>Expected result:</strong> a saved app definition with the intended table pages and understandable navigation.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Create a solution-contained model-driven app</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/app-navigation\" target=\"_blank\" rel=\"noreferrer\">App navigation</a>.</p>\n<h2 id=\"step-3-design-a-clear-main-request-form\">Step 3 - Design a clear main request form</h2>\n<p>Use the table’s <strong>Forms</strong> experience or app designer to create/edit only an approved form. Select the form for the app rather than assuming every form is included.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Form area</th>\n<th>Example information</th>\n<th>What to verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request overview</td>\n<td>Title, customer, contact, category, priority</td>\n<td>Required input and lookup context are available</td>\n</tr>\n<tr>\n<td>Work details</td>\n<td>Description, device count, visit need, follow-up, cost</td>\n<td>Appropriate types, labels, and date/currency behavior</td>\n</tr>\n<tr>\n<td>Work state</td>\n<td>Applicable owner/status information</td>\n<td>Do not invent unsupported lifecycle values</td>\n</tr>\n<tr>\n<td>Related/history area</td>\n<td>Justified related controls or history</td>\n<td>Available relationships/features and permissions</td>\n</tr>\n</tbody>\n</table></div><p>Group fields into useful tabs/sections, set clear labels, and avoid unnecessary controls. Keep essential fields accessible; hiding a required field is not a validation or security strategy.</p>\n<p>Choose field behavior deliberately and verify which form each persona actually opens. Conditional business rules are developed separately in Part 12.</p>\n<p><strong>Expected result:</strong> a usable main form that presents the intended data and permits the required approved inputs.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms\" target=\"_blank\" rel=\"noreferrer\">Create/design forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/design-productive-forms\" target=\"_blank\" rel=\"noreferrer\">Design productive forms</a>.</p>\n<h2 id=\"step-4-add-quick-and-related-experiences-only-when-useful\">Step 4 - Add quick and related experiences only when useful</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Experience</th>\n<th>Appropriate purpose</th>\n<th>Boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Quick create</td>\n<td>A supported short creation experience</td>\n<td>Include required fields and verify table/app support</td>\n</tr>\n<tr>\n<td>Quick view</td>\n<td>Display selected related-record information</td>\n<td>Not an edit form or a separate database</td>\n</tr>\n<tr>\n<td>Subgrid/timeline</td>\n<td>Display justified related collections/history</td>\n<td>Configure actual relationships/features; do not show unrelated data accidentally</td>\n</tr>\n</tbody>\n</table></div><p>A subgrid might show requests on an approved dedicated customer form, or another real related collection. The current request model does not magically create child collections simply because a control is added.</p>\n<p>Timeline content depends on the table’s supported notes/activities and configuration. Enable features only within approved scope; do not convert table types or send communications to populate an example.</p>\n<p>If no additional experience is needed, document that choice. Do not edit a shared standard main form without reviewing its effect on other apps; a named solution alone is not isolation.</p>\n<p><strong>Expected result:</strong> justified quick/related experiences with verified data and permissions, or clearly deferred unnecessary features.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-create-forms\" target=\"_blank\" rel=\"noreferrer\">Quick-create forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick-view forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-subgrid\" target=\"_blank\" rel=\"noreferrer\">Configure subgrids</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control\" target=\"_blank\" rel=\"noreferrer\">Configure timeline</a>.</p>\n<h2 id=\"step-5-configure-public-views-and-verify-their-filters\">Step 5 - Configure public views and verify their filters</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Proposed view</th>\n<th>Intended selection</th>\n<th>Important check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Active Requests</td>\n<td>Records with the agreed active status</td>\n<td>Active is not automatically the same as unresolved business work</td>\n</tr>\n<tr>\n<td>My Active Requests</td>\n<td>Active records owned by the current user</td>\n<td>Team-owned work may need a separate agreed view</td>\n</tr>\n<tr>\n<td>Requests by Priority</td>\n<td>Useful columns/sorting for priority review</td>\n<td>Filters and sort order must match actual data</td>\n</tr>\n</tbody>\n</table></div><p>Create/edit approved public views through the table/app designer. Choose columns, order, widths, sorting, and filters, then make the intended views available in the app.</p>\n<p>Use actual status/column values from the schema. If business lifecycle fields are added later, review whether view filters need updating.</p>\n<p>Public, personal, and system views have different purposes. A view filter is a selection convenience, not a restriction on the underlying user’s data privileges.</p>\n<p><strong>Expected result:</strong> verified views that show the expected permitted sample records and do not conceal incorrect access through filtering.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-views\" target=\"_blank\" rel=\"noreferrer\">Create/edit views</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/share-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">App sharing and data privileges</a>.</p>\n<h2 id=\"step-6-introduce-charts-dashboards-and-commands\">Step 6 - Introduce charts, dashboards, and commands</h2>\n<p>Where justified, create a simple table chart, such as request count by priority, and include it in the app. Add a dashboard only when it helps the agreed user task.</p>\n<p>Verify results against the known permitted sample subset, filters, and actual field values. A chart total is not proof of correct permissions or an independently secured reporting dataset.</p>\n<p>Keep standard commands when they satisfy the task. Modern command customization distinguishes appearance, action, and visibility; do not add JavaScript/Power Fx actions or hide destructive commands as a substitute for server-side authorization.</p>\n<p><strong>Expected result:</strong> useful, accurate visualization and understood command behavior, without unnecessary dashboards or unapproved actions.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart\" target=\"_blank\" rel=\"noreferrer\">Create/edit system charts</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards\" target=\"_blank\" rel=\"noreferrer\">Dashboards</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview\" target=\"_blank\" rel=\"noreferrer\">Command designer concepts</a>.</p>\n<h2 id=\"step-7-save-publish-and-test-the-actual-app-experience\">Step 7 - Save, publish, and test the actual app experience</h2>\n<p>Save and publish the approved app/components using their supported editor actions, then <strong>Play</strong> the app. Do not substitute environment-wide Publish all without its own approval.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>User test</th>\n<th>Expected evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Create/update a valid synthetic request</td>\n<td>Saved values and record identity verified</td>\n</tr>\n<tr>\n<td>Find the same record in a view and form</td>\n<td>Correct selection/context rather than a duplicate entry</td>\n</tr>\n<tr>\n<td>Missing/invalid input</td>\n<td>Actual validation behavior and clear error/gap recorded</td>\n</tr>\n<tr>\n<td>Related-record access</td>\n<td>Permitted lookups work; denied data is not exposed</td>\n</tr>\n<tr>\n<td>Keyboard/mobile use</td>\n<td>Labels, navigation, focus, layout, and controls remain usable</td>\n</tr>\n<tr>\n<td>Ordinary-user access</td>\n<td>App and table privileges are verified, not just maker preview</td>\n</tr>\n</tbody>\n</table></div><p>Check the form and view actually selected for each persona. Publishing does not create the correct user roles. If ordinary-user acceptance waits on Part 11, label it pending rather than declaring the complete app tested.</p>\n<p><strong>Expected result:</strong> saved/published state and expected/actual app tests, with unresolved usability, validation, or access issues explicit.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Save/publish and run the app</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/share-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Sharing and runtime access</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/user/screen-reader\" target=\"_blank\" rel=\"noreferrer\">Screen-reader navigation</a>.</p>\n<h2 id=\"step-8-complete-the-eight-item-app-configuration-record\">Step 8 - Complete the eight-item app-configuration record</h2>\n<ol>\n<li>Approved environment/solution, app name, and actual configuration scope.</li>\n<li>Included tables and navigation order.</li>\n<li>Main form, essential fields, labels, and input/validation checks.</li>\n<li>Quick/related/history experiences and verified features or justified deferrals.</li>\n<li>Views, columns, filters, sorting, and expected sample membership.</li>\n<li>Chart/dashboard/command choices and accuracy/authorization checks.</li>\n<li>Actual save/publish state and the app/form/view selected at runtime.</li>\n<li>Functional, negative, accessibility/mobile, and ordinary-user results with open issues/owners.</li>\n</ol>\n<p>Do not treat missing permissions, wrong view results, or an unavailable optional component as an invented success. Only actual saved definitions and tested behavior belong in completed evidence.</p>\n<p><strong>Expected result:</strong> a usable app configuration and evidence record, with user-access work clearly carried into Part 11 where needed.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Model-driven app creation</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/design-productive-forms\" target=\"_blank\" rel=\"noreferrer\">Forms and usability</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-views\" target=\"_blank\" rel=\"noreferrer\">Views</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Create, publish, and run an app</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/app-navigation\" target=\"_blank\" rel=\"noreferrer\">App navigation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms\" target=\"_blank\" rel=\"noreferrer\">Forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/design-productive-forms\" target=\"_blank\" rel=\"noreferrer\">Productive form design</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-create-forms\" target=\"_blank\" rel=\"noreferrer\">Quick-create forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick-view forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-subgrid\" target=\"_blank\" rel=\"noreferrer\">Subgrids</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control\" target=\"_blank\" rel=\"noreferrer\">Timeline</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-views\" target=\"_blank\" rel=\"noreferrer\">Views</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart\" target=\"_blank\" rel=\"noreferrer\">System charts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards\" target=\"_blank\" rel=\"noreferrer\">Dashboards</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview\" target=\"_blank\" rel=\"noreferrer\">Commands</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/share-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Sharing and data access</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/screen-reader\" target=\"_blank\" rel=\"noreferrer\">Screen-reader support</a></li>\n</ul>\n<p><strong>Practice goal:</strong> configure the approved service-request app and complete the eight-item record, including actual normal/negative user tests and clearly pending access work.</p>\n<p><strong>Readiness check:</strong> verify app navigation, forms/views, related information, selected visualizations/commands and usability; confirm a permitted user can create, find, and work on a request, or retain missing ordinary-user access as a pending acceptance issue rather than broadening privileges.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "dataverse-data-modeling",
+    "order": 9,
+    "title": "09 - Dataverse data modeling",
+    "summary": "model the approved customer/contact/request/category scenario, verify the selected schema and relationships, and complete the eight-item evidence pack with a reconciled five-candidate sample.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 12,
+    "route": "#/learn/dynamics-365-crm/dataverse-data-modeling",
+    "recordFile": "chapter--dynamics-365-crm--dataverse-data-modeling",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Review requirements and reuse appropriate tables",
+        "id": "step-1-review-requirements-and-reuse-appropriate-tables"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Create only the approved custom tables in the project solution",
+        "id": "step-2-create-only-the-approved-custom-tables-in-the-project-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Define and verify the request columns",
+        "id": "step-3-define-and-verify-the-request-columns"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Configure choices and related-record references",
+        "id": "step-4-configure-choices-and-related-record-references"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Distinguish alternate keys from duplicate-detection rules",
+        "id": "step-5-distinguish-alternate-keys-from-duplicate-detection-rules"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Choose derived values and date/time behavior deliberately",
+        "id": "step-6-choose-derived-values-and-datetime-behavior-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Validate five candidates, import the approved subset, and reconcile",
+        "id": "step-7-validate-five-candidates-import-the-approved-subset-and-reconcile"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Produce the eight-item data-model evidence pack",
+        "id": "step-8-produce-the-eight-item-data-model-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "security-and-administration",
+    "order": 11,
+    "title": "11 - Security and administration",
+    "summary": "design and, with authorized administrator help, implement agent/manager access; complete the eight-item pack with actual allowed/denied tests.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 8,
+    "route": "#/learn/dynamics-365-crm/security-and-administration",
+    "recordFile": "chapter--dynamics-365-crm--security-and-administration",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define personas and expected access before editing roles",
+        "id": "step-1-define-personas-and-expected-access-before-editing-roles"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Separate users, business units, and team types",
+        "id": "step-2-separate-users-business-units-and-team-types"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create or tailor approved runtime roles",
+        "id": "step-3-create-or-tailor-approved-runtime-roles"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Verify ownership, sharing, and cumulative access",
+        "id": "step-4-verify-ownership-sharing-and-cumulative-access"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Configure app access and justified column protection",
+        "id": "step-5-configure-app-access-and-justified-column-protection"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Plan auditing and administrative responsibilities",
+        "id": "step-6-plan-auditing-and-administrative-responsibilities"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Execute positive and negative tests as the real personas",
+        "id": "step-7-execute-positive-and-negative-tests-as-the-real-personas"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item security evidence pack",
+        "id": "step-8-complete-the-eight-item-security-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

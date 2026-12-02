@@ -5,7 +5,51 @@ presentation: "roadmap"
 featured: true
 draft: false
 updated: "2026-12-01"
-parts: []
+parts:
+  - key: stage-1
+    title: Stage 1 - Understand CRM and the Platform
+    summary: Understand the customer lifecycle, platform responsibilities, app/site types, and the difference between data and application components. Finish by inspecting an approved sample application and explaining what you observe, without making configuration changes.
+    chapters:
+      - what-is-crm
+      - dynamics-365-and-power-platform
+      - types-of-apps
+      - accounts-and-environments
+      - what-is-dataverse
+      - data-components
+      - application-components
+  - key: stage-2
+    title: Stage 2 - Configure, Secure and Automate
+    summary: Build the solution-contained service-request application, model its data, configure its interface, and prove agent/manager access. Learn which business rules, guided processes, and cloud flows fit each need, with explicit success and failure checks.
+    chapters:
+      - solutions-and-customization-foundations
+      - dataverse-data-modeling
+      - model-driven-application-configuration
+      - security-and-administration
+      - business-rules-and-validation
+      - business-process-flows
+      - power-automate-cloud-flows
+  - key: stage-3
+    title: Stage 3 - Develop and Integrate
+    summary: Choose the language and tools needed for your selected extensions, then build and test justified client/server logic and integrations. Compare PCF, Canvas/custom pages, and standard configuration rather than treating every technology as a compulsory build.
+    chapters:
+      - programming-foundations
+      - client-side-customization
+      - plug-ins-and-server-side-logic
+      - custom-apis-and-business-operations
+      - dataverse-apis-and-external-integration
+      - pcf-components
+      - canvas-apps-and-custom-pages
+  - key: stage-4
+    title: Stage 4 - Test, Deploy and Design Solutions
+    summary: Basic requirements and design began earlier in the project. Start this stage with an advanced architecture review before migration and release. Developer tests already belong in Stage 3; this stage adds complete solution acceptance, delivery, and operational evidence.
+    chapters:
+      - solution-architecture-and-design
+      - data-migration-and-data-quality
+      - reporting-and-analytics
+      - testing-and-quality-assurance
+      - alm-deployment-and-releases
+      - operations-monitoring-and-support
+      - capstone-documentation-and-handover
 anchorAliases:
   01-crm-concepts-and-environment-setup: 01-what-is-crm
   02-working-with-crm-records: 07-application-components

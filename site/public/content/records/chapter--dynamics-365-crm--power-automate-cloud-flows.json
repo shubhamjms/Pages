@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "power-automate-cloud-flows",
+  "order": 14,
+  "title": "14 - Power Automate cloud flows",
+  "summary": "implement/test the approved request approval and permitted assignment workflow, then complete the eight evidence items with explicit identity, repeat, failure and recovery checks.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-01",
+  "readingTime": 10,
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows",
+  "recordFile": "chapter--dynamics-365-crm--power-automate-cloud-flows",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Define the event, outcome, and flow type",
+      "id": "step-1-define-the-event-outcome-and-flow-type"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Prepare controlled state and stable attempt identity",
+      "id": "step-2-prepare-controlled-state-and-stable-attempt-identity"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Create a solution-aware flow with approved connections",
+      "id": "step-3-create-a-solution-aware-flow-with-approved-connections"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Filter, re-read, and claim before creating side effects",
+      "id": "step-4-filter-re-read-and-claim-before-creating-side-effects"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Create, track, and wait for the approval",
+      "id": "step-5-create-track-and-wait-for-the-approval"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Design failure, timeout, and recovery paths explicitly",
+      "id": "step-6-design-failure-timeout-and-recovery-paths-explicitly"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Test outcomes, repeats, and failures on approved fixtures",
+      "id": "step-7-test-outcomes-repeats-and-failures-on-approved-fixtures"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the eight-item automation evidence pack",
+      "id": "step-8-complete-the-eight-item-automation-evidence-pack"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Cloud flow success and failure paths\n    TRIGGER[\"Dataverse trigger\"] --&gt; CONDITION[\"Filter and condition\"]\n    CONDITION --&gt; ACTION[\"Action or approval\"]\n    ACTION --&gt; SUCCESS[\"Success\"]\n    ACTION --&gt; FAILURE[\"Failure handling\"]\n</pre></div><p><strong>Prerequisites:</strong> Parts 08-11, agreed automation requirements, approved connections, and appropriate Power Automate access. Part 13 is needed only when the flow depends on process-stage data.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Flow foundations:</strong> automated, instant, and scheduled cloud flows; choose an appropriate trigger for the business event.</li>\n<li><strong>Dataverse automation:</strong> row-change triggers, filtering columns/rows, conditions, expressions, and related-record actions.</li>\n<li><strong>Business actions:</strong> request assignment, notifications, approvals, and explicit approval/rejection paths.</li>\n<li><strong>Connections and identity:</strong> connections, connection references, ownership, execution permissions, least privilege, and solution-aware flows.</li>\n<li><strong>Reliable execution:</strong> loop prevention, duplicate processing, repeated updates, concurrency considerations, retries, and timeouts.</li>\n<li><strong>Failure handling:</strong> scopes, run-after behavior, meaningful failure notifications, run history, monitoring, and safe recovery.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Cloud flows run <strong>background automation through configured identities and connections</strong>. This part uses a bounded, approved request-approval example, not an automatic production deployment or a guarantee of exactly-once processing.</p>\n<p>Connections, flow activation, data changes, assignment, and approval notifications need explicit approval and test recipients. Saving a connected automated flow can make it runnable; prepare the guard conditions and isolated synthetic fixture before saving/enabling side effects.</p>\n<h2 id=\"step-1-define-the-event-outcome-and-flow-type\">Step 1 - Define the event, outcome, and flow type</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Flow type</th>\n<th>Typical event</th>\n<th>Example consideration</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Automated</td>\n<td>A supported system/data event</td>\n<td>A request becomes eligible for approval</td>\n</tr>\n<tr>\n<td>Instant</td>\n<td>An approved manual/app invocation</td>\n<td>Validate supplied input and caller/connection behavior</td>\n</tr>\n<tr>\n<td>Scheduled</td>\n<td>A defined time/recurrence</td>\n<td>Review a bounded set of eligible work</td>\n</tr>\n</tbody>\n</table></div><p>Choose an automated row-modified example only when it fits. Agree what triggers approval, who may request it, who can approve, the allowed assignee, and which states represent approval, rejection, failure, and timeout.</p>\n<p>Approval does not automatically resolve the business request or grant data permissions. A notification alone is not a completed operation.</p>\n<p><strong>Expected result:</strong> a defined input event, approved outcome/actions, and justified flow type.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/flow-types\" target=\"_blank\" rel=\"noreferrer\">Cloud flow types</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/modern-approvals\" target=\"_blank\" rel=\"noreferrer\">Approval workflow concepts</a>.</p>\n<h2 id=\"step-2-prepare-controlled-state-and-stable-attempt-identity\">Step 2 - Prepare controlled state and stable attempt identity</h2>\n<p>Reuse suitable actual fields, or obtain approval for the following learning controls:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Control</th>\n<th>Example type/purpose</th>\n<th>Ownership/validation requirement</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Approval State</td>\n<td>Single Choice: Draft, Requested, Processing, Approved, Rejected, Failed, Timed Out</td>\n<td>Define and protect allowed state transitions</td>\n</tr>\n<tr>\n<td>Approval Attempt ID</td>\n<td>Text identifying one authorized submission</td>\n<td>Stable for repeated events; a new authorized attempt uses a new ID</td>\n</tr>\n<tr>\n<td>Processing Attempt ID</td>\n<td>Text tracking the attempt already claimed</td>\n<td>Workflow-controlled; do not expose arbitrary resets</td>\n</tr>\n<tr>\n<td>Approval ID</td>\n<td>Text storing the connector-returned approval identifier</td>\n<td>Enables correlation and approved recovery</td>\n</tr>\n<tr>\n<td>Approval Comments</td>\n<td>Relevant decision information</td>\n<td>Synthetic/permitted content only</td>\n</tr>\n</tbody>\n</table></div><p>A sample attempt label such as <code>LEARN-001-A1</code> is not a Dataverse record GUID. Do not generate a different attempt ID for every duplicate trigger or reuse an old ID to bypass processing controls.</p>\n<p>Agree the trusted submission mechanism and protect workflow-owned values. Filters and an app button do not authorize arbitrary state updates. If state ownership or competing writers cannot be controlled, use a reviewed durable atomic-claim/idempotency design before claiming reliability.</p>\n<p><strong>Expected result:</strong> actual state/identity definitions and authorization assumptions that distinguish a new request from a repeated event.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields\" target=\"_blank\" rel=\"noreferrer\">Column types</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Dataverse trigger behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/optimize-power-automate-triggers\" target=\"_blank\" rel=\"noreferrer\">Trigger/concurrency design</a>.</p>\n<h2 id=\"step-3-create-a-solution-aware-flow-with-approved-connections\">Step 3 - Create a solution-aware flow with approved connections</h2>\n<ol>\n<li>Open the Part 08 project solution in the supported Power Automate solution experience.</li>\n<li>Select <strong>New &gt; Automation &gt; Cloud flow &gt; Automated</strong>.</li>\n<li>Name the flow meaningfully and select the supported Dataverse row-change trigger.</li>\n<li>Review each connector, connection reference, owner/run identity, data permission, entitlement, and environment policy.</li>\n<li>Obtain activation/notification approval before saving/enabling the completed guarded flow.</li>\n</ol>\n<p>Dataverse trigger registration has Callback Registration permissions distinct from deleting business requests. Have the administrator verify the documented minimum registration/data privileges, not grant broad business-record Delete access.</p>\n<p>A connection reference points to a connection; it is not an exported password or proof the target environment has consent. Dataverse Run As/impersonation has specific requirements; do not enable delegation casually or assume actions always run as the person who changed the row.</p>\n<p><strong>Expected result:</strong> a solution-contained flow definition and reviewed identities/references, with missing consent/permissions explicitly Blocked.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/create-flow-solution\" target=\"_blank\" rel=\"noreferrer\">Create a solution-aware flow</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Dataverse registration and Run As</a>.</p>\n<h2 id=\"step-4-filter-re-read-and-claim-before-creating-side-effects\">Step 4 - Filter, re-read, and claim before creating side effects</h2>\n<p>For the bounded example, configure <strong>Modified</strong>, the actual request table, and the narrowest approved scope. Use actual scalar logical column names in Select columns; lookup columns are not supported by that filter.</p>\n<p>Configure eligibility using the stored field types/values, not English Choice labels pasted into an OData expression. Select columns is not a “value changed” guarantee: repeated updates containing the same value can still cause events.</p>\n<p>Before approval creation:</p>\n<ol>\n<li>Re-read the current row by its actual identifier.</li>\n<li>Confirm authorized Requested state, nonblank attempt ID, and a match between current and triggering attempt.</li>\n<li>Skip stale/ineligible/already-claimed attempts explicitly; do not label them newly approved.</li>\n<li>Persist Processing state and the current Processing Attempt ID before external notifications.</li>\n</ol>\n<p>For a small single-owner learning flow, reviewed trigger concurrency of one plus a fresh-state check can serialize its own runs. This serializes the whole flow, including approval waits, and is not a production-throughput or cross-flow exactly-once guarantee.</p>\n<p>Multiple active workers, external resets, or uncertain write outcomes require a durable atomic claim/recovery strategy. Do not claim filtering or a plain read-then-write alone solves those races.</p>\n<p><strong>Expected result:</strong> no side effect before eligibility/claim checks, explicit duplicate/stale handling, and understood concurrency assumptions.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Scalar filters and repeated Dataverse updates</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/optimize-power-automate-triggers\" target=\"_blank\" rel=\"noreferrer\">Concurrency/trigger optimization</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/limits-and-config\" target=\"_blank\" rel=\"noreferrer\">Flow limits</a>.</p>\n<h2 id=\"step-5-create-track-and-wait-for-the-approval\">Step 5 - Create, track, and wait for the approval</h2>\n<p>Use the documented <strong>Create an approval</strong> action, persist its returned Approval ID, then <strong>Wait for an approval</strong> with that identifier. This separates creation from waiting so the approved recovery procedure can identify pending work.</p>\n<p>For this learning example, configure one approved test manager, a supported approve/reject type, and permitted details. Map the actual case-sensitive connector result; multi-approver/custom-response designs need separate response/array semantics:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Result</th>\n<th>Business handling</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>Approve</code></td>\n<td>Set Approved after any required allowed assignment/update succeeds and is verified</td>\n</tr>\n<tr>\n<td><code>Reject</code></td>\n<td>Record Rejected and the relevant decision information; do not treat it as technical failure</td>\n</tr>\n<tr>\n<td>Unexpected response</td>\n<td>Stop/report for review; never default to approval</td>\n</tr>\n<tr>\n<td>Still waiting</td>\n<td>Remain Processing with correlated approval identity; not a completed business outcome</td>\n</tr>\n</tbody>\n</table></div><p>Use a validated configured assignee, not arbitrary user-supplied ownership or role data. Assignment is a separate authorized operation and does not grant a security role.</p>\n<p>If approval creation or its identifier write has an uncertain outcome, investigate existing approvals/run evidence before retrying creation. A failed response is not proof no approval was sent.</p>\n<p><strong>Expected result:</strong> one correlated approval for the eligible attempt and explicit verified approval/rejection handling, without duplicate creation or automatic privilege/business-resolution claims.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/connectors/approvals/\" target=\"_blank\" rel=\"noreferrer\">Create/Wait actions and exact outcomes</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/modern-approvals\" target=\"_blank\" rel=\"noreferrer\">Approval workflow guidance</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/update\" target=\"_blank\" rel=\"noreferrer\">Update a Dataverse row</a>.</p>\n<h2 id=\"step-6-design-failure-timeout-and-recovery-paths-explicitly\">Step 6 - Design failure, timeout, and recovery paths explicitly</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Handling area</th>\n<th>Design</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Try</td>\n<td>Guarded reads/claims, approval actions, and verified business updates</td>\n</tr>\n<tr>\n<td>Catch / Run after</td>\n<td>Handle actual failures/timeouts, capture sanitized run/attempt/error information, and notify the approved owner</td>\n</tr>\n<tr>\n<td>Final outcome</td>\n<td>Technical failure remains failed, such as a supported Terminate - Failed outcome; do not return business success after failed work</td>\n</tr>\n</tbody>\n</table></div><p>Attempt a Failed/Timed Out state update only where safe; if that write or notification fails, preserve the failure in run history/monitoring rather than inventing a saved state.</p>\n<p>Use approved wait timeouts within current run/connector limits. Timing out the wait does not automatically prove the separate approval request was canceled; resolve outstanding approval IDs through the authorized recovery procedure.</p>\n<p>Retries are appropriate only for safe/idempotent operations with known outcomes. Do not blindly retry approval creation, assignment, non-idempotent external actions, or reset Processing to Requested on every error.</p>\n<p><strong>Expected result:</strong> observable technical failures and timeout ownership, with bounded safe retries and recovery that does not duplicate or conceal work.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling\" target=\"_blank\" rel=\"noreferrer\">Run after, errors and retries</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/limits-and-config\" target=\"_blank\" rel=\"noreferrer\">Run/wait limits</a>; <a href=\"https://learn.microsoft.com/en-us/connectors/approvals/\" target=\"_blank\" rel=\"noreferrer\">Approval action behavior</a>.</p>\n<h2 id=\"step-7-test-outcomes-repeats-and-failures-on-approved-fixtures\">Step 7 - Test outcomes, repeats, and failures on approved fixtures</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>Required observation</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>New valid attempt approved</td>\n<td>One correlated approval and verified permitted final update/assignment</td>\n</tr>\n<tr>\n<td>New valid attempt rejected</td>\n<td>Rejected business outcome, no unintended approval/assignment</td>\n</tr>\n<tr>\n<td>Missing connection/input/permission</td>\n<td>Explicit blocked/failed work, not a fake success</td>\n</tr>\n<tr>\n<td>Wait timeout</td>\n<td>Timed-out handling and identified outstanding-approval recovery</td>\n</tr>\n<tr>\n<td>Unrelated row update</td>\n<td>No unintended approval side effect</td>\n</tr>\n<tr>\n<td>Repeated update for the same attempt</td>\n<td>No duplicate approval/notification work</td>\n</tr>\n<tr>\n<td>Two queued/concurrent events for one attempt</td>\n<td>Claim/state assumptions tested, not inferred from run count</td>\n</tr>\n<tr>\n<td>Recovery after an uncertain external result</td>\n<td>Existing approval checked before any new creation</td>\n</tr>\n<tr>\n<td>Explicit new approved attempt</td>\n<td>New stable identity and correct handling without replaying stale work</td>\n</tr>\n</tbody>\n</table></div><p>Verify approval records, saved values/owner, run IDs, attempt IDs, and failure evidence—not just a green flow-run icon. Built-in request and final-outcome messages are different from unintended duplicate requests.</p>\n<p>Saving/enabling/testing can send real messages or mutate data. If approved recipients or isolation are unavailable, keep the tests explicitly unperformed/Blocked.</p>\n<p><strong>Expected result:</strong> verified success/rejection/failure/repeat behavior within the stated assumptions, with no unexplained loops or duplicate side effects.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/modern-approvals\" target=\"_blank\" rel=\"noreferrer\">Approval testing</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Trigger/repeat behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling\" target=\"_blank\" rel=\"noreferrer\">Failure evidence</a>.</p>\n<h2 id=\"step-8-complete-the-eight-item-automation-evidence-pack\">Step 8 - Complete the eight-item automation evidence pack</h2>\n<ol>\n<li>Approved business event, flow type, outcomes, recipients, and allowed mutations.</li>\n<li>Actual control fields, stable attempt identity, trusted submission/state ownership.</li>\n<li>Solution/flow name, connection references, owner/Run As, licenses/policies and privileges.</li>\n<li>Trigger scope/scalar filters, fresh-state/claim logic, and concurrency/atomicity assumptions.</li>\n<li>Approval ID correlation, exact outcome branches and verified allowed final updates.</li>\n<li>Failure/timeout/retry/recovery design and actual observed evidence.</li>\n<li>Normal, rejection, unrelated, repeat, race, timeout, and uncertain-outcome tests.</li>\n<li>Run/attempt records, remaining gaps/owners, and Ready or Blocked status.</li>\n</ol>\n<p><strong>Expected result:</strong> an explained and tested learning automation, without undocumented activation, unsafe retries, guessed identities, or unverified exactly-once claims.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/create-flow-solution\" target=\"_blank\" rel=\"noreferrer\">Solution-aware flow creation</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling\" target=\"_blank\" rel=\"noreferrer\">Reliable error handling</a>; <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/optimize-power-automate-triggers\" target=\"_blank\" rel=\"noreferrer\">Trigger design</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/flow-types\" target=\"_blank\" rel=\"noreferrer\">Flow types</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/create-flow-solution\" target=\"_blank\" rel=\"noreferrer\">Solution-aware flows</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Dataverse triggers, scalar filters, registration and Run As</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/optimize-power-automate-triggers\" target=\"_blank\" rel=\"noreferrer\">Trigger and concurrency optimization</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/modern-approvals\" target=\"_blank\" rel=\"noreferrer\">Approval workflow</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/connectors/approvals/\" target=\"_blank\" rel=\"noreferrer\">Approvals connector actions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/update\" target=\"_blank\" rel=\"noreferrer\">Dataverse updates</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling\" target=\"_blank\" rel=\"noreferrer\">Error handling and retries</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/limits-and-config\" target=\"_blank\" rel=\"noreferrer\">Flow limits</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields\" target=\"_blank\" rel=\"noreferrer\">Column types</a></li>\n</ul>\n<p><strong>Practice goal:</strong> implement/test the approved request approval and permitted assignment workflow, then complete the eight evidence items with explicit identity, repeat, failure and recovery checks.</p>\n<p><strong>Readiness check:</strong> verify approval/rejection, saved updates, permissions, failures/timeouts and repeated events under documented concurrency/claim assumptions. Do not assume filters, retrying everything, green run history, or approval messages prove safe completed work.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "business-process-flows",
+    "order": 13,
+    "title": "13 - Business process flows",
+    "summary": "implement/test the approved four-stage request process with required assessment information and a justified category-informed route, then verify the eight evidence items.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 8,
+    "route": "#/learn/dynamics-365-crm/business-process-flows",
+    "recordFile": "chapter--dynamics-365-crm--business-process-flows",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define the process and its boundaries",
+        "id": "step-1-define-the-process-and-its-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare supported table and field context",
+        "id": "step-2-prepare-supported-table-and-field-context"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create the definition and stage sequence inside the solution",
+        "id": "step-3-create-the-definition-and-stage-sequence-inside-the-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Configure required steps and one justified branch",
+        "id": "step-4-configure-required-steps-and-one-justified-branch"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Validate, activate, and configure actual process access",
+        "id": "step-5-validate-activate-and-configure-actual-process-access"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Run the same sample record through the guided experience",
+        "id": "step-6-run-the-same-sample-record-through-the-guided-experience"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test both paths, gates, and permission boundaries",
+        "id": "step-7-test-both-paths-gates-and-permission-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item process evidence record",
+        "id": "step-8-complete-the-eight-item-process-evidence-record"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "programming-foundations",
+    "order": 15,
+    "title": "15 - Programming foundations",
+    "summary": "complete the selected language's local decision, type/debugging, asynchronous, HTTP/JSON, and test exercises, then assemble the eight evidence items.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 15,
+    "route": "#/learn/dynamics-365-crm/programming-foundations",
+    "recordFile": "chapter--dynamics-365-crm--programming-foundations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose the next extension and the language it needs",
+        "id": "step-1-choose-the-next-extension-and-the-language-it-needs"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare a safe local workspace and record the tools",
+        "id": "step-2-prepare-a-safe-local-workspace-and-record-the-tools"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Recognize values, types, objects, and collections",
+        "id": "step-3-recognize-values-types-objects-and-collections"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Build one small function with explicit validation",
+        "id": "step-4-build-one-small-function-with-explicit-validation"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Add type contracts and understand their limits",
+        "id": "step-5-add-type-contracts-and-understand-their-limits"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Debug a failure and await asynchronous work",
+        "id": "step-6-debug-a-failure-and-await-asynchronous-work"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Read an HTTP/JSON contract without calling a tenant",
+        "id": "step-7-read-an-httpjson-contract-without-calling-a-tenant"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Run the checks and complete the eight-item evidence pack",
+        "id": "step-8-run-the-checks-and-complete-the-eight-item-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

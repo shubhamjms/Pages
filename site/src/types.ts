@@ -57,6 +57,7 @@ export interface ChapterSummary {
   readingTime: number;
   route: string;
   recordFile: string;
+  headings: HeadingRecord[];
 }
 
 export interface GuidePart {
@@ -81,6 +82,7 @@ export interface GuideSummary {
   updated: string;
   introductionHtml: string;
   headings: HeadingRecord[];
+  anchorRoutes: Partial<Record<string, string>>;
   parts: GuidePart[];
 }
 

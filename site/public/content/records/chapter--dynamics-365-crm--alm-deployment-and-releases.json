@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "alm-deployment-and-releases",
+  "order": 26,
+  "title": "26 - ALM, deployment, and releases",
+  "summary": "deliver one reviewed version to a different approved target, with reproducible source/artifact, target bindings, actual smoke tests and authorized contingencies.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 10,
+  "route": "#/learn/dynamics-365-crm/alm-deployment-and-releases",
+  "recordFile": "chapter--dynamics-365-crm--alm-deployment-and-releases",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Inventory environments, identities and release scope",
+      "id": "step-1-inventory-environments-identities-and-release-scope"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Review solution contents, dependencies and layers",
+      "id": "step-2-review-solution-contents-dependencies-and-layers"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Create reproducible source and a versioned artifact",
+      "id": "step-3-create-reproducible-source-and-a-versioned-artifact"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Map target configuration and verify runtime ownership",
+      "id": "step-4-map-target-configuration-and-verify-runtime-ownership"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Choose the supported delivery path and enforce gates",
+      "id": "step-5-choose-the-supported-delivery-path-and-enforce-gates"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Deploy to the approved test target and inspect the real result",
+      "id": "step-6-deploy-to-the-approved-test-target-and-inspect-the-real-result"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Run target smoke tests as the real intended users",
+      "id": "step-7-run-target-smoke-tests-as-the-real-intended-users"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Close the release and document non-destructive-first contingencies",
+      "id": "step-8-close-the-release-and-document-non-destructive-first-contingencies"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 26,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Versioned solution delivery and approval\n    DEV[\"Development\"] --&gt; TESTS[\"Tests\"]\n    TESTS --&gt; SOLUTION[\"Solution package\"]\n    SOLUTION --&gt; TEST[\"Test environment\"]\n    TEST --&gt; APPROVAL[\"Approval\"]\n    APPROVAL --&gt; RELEASE[\"Approved release\"]\n</pre></div><p><strong>Prerequisites:</strong> Part 08 solutions, Part 11 security, reviewed architecture, Part 25’s test evidence, the components being released, and a second approved environment.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Package the reviewed work:</strong> source control, versions, dependencies, managed artifacts and layers.</li>\n<li><strong>Configure the actual target:</strong> environments, variables, connections, runtime identities and deployment gates.</li>\n<li><strong>Verify and recover safely:</strong> target smoke tests, approvals, failed imports and explicitly authorized contingencies.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>ALM moves reviewed components through a controlled lifecycle. An imported package is not proof of correct connections, permissions, data, runtime behavior or release acceptance.</p>\n<p>Use an existing approved development environment and a <strong>different approved test environment</strong>. Work unmanaged in development and deploy the reviewed managed artifact downstream. A managed solution and a Managed Environment are different concepts. Do not create/convert environments, grant consent, change billing or release to production merely to complete this lesson.</p>\n<h2 id=\"step-1-inventory-environments-identities-and-release-scope\">Step 1 - Inventory environments, identities and release scope</h2>\n<p>Record source and target tenant/environment IDs/URLs, type, purpose, region where relevant, platform owner, access, capacity, licensing and release window. Verify them in the current UI immediately before each permitted operation; similar display names are not sufficient.</p>\n<p>List the solution unique name, publisher, selected components, current/next versions and Part 25 evidence. Illustrative version <strong>1.2.0.0</strong> is a teaching example, not your actual deployed version.</p>\n<p>Identify who approves, who deploys, who owns each flow/connection, who runs end-user tests and who can recover. Use least privilege; a successful administrator import does not certify the runtime identity.</p>\n<p><strong>Expected result:</strong> an approved release scope with distinct source/target identities and accountable deployment/runtime/recovery owners.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">ALM overview</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm\" target=\"_blank\" rel=\"noreferrer\">Environment strategy</a>.</p>\n<h2 id=\"step-2-review-solution-contents-dependencies-and-layers\">Step 2 - Review solution contents, dependencies and layers</h2>\n<p>Open the development solution and inventory actual tables/columns/keys, relationships, forms/views/charts, app/navigation, roles, rules, selected flows, variables and connection references. Include selected web resources, commands, PCF, plug-in assembly/types/steps/images and custom API metadata/main-handler association where used; do not assume one assembly export automatically includes every registration.</p>\n<p>Inspect required dependencies and supported component inclusion. Resolve missing dependencies at the source. Review target layers and unmanaged overrides that could mask the intended managed change.</p>\n<p>Choose the servicing operation deliberately. <strong>Update</strong> changes included components but leaves previously installed components omitted from the new package. <strong>Upgrade</strong> can remove those obsolete components; <strong>Stage for Upgrade</strong> defers that removal until the upgrade is applied. Review dependencies and possible table/column data loss before approving removal, not only when planning rollback. Use a patch strategy only when its parent/layer/version rules meet the project need.</p>\n<p>Business rows, connection credentials, users/team memberships and separate reporting artifacts are not all packaged as solution components.</p>\n<p><strong>Expected result:</strong> a reviewed component/dependency/layer inventory and an explicit servicing approach with data/configuration separated.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution concepts</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm\" target=\"_blank\" rel=\"noreferrer\">Solution layers</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions\" target=\"_blank\" rel=\"noreferrer\">Update or upgrade</a>.</p>\n<h2 id=\"step-3-create-reproducible-source-and-a-versioned-artifact\">Step 3 - Create reproducible source and a versioned artifact</h2>\n<p>Use the team’s approved source-control workflow for the unpacked unmanaged solution and selected code/tests. Record CLI/build tool and dependency versions, component version, source commit, build ID and sanitized configuration templates. Preserve the supported package layout; do not manually edit generated solution metadata to manufacture a successful import.</p>\n<p>Run relevant builds/tests and authorized solution checker. Triage findings and verify that the package contains exactly the reviewed selected components. Export/build the managed artifact using supported tooling and record its digest and immutable artifact location.</p>\n<p>Promote that same reviewed artifact through the intended gates; do not quietly re-export a newer development state between test and release. Source control and a managed package are not backups of the business dataset.</p>\n<p><strong>Expected result:</strong> traceable source plus an identifiable managed build artifact with version/digest, test evidence and no secrets.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files\" target=\"_blank\" rel=\"noreferrer\">Source-control ALM</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution\" target=\"_blank\" rel=\"noreferrer\">PAC solution tooling</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker\" target=\"_blank\" rel=\"noreferrer\">Solution checker</a>.</p>\n<h2 id=\"step-4-map-target-configuration-and-verify-runtime-ownership\">Step 4 - Map target configuration and verify runtime ownership</h2>\n<p>List each environment variable’s schema name/type, intended default/current target value, consumer and owner. Keep environment-specific URLs/IDs out of source code where the supported variable pattern applies. Plain-text variable values are not a secret store; use approved supported secret handling and never export credentials.</p>\n<p>Map every connection reference to an actual authorized target connection. Check connector authentication support, connection owner, required consent, flow ownership, service-principal/application-user permissions where applicable, licensing and expiry. A connection reference is a binding, not a transported credential or permission grant.</p>\n<p>Review app/page publication, app sharing, roles, team/user setup and report/workspace configuration as separate steps where required. Correct configuration is target-specific; do not point test integrations at production endpoints to bypass missing setup.</p>\n<p><strong>Expected result:</strong> a reviewed target configuration matrix with no unresolved bindings, secrets or unexpected runtime principals.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables\" target=\"_blank\" rel=\"noreferrer\">Environment variables</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles</a>.</p>\n<h2 id=\"step-5-choose-the-supported-delivery-path-and-enforce-gates\">Step 5 - Choose the supported delivery path and enforce gates</h2>\n<p>Use an administrator-approved Power Platform pipeline where prerequisites are met, or the team’s supported Build Tools/CLI/manual-import process for a small controlled rehearsal. Do not introduce a new CI service merely for this course.</p>\n<p>For pipelines, verify current environment, Managed Environment, licensing, host, delegated-deployment and target-enforcement requirements. Current guidance includes target Managed Environment enforcement; do not enable paid/admin features or rely on an expired grace period without approval. Built-in pipelines do not support cross-tenant delivery; use the documented appropriate approach if that is the actual requirement.</p>\n<p>Before deploying, require the intended artifact, reviewed dependency/configuration mapping, Part 25 gate, authorized target approval, permitted data plan, backup/recovery readiness and named smoke-test owner. A pipeline prevalidation success is not end-to-end business acceptance.</p>\n<p><strong>Expected result:</strong> a supported delivery route with explicit artifact, identity, configuration, approval and recovery gates.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/pipelines\" target=\"_blank\" rel=\"noreferrer\">Pipeline capabilities/prerequisites</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/admin-deployment-hub#managed-environments-enforcement-for-pipelines\" target=\"_blank\" rel=\"noreferrer\">Target-enforcement guidance</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools\" target=\"_blank\" rel=\"noreferrer\">Power Platform Build Tools</a>.</p>\n<h2 id=\"step-6-deploy-to-the-approved-test-target-and-inspect-the-real-result\">Step 6 - Deploy to the approved test target and inspect the real result</h2>\n<p>After approval, verify target identity again, select the reviewed managed artifact through the approved path, provide reviewed configuration and start the import/deployment. Retain the actual run/import ID, timestamps, artifact digest and complete final status.</p>\n<p>Review post-import plug-in/flow activation options against the rollout plan; do not enable outbound processing before target bindings, identities and effects are approved. Managed customizations arrive in a published state; verify the intended app/page/version rather than making unnecessary target customizations.</p>\n<p>Inspect warnings, dependency/configuration failures and solution history. Do not recreate missing components manually in the target as an undocumented shortcut or call an import complete while an asynchronous operation is still pending.</p>\n<p>If prevalidation/import fails, record the exact sanitized fault and state, correct the source/configuration under review and rerun through the gate. Before retrying an ambiguous result, inspect history and installed version/layers; do not assume a timeout means nothing changed.</p>\n<p>Business data loading from Part 23 follows its separately approved sequence once target schema is ready. Package import does not automatically migrate the five training requests.</p>\n<p><strong>Expected result:</strong> an inspected successful target deployment or an explicit diagnosed failure/unknown state, never a success-shaped placeholder.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions\" target=\"_blank\" rel=\"noreferrer\">Import solutions</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-history\" target=\"_blank\" rel=\"noreferrer\">Solution history</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution dependency concepts</a>.</p>\n<h2 id=\"step-7-run-target-smoke-tests-as-the-real-intended-users\">Step 7 - Run target smoke tests as the real intended users</h2>\n<p>Verify installed unique name/version, component/layer presence, connection/variable values, owner/identities and app publication. Check each selected plug-in step/image, API contract, command and app/page reference against the reviewed inventory.</p>\n<p>As approved non-admin personas, open the target app, locate permitted data, perform a dedicated QA write and invalid/denied case, and read back the stored result. Verify selected flow/integration effects and reporting accuracy/freshness/audience using the target’s actual configuration.</p>\n<p>Record at least one controlled failure such as a missing test connection or dependency only when explicitly permitted. A correctly blocked deployment/test is useful negative evidence, not a passing release. After correction, retest the failed case and the affected happy path.</p>\n<p><strong>Expected result:</strong> target-specific component/configuration, allowed/denied and end-to-end evidence tied to the exact deployed artifact.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live validation</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection-reference operation</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security privileges</a>.</p>\n<h2 id=\"step-8-close-the-release-and-document-non-destructive-first-contingencies\">Step 8 - Close the release and document non-destructive-first contingencies</h2>\n<p>Archive eight items: scope/approval, source/build/version, managed artifact/digest, dependency/layer inventory, configuration/identity mapping, import history, target test/UAT results, and recovery/hypercare ownership. Record <strong>Released to the approved target</strong> or <strong>Blocked</strong>, with actual environment and approver.</p>\n<p>Do not assume importing an older ZIP is a universal downgrade. A documented pipeline prior-version redeploy exists only when its prerequisites/settings are met, and it can remove newer components/tables and their data with irreversible loss. Managed-solution uninstall can also remove customizations and associated custom-table/column data.</p>\n<p>Prefer a reviewed configuration correction or forward fix where appropriate. Any prior-version redeploy, uninstall, restore or other destructive recovery needs separate impact review, data/effect reconciliation, backup eligibility and explicit authorization. A solution change cannot unsend an email or undo an external receipt automatically.</p>\n<p>Without the second environment or approvals, keep the release pack prepared and the deployment/target tests Not run. Do not label the fictional 1.2.0.0 artifact as installed.</p>\n<p><strong>Expected result:</strong> a versioned, target-verified release record or truthful blocker, with a specific approved recovery plan instead of a generic “rollback” button.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/redeploy-past-solution-versions\" target=\"_blank\" rel=\"noreferrer\">Prior-version redeploy prerequisites/data-loss warning</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Managed uninstall/data effects</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">ALM overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm\" target=\"_blank\" rel=\"noreferrer\">Environment strategy</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution concepts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm\" target=\"_blank\" rel=\"noreferrer\">Solution layers</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions\" target=\"_blank\" rel=\"noreferrer\">Update/upgrade behavior</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files\" target=\"_blank\" rel=\"noreferrer\">Source control</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution\" target=\"_blank\" rel=\"noreferrer\">PAC solution commands</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker\" target=\"_blank\" rel=\"noreferrer\">Solution checker</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables\" target=\"_blank\" rel=\"noreferrer\">Environment variables</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/pipelines\" target=\"_blank\" rel=\"noreferrer\">Pipelines</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/admin-deployment-hub#managed-environments-enforcement-for-pipelines\" target=\"_blank\" rel=\"noreferrer\">Pipeline target enforcement</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools\" target=\"_blank\" rel=\"noreferrer\">Build Tools</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions\" target=\"_blank\" rel=\"noreferrer\">Import solutions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-history\" target=\"_blank\" rel=\"noreferrer\">Solution history</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare to go live</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/redeploy-past-solution-versions\" target=\"_blank\" rel=\"noreferrer\">Prior-version redeploy warning</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore</a></li>\n</ul>\n<p><strong>Practice goal:</strong> deliver one reviewed version to a different approved target, with reproducible source/artifact, target bindings, actual smoke tests and authorized contingencies.</p>\n<p><strong>Readiness check:</strong> prove what version runs where and as whom; distinguish managed solution, Managed Environment, import success, runtime acceptance and destructive recovery.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "testing-and-quality-assurance",
+    "order": 25,
+    "title": "25 - Testing and quality assurance",
+    "summary": "execute the selected solution-level test/UAT pack with exact expected outcomes, meaningful failures, performance calculations and a defensible release recommendation.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/testing-and-quality-assurance",
+    "recordFile": "chapter--dynamics-365-crm--testing-and-quality-assurance",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Agree scope, risks and release gates",
+        "id": "step-1-agree-scope-risks-and-release-gates"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Choose the right evidence layer and supported tools",
+        "id": "step-2-choose-the-right-evidence-layer-and-supported-tools"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Prepare isolated data, identities and a reproducible baseline",
+        "id": "step-3-prepare-isolated-data-identities-and-a-reproducible-baseline"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Execute functional, negative and repeated-processing cases",
+        "id": "step-4-execute-functional-negative-and-repeated-processing-cases"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Calculate the exact performance gate and then measure honestly",
+        "id": "step-5-calculate-the-exact-performance-gate-and-then-measure-honestly"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Validate accessibility, devices and complete business journeys",
+        "id": "step-6-validate-accessibility-devices-and-complete-business-journeys"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Run UAT and manage defects through retest",
+        "id": "step-7-run-uat-and-manage-defects-through-retest"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Publish the test summary and release recommendation",
+        "id": "step-8-publish-the-test-summary-and-release-recommendation"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "operations-monitoring-and-support",
+    "order": 27,
+    "title": "27 - Operations, monitoring, and support",
+    "summary": "prepare and independently rehearse an owned incident/recovery runbook, with correlated evidence, safe replay decisions and exact tabletop RTO/RPO calculations.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/operations-monitoring-and-support",
+    "recordFile": "chapter--dynamics-365-crm--operations-monitoring-and-support",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Assign service ownership and define operational signals",
+        "id": "step-1-assign-service-ownership-and-define-operational-signals"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Find the right diagnostics and control their lifetime",
+        "id": "step-2-find-the-right-diagnostics-and-control-their-lifetime"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Correlate an incident without assuming all IDs are equal",
+        "id": "step-3-correlate-an-incident-without-assuming-all-ids-are-equal"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Rehearse detection, diagnosis and safe remediation",
+        "id": "step-4-rehearse-detection-diagnosis-and-safe-remediation"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Review backup eligibility and the complete recovery scope",
+        "id": "step-5-review-backup-eligibility-and-the-complete-recovery-scope"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Calculate RTO and RPO from explicit recovery evidence",
+        "id": "step-6-calculate-rto-and-rpo-from-explicit-recovery-evidence"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Schedule maintenance and close incidents with evidence",
+        "id": "step-7-schedule-maintenance-and-close-incidents-with-evidence"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Have a second support person execute the runbook",
+        "id": "step-8-have-a-second-support-person-execute-the-runbook"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

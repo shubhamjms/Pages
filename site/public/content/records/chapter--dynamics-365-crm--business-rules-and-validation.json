@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "business-rules-and-validation",
+  "order": 12,
+  "title": "12 - Business rules and validation",
+  "summary": "implement/test the approved form-guidance and table-error examples using actual supported fields, then complete the eight-item evidence pack with explicit coverage limitations.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/business-rules-and-validation",
+  "recordFile": "chapter--dynamics-365-crm--business-rules-and-validation",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Choose the correct mechanism",
+      "id": "step-1-choose-the-correct-mechanism"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Prepare actual fields and acceptance criteria",
+      "id": "step-2-prepare-actual-fields-and-acceptance-criteria"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Design conditions, branches, and scope",
+      "id": "step-3-design-conditions-branches-and-scope"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Create the form-guidance rule",
+      "id": "step-4-create-the-form-guidance-rule"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Add supported table validation when required",
+      "id": "step-5-add-supported-table-validation-when-required"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Validate, save, activate, and verify lifecycle",
+      "id": "step-6-validate-save-activate-and-verify-lifecycle"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Test normal, negative, and alternate-entry behavior",
+      "id": "step-7-test-normal-negative-and-alternate-entry-behavior"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the eight-item rule evidence pack",
+      "id": "step-8-complete-the-eight-item-rule-evidence-pack"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 12,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Business rule conditions and supported actions\n    RULE[\"Business rule\"] --&gt; CONDITION[\"Condition\"]\n    CONDITION -- Yes --&gt; ACTION[\"Supported action\"]\n    CONDITION -- No --&gt; ELSE[\"Else behavior\"]\n    ACTION --&gt; RESULT[\"Values or validation\"]\n    ELSE --&gt; RESULT\n</pre></div><p><strong>Prerequisites:</strong> Parts 09-11 and the project solution from Part 08.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Mechanism choice:</strong> business rules apply supported conditions and validation; Part 13 guides users through process stages; Part 14 automates background operations. Reserve code for requirements these mechanisms cannot satisfy.</li>\n<li><strong>Conditions and actions:</strong> comparisons, multiple conditions, set/clear values, defaults, and validation messages.</li>\n<li><strong>Form behavior:</strong> supported requirement-level changes, show/hide, enable/disable, and recommendations.</li>\n<li><strong>Scope and limitations:</strong> table, all-form, and specific-form scope; client/server behavior, supported column types, and grid/control limitations. Do not assume every action runs through every entry point.</li>\n<li><strong>Lifecycle:</strong> create inside the solution, validate, activate/deactivate, and test both condition branches.</li>\n<li><strong>Safety and troubleshooting:</strong> hiding a column is not security; inspect missing form columns, inactive rules, scope mismatches, and conflicting logic.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Business rules apply supported conditions and actions without requiring a script. This part separates <strong>form guidance</strong> from <strong>table-level validation</strong> so the visible form is not mistaken for a universal enforcement boundary.</p>\n<p>Work only in the approved solution/table/form scope. Rule activation can affect real operations; test with synthetic records and approved personas, and review existing rules before changing anything.</p>\n<h2 id=\"step-1-choose-the-correct-mechanism\">Step 1 - Choose the correct mechanism</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Need</th>\n<th>Mechanism to consider</th>\n<th>Boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Supported conditions, values, or validation</td>\n<td>Business rule</td>\n<td>Check action, scope, column, and control support</td>\n</tr>\n<tr>\n<td>Guide users through stages</td>\n<td>Business process flow, Part 13</td>\n<td>Stage guidance is not every background operation</td>\n</tr>\n<tr>\n<td>Notifications, approvals, connected actions</td>\n<td>Cloud flow, Part 14</td>\n<td>Flow execution is not form layout</td>\n</tr>\n<tr>\n<td>Requirements beyond supported configuration</td>\n<td>Justified supported code in later development parts</td>\n<td>Do not add code before checking simpler mechanisms</td>\n</tr>\n</tbody>\n</table></div><p>Authorization belongs to the Part 11 security model; a rule hiding/locking a control is not a replacement for row or column security.</p>\n<p><strong>Expected result:</strong> a justified business-rule requirement that fits supported actions and keeps process/automation/security concerns separate.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Dataverse business-rule capabilities</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Form actions and scope</a>.</p>\n<h2 id=\"step-2-prepare-actual-fields-and-acceptance-criteria\">Step 2 - Prepare actual fields and acceptance criteria</h2>\n<p>Do not assume the custom request table’s system Status has a Resolved value. Inspect the actual schema/product lifecycle first.</p>\n<p>For this <strong>custom learning</strong> example, reuse suitable existing fields or obtain approval to add:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>Example definition</th>\n<th>Role in the rule</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request Stage</td>\n<td>Single Choice: Open, In Progress, Resolved</td>\n<td>The example business state, not a business-process-flow stage</td>\n</tr>\n<tr>\n<td>Resolution Summary</td>\n<td>Supported text/multiline text, optional in the agreed base design</td>\n<td>Required/validated when Request Stage is Resolved</td>\n</tr>\n</tbody>\n</table></div><p>Include the referenced columns on the intended form and in the solution. If using a licensed standard case process instead, follow its actual supported state/field semantics rather than replacing it with this example.</p>\n<p>Agree the rule: <strong>a resolved request must have a summary; other states must not erase an existing summary</strong>. Decide whether whitespace-only text is acceptable; a basic no-value check is not automatically a meaningful-text policy.</p>\n<p><strong>Expected result:</strong> actual supported columns, intended form, approved scope, and testable criteria—not invented status labels.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal\" target=\"_blank\" rel=\"noreferrer\">Column definitions</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms\" target=\"_blank\" rel=\"noreferrer\">Form configuration</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Supported rule types</a>.</p>\n<h2 id=\"step-3-design-conditions-branches-and-scope\">Step 3 - Design conditions, branches, and scope</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Input</th>\n<th>Intended rule behavior</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Resolved and summary absent</td>\n<td>Form requires the summary; validation rule returns an error</td>\n</tr>\n<tr>\n<td>Resolved with a valid summary</td>\n<td>These rules do not block the otherwise permitted valid save</td>\n</tr>\n<tr>\n<td>Open/In Progress</td>\n<td>Restore only the agreed form requirement level; preserve existing summary data</td>\n</tr>\n</tbody>\n</table></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Scope</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Specific form</td>\n<td>Apply supported client form behavior only to that form</td>\n</tr>\n<tr>\n<td>All Forms</td>\n<td>Apply supported form behavior across the table’s forms</td>\n</tr>\n<tr>\n<td>Table / Entity</td>\n<td>Apply table-level and relevant form execution; client-only actions are not server-side enforcement</td>\n</tr>\n</tbody>\n</table></div><p>Set/clear/default values, error messages, show/hide, enable/disable, requirement levels, and recommendations have different support. Do not use a form-only action as proof of API/import validation.</p>\n<p><strong>Expected result:</strong> explicit true/false branches and action scopes with no unintended clearing or weakening of existing requirements.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Action/scope comparison</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Dataverse rule limitations</a>.</p>\n<h2 id=\"step-4-create-the-form-guidance-rule\">Step 4 - Create the form-guidance rule</h2>\n<ol>\n<li>Open the approved solution/table’s business-rule experience and create a meaningfully named rule, such as Resolution Summary Required - Form.</li>\n<li>Set the scope to the intended main form, unless a wider tested scope is explicitly required.</li>\n<li>Configure the condition <strong>Request Stage equals Resolved</strong>.</li>\n<li>On the true branch, set Resolution Summary to the supported Business Required form requirement.</li>\n<li>On the false branch, restore the agreed base requirement only if appropriate; do not downgrade a separately required field or clear entered text.</li>\n<li>Apply properties and inspect the generated condition/action logic.</li>\n</ol>\n<p>All referenced columns must be available in the intended form context. A rule that is inactive, scoped elsewhere, or missing fields does not become correct by hiding the failing control.</p>\n<p><strong>Expected result:</strong> a prepared form-guidance definition with explicit scope and safe branches, ready for Step 6 saving/activation, not a claim of universal validation.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Create a model-driven form business rule</a>.</p>\n<h2 id=\"step-5-add-supported-table-validation-when-required\">Step 5 - Add supported table validation when required</h2>\n<p>For the approved cross-entry-point requirement, create a separate clearly named rule, such as Resolved Request Validation - Table.</p>\n<ol>\n<li>Set the intended Table/Entity scope.</li>\n<li>Build the condition <strong>Request Stage equals Resolved AND Resolution Summary does not contain data</strong> using supported operators.</li>\n<li>Add <strong>Show Error Message</strong>, associated with the appropriate field, with clear guidance such as “Enter a resolution summary before resolving this request.”</li>\n<li>Leave valid/nonmatching paths unchanged; do not fill an artificial summary just to make the save succeed.</li>\n<li>Verify action/type support and actual enforcement through each required entry point.</li>\n</ol>\n<p>The supported error action can return validation to server callers; form-only requirement/visibility actions are ignored server-side. Table scope affects the table across applications/callers, not just one named app.</p>\n<p>Do not assume a null check rejects whitespace-only summaries, unsupported controls behave identically, or every business policy can be implemented by this rule. Record gaps and choose supported additional enforcement where required.</p>\n<p><strong>Expected result:</strong> a justified table-validation definition and a clear distinction between its error action and form-only guidance.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Server/form action behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Table business rules</a>.</p>\n<h2 id=\"step-6-validate-save-activate-and-verify-lifecycle\">Step 6 - Validate, save, activate, and verify lifecycle</h2>\n<p>Use <strong>Validate</strong> to check the definition, then <strong>Save</strong>. Activate the approved saved rule using the supported table/solution command; the current designer may require activation outside its editing window.</p>\n<p>Refresh/reopen the actual intended app/form after the appropriate component changes are saved/published. Do not run environment-wide Publish all or deactivate unrelated rules as a blanket troubleshooting step.</p>\n<p>Existing active rules must be deactivated before approved edits where required. Review conflicts and impact before reactivation; deactivation can remove validation for other users.</p>\n<p><strong>Expected result:</strong> actual saved/active state for the intended rules and form, with scope, conflicts, and deployment context documented.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Rule designer and activation</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Dataverse rule lifecycle</a>.</p>\n<h2 id=\"step-7-test-normal-negative-and-alternate-entry-behavior\">Step 7 - Test normal, negative, and alternate-entry behavior</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>Expected evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Open with no summary</td>\n<td>These rules do not add a resolved-state error; other requirements still apply</td>\n</tr>\n<tr>\n<td>Resolved with no summary</td>\n<td>Save blocked with the expected guidance/error</td>\n</tr>\n<tr>\n<td>Resolved with valid summary</td>\n<td>Otherwise authorized/valid save succeeds and stored values match</td>\n</tr>\n<tr>\n<td>Resolved changed back to another state</td>\n<td>Agreed form requirement restored without erasing summary</td>\n</tr>\n<tr>\n<td>Whitespace-only summary</td>\n<td>Explicit policy tested; basic no-value logic is not assumed to reject it</td>\n</tr>\n<tr>\n<td>Another form, import, or authorized API operation</td>\n<td>Actual supported scope/enforcement verified per entry point</td>\n</tr>\n<tr>\n<td>Grid/subgrid or unsupported column/control</td>\n<td>Support limitations and real result recorded, not assumed equivalent</td>\n</tr>\n</tbody>\n</table></div><p>Use genuine approved user access and synthetic data. A permission denial is not proof the business rule validated the input; a rule error is not proof the security model is correct.</p>\n<p>Business rules do not support every type/control; for example, multiselect Choices and File columns are not suitable substitutes for this single-Choice/text example. Editable subgrids and dataset experiences have limitations.</p>\n<p>Unavailable API/import tests stay unverified/Blocked as appropriate; do not claim all entry points are enforced based only on a form test. Keep sanitized expected/actual evidence and a clear owner for unresolved gaps.</p>\n<p><strong>Expected result:</strong> verified supported paths and explicit gaps, including both condition branches, blank/valid input, preserved data, and actual required entry points.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Type/control limitations</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Scope and validation behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Import entry points</a>.</p>\n<h2 id=\"step-8-complete-the-eight-item-rule-evidence-pack\">Step 8 - Complete the eight-item rule evidence pack</h2>\n<ol>\n<li>Approved business requirement and configuration-versus-other-mechanism choice.</li>\n<li>Actual table/columns/options and the intended form context.</li>\n<li>Rule names, conditions, true/false actions, and scope.</li>\n<li>Form-guidance versus table-validation responsibilities.</li>\n<li>Actual validate/save/activate state and reviewed conflicts.</li>\n<li>Normal/negative/reversal/whitespace results with expected and actual outcomes.</li>\n<li>Form/import/API/grid coverage, limitations, and explicitly unverified tests.</li>\n<li>Permissions distinction, sanitized evidence, open gaps/owners, and Ready/Blocked status.</li>\n</ol>\n<p><strong>Expected result:</strong> tested, appropriately scoped business behavior with no invented universal enforcement, data-clearing shortcut, or security claim based on a hidden control.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Business-rule actions/scopes</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Dataverse business rules</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Dataverse table business rules</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form\" target=\"_blank\" rel=\"noreferrer\">Model-driven form actions, scope, validation and activation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal\" target=\"_blank\" rel=\"noreferrer\">Column creation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms\" target=\"_blank\" rel=\"noreferrer\">Form configuration</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Import behavior</a></li>\n</ul>\n<p><strong>Practice goal:</strong> implement/test the approved form-guidance and table-error examples using actual supported fields, then complete the eight-item evidence pack with explicit coverage limitations.</p>\n<p><strong>Readiness check:</strong> verify conditions/branches, blank/valid/reversal behavior and supported entry points as an approved user; separate field presentation, table validation and authorization. Preserve user data and report unsupported/unverified behavior instead of claiming universal enforcement.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "security-and-administration",
+    "order": 11,
+    "title": "11 - Security and administration",
+    "summary": "design and, with authorized administrator help, implement agent/manager access; complete the eight-item pack with actual allowed/denied tests.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 8,
+    "route": "#/learn/dynamics-365-crm/security-and-administration",
+    "recordFile": "chapter--dynamics-365-crm--security-and-administration",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define personas and expected access before editing roles",
+        "id": "step-1-define-personas-and-expected-access-before-editing-roles"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Separate users, business units, and team types",
+        "id": "step-2-separate-users-business-units-and-team-types"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create or tailor approved runtime roles",
+        "id": "step-3-create-or-tailor-approved-runtime-roles"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Verify ownership, sharing, and cumulative access",
+        "id": "step-4-verify-ownership-sharing-and-cumulative-access"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Configure app access and justified column protection",
+        "id": "step-5-configure-app-access-and-justified-column-protection"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Plan auditing and administrative responsibilities",
+        "id": "step-6-plan-auditing-and-administrative-responsibilities"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Execute positive and negative tests as the real personas",
+        "id": "step-7-execute-positive-and-negative-tests-as-the-real-personas"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item security evidence pack",
+        "id": "step-8-complete-the-eight-item-security-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "business-process-flows",
+    "order": 13,
+    "title": "13 - Business process flows",
+    "summary": "implement/test the approved four-stage request process with required assessment information and a justified category-informed route, then verify the eight evidence items.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 8,
+    "route": "#/learn/dynamics-365-crm/business-process-flows",
+    "recordFile": "chapter--dynamics-365-crm--business-process-flows",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define the process and its boundaries",
+        "id": "step-1-define-the-process-and-its-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare supported table and field context",
+        "id": "step-2-prepare-supported-table-and-field-context"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create the definition and stage sequence inside the solution",
+        "id": "step-3-create-the-definition-and-stage-sequence-inside-the-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Configure required steps and one justified branch",
+        "id": "step-4-configure-required-steps-and-one-justified-branch"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Validate, activate, and configure actual process access",
+        "id": "step-5-validate-activate-and-configure-actual-process-access"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Run the same sample record through the guided experience",
+        "id": "step-6-run-the-same-sample-record-through-the-guided-experience"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test both paths, gates, and permission boundaries",
+        "id": "step-7-test-both-paths-gates-and-permission-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item process evidence record",
+        "id": "step-8-complete-the-eight-item-process-evidence-record"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

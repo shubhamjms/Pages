@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "solution-architecture-and-design",
+  "order": 22,
+  "title": "22 - Solution architecture and design",
+  "summary": "defend a requirement-led architecture with alternatives, boundaries, permissions, measurable targets and owned risks before migration/release.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/solution-architecture-and-design",
+  "recordFile": "chapter--dynamics-365-crm--solution-architecture-and-design",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Write a one-page workload charter",
+      "id": "step-1-write-a-one-page-workload-charter"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Connect requirements to components and tests",
+      "id": "step-2-connect-requirements-to-components-and-tests"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Draw the boundaries and identify authoritative data",
+      "id": "step-3-draw-the-boundaries-and-identify-authoritative-data"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Record configuration-versus-code decisions",
+      "id": "step-4-record-configuration-versus-code-decisions"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Review identity, privacy and environment responsibilities",
+      "id": "step-5-review-identity-privacy-and-environment-responsibilities"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Define measurable workload and performance budgets",
+      "id": "step-6-define-measurable-workload-and-performance-budgets"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Plan recovery and make unresolved risks visible",
+      "id": "step-7-plan-recovery-and-make-unresolved-risks-visible"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Hold the design review and publish the decision",
+      "id": "step-8-hold-the-design-review-and-publish-the-decision"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 22,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Review architecture before delivery\n    REQUIREMENTS[\"Requirements\"] --&gt; CHOICES[\"Design choices\"]\n    CHOICES --&gt; RISKS[\"Risks and constraints\"]\n    RISKS --&gt; REVIEW[\"Design review\"]\n</pre></div><p><strong>Prerequisites:</strong> shared foundations, written business requirements, the project’s current design, and the development/integration modules relevant to the chosen solution. Deployment experience is not required before this review.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Trace the need:</strong> outcomes, personas, measurable acceptance and explicit exclusions.</li>\n<li><strong>Defend the design:</strong> data ownership, configuration versus code, boundaries, dependencies and security.</li>\n<li><strong>Review delivery risks:</strong> capacity, performance, recovery, cost, environment responsibilities and named owners.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Architecture is the explanation of how the selected parts work together, not a requirement to use every technology in Parts 15-21. Keep the Customer Onboarding and Service-Request App as one bounded workload. Basic requirements already exist; this is the review before migration and release.</p>\n<p>Prepare a design workbook, not a new tenant. Diagrams, estimates and proposed targets can be completed locally. Connections, environment changes, security configuration, data access, load tests and deployments need separate approval. An approved design is not evidence that the solution has passed runtime acceptance.</p>\n<h2 id=\"step-1-write-a-one-page-workload-charter\">Step 1 - Write a one-page workload charter</h2>\n<p>State the problem in business language: authorized staff register a synthetic customer’s request, progress it, record a resolution, and give the right audience an accurate service report. Identify the business owner and who accepts the result.</p>\n<p>List Operator A, Operator B, a supervisor, an integration identity only if needed, and a support owner. Describe each persona’s tasks and data scope before selecting roles. Record the expected number of users, working hours, supported devices, data sensitivity, source systems and environments.</p>\n<p>Write explicit exclusions: no ERP implementation, no real customer data, no mandatory AI, and no extra PCF/Canvas/custom-page build unless standard UX fails a documented task. Label unknown volumes or entitlements as assumptions with an owner and review date, not facts.</p>\n<p><strong>Expected result:</strong> one charter with an owner, bounded scope, personas, assumptions and a business acceptance decision-maker.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/\" target=\"_blank\" rel=\"noreferrer\">Power Platform Well-Architected</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/architecture/\" target=\"_blank\" rel=\"noreferrer\">Architecture guidance</a>.</p>\n<h2 id=\"step-2-connect-requirements-to-components-and-tests\">Step 2 - Connect requirements to components and tests</h2>\n<p>Give requirements stable IDs and distinguish a business requirement from a suggested implementation. Start this traceability table; adapt the selected scope rather than copying all optional extensions into it.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Requirement</th>\n<th>Acceptance evidence</th>\n<th>Likely component and later evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>REQ-01: staff work only with permitted requests</td>\n<td>Allowed work succeeds; another team’s restricted record cannot be read or changed</td>\n<td>Model-driven forms/views plus actual role, team and row access; Parts 11 and 25</td>\n</tr>\n<tr>\n<td>REQ-02: resolution has a meaningful summary</td>\n<td>Valid resolution persists; blank/whitespace resolution is rejected through every approved write path</td>\n<td>Reviewed server rule; selected Part 17/18 implementation and entry-point tests</td>\n</tr>\n<tr>\n<td>REQ-03: external delivery, only if justified</td>\n<td>The five selected fixtures have accepted/duplicate receipts; failure is explicit</td>\n<td>Part 19’s bounded export and receiver contract</td>\n</tr>\n<tr>\n<td>REQ-04: migrated training data supports the report</td>\n<td>Part 23’s ten source requests become five eligible and five held; the five accepted requests reconcile to three open and two resolved</td>\n<td>Approved keys/mapping, migration evidence and Part 24 report</td>\n</tr>\n<tr>\n<td>REQ-05: another person can release and support the app</td>\n<td>Versioned target smoke tests, recovery evidence and independent handover</td>\n<td>Parts 25-28</td>\n</tr>\n</tbody>\n</table></div><p>Add test IDs, owner, risk and evidence location to each row. Link only selected requirements to the capstone. Removing an integration requirement needs business approval; marking a required but untested component “not applicable” is not a pass.</p>\n<p><strong>Expected result:</strong> every selected requirement has a measurable result, component owner and planned test; every proposed component has a requirement.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/pillars\" target=\"_blank\" rel=\"noreferrer\">Well-Architected pillars</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare-to-go-live acceptance</a>.</p>\n<h2 id=\"step-3-draw-the-boundaries-and-identify-authoritative-data\">Step 3 - Draw the boundaries and identify authoritative data</h2>\n<p>Draw users, the model-driven app, Dataverse, chosen automation, any external receipt service, and reporting as separate boxes. Label every arrow with direction, identity, permitted data, synchronous/asynchronous behavior and failure owner. Add development, test and any approved production boundary; do not put credentials in the drawing.</p>\n<p>List the customer/request relationship, custom Request Stage versus system Status, ownership, keys, resolution fields and historical source timestamps. Identify which system owns each value and which process may change it. A copied reporting dataset and a receipt ledger are not automatically authoritative for business state.</p>\n<p>For each crossing, answer: what starts it, what transaction contains it, what can fail after a commit, how is a repeated attempt recognized, and who reconciles an unknown outcome? The form, synchronous plug-in, cloud flow and external endpoint do not share one automatic distributed transaction.</p>\n<p><strong>Expected result:</strong> a readable context/data-flow diagram and data dictionary with explicit trust, transaction and ownership boundaries.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app architecture</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Dataverse event framework</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm\" target=\"_blank\" rel=\"noreferrer\">Environment strategy</a>.</p>\n<h2 id=\"step-4-record-configuration-versus-code-decisions\">Step 4 - Record configuration-versus-code decisions</h2>\n<p>Write a short architecture decision record (ADR): ID/date, requirement, options, chosen option, reason, consequences, dependencies, owner and a condition that would make you revisit it.</p>\n<p>For example, ADR-01 keeps the standard model-driven form because its supported fields/views meet the task. ADR-02 chooses server validation only where the rule must protect approved non-form writes; record the actual registration, bypass/concurrency limitations and tests from Part 17. A custom API is justified only when a named operation and contract are needed, not because every project must have one.</p>\n<p>Use the same reasoning for flows versus synchronous logic, integration versus a manual task, and PCF versus Canvas/custom pages versus no extra UI. Preserve Parts 14 and 18-21’s limits: neither a trigger filter, an optimistic update, a delivery key nor client-side validation creates universal exactly-once processing or authorization.</p>\n<p><strong>Expected result:</strong> at least three reviewed decisions, including one deliberately rejected customization and one documented failure/consistency trade-off.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence guidance</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Custom API purpose</a>.</p>\n<h2 id=\"step-5-review-identity-privacy-and-environment-responsibilities\">Step 5 - Review identity, privacy and environment responsibilities</h2>\n<p>Make a matrix of persona, app access, table privileges, row scope, protected columns, operation privilege and expected deny cases. Review cumulative roles, teams, ownership and sharing; do not assume one restrictive role cancels another grant. Separate a deployment identity, a flow/connection owner, the runtime caller and a report consumer.</p>\n<p>Record the approved development/test targets, who may change configuration, allowed connectors/endpoints, data classification, retention and diagnostic access. Data policies govern connector use; they do not replace Dataverse row permissions or secure an already-exported file. Use approved secret handling, not passwords in environment-variable text, source code, ADRs or screenshots.</p>\n<p>Check actual licensing, capacity, host support and tenant policies with the responsible administrator. Do not enable a connector, relax a data policy, create a broad application user or provision an environment merely to remove a worksheet blocker.</p>\n<p><strong>Expected result:</strong> a reviewed access/data-handling matrix with permission tests and named platform/security owners.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles and privileges</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention\" target=\"_blank\" rel=\"noreferrer\">Data policies</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/security/\" target=\"_blank\" rel=\"noreferrer\">Well-Architected Security</a>.</p>\n<h2 id=\"step-6-define-measurable-workload-and-performance-budgets\">Step 6 - Define measurable workload and performance budgets</h2>\n<p>Record expected rows now/after a year, peak users, request rate, payload size, attachments, audit/log growth, reporting refresh and dependency latency. Distinguish storage capacity, licensed request entitlements, service-protection limits and the user’s performance target.</p>\n<p>For a small approved training exercise, propose 30 measured operations at an agreed dataset size and concurrency, zero failures, and nearest-rank p95 at most 2,000 ms. Part 25 explains the exact calculation. These are project learning targets, not a Microsoft SLA or evidence that five fixtures represent production scale.</p>\n<p>Name the measured operation and start/end boundaries; separate cold/warm runs and browser/network/server time where possible. Record the planned tools, maximum test load, owner and stop conditions before any live measurement. Scale estimates are assumptions until representative testing validates them.</p>\n<p><strong>Expected result:</strong> a budget sheet with units, volumes, measurement method, acceptance threshold and an approved test plan rather than “the app should be fast.”</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/\" target=\"_blank\" rel=\"noreferrer\">Performance Efficiency</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Dataverse service protection</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage\" target=\"_blank\" rel=\"noreferrer\">Capacity management</a>.</p>\n<h2 id=\"step-7-plan-recovery-and-make-unresolved-risks-visible\">Step 7 - Plan recovery and make unresolved risks visible</h2>\n<p>List dependency outage, expired connection, denied permission, partial migration, repeated flow/integration delivery, stale report and bad release as separate risks. Record detection, containment, authorized recovery, verification, communication and owner for each. Never prescribe blind replay of a write whose outcome is unknown.</p>\n<p>Define RTO as the maximum acceptable time to restore the agreed service, including verification, and RPO as the acceptable recoverable-data loss window. Parts 27-28 use proposed training objectives of <strong>240 minutes RTO</strong> and <strong>1,440 minutes RPO</strong>. The platform owner must confirm feasibility; a diagram or backup icon does not establish either objective.</p>\n<p>Check the actual environment’s backup eligibility, retention, capacity and restore destinations. Identify external data/effects and components outside the recovery scope. Capture risks as Open, Mitigated or Accepted with an authorized decision, owner and date; unknown recovery capability remains a release blocker where required.</p>\n<p><strong>Expected result:</strong> a risk/recovery register that distinguishes proposed objectives, tabletop calculations and actual authorized recovery evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/\" target=\"_blank\" rel=\"noreferrer\">Reliability guidance</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Environment backup/restore constraints</a>.</p>\n<h2 id=\"step-8-hold-the-design-review-and-publish-the-decision\">Step 8 - Hold the design review and publish the decision</h2>\n<p>Walk the charter, traceability, boundary diagram, schema, ADRs, access matrix, budgets and recovery risks through a review with the business, data, security/platform and support owners. Ask each reviewer to explain one failure path, not just approve a happy-path screenshot.</p>\n<p>Record the design version/date, attendees, decisions, dependencies, actions and a clear <strong>Ready for the next rehearsal</strong> or <strong>Blocked</strong> result. Conditional design agreement must name its conditions; it is not release or production approval. Missing tenant access can leave a well-prepared design with host validation pending.</p>\n<p>Hand Parts 23-28 the same requirement IDs, selected scope and proposed targets. A later scope/identity/schema change must update affected decisions and tests instead of silently invalidating the approved design.</p>\n<p><strong>Expected result:</strong> a versioned design pack with explicit decisions, owners and prerequisites for migration, testing and release.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/\" target=\"_blank\" rel=\"noreferrer\">Well-Architected review framework</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live readiness review</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/\" target=\"_blank\" rel=\"noreferrer\">Power Platform Well-Architected</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/architecture/\" target=\"_blank\" rel=\"noreferrer\">Architecture guidance</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/pillars\" target=\"_blank\" rel=\"noreferrer\">Well-Architected pillars</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare to go live</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Event framework</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm\" target=\"_blank\" rel=\"noreferrer\">Environment strategy</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Custom APIs</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention\" target=\"_blank\" rel=\"noreferrer\">Data policies</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/security/\" target=\"_blank\" rel=\"noreferrer\">Security pillar</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/\" target=\"_blank\" rel=\"noreferrer\">Performance Efficiency</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service protection</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage\" target=\"_blank\" rel=\"noreferrer\">Dataverse capacity</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/\" target=\"_blank\" rel=\"noreferrer\">Reliability</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup and restore</a></li>\n</ul>\n<p><strong>Practice goal:</strong> defend a requirement-led architecture with alternatives, boundaries, permissions, measurable targets and owned risks before migration/release.</p>\n<p><strong>Readiness check:</strong> another reviewer can trace every selected component to a need, find its failure/recovery owner, and distinguish design approval from unperformed environment validation.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "canvas-apps-and-custom-pages",
+    "order": 21,
+    "title": "21 - Canvas apps and custom pages",
+    "summary": "choose and implement the justified Canvas screen or read-only custom-page review, then verify the exact record/context/data/error behavior and eight evidence items under separate environment approval.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 17,
+    "route": "#/learn/dynamics-365-crm/canvas-apps-and-custom-pages",
+    "recordFile": "chapter--dynamics-365-crm--canvas-apps-and-custom-pages",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose the surface and define a measurable task",
+        "id": "step-1-choose-the-surface-and-define-a-measurable-task"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare the approved solution, schema, connection and controls",
+        "id": "step-2-prepare-the-approved-solution-schema-connection-and-controls"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Learn Power Fx values, behavior, scope and delegation",
+        "id": "step-3-learn-power-fx-values-behavior-scope-and-delegation"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Canvas lane: select and load an existing record deliberately",
+        "id": "step-4-canvas-lane-select-and-load-an-existing-record-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Custom-page lane: validate host context before any lookup",
+        "id": "step-5-custom-page-lane-validate-host-context-before-any-lookup"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Canvas lane: save only through the form's completion events",
+        "id": "step-6-canvas-lane-save-only-through-the-forms-completion-events"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test formula semantics, data scope, host behavior and accessibility",
+        "id": "step-7-test-formula-semantics-data-scope-host-behavior-and-accessibility"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Publish the selected surface and complete the eight-item evidence pack",
+        "id": "step-8-publish-the-selected-surface-and-complete-the-eight-item-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "data-migration-and-data-quality",
+    "order": 23,
+    "title": "23 - Data migration and data quality",
+    "summary": "profile and rehearse TRAIN-B01 with exact 10/5/5 source accounting, verified target outcomes, relationship/value checks and a controlled repeat/cutover plan.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/data-migration-and-data-quality",
+    "recordFile": "chapter--dynamics-365-crm--data-migration-and-data-quality",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Inventory the source and freeze a training manifest",
+        "id": "step-1-inventory-the-source-and-freeze-a-training-manifest"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Write the mapping before opening an import wizard",
+        "id": "step-2-write-the-mapping-before-opening-an-import-wizard"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Select the tool and rehearse parent-first loading",
+        "id": "step-3-select-the-tool-and-rehearse-parent-first-loading"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Classify valid and held rows without silently repairing them",
+        "id": "step-4-classify-valid-and-held-rows-without-silently-repairing-them"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Submit only the eligible batch and capture real outcomes",
+        "id": "step-5-submit-only-the-eligible-batch-and-capture-real-outcomes"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Reconcile keys, relationships and values, not just totals",
+        "id": "step-6-reconcile-keys-relationships-and-values-not-just-totals"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Rehearse repeat and unknown-outcome recovery",
+        "id": "step-7-rehearse-repeat-and-unknown-outcome-recovery"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Produce a cutover checklist and a go/no-go decision",
+        "id": "step-8-produce-a-cutover-checklist-and-a-gono-go-decision"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

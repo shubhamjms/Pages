@@ -1,0 +1,394 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "data-components",
+  "order": 6,
+  "title": "06 - Data components",
+  "summary": "Choose suitable columns, connect records, and distinguish readable names from technical identity.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-02",
+  "readingTime": 14,
+  "route": "#/learn/dynamics-365-crm/data-components",
+  "recordFile": "chapter--dynamics-365-crm--data-components",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 3,
+      "text": "Separate the kinds of information",
+      "id": "separate-the-kinds-of-information"
+    },
+    {
+      "level": 3,
+      "text": "Table, column, record and value",
+      "id": "table-column-record-and-value"
+    },
+    {
+      "level": 3,
+      "text": "Column types",
+      "id": "column-types"
+    },
+    {
+      "level": 3,
+      "text": "Choice and Choices",
+      "id": "choice-and-choices"
+    },
+    {
+      "level": 3,
+      "text": "Lookup columns",
+      "id": "lookup-columns"
+    },
+    {
+      "level": 3,
+      "text": "Customer columns",
+      "id": "customer-columns"
+    },
+    {
+      "level": 3,
+      "text": "Relationships",
+      "id": "relationships"
+    },
+    {
+      "level": 3,
+      "text": "Names and record IDs",
+      "id": "names-and-record-ids"
+    },
+    {
+      "level": 2,
+      "text": "Example - design the request data",
+      "id": "example-design-the-request-data"
+    },
+    {
+      "level": 3,
+      "text": "Propose the columns",
+      "id": "propose-the-columns"
+    },
+    {
+      "level": 3,
+      "text": "Compare an option with a record reference",
+      "id": "compare-an-option-with-a-record-reference"
+    },
+    {
+      "level": 3,
+      "text": "Read the relationship both ways",
+      "id": "read-the-relationship-both-ways"
+    },
+    {
+      "level": 3,
+      "text": "Recognize a many-to-many design",
+      "id": "recognize-a-many-to-many-design"
+    },
+    {
+      "level": 3,
+      "text": "Check names and identity",
+      "id": "check-names-and-identity"
+    },
+    {
+      "level": 3,
+      "text": "Check candidate values",
+      "id": "check-candidate-values"
+    },
+    {
+      "level": 3,
+      "text": "Recognize column properties",
+      "id": "recognize-column-properties"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Does another request need another table?",
+      "id": "does-another-request-need-another-table"
+    },
+    {
+      "level": 4,
+      "text": "Should every number be stored as text or currency?",
+      "id": "should-every-number-be-stored-as-text-or-currency"
+    },
+    {
+      "level": 4,
+      "text": "Is Choices the same as a many-to-many relationship?",
+      "id": "is-choices-the-same-as-a-many-to-many-relationship"
+    },
+    {
+      "level": 4,
+      "text": "Is the displayed customer name enough for a lookup?",
+      "id": "is-the-displayed-customer-name-enough-for-a-lookup"
+    },
+    {
+      "level": 4,
+      "text": "Is every column labelled Customer the Customer data type?",
+      "id": "is-every-column-labelled-customer-the-customer-data-type"
+    },
+    {
+      "level": 4,
+      "text": "Are 1:N and N:1 two unrelated relationships?",
+      "id": "are-1n-and-n1-two-unrelated-relationships"
+    },
+    {
+      "level": 4,
+      "text": "Does relating records automatically decide what is deleted with them?",
+      "id": "does-relating-records-automatically-decide-what-is-deleted-with-them"
+    },
+    {
+      "level": 4,
+      "text": "Can only the owner see a record?",
+      "id": "can-only-the-owner-see-a-record"
+    },
+    {
+      "level": 4,
+      "text": "Does a Date only display format remove time-zone conversion?",
+      "id": "does-a-date-only-display-format-remove-time-zone-conversion"
+    },
+    {
+      "level": 4,
+      "text": "Can I guess a Web API entity set by pluralizing the label?",
+      "id": "can-i-guess-a-web-api-entity-set-by-pluralizing-the-label"
+    },
+    {
+      "level": 3,
+      "text": "Quick check",
+      "id": "quick-check"
+    },
+    {
+      "level": 4,
+      "text": "Should I change the column or delete data to make an invalid sample fit?",
+      "id": "should-i-change-the-column-or-delete-data-to-make-an-invalid-sample-fit"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 6,
+  "chapterCount": 28,
+  "html": "<h2 id=\"start-here\">Start here</h2>\n<p>Part 05 explained where business data lives. Now decide <strong>what each piece means, how it should be stored, and which records it connects</strong>.</p>\n<h3 id=\"separate-the-kinds-of-information\">Separate the kinds of information</h3>\n<p>A customer organization, a contact person and a piece of work are different kinds of information. Reuse suitable standard tables rather than creating a new table for every sentence. Application availability and licensing still need checking.</p>\n<h3 id=\"table-column-record-and-value\">Table, column, record and value</h3>\n<p><strong>A table defines a kind of information; a column defines one attribute; a record is one entry; a value is what that entry holds.</strong></p>\n<p>Another entry is another row. Changing one row’s value does not redefine the column for every row.</p>\n<h3 id=\"column-types\">Column types</h3>\n<p><strong>The type describes what a column stores.</strong> Choose it for the meaning of the information, not merely how you want the screen to look.</p>\n<ul>\n<li><strong>Text / multiline text:</strong> short words or longer explanations.</li>\n<li><strong>Whole number / decimal:</strong> integer counts or quantities that allow fractions.</li>\n<li><strong>Currency:</strong> monetary amounts, with the appropriate currency context.</li>\n<li><strong>Date and time:</strong> dates or scheduled times, with the correct behavior and display format.</li>\n<li><strong>Yes/No / File:</strong> a two-option answer or a supported file value, not just a filename.</li>\n</ul>\n<blockquote>\n<p><strong>Defaults and requirements:</strong> a default is only a starting value. Required settings and formats do not automatically enforce every rule through every app or API. Design and test the appropriate validation.</p>\n</blockquote>\n<h3 id=\"choice-and-choices\">Choice and Choices</h3>\n<p><strong>Choice selects one defined option; Choices allows several defined options.</strong> Both select from a list of options, not a table of related business records.</p>\n<p>Use them when fixed options match the business meaning. Multiple selected options are not, by themselves, a many-to-many table relationship.</p>\n<h3 id=\"lookup-columns\">Lookup columns</h3>\n<p><strong>A lookup references a related record.</strong> It is not simply a text value repeating that record’s displayed name.</p>\n<p>Check the allowed target table. Some platform lookups support more than one table type; a label alone does not tell you the target.</p>\n<h3 id=\"customer-columns\">Customer columns</h3>\n<p><strong>Customer is a special lookup type.</strong> A populated value refers to one <strong>Account or Contact</strong>, not both.</p>\n<p>It is not a new Customer table. A column merely labelled Customer can instead be an ordinary single-target lookup.</p>\n<h3 id=\"relationships\">Relationships</h3>\n<p><strong>Relationships define how rows can be linked.</strong> One-to-many and many-to-one are opposite views of the same connection; many-to-many is a different association.</p>\n<ul>\n<li><strong>1:N:</strong> one referenced row can have many related rows.</li>\n<li><strong>N:1:</strong> a populated lookup on a referencing row points to one related row.</li>\n<li><strong>N:N:</strong> rows can have several peer associations in both directions.</li>\n</ul>\n<p>Deletion, assignment and access behavior need deliberate configuration. A relationship alone does not tell you what will cascade or who can read the records.</p>\n<h3 id=\"names-and-record-ids\">Names and record IDs</h3>\n<p><strong>Readable names help people; technical names and record IDs serve different purposes.</strong></p>\n<ul>\n<li><strong>Display name:</strong> the label people see.</li>\n<li><strong>Schema/logical names:</strong> component identifiers used by platform features and code.</li>\n<li><strong>Entity set name:</strong> the collection identifier used by the Web API.</li>\n<li><strong>Primary name value:</strong> a readable value that helps identify a row on screen.</li>\n<li><strong>Record ID:</strong> the row’s identity, normally a GUID, a unique identifier.</li>\n</ul>\n<p>A primary name is not necessarily unique. Inspect actual metadata; do not guess an API name by pluralizing a label. Alternate keys and duplicate-detection rules require their own design and checks.</p>\n<h2 id=\"example-design-the-request-data\">Example - design the request data</h2>\n<p>Keep the same fictional story: <strong>Contoso Ltd</strong> is the customer, <strong>Alex Taylor</strong> is its contact, and <strong>SR-001</strong> is Casey’s Wi-Fi request, still <strong>In progress</strong>. <strong>SR-002</strong> is the additional delivery follow-up.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Information</th>\n<th>Learning design</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Customer organization</td>\n<td>Reuse a suitable Account table</td>\n</tr>\n<tr>\n<td>Customer person</td>\n<td>Reuse a suitable Contact table</td>\n</tr>\n<tr>\n<td>Service work</td>\n<td>Hypothetical Service Request table, not a promise of an installed case-management app</td>\n</tr>\n</tbody>\n</table></div><p><strong>CUST-01, CUST-02, SR-001 and SR-002 are teaching labels, not real GUIDs or technical schema names.</strong> Nothing here creates tables, imports records or changes the earlier request.</p>\n<h3 id=\"propose-the-columns\">Propose the columns</h3>\n<p>These are proposed learning inputs, not saved observations or a new appointment.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Column</th>\n<th>Type</th>\n<th>Proposed value</th>\n<th>Check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Title</td>\n<td>Text</td>\n<td>Laptop Wi-Fi issue</td>\n<td>Nonblank; respect the configured length</td>\n</tr>\n<tr>\n<td>Devices affected</td>\n<td>Whole number</td>\n<td>1</td>\n<td>A valid integer count, not 2.5</td>\n</tr>\n<tr>\n<td>Priority</td>\n<td>Choice</td>\n<td>High</td>\n<td>One of Low, Normal, High</td>\n</tr>\n<tr>\n<td>Customer</td>\n<td>Lookup to Account</td>\n<td>CUST-01, displayed as Contoso Ltd</td>\n<td>Verify the actual target record, not just the name</td>\n</tr>\n<tr>\n<td>Follow-up</td>\n<td>Date and time: User local</td>\n<td>2026-12-03 11:00 UTC</td>\n<td>Confirm the intended instant and viewer time zone</td>\n</tr>\n<tr>\n<td>On-site visit needed</td>\n<td>Yes/No</td>\n<td>No</td>\n<td>Confirm the business meaning; No is a value</td>\n</tr>\n</tbody>\n</table></div><p>In this proposed <strong>User local</strong> design, <strong>11:00 UTC becomes 16:30 at UTC+05:30</strong>. Date-only display does not remove time-zone conversion; date/time <strong>behavior</strong> and <strong>format</strong> are separate settings.</p>\n<h3 id=\"compare-an-option-with-a-record-reference\">Compare an option with a record reference</h3>\n<p>Priority <strong>High</strong> is an option. Customer <strong>CUST-01</strong> is a record reference. This worksheet’s customer lookup targets <strong>Account</strong>.</p>\n<p>A Customer-type alternative would allow one Account or Contact. That is different from this Account-only lookup; no schema change is performed here.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: A choice option and a lookup target are different things\n    accDescr: In this fictional design, request SR-001 selects High from fixed Priority choices. Its Customer lookup references Account record CUST-01. High is not another customer record.\n    REQUEST[\"SR-001\"] --&gt; PRIORITY[\"Choice: High option\"]\n    REQUEST --&gt; CUSTOMER[\"Lookup: CUST-01 record\"]\n</pre></div><h3 id=\"read-the-relationship-both-ways\">Read the relationship both ways</h3>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: One customer and two requests show the same relationship from two sides\n    accDescr: Customer CUST-01 is related to requests SR-001 and SR-002. From the customer this is one-to-many; each populated request lookup is the many-to-one perspective.\n    CUSTOMER[\"CUST-01: Contoso Ltd\"] --&gt; REQUEST1[\"SR-001: Wi-Fi issue\"]\n    CUSTOMER --&gt; REQUEST2[\"SR-002: Delivery follow-up\"]\n</pre></div><ul>\n<li>From the customer: <strong>1:N</strong>, one customer to many requests.</li>\n<li>From a request: <strong>N:1</strong>, its customer lookup refers to one account.</li>\n</ul>\n<p>These are two perspectives, not two unrelated relationships.</p>\n<h3 id=\"recognize-a-many-to-many-design\">Recognize a many-to-many design</h3>\n<p>Suppose <strong>Tag</strong> is a related table. One request can have several tags; the same tag can describe several requests.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Requests and tag records can have many-to-many associations\n    accDescr: SR-001 is associated with Wi-Fi and Warranty tag records. SR-002 also has the Warranty tag. These are associations between table rows, not multiple options in a Choices column.\n    REQUEST1[\"SR-001\"] --- WIFI[\"Tag record: Wi-Fi\"]\n    REQUEST1 --- WARRANTY[\"Tag record: Warranty\"]\n    REQUEST2[\"SR-002\"] --- WARRANTY\n</pre></div><p>Here, tags are <strong>records</strong>, not Choices options. The lines show associations, not an instruction to run an operation.</p>\n<h3 id=\"check-names-and-identity\">Check names and identity</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Purpose</th>\n<th>Standard Account example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Display label</td>\n<td>Account, possibly localized</td>\n</tr>\n<tr>\n<td>Schema name</td>\n<td><code>Account</code></td>\n</tr>\n<tr>\n<td>Logical name</td>\n<td><code>account</code></td>\n</tr>\n<tr>\n<td>Web API entity set</td>\n<td><code>accounts</code></td>\n</tr>\n<tr>\n<td>Primary name value</td>\n<td>Contoso Ltd</td>\n</tr>\n<tr>\n<td>Record identity</td>\n<td>The actual row ID; CUST-01 is only our teaching reference</td>\n</tr>\n</tbody>\n</table></div><p>These standard examples do not define the names of a custom table. Inspect actual names and the intended publisher conventions before later development.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: The same displayed name can belong to different records\n    accDescr: This hypothetical ambiguity check shows two different customer records displayed as Contoso Ltd. Their identities differ. The existing request design still refers to CUST-01; no second customer is created here.\n    NAME[\"Displayed name: Contoso Ltd\"] --&gt; FIRST[\"Record: CUST-01\"]\n    NAME --&gt; SECOND[\"Different record: CUST-02\"]\n</pre></div><p>A second record with the same name is a <strong>hypothetical ambiguity check</strong>, not a new customer to create. Verify the intended ID.</p>\n<h3 id=\"check-candidate-values\">Check candidate values</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Candidate</th>\n<th>Problem</th>\n<th>Better check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Priority Extreme</td>\n<td>Not in Low/Normal/High</td>\n<td>Verify an allowed option</td>\n</tr>\n<tr>\n<td>Devices affected 2.5</td>\n<td>A fractional count</td>\n<td>Confirm a valid whole number</td>\n</tr>\n<tr>\n<td>Customer name matches two accounts</td>\n<td>Ambiguous identity</td>\n<td>Resolve the intended related record</td>\n</tr>\n<tr>\n<td>Follow-up “next Friday”</td>\n<td>Date, time and time zone unclear</td>\n<td>Agree an exact value and behavior</td>\n</tr>\n<tr>\n<td>Missing Title</td>\n<td>Does not meet the proposed requirement</td>\n<td>Check the value and actual enforcement</td>\n</tr>\n</tbody>\n</table></div><p>Ownership and Status/Status Reason are separate from Priority. Not every table has the same ownership behavior, and being the owner does not mean exclusive access.</p>\n<h3 id=\"recognize-column-properties\">Recognize column properties</h3>\n<p>Use this reference for <strong>all twelve types taught here</strong>, including Customer. Each row has properties, key advanced controls, documented limits and two enlarged previews.</p>\n<p><strong>Shared panels show common controls, not a separate screenshot for every type.</strong> The advanced preview is a classic Text example; its length 100 is a sample setting, not a platform limit. UI versions and available controls vary.</p>\n<p>Limits are ceilings or selection rules; configured ranges, clients and controls can impose lower limits. Auditing/security need their prerequisites. Business Required is not universal server-side validation. Microsoft’s columns are not our proposed columns; Multi Select Choice means Choices. No changes are authorized here.</p>\n<div class=\"field-settings\" role=\"region\" aria-label=\"Field settings references\">\n    <p class=\"field-settings__credit\">Screenshots © Microsoft. Used with permission from Microsoft.\n      <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>.\n      Unmodified images, proportionally scaled. Shared panels are labelled; expand a preview for detail.</p>\n    <section class=\"field-settings__item\" id=\"field-settings-text\" aria-labelledby=\"field-settings-text-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-text-title\">Text</h4>\n          <ul><li>Choose Text and the appropriate format, such as plain text, email or URL.</li><li>Set Maximum length to match the business meaning.</li><li>Review required level and description; app validation still needs testing.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review searchable, auditing and column-security options where supported.</li><li>Inspect format, description and any supported calculated behavior before changes.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>Single-line Text supports up to 4,000 characters; a configured limit can be lower.</li><li>A Text Area format is still single-line Text storage, not the larger Multiline Text type.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#text\" target=\"_blank\" rel=\"noopener noreferrer\">Text settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer#column-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Text platform limits</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Text Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Text Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-multiline-text\" aria-labelledby=\"field-settings-multiline-text-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-multiline-text-title\">Multiline text</h4>\n          <ul><li>Choose Multiline Text for longer explanations.</li><li>Set Maximum length and review the supported plain/rich-text control.</li><li>Review required level and description.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Check plain/rich-text control support and search requirements.</li><li>Review audit/security eligibility and the intended storage/privacy behavior.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>Multiline Text supports up to 1,048,576 characters; the configured maximum can be lower.</li><li>Control, formatting and client behavior must fit the column definition.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#other-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Multiline settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer#column-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Multiline platform limits</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Multiline text Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Multiline text Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-whole-number\" aria-labelledby=\"field-settings-whole-number-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-whole-number-title\">Whole number</h4>\n          <ul><li>Choose Whole Number and an integer format for counts.</li><li>Set Minimum value and Maximum value.</li><li>Review required level; do not use Duration for a device count.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review the number format, default and configured range validation.</li><li>Check supported calculations, audit/security eligibility and dependencies.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>The platform integer range is -2,147,483,648 to 2,147,483,647.</li><li>Configured minimum/maximum and the selected format can impose narrower bounds.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#whole-number\" target=\"_blank\" rel=\"noopener noreferrer\">Whole-number formats</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#number-column-options\" target=\"_blank\" rel=\"noopener noreferrer\">Number settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer#column-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Integer platform limits</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Whole number Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Whole number Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-decimal\" aria-labelledby=\"field-settings-decimal-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-decimal-title\">Decimal number</h4>\n          <ul><li>Choose Decimal Number for a quantity that allows fractions.</li><li>Set Decimal places and Minimum/Maximum values.</li><li>Check the app's supported precision and rounding.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Choose precision deliberately and test rounding in the actual app.</li><li>Review range settings and any supported calculated/formula behavior.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>The platform range is -100,000,000,000 to 100,000,000,000, with up to 10 decimal places.</li><li>App/control number handling can be less precise; verify actual saved values.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#number-column-options\" target=\"_blank\" rel=\"noopener noreferrer\">Decimal settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields#using-the-right-type-of-number\" target=\"_blank\" rel=\"noopener noreferrer\">Number-type guidance</a> · <a href=\"https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.metadata.decimalattributemetadata?view=dataverse-sdk-latest\" target=\"_blank\" rel=\"noopener noreferrer\">Decimal metadata limits</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Decimal number Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Decimal number Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-currency\" aria-labelledby=\"field-settings-currency-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-currency-title\">Currency</h4>\n          <ul><li>Choose Currency and an allowed value range.</li><li>Choose the precision source, such as organization, currency or column precision.</li><li>Verify the record's currency; an amount alone is incomplete.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review pricing/currency/column precision and the currency conversion context.</li><li>Check read-only base-currency companion values and allowed calculations.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>The documented money range is -922,337,203,685,477 to 922,337,203,685,477.</li><li>Specific currency precision is 0-4 decimal places; app/control precision can be lower.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields#using-currency-columns\" target=\"_blank\" rel=\"noopener noreferrer\">Currency settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer#column-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Money platform limits</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Currency Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Currency Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-date-time\" aria-labelledby=\"field-settings-date-time-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-date-time-title\">Date and time</h4>\n          <ul><li>Choose the behavior, such as User local, Date only or Time zone independent.</li><li>Set the display Format separately from behavior.</li><li>Check time-zone conversion and the agreed meaning of the date.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review the behavior and dependencies before changing an existing column.</li><li>Format alone does not control timezone adjustment or remove a stored time.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>Documentation allows dates from 1753-01-01; verify support in the intended client.</li><li>User local behavior changes are restricted and do not automatically convert existing values.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field#time-zone-adjustment\" target=\"_blank\" rel=\"noopener noreferrer\">Time-zone behavior</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field#format\" target=\"_blank\" rel=\"noopener noreferrer\">Display format</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer#column-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Date platform guidance</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-datetime.png\" alt=\"Microsoft documentation Review Date column with Date and Time selected in the properties pane.\" width=\"3815\" height=\"1955\" loading=\"lazy\" />\n      <figcaption><span>Date/time column example.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Date and time Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Date and time Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-yes-no\" aria-labelledby=\"field-settings-yes-no-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-yes-no-title\">Yes/No</h4>\n          <ul><li>Choose Yes/No and meaningful labels for the two values.</li><li>Review the default value; No is not the same as unknown.</li><li>Check required level and the behavior of the app control.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review labels, the default and reporting/filter meaning.</li><li>Check audit/security eligibility and how unanswered input is handled.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>This is a two-option type; use another design when a genuine third state is required.</li><li>A defaulted No does not prove that the user answered No.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#other-data-types\" target=\"_blank\" rel=\"noopener noreferrer\">Yes/No settings</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Yes/No Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Yes/No Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-file\" aria-labelledby=\"field-settings-file-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-file-title\">File</h4>\n          <ul><li>Choose File and review the column name.</li><li>Check Maximum file size (MaxSizeInKB) and app upload limits.</li><li>Review blocked-file rules; changing the size later may require supported API work.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review MaxSizeInKB, app upload controls and blocked file rules together.</li><li>Plan access, capacity and the file lifecycle; this is not a text filename field.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>MaxSizeInKB can be up to 10,485,760 KB (10 GB); the configured limit can be lower.</li><li>Single-request/client limits can be 128 MB; BYOK restrictions differ. Do not promise 10 GB uploads.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/file-attributes#create-file-columns\" target=\"_blank\" rel=\"noopener noreferrer\">File-column settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/file-attributes#blocked-file-types\" target=\"_blank\" rel=\"noopener noreferrer\">Blocked file types</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"File Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"File Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-choice\" aria-labelledby=\"field-settings-choice-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-choice-title\">Choice</h4>\n          <ul><li>Choose one option; keep multiple selection off.</li><li>Use local options or sync with a global choice.</li><li>Review option labels/values and an appropriate default choice.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review local/global reuse, stable option values and translations.</li><li>Check dependencies before removing options; option visibility is not data security.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>At most one option is selected in a single Choice value.</li><li>Keep the option list usable; hidden labels do not prevent direct access to their values.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/custom-picklists#configure-properties-for-a-local-choice\" target=\"_blank\" rel=\"noopener noreferrer\">Single-choice settings</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-choice.png\" alt=\"Microsoft documentation choice properties with Multi Select Choice selected and a list of shared choices.\" width=\"1561\" height=\"1947\" loading=\"lazy\" />\n      <figcaption><span>Shared choice panel; multiple selection shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#choice-column-options\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Choice Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Choice Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-choices\" aria-labelledby=\"field-settings-choices-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-choices-title\">Choices (multiple selection)</h4>\n          <ul><li>Allow multiple selections from local or global options.</li><li>Review option labels/values and supported app controls.</li><li>Choices does not support a default value in the API definition.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Review control/filter support and local/global option reuse.</li><li>Validate multiple selections; these are not associations with related table rows.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>At most 150 options can be selected in one row's Choices column.</li><li>No default value is supported; control/query features have additional support restrictions.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/custom-picklists#configure-properties-for-a-local-choice\" target=\"_blank\" rel=\"noopener noreferrer\">Multiple-choice settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/multi-select-picklist\" target=\"_blank\" rel=\"noopener noreferrer\">Choices API limits</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-choice.png\" alt=\"Microsoft documentation choice properties with Multi Select Choice selected and a list of shared choices.\" width=\"1561\" height=\"1947\" loading=\"lazy\" />\n      <figcaption><span>Shared choice panel; multiple selection shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#choice-column-options\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Choices (multiple selection) Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Choices (multiple selection) Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-lookup\" aria-labelledby=\"field-settings-lookup-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-lookup-title\">Lookup</h4>\n          <ul><li>Choose the correct Related table or target row type.</li><li>Review the lookup display/name, requirement and relationship name.</li><li>Inspect relationship behavior separately; do not assume cascading or access.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Inspect the target table, relationship schema and lookup requirement.</li><li>Review lookup filtering separately from actual data permissions and cascading.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>A populated ordinary single-target lookup refers to one related record.</li><li>The target must match its definition; a filter alone does not secure the target data.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal#create-a-relationship\" target=\"_blank\" rel=\"noopener noreferrer\">Lookup relationship settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal#relationship-behavior\" target=\"_blank\" rel=\"noopener noreferrer\">Relationship behavior</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-lookup.png\" alt=\"Microsoft documentation many-to-one relationship pane showing the related table selector for a lookup.\" width=\"1562\" height=\"520\" loading=\"lazy\" />\n      <figcaption><span>Lookup relationship example.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Lookup Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Lookup Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section><section class=\"field-settings__item\" id=\"field-settings-customer\" aria-labelledby=\"field-settings-customer-title\">\n        <div class=\"field-settings__body\">\n          <h4 id=\"field-settings-customer-title\">Customer</h4>\n          <ul><li>Customer is a special lookup that accepts one Account or one Contact record.</li><li>Review its display/schema name and required level; the label alone does not define the type.</li><li>Use supported Customer-relationship tooling; creation options vary by designer.</li></ul>\n          <p class=\"field-settings__section-label\">Advanced properties</p>\n          <ul class=\"field-settings__advanced\"><li>Inspect both generated relationships, one for Account and one for Contact.</li><li>Verify access, filtering and cascading for both target types.</li></ul>\n          <p class=\"field-settings__section-label\">Limits and cautions</p>\n          <ul class=\"field-settings__limits\"><li>One populated value refers to one Account or one Contact, not both.</li><li>Customer has these fixed target types; it cannot be extended to arbitrary tables.</li></ul>\n          <p class=\"field-settings__links\"><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields#different-types-of-lookups\" target=\"_blank\" rel=\"noopener noreferrer\">Customer versus other lookups</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/metadata-attributemetadata#create-a-customer-lookup-column\" target=\"_blank\" rel=\"noopener noreferrer\">Customer relationship definition</a></p>\n        </div>\n        <div class=\"field-settings__previews\">\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Properties</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-learn-column-properties.png\" alt=\"Microsoft documentation shared New Column panel, with Text selected and other data types listed.\" width=\"1545\" height=\"1935\" loading=\"lazy\" />\n      <figcaption><span>Shared column panel; Text shown.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Customer Properties screenshot source\">Image source</a></figcaption>\n    </figure>\n          <figure class=\"field-settings__image\">\n      <span class=\"field-settings__preview-label\">Advanced example</span>\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-advanced.png\" alt=\"Microsoft classic Text column properties showing security, auditing, searchability, format and a sample maximum length of 100.\" width=\"1021\" height=\"716\" loading=\"lazy\" />\n      <figcaption><span>Shared classic Text properties; sample length 100.</span> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-solution-explorer\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Customer Advanced example screenshot source\">Image source</a></figcaption>\n    </figure>\n        </div>\n      </section>\n  </div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"does-another-request-need-another-table\">Does another request need another table?</h4>\n<p>No. Another request is another record in the appropriate table.</p>\n<h4 id=\"should-every-number-be-stored-as-text-or-currency\">Should every number be stored as text or currency?</h4>\n<p>No. Use the meaning: a whole-number count, a fractional quantity and a monetary amount are different.</p>\n<h4 id=\"is-choices-the-same-as-a-many-to-many-relationship\">Is Choices the same as a many-to-many relationship?</h4>\n<p>No. Choices selects fixed options. A many-to-many relationship associates rows from tables.</p>\n<h4 id=\"is-the-displayed-customer-name-enough-for-a-lookup\">Is the displayed customer name enough for a lookup?</h4>\n<p>Not when it is ambiguous. Verify the actual target table and record identity.</p>\n<h4 id=\"is-every-column-labelled-customer-the-customer-data-type\">Is every column labelled Customer the Customer data type?</h4>\n<p>No. Our worksheet uses an Account-only Lookup. The special Customer type can reference one Account or one Contact.</p>\n<h4 id=\"are-1n-and-n1-two-unrelated-relationships\">Are 1:N and N:1 two unrelated relationships?</h4>\n<p>No. They describe opposite perspectives of the same one-to-many relationship.</p>\n<h4 id=\"does-relating-records-automatically-decide-what-is-deleted-with-them\">Does relating records automatically decide what is deleted with them?</h4>\n<p>No. Inspect the configured cascading behavior; do not assume related rows will be deleted or retained.</p>\n<h4 id=\"can-only-the-owner-see-a-record\">Can only the owner see a record?</h4>\n<p>Not necessarily. Roles, teams, sharing and other configured access can allow other users.</p>\n<h4 id=\"does-a-date-only-display-format-remove-time-zone-conversion\">Does a Date only display format remove time-zone conversion?</h4>\n<p>No. Format and behavior are different. Check the configured behavior and expected display.</p>\n<h4 id=\"can-i-guess-a-web-api-entity-set-by-pluralizing-the-label\">Can I guess a Web API entity set by pluralizing the label?</h4>\n<p>No. Inspect the actual metadata; labels and technical identifiers have different jobs.</p>\n<h3 id=\"quick-check\">Quick check</h3>\n<h4 id=\"should-i-change-the-column-or-delete-data-to-make-an-invalid-sample-fit\">Should I change the column or delete data to make an invalid sample fit?</h4>\n<p>No. Clarify or correct the proposed input. Schema changes, deletion and broader access need their own approval.</p>\n<p>Explain four outputs using the worked example:</p>\n<ul>\n<li>The <strong>information inventory</strong>, including standard-table reuse and the hypothetical request table.</li>\n<li><strong>At least six columns</strong>, with type, value/reference and a validation consideration.</li>\n<li>Two linked requests, <strong>1:N/N:1</strong>, and the separate <strong>N:N</strong> tag example.</li>\n<li><strong>Two quality problems</strong> and why the primary name does not replace the record ID.</li>\n</ul>\n<p>This is a design worksheet, not table creation or an import. Approved read-only metadata can help, but no column-type changes, cascading changes, data deletion or security changes are authorized.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<p><strong>Microsoft Learn:</strong> <strong>Information model</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse basics</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/guidance/planning/introduction\" target=\"_blank\" rel=\"noreferrer\">project planning</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Column definitions</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields\" target=\"_blank\" rel=\"noreferrer\">Data types</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-manage-fields\" target=\"_blank\" rel=\"noreferrer\">properties and screenshot source</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal\" target=\"_blank\" rel=\"noreferrer\">column configuration and required-value enforcement</a>. Read for context; editing needs separate approval.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Date/time</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field\" target=\"_blank\" rel=\"noreferrer\">Behavior versus display format</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Relationships</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Table relationships</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Names and identity</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/entity-metadata\" target=\"_blank\" rel=\"noreferrer\">Table names, keys and metadata</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Business keys</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records\" target=\"_blank\" rel=\"noreferrer\">Alternate keys</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Data quality</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/set-up-duplicate-detection-rules-keep-data-clean\" target=\"_blank\" rel=\"noreferrer\">Duplicate-detection rules</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Allowed operations</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "what-is-dataverse",
+    "order": 5,
+    "title": "05 - What is Dataverse?",
+    "summary": "Understand where business data lives, how it is structured, and how apps use it.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 7,
+    "route": "#/learn/dynamics-365-crm/what-is-dataverse",
+    "recordFile": "chapter--dynamics-365-crm--what-is-dataverse",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse",
+        "id": "dataverse"
+      },
+      {
+        "level": 3,
+        "text": "Tables",
+        "id": "tables"
+      },
+      {
+        "level": 3,
+        "text": "Columns and records",
+        "id": "columns-and-records"
+      },
+      {
+        "level": 3,
+        "text": "Relationships",
+        "id": "relationships"
+      },
+      {
+        "level": 3,
+        "text": "Data and metadata",
+        "id": "data-and-metadata"
+      },
+      {
+        "level": 3,
+        "text": "Access, rules and auditing",
+        "id": "access-rules-and-auditing"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse and the surrounding components",
+        "id": "dataverse-and-the-surrounding-components"
+      },
+      {
+        "level": 2,
+        "text": "Example - one customer and two requests",
+        "id": "example-one-customer-and-two-requests"
+      },
+      {
+        "level": 3,
+        "text": "Read a table",
+        "id": "read-a-table"
+      },
+      {
+        "level": 3,
+        "text": "Recognize the Microsoft table designer",
+        "id": "recognize-the-microsoft-table-designer"
+      },
+      {
+        "level": 3,
+        "text": "Separate the values from the definitions",
+        "id": "separate-the-values-from-the-definitions"
+      },
+      {
+        "level": 3,
+        "text": "One customer, two requests",
+        "id": "one-customer-two-requests"
+      },
+      {
+        "level": 3,
+        "text": "Use the data without confusing access",
+        "id": "use-the-data-without-confusing-access"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Is Dataverse the same as Power Apps?",
+        "id": "is-dataverse-the-same-as-power-apps"
+      },
+      {
+        "level": 4,
+        "text": "Is a table one customer's entry?",
+        "id": "is-a-table-one-customers-entry"
+      },
+      {
+        "level": 4,
+        "text": "Do identical names always mean the same record?",
+        "id": "do-identical-names-always-mean-the-same-record"
+      },
+      {
+        "level": 4,
+        "text": "Is changing a request's current priority a data change?",
+        "id": "is-changing-a-requests-current-priority-a-data-change"
+      },
+      {
+        "level": 4,
+        "text": "Is changing the allowed Priority choices a metadata change?",
+        "id": "is-changing-the-allowed-priority-choices-a-metadata-change"
+      },
+      {
+        "level": 4,
+        "text": "Does a new form create a new database?",
+        "id": "does-a-new-form-create-a-new-database"
+      },
+      {
+        "level": 4,
+        "text": "Does exporting a solution back up all customer records?",
+        "id": "does-exporting-a-solution-back-up-all-customer-records"
+      },
+      {
+        "level": 4,
+        "text": "Does maker or app access give access to every record?",
+        "id": "does-maker-or-app-access-give-access-to-every-record"
+      },
+      {
+        "level": 4,
+        "text": "Does hiding a column on a form secure its data?",
+        "id": "does-hiding-a-column-on-a-form-secure-its-data"
+      },
+      {
+        "level": 3,
+        "text": "Quick check",
+        "id": "quick-check"
+      },
+      {
+        "level": 4,
+        "text": "If two forms open the same request, are they editing separate copies?",
+        "id": "if-two-forms-open-the-same-request-are-they-editing-separate-copies"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "application-components",
+    "order": 7,
+    "title": "07 - Application components",
+    "summary": "inspect the approved app and complete the six-observation log; perform a synthetic write workflow only when explicitly authorized and verify its saved result.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/application-components",
+    "recordFile": "chapter--dynamics-365-crm--application-components",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Recognize the application components",
+        "id": "step-1-recognize-the-application-components"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Open the correct app and find the relevant page",
+        "id": "step-2-open-the-correct-app-and-find-the-relevant-page"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Inspect a view and its grid",
+        "id": "step-3-inspect-a-view-and-its-grid"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Open the same record on its form",
+        "id": "step-4-open-the-same-record-on-its-form"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Inspect lookups and related-record experiences",
+        "id": "step-5-inspect-lookups-and-related-record-experiences"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Read activities, notes, and the timeline",
+        "id": "step-6-read-activities-notes-and-the-timeline"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Understand commands, ownership, and status before acting",
+        "id": "step-7-understand-commands-ownership-and-status-before-acting"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the application-component observation log",
+        "id": "step-8-complete-the-application-component-observation-log"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

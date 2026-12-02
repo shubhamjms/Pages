@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "reporting-and-analytics",
+  "order": 24,
+  "title": "24 - Reporting and analytics",
+  "summary": "build the justified report and reconcile the five-row training population, date/freshness boundaries and actual consumer access.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/reporting-and-analytics",
+  "recordFile": "chapter--dynamics-365-crm--reporting-and-analytics",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Define the reporting question, grain and definitions",
+      "id": "step-1-define-the-reporting-question-grain-and-definitions"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Calculate the expected result before building visuals",
+      "id": "step-2-calculate-the-expected-result-before-building-visuals"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Build the operational chart and dashboard",
+      "id": "step-3-build-the-operational-chart-and-dashboard"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Add Power BI only when the analytical need justifies it",
+      "id": "step-4-add-power-bi-only-when-the-analytical-need-justifies-it"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Test timezone boundaries and freshness separately",
+      "id": "step-5-test-timezone-boundaries-and-freshness-separately"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Verify the real consumer and reporting security boundary",
+      "id": "step-6-verify-the-real-consumer-and-reporting-security-boundary"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Reproduce and correct controlled reporting failures",
+      "id": "step-7-reproduce-and-correct-controlled-reporting-failures"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Publish the report contract and evidence pack",
+      "id": "step-8-publish-the-report-contract-and-evidence-pack"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 24,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Verify reporting accuracy and audience access\n    DATA[\"Validated data\"] --&gt; REPORT[\"Report or dashboard\"]\n    REPORT --&gt; ACCURACY[\"Accuracy\"]\n    REPORT --&gt; ACCESS[\"Audience access\"]\n</pre></div><p><strong>Prerequisites:</strong> data modeling, Part 11 security, agreed reporting questions, and appropriate reporting access. Part 23 is needed when the report uses the migrated training dataset.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Answer the question:</strong> choose a standard operational chart/dashboard or a justified analytical model.</li>\n<li><strong>Prove the numbers:</strong> explicit grain, filters, choices, timezone, relationships and freshness.</li>\n<li><strong>Prove the audience:</strong> actual consumer access, separate reporting security, exports and publication evidence.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>First build the simplest operational report that meets the task. Power BI is an alternative/addition only with a justified analytical need and approved access, not an extra licensing prerequisite for every learner.</p>\n<p>Use only Part 23’s <strong>five accepted TRAIN-B01 requests</strong>, not held rows, all rows in the environment or the earlier import fixture. Local worksheet calculations establish expected numbers; they do not prove a Dataverse chart, semantic model, refresh or permission test has run.</p>\n<h2 id=\"step-1-define-the-reporting-question-grain-and-definitions\">Step 1 - Define the reporting question, grain and definitions</h2>\n<p>Write: “For the selected training batch, how many requests are open or resolved, for which customer, as of what source cutoff?” The grain is <strong>one row per accepted request key</strong>, not one row per approval, activity or relationship.</p>\n<p>Define Open as the reviewed custom stages New, In progress and Waiting; Resolved is the reviewed Resolved value. Unknown/unmapped stages belong in a separate diagnostic category, not silently in Open. Do not substitute system Status or localized display text without an approved mapping.</p>\n<p>Record batch filter, audience, customer scope, source cutoff, timezone, refresh target and acceptance owner. A date slicer, customer filter or security filter changes the population; label those changes visibly.</p>\n<p><strong>Expected result:</strong> a reporting contract whose row population, measures and business stage definitions are unambiguous.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven reporting options</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/guidance/star-schema\" target=\"_blank\" rel=\"noreferrer\">Power BI star-schema/grain guidance</a>.</p>\n<h2 id=\"step-2-calculate-the-expected-result-before-building-visuals\">Step 2 - Calculate the expected result before building visuals</h2>\n<p>From the accepted fixture, build this independent reconciliation sheet:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Audience/population</th>\n<th>Requests</th>\n<th>Open</th>\n<th>Resolved</th>\n<th>High priority</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>All five accepted TRAIN-B01 requests</td>\n<td>5</td>\n<td>3</td>\n<td>2</td>\n<td>2</td>\n</tr>\n<tr>\n<td>C001 only: MIG-001, MIG-002, MIG-005</td>\n<td>3</td>\n<td>2</td>\n<td>1</td>\n<td>1</td>\n</tr>\n<tr>\n<td>C002 only: MIG-003, MIG-004</td>\n<td>2</td>\n<td>1</td>\n<td>1</td>\n<td>1</td>\n</tr>\n</tbody>\n</table></div><p>Prove <strong>5 = 3 + 2</strong> and <strong>5 = 3 for C001 + 2 for C002</strong> using keys, not just chart labels. Count requests, not distinct customers. If a join produces six rows, fix the model/grain rather than hiding the issue with a favorable visual.</p>\n<p>For a separate negative fixture, add one unique request with an unmapped stage: expect six total, three Open, two Resolved and one Unmapped. The unclassified remainder must be visible and block the original five-row acceptance until resolved.</p>\n<p><strong>Expected result:</strong> expected totals and membership sets that can catch missing rows, join multiplication, wrong measures and hidden unknown stages.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand\" target=\"_blank\" rel=\"noreferrer\">Data-model relationships</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/guidance/star-schema\" target=\"_blank\" rel=\"noreferrer\">Star-schema design</a>.</p>\n<h2 id=\"step-3-build-the-operational-chart-and-dashboard\">Step 3 - Build the operational chart and dashboard</h2>\n<p>In the approved solution/table designer, create or select a view restricted to the intended batch and appropriate columns. Verify its actual filters and effective non-admin row access first.</p>\n<p>Using the supported chart designer, create a chart named <strong>Training requests by stage</strong>: category = actual Request Stage column; series = Count of the actual request primary ID; view = the reviewed training population. Save/publish through the approved designer. If an editor differs, follow the current chart documentation rather than enabling a legacy feature.</p>\n<p>Add the chart and supporting request list to an appropriate model-driven dashboard, associate it with the app where required, and publish the intended changes. As an approved consumer, check all five keys, stage segments and drill-down records against Step 2. Chart visibility alone does not grant data access.</p>\n<p><strong>Expected result:</strong> a working approved operational chart/dashboard whose count and drill-down population match the source sheet for that user.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart\" target=\"_blank\" rel=\"noreferrer\">Create/edit system charts</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards\" target=\"_blank\" rel=\"noreferrer\">Create/edit dashboards</a>.</p>\n<h2 id=\"step-4-add-power-bi-only-when-the-analytical-need-justifies-it\">Step 4 - Add Power BI only when the analytical need justifies it</h2>\n<p>For the optional lane, record environment URL, allowed identity, minimum table/column set and Import versus DirectQuery decision. The Dataverse connector requires an enabled TDS endpoint and approved network/access configuration; do not enable settings or open ports just for this lesson without approval.</p>\n<p>In Power BI Desktop use <strong>Get data &gt; Dataverse</strong>, authenticate through the supported approved method, select the reviewed tables and choose Load/Transform as appropriate. Start with one request fact row per key and a unique customer dimension if needed. Review cardinality, filter direction, unmatched keys and data types; avoid a convenient many-to-many or bidirectional relationship that changes totals.</p>\n<p>Use a count of the nonblank request ID at the established grain, a stage bar chart, and customer/batch filters. If using quick measures or DAX, document the exact formula and validate it in the actual model. Do not add an untested formula merely to finish the worksheet.</p>\n<p>Import stores a separate copy; DirectQuery is not a promise of per-viewer source identity or zero cache. Verify the supported authentication/SSO and cache behavior of the selected configuration.</p>\n<p><strong>Expected result:</strong> either a justified, validated analytical model with recorded identity/mode/grain, or an approved decision to keep the operational dashboard only.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-query/connectors/dataverse\" target=\"_blank\" rel=\"noreferrer\">Dataverse connector requirements and modes</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand\" target=\"_blank\" rel=\"noreferrer\">Relationship behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/connect-data/service-dataset-modes-understand\" target=\"_blank\" rel=\"noreferrer\">Semantic-model modes</a>.</p>\n<h2 id=\"step-5-test-timezone-boundaries-and-freshness-separately\">Step 5 - Test timezone boundaries and freshness separately</h2>\n<p>Use the verified <strong>Source Created At</strong> instant, not Dataverse’s import-time Created On. For these five fixtures, the UTC calendar day 2026-12-01 contains <strong>two</strong> rows: MIG-002 and MIG-004.</p>\n<p>For an explicitly agreed India Standard Time calendar day 2026-12-01, use the half-open UTC window <strong>[2026-11-30T18:30:00Z, 2026-12-01T18:30:00Z)</strong>. It contains <strong>four</strong> rows: MIG-001, MIG-002, MIG-004 and MIG-005. Include the start and exclude the end. Use the actual audience/timezone model; do not hardcode a fixed offset for every user or for zones with daylight-saving changes.</p>\n<p>For an Import freshness worksheet, source cutoff 10:00Z, refresh completed 10:05Z and viewed 10:30Z gives source age 30 minutes and refresh age 25 minutes. An agreed source-age limit of 60 minutes passes. Viewed at 11:30Z, source age is 90 minutes and fails. These are synthetic times on the same day, not observed refresh results.</p>\n<p>Show source cutoff, last successful refresh/query evidence and an explicit stale/failed state. Maximum business-record timestamp is not proof of a successful refresh, and a successful refresh may still load an intentionally old source snapshot.</p>\n<p><strong>Expected result:</strong> exact date-boundary membership and a separately tested freshness rule with visible timezone/as-of information.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field\" target=\"_blank\" rel=\"noreferrer\">Dataverse date/time behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data\" target=\"_blank\" rel=\"noreferrer\">Power BI data refresh</a>.</p>\n<h2 id=\"step-6-verify-the-real-consumer-and-reporting-security-boundary\">Step 6 - Verify the real consumer and reporting security boundary</h2>\n<p>For the model-driven report, repeat allowed/denied record and protected-column tests under the intended personas. A view filter or hidden chart is not security. Do not test only as a maker or administrator.</p>\n<p>For the optional imported Power BI model, define an approved training role using <strong>Modeling &gt; Manage roles</strong>, filter the reviewed customer key to C001, publish the intended model/report, and assign the intended consumer to that role in the service. Test the role and then the actual permitted consumer: the C001 fixture population is three, not five.</p>\n<p>Power BI RLS applies to workspace Viewers, not Admins, Members or Contributors. Verify workspace/app access, role membership, export/build permissions and any cumulative role effects separately; administrator-only “it works” evidence is insufficient. Report/workspace sharing does not automatically implement Dataverse’s row rules on an imported copy.</p>\n<p><strong>Expected result:</strong> recorded allowed/denied tests under actual consumer identities, including the three-row C001 population where that RLS lane is selected.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse role/row privileges</a>; <a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">Power BI row-level security</a>.</p>\n<h2 id=\"step-7-reproduce-and-correct-controlled-reporting-failures\">Step 7 - Reproduce and correct controlled reporting failures</h2>\n<p>In a permitted test copy, try a wrong stage filter, an extra relationship row, an unmapped stage and a stale source cutoff. For each, save expected versus actual keys/counts, root cause, correction and retest. Never modify production data to manufacture a demonstration.</p>\n<p>Use a deliberately incorrect audience configuration only within an explicitly authorized test scope containing synthetic data. Unexpected broader access is a failed test: stop sharing, preserve sanitized evidence and ask the responsible owner to correct grants. Do not “fix” it with a visual-level filter.</p>\n<p>When Excel/Word templates or exported files are justified, test their permitted population and access separately. Downloaded copies do not inherit future Dataverse permission changes or live refresh automatically; document approved storage, sharing and retention.</p>\n<p><strong>Expected result:</strong> at least one accuracy failure, one freshness failure and the relevant permitted/denied access evidence, each with a verified resolution or explicit blocker.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview\" target=\"_blank\" rel=\"noreferrer\">Reporting options and templates</a>; <a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">RLS testing and limitations</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data\" target=\"_blank\" rel=\"noreferrer\">Refresh troubleshooting</a>.</p>\n<h2 id=\"step-8-publish-the-report-contract-and-evidence-pack\">Step 8 - Publish the report contract and evidence pack</h2>\n<p>Record the report/dashboard/model versions, solution or workspace location, population/measure definitions, mapped source fields, dependencies, audience, timezone, freshness target, owners and recovery steps. Power BI artifacts, workspace permissions and refresh credentials are not automatically transported by importing the Dataverse solution.</p>\n<p>Ask a second authorized consumer to reproduce the appropriate Step 2 totals and the date/freshness checks. Capture actual publication, source/refresh and allowed/denied evidence without exporting unrelated rows.</p>\n<p>Mark <strong>Ready</strong> only for the selected reporting lane with its required evidence. Otherwise use <strong>Blocked</strong>, identify the missing model/access/host test and retain the locally prepared expected-results sheet without claiming a deployed report.</p>\n<p><strong>Expected result:</strong> a reproducible reporting pack with proven accuracy, freshness, consumer access and operational ownership.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview\" target=\"_blank\" rel=\"noreferrer\">Operational reporting</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data\" target=\"_blank\" rel=\"noreferrer\">Power BI refresh operations</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live readiness</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/reporting-overview\" target=\"_blank\" rel=\"noreferrer\">Reporting options</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-bi/guidance/star-schema\" target=\"_blank\" rel=\"noreferrer\">Star schema and grain</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand\" target=\"_blank\" rel=\"noreferrer\">Model relationships</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart\" target=\"_blank\" rel=\"noreferrer\">System charts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards\" target=\"_blank\" rel=\"noreferrer\">Dashboards</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-query/connectors/dataverse\" target=\"_blank\" rel=\"noreferrer\">Dataverse connector</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-bi/connect-data/service-dataset-modes-understand\" target=\"_blank\" rel=\"noreferrer\">Semantic-model modes</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field\" target=\"_blank\" rel=\"noreferrer\">Date/time behavior</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data\" target=\"_blank\" rel=\"noreferrer\">Data refresh</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse security roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">Power BI RLS</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare to go live</a></li>\n</ul>\n<p><strong>Practice goal:</strong> build the justified report and reconcile the five-row training population, date/freshness boundaries and actual consumer access.</p>\n<p><strong>Readiness check:</strong> explain every number and filter, demonstrate allowed/denied audience behavior, and distinguish a local calculation or admin preview from a published, fresh, securely shared report.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "data-migration-and-data-quality",
+    "order": 23,
+    "title": "23 - Data migration and data quality",
+    "summary": "profile and rehearse TRAIN-B01 with exact 10/5/5 source accounting, verified target outcomes, relationship/value checks and a controlled repeat/cutover plan.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/data-migration-and-data-quality",
+    "recordFile": "chapter--dynamics-365-crm--data-migration-and-data-quality",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Inventory the source and freeze a training manifest",
+        "id": "step-1-inventory-the-source-and-freeze-a-training-manifest"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Write the mapping before opening an import wizard",
+        "id": "step-2-write-the-mapping-before-opening-an-import-wizard"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Select the tool and rehearse parent-first loading",
+        "id": "step-3-select-the-tool-and-rehearse-parent-first-loading"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Classify valid and held rows without silently repairing them",
+        "id": "step-4-classify-valid-and-held-rows-without-silently-repairing-them"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Submit only the eligible batch and capture real outcomes",
+        "id": "step-5-submit-only-the-eligible-batch-and-capture-real-outcomes"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Reconcile keys, relationships and values, not just totals",
+        "id": "step-6-reconcile-keys-relationships-and-values-not-just-totals"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Rehearse repeat and unknown-outcome recovery",
+        "id": "step-7-rehearse-repeat-and-unknown-outcome-recovery"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Produce a cutover checklist and a go/no-go decision",
+        "id": "step-8-produce-a-cutover-checklist-and-a-gono-go-decision"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "testing-and-quality-assurance",
+    "order": 25,
+    "title": "25 - Testing and quality assurance",
+    "summary": "execute the selected solution-level test/UAT pack with exact expected outcomes, meaningful failures, performance calculations and a defensible release recommendation.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/testing-and-quality-assurance",
+    "recordFile": "chapter--dynamics-365-crm--testing-and-quality-assurance",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Agree scope, risks and release gates",
+        "id": "step-1-agree-scope-risks-and-release-gates"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Choose the right evidence layer and supported tools",
+        "id": "step-2-choose-the-right-evidence-layer-and-supported-tools"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Prepare isolated data, identities and a reproducible baseline",
+        "id": "step-3-prepare-isolated-data-identities-and-a-reproducible-baseline"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Execute functional, negative and repeated-processing cases",
+        "id": "step-4-execute-functional-negative-and-repeated-processing-cases"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Calculate the exact performance gate and then measure honestly",
+        "id": "step-5-calculate-the-exact-performance-gate-and-then-measure-honestly"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Validate accessibility, devices and complete business journeys",
+        "id": "step-6-validate-accessibility-devices-and-complete-business-journeys"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Run UAT and manage defects through retest",
+        "id": "step-7-run-uat-and-manage-defects-through-retest"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Publish the test summary and release recommendation",
+        "id": "step-8-publish-the-test-summary-and-release-recommendation"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

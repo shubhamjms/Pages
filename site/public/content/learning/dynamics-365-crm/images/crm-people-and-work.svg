@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="people-work-title people-work-description">
+  <title id="people-work-title">One customer, different work, many interactions</title>
+  <desc id="people-work-description">In the fictional Northstar story, Contoso is the organization and Alex Taylor is its contact. A potential ten-laptop deal and a later Wi-Fi support request are different work items. Calls, emails and tasks record interactions around the work; they are not new customers.</desc>
+  <defs>
+    <marker id="people-work-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#397283"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="390" rx="18" fill="#F4F8FA"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17343E">
+    <text x="24" y="38" font-size="30" font-weight="700">One customer. Different work. Many interactions.</text>
+    <text x="24" y="69" font-size="18" fill="#4C6670">Northstar and Contoso | Fictional concept picture</text>
+
+    <rect x="20" y="95" width="330" height="235" rx="16" fill="#EAF4FF" stroke="#9CBFDD" stroke-width="2"/>
+    <text x="42" y="134" font-size="18" font-weight="700">WHO?</text>
+    <g aria-hidden="true" stroke="#315D78" stroke-width="3">
+      <rect x="47" y="161" width="37" height="41" rx="3" fill="#FFFFFF"/>
+      <path d="M56 172H61M70 172H75M56 182H61M70 182H75M62 202V192H70V202" fill="none"/>
+      <circle cx="66" cy="248" r="13" fill="#F1C9AD"/>
+      <path d="M43 280Q43 261 66 261Q89 261 89 280Z" fill="#6BA8C4"/>
+    </g>
+    <text x="108" y="189" font-size="25" font-weight="700">Contoso Ltd</text>
+    <text x="108" y="216" font-size="18" fill="#4C6670">Organization / account</text>
+    <text x="108" y="258" font-size="25" font-weight="700">Alex Taylor</text>
+    <text x="108" y="286" font-size="18" fill="#4C6670">Person / contact</text>
+
+    <path d="M360 216H380" fill="none" stroke="#397283" stroke-width="3" marker-end="url(#people-work-arrow)"/>
+
+    <rect x="390" y="95" width="420" height="235" rx="16" fill="#F2EEFC" stroke="#B8A7D7" stroke-width="2"/>
+    <text x="412" y="134" font-size="18" font-weight="700">WORK</text>
+    <rect x="410" y="151" width="380" height="69" rx="10" fill="#FFFFFF" stroke="#D5C9E8"/>
+    <text x="429" y="178" font-size="24" font-weight="700">Potential deal</text>
+    <text x="429" y="206" font-size="18" fill="#4C6670">Ten laptops, before purchase</text>
+    <rect x="410" y="231" width="380" height="79" rx="10" fill="#FFFFFF" stroke="#D5C9E8"/>
+    <text x="429" y="261" font-size="24" font-weight="700">Support request</text>
+    <text x="429" y="290" font-size="18" fill="#4C6670">Later: one laptop's Wi-Fi issue</text>
+
+    <path d="M820 216H840" fill="none" stroke="#397283" stroke-width="3" marker-end="url(#people-work-arrow)"/>
+
+    <rect x="850" y="95" width="330" height="235" rx="16" fill="#EFF9F5" stroke="#94CDB8" stroke-width="2"/>
+    <text x="872" y="134" font-size="18" font-weight="700">ACTIVITIES</text>
+    <g aria-hidden="true" fill="none" stroke="#367B66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M883 159L890 156L896 168L891 173Q896 184 906 187L911 181L922 187L919 195Q895 201 883 174Z"/>
+      <rect x="880" y="216" width="38" height="25" rx="3"/>
+      <path d="M882 218L899 230L916 218"/>
+      <rect x="882" y="262" width="30" height="30" rx="3"/>
+      <path d="M888 275L894 281L906 268"/>
+    </g>
+    <text x="937" y="184" font-size="24">Calls</text>
+    <text x="937" y="238" font-size="24">Emails</text>
+    <text x="937" y="286" font-size="24">Tasks</text>
+    <text x="600" y="369" font-size="19" fill="#4C6670" text-anchor="middle">A new call is not a new customer.</text>
+  </g>
+</svg>

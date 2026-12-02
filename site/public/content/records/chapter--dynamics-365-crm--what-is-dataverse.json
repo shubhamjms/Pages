@@ -1,0 +1,464 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "what-is-dataverse",
+  "order": 5,
+  "title": "05 - What is Dataverse?",
+  "summary": "Understand where business data lives, how it is structured, and how apps use it.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-02",
+  "readingTime": 7,
+  "route": "#/learn/dynamics-365-crm/what-is-dataverse",
+  "recordFile": "chapter--dynamics-365-crm--what-is-dataverse",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 3,
+      "text": "Dataverse",
+      "id": "dataverse"
+    },
+    {
+      "level": 3,
+      "text": "Tables",
+      "id": "tables"
+    },
+    {
+      "level": 3,
+      "text": "Columns and records",
+      "id": "columns-and-records"
+    },
+    {
+      "level": 3,
+      "text": "Relationships",
+      "id": "relationships"
+    },
+    {
+      "level": 3,
+      "text": "Data and metadata",
+      "id": "data-and-metadata"
+    },
+    {
+      "level": 3,
+      "text": "Access, rules and auditing",
+      "id": "access-rules-and-auditing"
+    },
+    {
+      "level": 3,
+      "text": "Dataverse and the surrounding components",
+      "id": "dataverse-and-the-surrounding-components"
+    },
+    {
+      "level": 2,
+      "text": "Example - one customer and two requests",
+      "id": "example-one-customer-and-two-requests"
+    },
+    {
+      "level": 3,
+      "text": "Read a table",
+      "id": "read-a-table"
+    },
+    {
+      "level": 3,
+      "text": "Recognize the Microsoft table designer",
+      "id": "recognize-the-microsoft-table-designer"
+    },
+    {
+      "level": 3,
+      "text": "Separate the values from the definitions",
+      "id": "separate-the-values-from-the-definitions"
+    },
+    {
+      "level": 3,
+      "text": "One customer, two requests",
+      "id": "one-customer-two-requests"
+    },
+    {
+      "level": 3,
+      "text": "Use the data without confusing access",
+      "id": "use-the-data-without-confusing-access"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Is Dataverse the same as Power Apps?",
+      "id": "is-dataverse-the-same-as-power-apps"
+    },
+    {
+      "level": 4,
+      "text": "Is a table one customer's entry?",
+      "id": "is-a-table-one-customers-entry"
+    },
+    {
+      "level": 4,
+      "text": "Do identical names always mean the same record?",
+      "id": "do-identical-names-always-mean-the-same-record"
+    },
+    {
+      "level": 4,
+      "text": "Is changing a request's current priority a data change?",
+      "id": "is-changing-a-requests-current-priority-a-data-change"
+    },
+    {
+      "level": 4,
+      "text": "Is changing the allowed Priority choices a metadata change?",
+      "id": "is-changing-the-allowed-priority-choices-a-metadata-change"
+    },
+    {
+      "level": 4,
+      "text": "Does a new form create a new database?",
+      "id": "does-a-new-form-create-a-new-database"
+    },
+    {
+      "level": 4,
+      "text": "Does exporting a solution back up all customer records?",
+      "id": "does-exporting-a-solution-back-up-all-customer-records"
+    },
+    {
+      "level": 4,
+      "text": "Does maker or app access give access to every record?",
+      "id": "does-maker-or-app-access-give-access-to-every-record"
+    },
+    {
+      "level": 4,
+      "text": "Does hiding a column on a form secure its data?",
+      "id": "does-hiding-a-column-on-a-form-secure-its-data"
+    },
+    {
+      "level": 3,
+      "text": "Quick check",
+      "id": "quick-check"
+    },
+    {
+      "level": 4,
+      "text": "If two forms open the same request, are they editing separate copies?",
+      "id": "if-two-forms-open-the-same-request-are-they-editing-separate-copies"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 5,
+  "chapterCount": 28,
+  "html": "<h2 id=\"start-here\">Start here</h2>\n<p>An app needs somewhere to keep its business information. It also needs to know <strong>what that information means, how it connects, and who may use it</strong>.</p>\n<h3 id=\"dataverse\">Dataverse</h3>\n<p><strong>A managed business-data platform.</strong> Microsoft Dataverse stores and manages data for business apps, together with its structure, relationships and platform controls.</p>\n<p>Microsoft manages the underlying service. You still design the data, configure appropriate access and govern its use. It is not the app’s screen or an unrestricted SQL database for learners to administer.</p>\n<h3 id=\"tables\">Tables</h3>\n<p><strong>A defined kind of information.</strong> A table describes its columns and holds individual rows of that information.</p>\n<ul>\n<li><strong>Standard tables</strong> provide common business building blocks.</li>\n<li><strong>Custom tables</strong> can represent additional information your organization needs.</li>\n<li>A table’s presence does not mean every Dynamics 365 application is installed or licensed.</li>\n</ul>\n<h3 id=\"columns-and-records\">Columns and records</h3>\n<p><strong>A column is one piece of information; a record is one complete entry.</strong> All rows in a table use that table’s column definitions.</p>\n<p>A column has a type, such as text, date or Choice. A record stores values in those columns. Another entry is another row, not another table.</p>\n<p>Older documentation may say <strong>entity</strong> for table, <strong>field/attribute</strong> for column, and <strong>record</strong> for row. Some APIs still use those names.</p>\n<h3 id=\"relationships\">Relationships</h3>\n<p><strong>Connections between records.</strong> A relationship defines how rows can be linked; a lookup value refers to a particular related record.</p>\n<p>The readable name helps people recognize the record. The record’s identity, not its name alone, distinguishes it.</p>\n<h3 id=\"data-and-metadata\">Data and metadata</h3>\n<p><strong>Data is the information stored in records. Metadata describes its structure and settings.</strong></p>\n<p>Changing a stored value changes data. Changing a column’s type, choices or relationship definition changes metadata/configuration and may affect many records.</p>\n<h3 id=\"access-rules-and-auditing\">Access, rules and auditing</h3>\n<ul>\n<li><strong>Access:</strong> roles, privileges, ownership, teams, sharing and column protections affect what users may do.</li>\n<li><strong>Combined grants:</strong> permissions from another role or team may still allow access; an extra restrictive-looking role does not automatically remove it.</li>\n<li><strong>Rules:</strong> design and test validation for its intended entry points. Form-only behavior is not a universal data-access control.</li>\n<li><strong>Auditing:</strong> configure what is audited, who may inspect it and how long it is retained. A complete audit history is not automatic.</li>\n</ul>\n<p>Managed storage does not remove privacy, capacity, identity or operational responsibilities.</p>\n<h3 id=\"dataverse-and-the-surrounding-components\">Dataverse and the surrounding components</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Its job</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse</td>\n<td>Store/manage business data, definitions and platform controls</td>\n</tr>\n<tr>\n<td>Form</td>\n<td>Display a record and let an authorized user interact with it</td>\n</tr>\n<tr>\n<td>App</td>\n<td>Organize the screens and working experience</td>\n</tr>\n<tr>\n<td>Cloud flow</td>\n<td>Run configured automation through permitted connections</td>\n</tr>\n<tr>\n<td>Solution</td>\n<td>Package configuration and components for moving between environments</td>\n</tr>\n<tr>\n<td>Report or spreadsheet</td>\n<td>Present, analyze or exchange information with its own access/handling checks</td>\n</tr>\n</tbody>\n</table></div><blockquote>\n<p><strong>Keep the roles separate:</strong> a screen is not the database, and a solution export is not a general backup of customer records.</p>\n</blockquote>\n<h2 id=\"example-one-customer-and-two-requests\">Example - one customer and two requests</h2>\n<p>Northstar supports Contoso’s laptops. Casey owns <strong>SR-001</strong>, the Wi-Fi request, which remains <strong>In progress</strong>. This learning example also includes a second fictional request, <strong>SR-002</strong>, for delivery follow-up.</p>\n<p>These are illustrations, not records we created. The Service Request table below is a teaching design, not an installed Customer Service case table.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: The screen and stored business data have different roles\n    accDescr: In this fictional example, Casey uses a model-driven form to work with a request stored in Dataverse. App and data permissions still apply.\n    PERSON[\"Casey\"] --&gt; UI[\"Request form\"]\n    UI --&gt; DATA[\"Dataverse request record\"]\n</pre></div><h3 id=\"read-a-table\">Read a table</h3>\n<p>This fictional <strong>Service Request</strong> table has two rows. <strong>Priority</strong> is a column; <strong>High</strong> is one value in it.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Request</th>\n<th>Title</th>\n<th>Priority</th>\n<th>Customer reference</th>\n<th>State</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>SR-001</td>\n<td>Laptop Wi-Fi issue</td>\n<td>High</td>\n<td>CUST-01</td>\n<td>In progress</td>\n</tr>\n<tr>\n<td>SR-002</td>\n<td>Delivery follow-up</td>\n<td>Normal</td>\n<td>CUST-01</td>\n<td>New</td>\n</tr>\n</tbody>\n</table></div><p><strong>SR-001, SR-002 and CUST-01 are teaching labels, not real GUIDs or technical schema names.</strong> The states and choices shown belong to this fictional design.</p>\n<h3 id=\"recognize-the-microsoft-table-designer\">Recognize the Microsoft table designer</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part05-learn-table-designer.png\" alt=\"Microsoft Learn Dataverse table designer showing table cards and relationships above, with Housekeeping Staff sample rows and column headings below.\" loading=\"lazy\" /></p>\n<p><em>Screenshot copyright Microsoft. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entities-portal\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn source</a> - <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>. Unmodified image.</em></p>\n<p>Look at the <strong>table cards and connecting lines above</strong>, then the <strong>column headings and individual rows below</strong>. These are Microsoft’s housekeeping samples, not our Contoso data. The controls are shown for recognition, not instructions to edit anything. Expand the image for detail.</p>\n<h3 id=\"separate-the-values-from-the-definitions\">Separate the values from the definitions</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Answer</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Stored title “Laptop Wi-Fi issue”</td>\n<td>Data</td>\n<td>A value on one request</td>\n</tr>\n<tr>\n<td>SR-001’s current priority High</td>\n<td>Data</td>\n<td>Its selected value</td>\n</tr>\n<tr>\n<td>SR-001’s reference to customer CUST-01</td>\n<td>Data</td>\n<td>The related record selected on that request</td>\n</tr>\n<tr>\n<td>Permitted Priority choices Low, Normal and High</td>\n<td>Metadata</td>\n<td>Defines the available options</td>\n</tr>\n<tr>\n<td>Priority being a Choice column</td>\n<td>Metadata</td>\n<td>Defines the column type</td>\n</tr>\n<tr>\n<td>The request-to-customer relationship definition</td>\n<td>Metadata</td>\n<td>Defines how those kinds of records can be linked</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: A column definition describes a record's value\n    accDescr: The Priority column and its allowed choices are metadata. The High value selected for request SR-001 is data.\n    DEFINITION[\"Metadata: Priority choices\"] --&gt;|Describes| VALUE[\"Data: SR-001 priority High\"]\n</pre></div><h3 id=\"one-customer-two-requests\">One customer, two requests</h3>\n<p>Customer <strong>CUST-01</strong> is displayed as <strong>Contoso Ltd</strong>. Both request rows refer to that one customer record; do not make a new customer just because another request arrives.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: One customer record is linked to two separate requests\n    accDescr: Teaching customer CUST-01, displayed as Contoso Ltd, is referenced by both SR-001 and SR-002. These are not technical GUID examples. Names alone do not establish record identity.\n    CUSTOMER[\"CUST-01: Contoso Ltd\"] --&gt; REQUEST1[\"SR-001: Wi-Fi issue\"]\n    CUSTOMER --&gt; REQUEST2[\"SR-002: Delivery follow-up\"]\n</pre></div><p>This is <strong>one customer with many requests</strong>, viewed here as two. Each request is still a separate record with its own identity.</p>\n<h3 id=\"use-the-data-without-confusing-access\">Use the data without confusing access</h3>\n<p>The same underlying information can support different experiences when connected deliberately. Each needs its own permissions and connections checked; what is displayed can also depend on filters and refresh.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: Shared data does not grant identical access\n    accDescr: Dataverse information can be used by an app, configured automation or a report. Connections, operations and viewer access need separate checks. No automation or reporting is created in this lesson.\n    DATA[\"Dataverse information\"] --&gt; APP[\"App interface\"]\n    DATA --&gt; FLOW[\"Configured cloud flow\"]\n    DATA --&gt; REPORT[\"Report\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"is-dataverse-the-same-as-power-apps\">Is Dataverse the same as Power Apps?</h4>\n<p>No. Dataverse manages business data and platform definitions; Power Apps provides app-building tools and experiences.</p>\n<h4 id=\"is-a-table-one-customers-entry\">Is a table one customer’s entry?</h4>\n<p>No. One customer’s entry is a row. The table defines that kind of information and holds its rows.</p>\n<h4 id=\"do-identical-names-always-mean-the-same-record\">Do identical names always mean the same record?</h4>\n<p>No. Use the actual record identity and relationships, not the display name alone.</p>\n<h4 id=\"is-changing-a-requests-current-priority-a-data-change\">Is changing a request’s current priority a data change?</h4>\n<p>Yes. Changing High to another permitted value changes that request’s data.</p>\n<h4 id=\"is-changing-the-allowed-priority-choices-a-metadata-change\">Is changing the allowed Priority choices a metadata change?</h4>\n<p>Yes. It changes configuration that can affect more than one record.</p>\n<h4 id=\"does-a-new-form-create-a-new-database\">Does a new form create a new database?</h4>\n<p>No. A form presents information; it does not create an independent copy of the customer data.</p>\n<h4 id=\"does-exporting-a-solution-back-up-all-customer-records\">Does exporting a solution back up all customer records?</h4>\n<p>No. Configuration packaging and business-data backup or migration are separate responsibilities.</p>\n<h4 id=\"does-maker-or-app-access-give-access-to-every-record\">Does maker or app access give access to every record?</h4>\n<p>No. Check the actual data privileges, records and permitted operations.</p>\n<h4 id=\"does-hiding-a-column-on-a-form-secure-its-data\">Does hiding a column on a form secure its data?</h4>\n<p>No. Use and verify the appropriate platform and column-access controls.</p>\n<h3 id=\"quick-check\">Quick check</h3>\n<h4 id=\"if-two-forms-open-the-same-request-are-they-editing-separate-copies\">If two forms open the same request, are they editing separate copies?</h4>\n<p>Not when they reference the same Dataverse record. Each user’s permissions still apply, and a screen may need refreshing to show a change.</p>\n<p>Check your understanding with four short outputs:</p>\n<ul>\n<li>Explain the <strong>six classifications</strong> in the worked table.</li>\n<li>Describe <strong>one customer and two requests</strong> without relying on names alone.</li>\n<li>Distinguish <strong>Dataverse, form, app and solution</strong> in your own words.</li>\n<li>Name <strong>one access check</strong> for a person or interface using the information.</li>\n</ul>\n<p>Use the worked answers above. No database/table creation, data edits, security changes or automation is required. This concept exercise does not resolve missing Part 04 environment access.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<p><strong>Microsoft Learn:</strong> <strong>Dataverse basics</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Introduction and terminology</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Columns</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields\" target=\"_blank\" rel=\"noreferrer\">Dataverse column data types</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Definitions and identity</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/entity-metadata\" target=\"_blank\" rel=\"noreferrer\">Table names, keys and metadata</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Related records</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Table relationships</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Access</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Ownership and role access</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">column security</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Behavior and history</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Business rules and scope</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">configured auditing</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Recognize the UI</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entities-portal\" target=\"_blank\" rel=\"noreferrer\">Table designer and screenshot source</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">app navigation, lists and forms</a>. Read these for context; editing requires separate approval.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Packaging</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview\" target=\"_blank\" rel=\"noreferrer\">Solutions and their components</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "accounts-and-environments",
+    "order": 4,
+    "title": "04 - Accounts and environments",
+    "summary": "Know which identity, organization, workspace and app you are using before you make a change.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 7,
+    "route": "#/learn/dynamics-365-crm/accounts-and-environments",
+    "recordFile": "chapter--dynamics-365-crm--accounts-and-environments",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Your sign-in account",
+        "id": "your-sign-in-account"
+      },
+      {
+        "level": 3,
+        "text": "Tenant",
+        "id": "tenant"
+      },
+      {
+        "level": 3,
+        "text": "Environment",
+        "id": "environment"
+      },
+      {
+        "level": 3,
+        "text": "The app",
+        "id": "the-app"
+      },
+      {
+        "level": 3,
+        "text": "Environment purposes",
+        "id": "environment-purposes"
+      },
+      {
+        "level": 3,
+        "text": "Access is more than signing in",
+        "id": "access-is-more-than-signing-in"
+      },
+      {
+        "level": 3,
+        "text": "Current developer setup",
+        "id": "current-developer-setup"
+      },
+      {
+        "level": 2,
+        "text": "Example - find the right workspace",
+        "id": "example-find-the-right-workspace"
+      },
+      {
+        "level": 3,
+        "text": "Recognize the environment selector",
+        "id": "recognize-the-environment-selector"
+      },
+      {
+        "level": 3,
+        "text": "Check the approved workspace",
+        "id": "check-the-approved-workspace"
+      },
+      {
+        "level": 3,
+        "text": "Record what is ready",
+        "id": "record-what-is-ready"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Is my sign-in account the same as a CRM Account?",
+        "id": "is-my-sign-in-account-the-same-as-a-crm-account"
+      },
+      {
+        "level": 4,
+        "text": "Is a tenant the same as an environment?",
+        "id": "is-a-tenant-the-same-as-an-environment"
+      },
+      {
+        "level": 4,
+        "text": "Can one environment contain several apps?",
+        "id": "can-one-environment-contain-several-apps"
+      },
+      {
+        "level": 4,
+        "text": "Does every environment have Dataverse?",
+        "id": "does-every-environment-have-dataverse"
+      },
+      {
+        "level": 4,
+        "text": "Does Power Apps automatically install every Dynamics 365 app?",
+        "id": "does-power-apps-automatically-install-every-dynamics-365-app"
+      },
+      {
+        "level": 4,
+        "text": "If I can open an app, may I create tables or change roles?",
+        "id": "if-i-can-open-an-app-may-i-create-tables-or-change-roles"
+      },
+      {
+        "level": 4,
+        "text": "Does a license give me access to every record?",
+        "id": "does-a-license-give-me-access-to-every-record"
+      },
+      {
+        "level": 4,
+        "text": "Can I use Default or production because it is the only environment I see?",
+        "id": "can-i-use-default-or-production-because-it-is-the-only-environment-i-see"
+      },
+      {
+        "level": 4,
+        "text": "Will a free Developer Plan signup now create my learning environment?",
+        "id": "will-a-free-developer-plan-signup-now-create-my-learning-environment"
+      },
+      {
+        "level": 4,
+        "text": "Can I continue if I do not have an approved environment yet?",
+        "id": "can-i-continue-if-i-do-not-have-an-approved-environment-yet"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "data-components",
+    "order": 6,
+    "title": "06 - Data components",
+    "summary": "Choose suitable columns, connect records, and distinguish readable names from technical identity.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 14,
+    "route": "#/learn/dynamics-365-crm/data-components",
+    "recordFile": "chapter--dynamics-365-crm--data-components",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Separate the kinds of information",
+        "id": "separate-the-kinds-of-information"
+      },
+      {
+        "level": 3,
+        "text": "Table, column, record and value",
+        "id": "table-column-record-and-value"
+      },
+      {
+        "level": 3,
+        "text": "Column types",
+        "id": "column-types"
+      },
+      {
+        "level": 3,
+        "text": "Choice and Choices",
+        "id": "choice-and-choices"
+      },
+      {
+        "level": 3,
+        "text": "Lookup columns",
+        "id": "lookup-columns"
+      },
+      {
+        "level": 3,
+        "text": "Customer columns",
+        "id": "customer-columns"
+      },
+      {
+        "level": 3,
+        "text": "Relationships",
+        "id": "relationships"
+      },
+      {
+        "level": 3,
+        "text": "Names and record IDs",
+        "id": "names-and-record-ids"
+      },
+      {
+        "level": 2,
+        "text": "Example - design the request data",
+        "id": "example-design-the-request-data"
+      },
+      {
+        "level": 3,
+        "text": "Propose the columns",
+        "id": "propose-the-columns"
+      },
+      {
+        "level": 3,
+        "text": "Compare an option with a record reference",
+        "id": "compare-an-option-with-a-record-reference"
+      },
+      {
+        "level": 3,
+        "text": "Read the relationship both ways",
+        "id": "read-the-relationship-both-ways"
+      },
+      {
+        "level": 3,
+        "text": "Recognize a many-to-many design",
+        "id": "recognize-a-many-to-many-design"
+      },
+      {
+        "level": 3,
+        "text": "Check names and identity",
+        "id": "check-names-and-identity"
+      },
+      {
+        "level": 3,
+        "text": "Check candidate values",
+        "id": "check-candidate-values"
+      },
+      {
+        "level": 3,
+        "text": "Recognize column properties",
+        "id": "recognize-column-properties"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Does another request need another table?",
+        "id": "does-another-request-need-another-table"
+      },
+      {
+        "level": 4,
+        "text": "Should every number be stored as text or currency?",
+        "id": "should-every-number-be-stored-as-text-or-currency"
+      },
+      {
+        "level": 4,
+        "text": "Is Choices the same as a many-to-many relationship?",
+        "id": "is-choices-the-same-as-a-many-to-many-relationship"
+      },
+      {
+        "level": 4,
+        "text": "Is the displayed customer name enough for a lookup?",
+        "id": "is-the-displayed-customer-name-enough-for-a-lookup"
+      },
+      {
+        "level": 4,
+        "text": "Is every column labelled Customer the Customer data type?",
+        "id": "is-every-column-labelled-customer-the-customer-data-type"
+      },
+      {
+        "level": 4,
+        "text": "Are 1:N and N:1 two unrelated relationships?",
+        "id": "are-1n-and-n1-two-unrelated-relationships"
+      },
+      {
+        "level": 4,
+        "text": "Does relating records automatically decide what is deleted with them?",
+        "id": "does-relating-records-automatically-decide-what-is-deleted-with-them"
+      },
+      {
+        "level": 4,
+        "text": "Can only the owner see a record?",
+        "id": "can-only-the-owner-see-a-record"
+      },
+      {
+        "level": 4,
+        "text": "Does a Date only display format remove time-zone conversion?",
+        "id": "does-a-date-only-display-format-remove-time-zone-conversion"
+      },
+      {
+        "level": 4,
+        "text": "Can I guess a Web API entity set by pluralizing the label?",
+        "id": "can-i-guess-a-web-api-entity-set-by-pluralizing-the-label"
+      },
+      {
+        "level": 3,
+        "text": "Quick check",
+        "id": "quick-check"
+      },
+      {
+        "level": 4,
+        "text": "Should I change the column or delete data to make an invalid sample fit?",
+        "id": "should-i-change-the-column-or-delete-data-to-make-an-invalid-sample-fit"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

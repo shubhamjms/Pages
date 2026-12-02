@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "operations-monitoring-and-support",
+  "order": 27,
+  "title": "27 - Operations, monitoring, and support",
+  "summary": "prepare and independently rehearse an owned incident/recovery runbook, with correlated evidence, safe replay decisions and exact tabletop RTO/RPO calculations.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/operations-monitoring-and-support",
+  "recordFile": "chapter--dynamics-365-crm--operations-monitoring-and-support",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Assign service ownership and define operational signals",
+      "id": "step-1-assign-service-ownership-and-define-operational-signals"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Find the right diagnostics and control their lifetime",
+      "id": "step-2-find-the-right-diagnostics-and-control-their-lifetime"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Correlate an incident without assuming all IDs are equal",
+      "id": "step-3-correlate-an-incident-without-assuming-all-ids-are-equal"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Rehearse detection, diagnosis and safe remediation",
+      "id": "step-4-rehearse-detection-diagnosis-and-safe-remediation"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Review backup eligibility and the complete recovery scope",
+      "id": "step-5-review-backup-eligibility-and-the-complete-recovery-scope"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Calculate RTO and RPO from explicit recovery evidence",
+      "id": "step-6-calculate-rto-and-rpo-from-explicit-recovery-evidence"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Schedule maintenance and close incidents with evidence",
+      "id": "step-7-schedule-maintenance-and-close-incidents-with-evidence"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Have a second support person execute the runbook",
+      "id": "step-8-have-a-second-support-person-execute-the-runbook"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 27,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Diagnose and recover with approved operational procedures\n    MONITOR[\"Monitor\"] --&gt; ALERT[\"Detect failure\"]\n    ALERT --&gt; DIAGNOSE[\"Diagnose\"]\n    DIAGNOSE --&gt; RECOVER[\"Approved recovery\"]\n    RECOVER --&gt; VERIFY[\"Verify and document\"]\n</pre></div><p><strong>Prerequisites:</strong> knowledge of the deployed components, Part 26 delivery evidence, approved diagnostic access, and identified support/admin owners. Actual backup/restore exercises additionally need an eligible approved environment and authorized administrator participation.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Observe and diagnose:</strong> correlated runs, traces, outcomes, alerts and sanitized evidence.</li>\n<li><strong>Recover with authority:</strong> controlled failures, replay safety, backup limitations and measured recovery objectives.</li>\n<li><strong>Operate continuously:</strong> identity/capacity maintenance, runbooks, escalation and tested support ownership.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Support is the ability to detect a problem, explain its impact, act within authority, verify the stored/business result and communicate clearly. It is not leaving verbose tracing on permanently or repeatedly pressing Resubmit.</p>\n<p>Start with a locally prepared runbook and tabletop scenarios. Real tracing/auditing changes, outbound failures, replay, connection repair, backup/restore or production actions require their own approval. A local incident worksheet is not evidence that a tenant was recovered.</p>\n<h2 id=\"step-1-assign-service-ownership-and-define-operational-signals\">Step 1 - Assign service ownership and define operational signals</h2>\n<p>List each selected app, flow, plug-in/API, integration, report and connection with a business owner, technical support owner, platform/admin owner and escalation contact. Include service hours, severity rules, access request route and communication responsibilities.</p>\n<p>For each component choose a meaningful signal: failed/stuck runs, age of pending work, rejected/unknown outcomes, receipt backlog, stale report, denied legitimate work, capacity pressure or connection expiry. A green scheduled job is not enough if expected business output is absent.</p>\n<p>As a training alert policy, define <strong>three consecutive failed observations within five minutes</strong> with an owner and deduplication/recovery rule. Review the real workload before applying that policy; repeated notifications must not become an unbounded alert storm.</p>\n<p><strong>Expected result:</strong> an owned service/component register with actionable signals, alert recipients and a clear escalation path.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/check-online-service-health\" target=\"_blank\" rel=\"noreferrer\">Check service health</a>.</p>\n<h2 id=\"step-2-find-the-right-diagnostics-and-control-their-lifetime\">Step 2 - Find the right diagnostics and control their lifetime</h2>\n<p>For flows, inspect the actual run history, trigger/input scope, failed action, retry details and final status under approved access. For selected server code, use the authorized plug-in traces/system jobs and actual correlation/message/type details. Use app diagnostics and approved integration/receiver logs for their own boundaries.</p>\n<p>Enable or increase tracing only with an owner, purpose, time window, permitted level and stop/cleanup plan. Check current retention, access and storage; traces are not a permanent archive. Some diagnostic details may be restricted, so blank detail is not proof that no execution occurred.</p>\n<p>Dataverse auditing requires appropriate environment/table/column configuration and permissions. It is not automatically a log of every read, every external action or every failed transaction, and is not a backup. Never put tokens, passwords, full connector bodies or unrelated personal data in traces or support exports.</p>\n<p><strong>Expected result:</strong> a diagnostic-access/retention map that distinguishes run history, code tracing, business audit and external evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/fix-flow-failures\" target=\"_blank\" rel=\"noreferrer\">Cloud-flow failure diagnosis</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing\" target=\"_blank\" rel=\"noreferrer\">Plug-in logging/tracing</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Manage Dataverse auditing</a>.</p>\n<h2 id=\"step-3-correlate-an-incident-without-assuming-all-ids-are-equal\">Step 3 - Correlate an incident without assuming all IDs are equal</h2>\n<p>Open an incident record with detection time, earliest known disruption time, affected environment/version, symptom, scope, user/business impact, reporter and severity. Record what still works and what is deliberately paused.</p>\n<p>Map request GUID/business key, flow run ID, API correlation/operation ID, integration delivery key and receiver receipt to the same incident where applicable. These are different identifiers; cross-service correlation needs explicit propagation or a mapping, not matching timestamps alone.</p>\n<p>Compare expected versus actual persisted state. Distinguish invalid data, access denial, expired/broken connection, throttling, dependency outage and platform service health. State “unknown” when evidence cannot establish whether a write/notification completed.</p>\n<p><strong>Expected result:</strong> one sanitized incident timeline with correlated evidence, an impact statement and a defensible failure classification.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing\" target=\"_blank\" rel=\"noreferrer\">Tracing/correlation evidence</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service-protection responses</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/check-online-service-health\" target=\"_blank\" rel=\"noreferrer\">Platform service health</a>.</p>\n<h2 id=\"step-4-rehearse-detection-diagnosis-and-safe-remediation\">Step 4 - Rehearse detection, diagnosis and safe remediation</h2>\n<p>Choose one authorized synthetic test failure or a clearly labeled tabletop: a test connection is unavailable, an integration dependency rejects work, or a required value fails validation. Record the fault boundary, affected keys, expected alert and strict stop condition before starting.</p>\n<p>Exercise the three-in-five-minute alert policy: two consecutive failures are below threshold; the third within the window raises one incident. Use UTC observation times and an inclusive five-minute boundary. A success breaks the sequence and allows rearming; further failures during the same open incident must not create duplicate incidents.</p>\n<p>Use the incident evidence to propose the smallest approved correction. Preserve least privilege: do not replace the runtime connection with a broad administrator connection to make an access error disappear. After correction, run a permitted probe and inspect the stored/receiver result.</p>\n<p>Do not blindly resubmit a flow or write after a timeout; earlier actions may have committed even if a later action failed. Reconcile approval IDs, request state and receipt/delivery identity before replay under the actual component contract.</p>\n<p><strong>Expected result:</strong> a controlled incident with observed or tabletop-labeled detection, root cause, authorized action, duplicate-effect checks and verification.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/fix-flow-failures\" target=\"_blank\" rel=\"noreferrer\">Fix cloud-flow failures</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service limits/retry signals</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational guidance</a>.</p>\n<h2 id=\"step-5-review-backup-eligibility-and-the-complete-recovery-scope\">Step 5 - Review backup eligibility and the complete recovery scope</h2>\n<p>With the authorized administrator, record actual environment type, backup availability, retention, valid recovery points, supported destination, capacity, privileges and restore procedure. Trial-type environments do not support the documented system/manual backup path; manual/default and restore-destination restrictions also matter. Do not convert an environment or change licensing for this lesson without approval.</p>\n<p>Identify everything outside the recovery operation: external receipt service/data, emails/approvals already sent, source/package repository, separate Power BI artifacts, identities/secrets and components not covered by the documented backup scope. Only solution-contained apps/flows are included in the documented Dataverse environment backup scope for those assets.</p>\n<p>Before an authorized restore/replay, agree containment, owner approval, impact on unrelated apps/data, recovery point, external-effect reconciliation and the isolated validation plan. Verify connections/endpoints and automation state before allowing a restored test environment to send real outbound work.</p>\n<p>Actual restore duration can exceed a day depending on size/scope. Do not promise Part 22’s proposed four-hour objective because a tiny tabletop calculation passes.</p>\n<p><strong>Expected result:</strong> an administrator-reviewed recovery scope/eligibility record, or an explicit unsupported/blocked capability with an alternative decision owner.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore support, scope and restrictions</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/\" target=\"_blank\" rel=\"noreferrer\">Reliability planning</a>.</p>\n<h2 id=\"step-6-calculate-rto-and-rpo-from-explicit-recovery-evidence\">Step 6 - Calculate RTO and RPO from explicit recovery evidence</h2>\n<p>Use this <strong>tabletop fixture</strong> to learn the arithmetic:</p>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"exerciseType\": \"Tabletop\",\n  \"disruptionStartedAt\": \"2026-12-01T10:00:00Z\",\n  \"lastVerifiedRecoverablePoint\": \"2026-11-30T18:00:00Z\",\n  \"serviceValidatedAt\": \"2026-12-01T11:30:00Z\",\n  \"rtoTargetMinutes\": 240,\n  \"rpoTargetMinutes\": 1440\n}\n</code></pre>\n<p>Observed recovery time is disruption start to <strong>validated usable service</strong>, not merely the operator starting a restore: <strong>90 minutes</strong>, within 240. The recoverable-data gap is last verified good recoverable point to disruption: <strong>960 minutes (16 hours)</strong>, within 1,440.</p>\n<p>A service validated at 14:01Z instead gives 241 minutes and misses this RTO. A good recoverable point at 09:59Z on the preceding day gives 1,441 minutes and misses this RPO. Equality meets the stated targets. Missing/invalid timestamps make the result unknown, not zero.</p>\n<p>For a real rehearsal, prove the data cutoff and restored records, dependencies, permissions, pending work and external effects. Backup job completion time is not automatically the recoverable-data cutoff. Label this fixture <strong>tabletop arithmetic passed</strong> only; actual restore feasibility, authorization and service recovery remain separate evidence.</p>\n<p><strong>Expected result:</strong> exact time/data-gap calculations with inclusive boundaries and a clear distinction between objectives, tabletop results and real verified recovery.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/\" target=\"_blank\" rel=\"noreferrer\">Reliability objectives</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore verification limits</a>.</p>\n<h2 id=\"step-7-schedule-maintenance-and-close-incidents-with-evidence\">Step 7 - Schedule maintenance and close incidents with evidence</h2>\n<p>Create an owned calendar for connection/identity expiry, owner departure, license/capacity review, service updates, failed/stuck work, report freshness, trace/audit retention, backup/recovery readiness and supported dependency versions. Record approvals for changes; do not turn off validation, auditing or controls as routine cleanup.</p>\n<p>For each closed incident retain the symptom/impact, cause, timeline, authorized correction, actual verification, remaining data/effect reconciliation, communications and follow-up action. Separate restoring service from proving no duplicate/lost business work.</p>\n<p>Record known limitations and recurrence-prevention actions with owners/dates. A workaround is not automatically a permanent fix, and a platform service-health resolution is not proof that the app’s queued work recovered.</p>\n<p><strong>Expected result:</strong> an operational calendar and incident record that another support person can use without reconstructing the original investigation.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage\" target=\"_blank\" rel=\"noreferrer\">Capacity management</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Auditing administration</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a>.</p>\n<h2 id=\"step-8-have-a-second-support-person-execute-the-runbook\">Step 8 - Have a second support person execute the runbook</h2>\n<p>Include eight runbook sections: service/owners; access and permissions; healthy signals and alert policy; diagnostic/correlation steps; fault classification; approved remediation/replay limits; recovery/verification/communications; maintenance and escalation.</p>\n<p>Ask a second authorized person to identify the affected component/version, locate permitted evidence, explain a failed/unknown outcome, choose the safe escalation/action and reproduce the tabletop or approved test incident without using the maker’s credentials.</p>\n<p>Record the attempt, gaps, corrected instructions and retest. Mark actual operating/recovery capability Ready only when its required environment tests and owner approvals exist; keep unsupported backups, untested restores and missing diagnostic access visible.</p>\n<p><strong>Expected result:</strong> a tested, owned runbook and truthful support/recovery readiness decision, not an unreviewed document dump.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Production support readiness</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore constraints</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/check-online-service-health\" target=\"_blank\" rel=\"noreferrer\">Service health</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/fix-flow-failures\" target=\"_blank\" rel=\"noreferrer\">Cloud-flow failures</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing\" target=\"_blank\" rel=\"noreferrer\">Plug-in tracing</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Dataverse auditing</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service protection</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/reliability/\" target=\"_blank\" rel=\"noreferrer\">Reliability</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage\" target=\"_blank\" rel=\"noreferrer\">Capacity</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live/support readiness</a></li>\n</ul>\n<p><strong>Practice goal:</strong> prepare and independently rehearse an owned incident/recovery runbook, with correlated evidence, safe replay decisions and exact tabletop RTO/RPO calculations.</p>\n<p><strong>Readiness check:</strong> diagnose without leaking data or escalating privilege, identify authorized recovery limits, and distinguish mathematical/tabletop success from a proven recoverable service.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "alm-deployment-and-releases",
+    "order": 26,
+    "title": "26 - ALM, deployment, and releases",
+    "summary": "deliver one reviewed version to a different approved target, with reproducible source/artifact, target bindings, actual smoke tests and authorized contingencies.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 10,
+    "route": "#/learn/dynamics-365-crm/alm-deployment-and-releases",
+    "recordFile": "chapter--dynamics-365-crm--alm-deployment-and-releases",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Inventory environments, identities and release scope",
+        "id": "step-1-inventory-environments-identities-and-release-scope"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Review solution contents, dependencies and layers",
+        "id": "step-2-review-solution-contents-dependencies-and-layers"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create reproducible source and a versioned artifact",
+        "id": "step-3-create-reproducible-source-and-a-versioned-artifact"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Map target configuration and verify runtime ownership",
+        "id": "step-4-map-target-configuration-and-verify-runtime-ownership"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Choose the supported delivery path and enforce gates",
+        "id": "step-5-choose-the-supported-delivery-path-and-enforce-gates"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Deploy to the approved test target and inspect the real result",
+        "id": "step-6-deploy-to-the-approved-test-target-and-inspect-the-real-result"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Run target smoke tests as the real intended users",
+        "id": "step-7-run-target-smoke-tests-as-the-real-intended-users"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Close the release and document non-destructive-first contingencies",
+        "id": "step-8-close-the-release-and-document-non-destructive-first-contingencies"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "capstone-documentation-and-handover",
+    "order": 28,
+    "title": "28 - Capstone, documentation, and handover",
+    "summary": "complete and defend the selected project, then transfer a traceable eight-section pack through independent user/support exercises and an explicit acceptance decision.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/capstone-documentation-and-handover",
+    "recordFile": "chapter--dynamics-365-crm--capstone-documentation-and-handover",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Freeze the capstone scope and acceptance rubric",
+        "id": "step-1-freeze-the-capstone-scope-and-acceptance-rubric"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Assemble a traceable eight-section evidence pack",
+        "id": "step-2-assemble-a-traceable-eight-section-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Demonstrate the business journey with separate demo data",
+        "id": "step-3-demonstrate-the-business-journey-with-separate-demo-data"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Defend data, report and repeated-processing correctness",
+        "id": "step-4-defend-data-report-and-repeated-processing-correctness"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Prove quality and target delivery for the same version",
+        "id": "step-5-prove-quality-and-target-delivery-for-the-same-version"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Train another authorized user using the task guide",
+        "id": "step-6-train-another-authorized-user-using-the-task-guide"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Transfer support through an independent runbook exercise",
+        "id": "step-7-transfer-support-through-an-independent-runbook-exercise"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Record the final decision and the next learning branch",
+        "id": "step-8-record-the-final-decision-and-the-next-learning-branch"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

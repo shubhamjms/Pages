@@ -1,0 +1,414 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "accounts-and-environments",
+  "order": 4,
+  "title": "04 - Accounts and environments",
+  "summary": "Know which identity, organization, workspace and app you are using before you make a change.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-02",
+  "readingTime": 7,
+  "route": "#/learn/dynamics-365-crm/accounts-and-environments",
+  "recordFile": "chapter--dynamics-365-crm--accounts-and-environments",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 3,
+      "text": "Your sign-in account",
+      "id": "your-sign-in-account"
+    },
+    {
+      "level": 3,
+      "text": "Tenant",
+      "id": "tenant"
+    },
+    {
+      "level": 3,
+      "text": "Environment",
+      "id": "environment"
+    },
+    {
+      "level": 3,
+      "text": "The app",
+      "id": "the-app"
+    },
+    {
+      "level": 3,
+      "text": "Environment purposes",
+      "id": "environment-purposes"
+    },
+    {
+      "level": 3,
+      "text": "Access is more than signing in",
+      "id": "access-is-more-than-signing-in"
+    },
+    {
+      "level": 3,
+      "text": "Current developer setup",
+      "id": "current-developer-setup"
+    },
+    {
+      "level": 2,
+      "text": "Example - find the right workspace",
+      "id": "example-find-the-right-workspace"
+    },
+    {
+      "level": 3,
+      "text": "Recognize the environment selector",
+      "id": "recognize-the-environment-selector"
+    },
+    {
+      "level": 3,
+      "text": "Check the approved workspace",
+      "id": "check-the-approved-workspace"
+    },
+    {
+      "level": 3,
+      "text": "Record what is ready",
+      "id": "record-what-is-ready"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Is my sign-in account the same as a CRM Account?",
+      "id": "is-my-sign-in-account-the-same-as-a-crm-account"
+    },
+    {
+      "level": 4,
+      "text": "Is a tenant the same as an environment?",
+      "id": "is-a-tenant-the-same-as-an-environment"
+    },
+    {
+      "level": 4,
+      "text": "Can one environment contain several apps?",
+      "id": "can-one-environment-contain-several-apps"
+    },
+    {
+      "level": 4,
+      "text": "Does every environment have Dataverse?",
+      "id": "does-every-environment-have-dataverse"
+    },
+    {
+      "level": 4,
+      "text": "Does Power Apps automatically install every Dynamics 365 app?",
+      "id": "does-power-apps-automatically-install-every-dynamics-365-app"
+    },
+    {
+      "level": 4,
+      "text": "If I can open an app, may I create tables or change roles?",
+      "id": "if-i-can-open-an-app-may-i-create-tables-or-change-roles"
+    },
+    {
+      "level": 4,
+      "text": "Does a license give me access to every record?",
+      "id": "does-a-license-give-me-access-to-every-record"
+    },
+    {
+      "level": 4,
+      "text": "Can I use Default or production because it is the only environment I see?",
+      "id": "can-i-use-default-or-production-because-it-is-the-only-environment-i-see"
+    },
+    {
+      "level": 4,
+      "text": "Will a free Developer Plan signup now create my learning environment?",
+      "id": "will-a-free-developer-plan-signup-now-create-my-learning-environment"
+    },
+    {
+      "level": 4,
+      "text": "Can I continue if I do not have an approved environment yet?",
+      "id": "can-i-continue-if-i-do-not-have-an-approved-environment-yet"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 4,
+  "chapterCount": 28,
+  "html": "<h2 id=\"start-here\">Start here</h2>\n<p>Before using a business app, know <strong>who you are signed in as, which organization you are in, and where the work will happen</strong>.</p>\n<p>You can learn these ideas without signing in. Inspecting a real workspace requires an approved account, environment and allowed actions.</p>\n<h3 id=\"your-sign-in-account\">Your sign-in account</h3>\n<p><strong>Your identity.</strong> This is the account you use to sign in. For this course, use the work or school account approved by the organization.</p>\n<p>An <strong>Account</strong> record in CRM means a customer business. It is not your Microsoft sign-in account.</p>\n<h3 id=\"tenant\">Tenant</h3>\n<p><strong>The organization’s directory.</strong> A Microsoft Entra tenant manages identities and access for an organization.</p>\n<p>Your account must be allowed in the intended tenant. Being able to sign in somewhere does not prove you are in the right organization.</p>\n<h3 id=\"environment\">Environment</h3>\n<p><strong>A workspace.</strong> It groups apps, flows, connections and, when provisioned, a Dataverse database.</p>\n<ul>\n<li>One tenant can contain several environments.</li>\n<li>Each environment can have <strong>zero or one Dataverse database</strong>.</li>\n<li>Environments have their own resources and a configured region.</li>\n<li>Switching environments does not copy your work to the other workspace.</li>\n</ul>\n<h3 id=\"the-app\">The app</h3>\n<p><strong>The interface people open to do a job.</strong> Many apps can belong to one environment.</p>\n<p>An environment does not automatically include Dynamics 365 Sales, Customer Service or Field Service. The required product must be available, with the right licensing and access.</p>\n<h3 id=\"environment-purposes\">Environment purposes</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Type</th>\n<th>Simple meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Production</td>\n<td>Real business work. Not a place to experiment without approval.</td>\n</tr>\n<tr>\n<td>Sandbox</td>\n<td>Nonproduction development or testing. Access and safe sample data still matter.</td>\n</tr>\n<tr>\n<td>Developer</td>\n<td>Development and testing under the applicable plan and policies, not production.</td>\n</tr>\n<tr>\n<td>Trial</td>\n<td>Temporary evaluation. Check its expiry and limits.</td>\n</tr>\n<tr>\n<td>Default</td>\n<td>The tenant’s shared default workspace, not a private training space.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Managed Environments</strong> adds governance features. It does not mean “production” or “safe for this lesson.”</p>\n<h3 id=\"access-is-more-than-signing-in\">Access is more than signing in</h3>\n<ul>\n<li><strong>License:</strong> is this use of the product covered?</li>\n<li><strong>App access:</strong> may you open this particular app?</li>\n<li><strong>Data permissions:</strong> which records and actions are allowed?</li>\n<li><strong>Maker/admin permissions:</strong> may you build, customize or administer anything?</li>\n</ul>\n<p>Environment Maker access does not automatically grant access to an existing Dataverse database. Using an app and changing its design are different permissions.</p>\n<h3 id=\"current-developer-setup\">Current developer setup</h3>\n<blockquote>\n<p><strong>Checked 2 December 2026:</strong> Since <strong>15 November 2026</strong>, Developer Plan signup no longer creates an environment automatically, and new unmanaged developer environments cannot be created. Existing unmanaged developer environments are scheduled for suspension from <strong>15 December 2026</strong> and deletion from <strong>15 January 2027</strong>. Managed developer environments need appropriate premium use rights; the Developer Plan alone does not cover running assets there.</p>\n</blockquote>\n<p>Ask the administrator for an approved arrangement. Do not change policies, enable paid features or convert environments to work around an old tutorial.</p>\n<h2 id=\"example-find-the-right-workspace\">Example - find the right workspace</h2>\n<p>You are learning to support Northstar’s Customer Onboarding and Service-Request App. The owner approves <strong>Northstar-Learn</strong>, a <strong>Sandbox</strong>, for read-only inspection of synthetic Contoso data. <strong>Northstar-Prod is not approved.</strong></p>\n<p>This is a fictional example, not evidence that any environment has been created or inspected.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: One organization can have several environments\n    accDescr: The fictional Northstar tenant has a learning sandbox, a test sandbox and a production environment. Only Northstar-Learn is approved for this lesson.\n    TENANT[\"Northstar tenant\"] --&gt; LEARN[\"Northstar-Learn: Sandbox\"]\n    TENANT --&gt; TEST[\"Northstar-Test: Sandbox\"]\n    TENANT --&gt; PROD[\"Northstar-Prod: Production\"]\n</pre></div><h3 id=\"recognize-the-environment-selector\">Recognize the environment selector</h3>\n<p>In the maker portal, the selected environment appears in the header. The selector lets authorized makers choose another available workspace.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part04-learn-environment-switcher.png\" alt=\"Microsoft Learn environment selector showing Contoso Development, Contoso UAT and Contoso sample entries.\" loading=\"lazy\" /></p>\n<p><em>Screenshot copyright Microsoft. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/intro-maker-portal\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn source</a> - <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>. Unmodified image.</em></p>\n<p>These are <strong>Microsoft’s sample names</strong>, not our approved environment list. Our example uses <strong>Northstar-Learn</strong>. Your UI may differ; expand the image for detail.</p>\n<p>App-only users may use the owner’s approved app link instead. They do not need an administrator role just to use an app or study this lesson.</p>\n<h3 id=\"check-the-approved-workspace\">Check the approved workspace</h3>\n<p>With permission to inspect an existing workspace:</p>\n<ul>\n<li>Sign in personally and confirm the account and tenant.</li>\n<li>Match the environment <strong>name, identifier/URL, type and purpose</strong> with the owner’s instructions. A familiar name alone is not enough.</li>\n<li>Confirm Dataverse and the required app through permitted inspection or owner assistance.</li>\n<li>Open only the approved app and sample data. Do not create tables, install apps, change roles or use production to finish the check.</li>\n</ul>\n<blockquote>\n<p><strong>Keep sign-in private:</strong> Never share passwords, authentication codes, recovery codes, tokens or session cookies with a helper.</p>\n</blockquote>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Inspect the app and data in the approved learning workspace\n    accDescr: In this fictional example, the approved identity selects Northstar-Learn and opens its permitted learning app, which uses sample Dataverse records. This does not grant maker or administrator permissions.\n    YOU[\"Approved identity\"] --&gt; ENV[\"Northstar-Learn\"]\n    ENV --&gt; APP[\"Learning app\"]\n    APP --&gt; DATA[\"Sample Dataverse records\"]\n</pre></div><h3 id=\"record-what-is-ready\">Record what is ready</h3>\n<p>Keep eight short observations. The answers below are a <strong>worked example, not your completed access check</strong>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Check</th>\n<th>Fictional worked answer</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Identity and tenant</td>\n<td>Approved learner identity in the Northstar tenant</td>\n</tr>\n<tr>\n<td>Environment</td>\n<td>Northstar-Learn; LEARN-01; Sandbox</td>\n</tr>\n<tr>\n<td>Purpose and owner</td>\n<td>Learning inspection; Northstar platform administrator</td>\n</tr>\n<tr>\n<td>Dataverse</td>\n<td>Available, confirmed within the approved arrangement</td>\n</tr>\n<tr>\n<td>App</td>\n<td>Northstar learning app is available to the learner</td>\n</tr>\n<tr>\n<td>License and permissions</td>\n<td>Owner confirms entitlement and the required app/data read access</td>\n</tr>\n<tr>\n<td>Allowed actions</td>\n<td>Read-only sample inspection; no configuration or production work</td>\n</tr>\n<tr>\n<td>Decision and unresolved issues</td>\n<td>Ready for that inspection; any unverified requirement means Blocked</td>\n</tr>\n</tbody>\n</table></div><p><strong>LEARN-01 is only a teaching label, not a real environment ID or URL.</strong> In your own local record, use the actual approved details; do not share secrets or customer data.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Missing requirements stay Blocked\n    accDescr: For an approved target, confirm the required app, licensing, permissions and allowed actions. Ready covers only the approved inspection. Missing requirements stay Blocked and go to the responsible owner.\n    TARGET[\"Approved target\"] --&gt; CHECK[\"App and access ready?\"]\n    CHECK --&gt;|Yes| READY[\"Ready for approved inspection\"]\n    CHECK --&gt;|No| BLOCKED[\"Blocked: ask the owner\"]\n</pre></div><p><strong>Your turn:</strong> inspect only an already-approved arrangement. If access is missing, record <strong>Blocked</strong>, the unresolved issue and its responsible owner. Reading alone does not complete the environment-dependent check.</p>\n<h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"is-my-sign-in-account-the-same-as-a-crm-account\">Is my sign-in account the same as a CRM Account?</h4>\n<p>No. One is your identity; the other is a customer business record.</p>\n<h4 id=\"is-a-tenant-the-same-as-an-environment\">Is a tenant the same as an environment?</h4>\n<p>No. A tenant can contain several environments, each with its own resources.</p>\n<h4 id=\"can-one-environment-contain-several-apps\">Can one environment contain several apps?</h4>\n<p>Yes. The environment is the workspace; an app is one experience within it.</p>\n<h4 id=\"does-every-environment-have-dataverse\">Does every environment have Dataverse?</h4>\n<p>No. An environment can have zero or one Dataverse database. Verify what this task needs.</p>\n<h4 id=\"does-power-apps-automatically-install-every-dynamics-365-app\">Does Power Apps automatically install every Dynamics 365 app?</h4>\n<p>No. Check the required product, its availability and its entitlements separately.</p>\n<h4 id=\"if-i-can-open-an-app-may-i-create-tables-or-change-roles\">If I can open an app, may I create tables or change roles?</h4>\n<p>Not automatically. Data access, customization and administration need their own permissions.</p>\n<h4 id=\"does-a-license-give-me-access-to-every-record\">Does a license give me access to every record?</h4>\n<p>No. Licensing and permissions are separate checks. Environment Maker is not blanket database access.</p>\n<h4 id=\"can-i-use-default-or-production-because-it-is-the-only-environment-i-see\">Can I use Default or production because it is the only environment I see?</h4>\n<p>Not without approval. Confirm the right tenant and target with the owner; do not guess or request blanket administrator access.</p>\n<h4 id=\"will-a-free-developer-plan-signup-now-create-my-learning-environment\">Will a free Developer Plan signup now create my learning environment?</h4>\n<p>No. Current provisioning rules changed on 15 November 2026. Ask the administrator and check the current guidance below.</p>\n<h4 id=\"can-i-continue-if-i-do-not-have-an-approved-environment-yet\">Can I continue if I do not have an approved environment yet?</h4>\n<p>Yes for reading. Keep the practical inspection <strong>Blocked</strong> until the required environment, app, entitlement and permissions are confirmed.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<p><strong>Microsoft Learn:</strong> <strong>Core concepts</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/environments-overview\" target=\"_blank\" rel=\"noreferrer\">Environments and roles</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Agree the learning arrangement</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/guidance/planning/introduction\" target=\"_blank\" rel=\"noreferrer\">Plan a Power Apps project</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Current developer requirements</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/plan\" target=\"_blank\" rel=\"noreferrer\">Developer Plan</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-licensing\" target=\"_blank\" rel=\"noreferrer\">Managed Environments licensing</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Sign-in and the selector</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/sign-in-to-power-apps\" target=\"_blank\" rel=\"noreferrer\">Sign in to Power Apps</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/intro-maker-portal\" target=\"_blank\" rel=\"noreferrer\">maker portal and UI example</a>. Official maker portal: <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Administrator view</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/admin-documentation\" target=\"_blank\" rel=\"noreferrer\">Power Platform admin center</a>. Official admin portal: <a href=\"https://admin.powerplatform.microsoft.com\" target=\"_blank\" rel=\"noreferrer\">admin.powerplatform.microsoft.com</a>, for authorized administrators.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Apps and their data</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">app navigation, lists and forms</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Permissions</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Lifecycle notices</strong> - <a href=\"https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan\" target=\"_blank\" rel=\"noreferrer\">Developer-environment deprecation</a>. Guidance checked on 2 December 2026; recheck it before any later setup action.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "types-of-apps",
+    "order": 3,
+    "title": "03 - Types of Apps",
+    "summary": "Model-driven apps, canvas apps and Power Pages: what each does and how to choose.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 5,
+    "route": "#/learn/dynamics-365-crm/types-of-apps",
+    "recordFile": "chapter--dynamics-365-crm--types-of-apps",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Choose by the job",
+        "id": "choose-by-the-job"
+      },
+      {
+        "level": 3,
+        "text": "Model-driven apps",
+        "id": "model-driven-apps"
+      },
+      {
+        "level": 3,
+        "text": "Canvas apps",
+        "id": "canvas-apps"
+      },
+      {
+        "level": 3,
+        "text": "Power Pages websites",
+        "id": "power-pages-websites"
+      },
+      {
+        "level": 2,
+        "text": "Example - one customer request",
+        "id": "example-one-customer-request"
+      },
+      {
+        "level": 3,
+        "text": "Compare the interfaces",
+        "id": "compare-the-interfaces"
+      },
+      {
+        "level": 3,
+        "text": "Follow one customer request",
+        "id": "follow-one-customer-request"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Can I completely redesign a model-driven app?",
+        "id": "can-i-completely-redesign-a-model-driven-app"
+      },
+      {
+        "level": 4,
+        "text": "Does a model-driven app need Dataverse?",
+        "id": "does-a-model-driven-app-need-dataverse"
+      },
+      {
+        "level": 4,
+        "text": "Does a canvas app always need Dataverse?",
+        "id": "does-a-canvas-app-always-need-dataverse"
+      },
+      {
+        "level": 4,
+        "text": "Is a Power Pages website always public?",
+        "id": "is-a-power-pages-website-always-public"
+      },
+      {
+        "level": 4,
+        "text": "Does mobile mean I must choose canvas?",
+        "id": "does-mobile-mean-i-must-choose-canvas"
+      },
+      {
+        "level": 4,
+        "text": "Does an external user always need Power Pages?",
+        "id": "does-an-external-user-always-need-power-pages"
+      },
+      {
+        "level": 4,
+        "text": "Will hiding a button protect the records?",
+        "id": "will-hiding-a-button-protect-the-records"
+      },
+      {
+        "level": 4,
+        "text": "Do these experiences give Alex and Casey the same access?",
+        "id": "do-these-experiences-give-alex-and-casey-the-same-access"
+      },
+      {
+        "level": 4,
+        "text": "Does Alex sending details close SR-001?",
+        "id": "does-alex-sending-details-close-sr-001"
+      },
+      {
+        "level": 3,
+        "text": "Quick check",
+        "id": "quick-check"
+      },
+      {
+        "level": 4,
+        "text": "Does Casey's request list automatically need a new canvas app?",
+        "id": "does-caseys-request-list-automatically-need-a-new-canvas-app"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "what-is-dataverse",
+    "order": 5,
+    "title": "05 - What is Dataverse?",
+    "summary": "Understand where business data lives, how it is structured, and how apps use it.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 7,
+    "route": "#/learn/dynamics-365-crm/what-is-dataverse",
+    "recordFile": "chapter--dynamics-365-crm--what-is-dataverse",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse",
+        "id": "dataverse"
+      },
+      {
+        "level": 3,
+        "text": "Tables",
+        "id": "tables"
+      },
+      {
+        "level": 3,
+        "text": "Columns and records",
+        "id": "columns-and-records"
+      },
+      {
+        "level": 3,
+        "text": "Relationships",
+        "id": "relationships"
+      },
+      {
+        "level": 3,
+        "text": "Data and metadata",
+        "id": "data-and-metadata"
+      },
+      {
+        "level": 3,
+        "text": "Access, rules and auditing",
+        "id": "access-rules-and-auditing"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse and the surrounding components",
+        "id": "dataverse-and-the-surrounding-components"
+      },
+      {
+        "level": 2,
+        "text": "Example - one customer and two requests",
+        "id": "example-one-customer-and-two-requests"
+      },
+      {
+        "level": 3,
+        "text": "Read a table",
+        "id": "read-a-table"
+      },
+      {
+        "level": 3,
+        "text": "Recognize the Microsoft table designer",
+        "id": "recognize-the-microsoft-table-designer"
+      },
+      {
+        "level": 3,
+        "text": "Separate the values from the definitions",
+        "id": "separate-the-values-from-the-definitions"
+      },
+      {
+        "level": 3,
+        "text": "One customer, two requests",
+        "id": "one-customer-two-requests"
+      },
+      {
+        "level": 3,
+        "text": "Use the data without confusing access",
+        "id": "use-the-data-without-confusing-access"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Is Dataverse the same as Power Apps?",
+        "id": "is-dataverse-the-same-as-power-apps"
+      },
+      {
+        "level": 4,
+        "text": "Is a table one customer's entry?",
+        "id": "is-a-table-one-customers-entry"
+      },
+      {
+        "level": 4,
+        "text": "Do identical names always mean the same record?",
+        "id": "do-identical-names-always-mean-the-same-record"
+      },
+      {
+        "level": 4,
+        "text": "Is changing a request's current priority a data change?",
+        "id": "is-changing-a-requests-current-priority-a-data-change"
+      },
+      {
+        "level": 4,
+        "text": "Is changing the allowed Priority choices a metadata change?",
+        "id": "is-changing-the-allowed-priority-choices-a-metadata-change"
+      },
+      {
+        "level": 4,
+        "text": "Does a new form create a new database?",
+        "id": "does-a-new-form-create-a-new-database"
+      },
+      {
+        "level": 4,
+        "text": "Does exporting a solution back up all customer records?",
+        "id": "does-exporting-a-solution-back-up-all-customer-records"
+      },
+      {
+        "level": 4,
+        "text": "Does maker or app access give access to every record?",
+        "id": "does-maker-or-app-access-give-access-to-every-record"
+      },
+      {
+        "level": 4,
+        "text": "Does hiding a column on a form secure its data?",
+        "id": "does-hiding-a-column-on-a-form-secure-its-data"
+      },
+      {
+        "level": 3,
+        "text": "Quick check",
+        "id": "quick-check"
+      },
+      {
+        "level": 4,
+        "text": "If two forms open the same request, are they editing separate copies?",
+        "id": "if-two-forms-open-the-same-request-are-they-editing-separate-copies"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

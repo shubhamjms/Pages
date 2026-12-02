@@ -1,0 +1,762 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import matter from "gray-matter";
+import YAML from "yaml";
+import sanitizeHtml from "sanitize-html";
+import { renderAppTypeExplorer, renderFieldSettings } from "./generate-content.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const generated = fs.readFileSync(path.join(root, "src", "generated", "content-index.ts"), "utf8");
+const match = generated.match(/^export const contentIndex = ([\s\S]*) satisfies ContentIndex;\s*$/m);
+assert(match, "Run content generation before these tests.");
+const index = JSON.parse(match[1]);
+const guide = index.guides.find((item) => item.slug === "dynamics-365-crm");
+assert(guide);
+const chapters = guide.parts.flatMap((part) => part.chapters);
+const record = (chapter) => JSON.parse(fs.readFileSync(path.join(root, "public", "content", "records", `${chapter.recordFile}.json`), "utf8"));
+
+test("Dynamics starts with an overview and groups 28 separate part pages into four stages", () => {
+  assert.equal(guide.presentation, "roadmap");
+  assert.equal(guide.route, "#/learn/dynamics-365-crm");
+  assert.equal(guide.chapterCount, 28);
+  assert.deepEqual(guide.parts.map((part) => part.chapters.length), [7, 7, 7, 7]);
+  assert.equal(new Set(chapters.map((chapter) => chapter.route)).size, 28);
+  assert(!guide.introductionHtml.includes("Q01 answer:"));
+  assert(!guide.introductionHtml.includes("step-1-understand-what-crm-means"));
+});
+
+test("course metadata and each lesson retain the same real, unique heading destinations", () => {
+  for (const chapter of chapters) {
+    const page = record(chapter);
+    assert.deepEqual(chapter.headings, page.headings);
+    assert.equal(new Set(page.headings.map((heading) => heading.id)).size, page.headings.length);
+    const steps = page.headings.filter((heading) => /^Step [1-8] - /.test(heading.text));
+    if (["types-of-apps", "accounts-and-environments", "what-is-dataverse", "data-components"].includes(chapter.slug)) assert.equal(steps.length, 0);
+    else assert.deepEqual(steps.map((heading) => Number(heading.text.match(/^Step (\d)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
+    for (const heading of page.headings) assert(page.html.includes(`id="${heading.id}"`));
+  }
+});
+
+test("every legacy part/section destination resolves to an existing lesson and heading", () => {
+  const pages = new Map(chapters.map((chapter) => [chapter.route, record(chapter)]));
+  for (const destination of Object.values(guide.anchorRoutes)) {
+    const split = destination.indexOf("#", 1);
+    const route = split < 0 ? destination : destination.slice(0, split);
+    const page = pages.get(route);
+    assert(page, destination);
+    if (split >= 0) assert(page.headings.some((heading) => heading.id === decodeURIComponent(destination.slice(split + 1))), destination);
+  }
+  assert.equal(guide.anchorRoutes["01-what-is-crm"], chapters[0].route);
+  assert.equal(guide.anchorRoutes["step-1-understand-what-crm-means"], `${chapters[0].route}#step-1-understand-what-crm-means`);
+});
+
+test("configured historical numbering aliases continue to the correct part pages", () => {
+  const config = YAML.parse(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "guide.yml"), "utf8"));
+  for (const [alias, target] of Object.entries(config.anchorAliases)) {
+    if (guide.anchorRoutes[target]) assert.equal(guide.anchorRoutes[alias], guide.anchorRoutes[target]);
+    else assert(guide.introductionHtml.includes(`id="${alias}"`));
+  }
+});
+
+test("current optional/checkpoint headings are not shadowed by migrated lesson bookmarks", () => {
+  for (const heading of guide.headings) {
+    if (heading.level === 3 && /^\d{2}\s*-\s+/.test(heading.text)) continue;
+    assert.equal(guide.anchorRoutes[heading.id], undefined, heading.id);
+  }
+});
+
+test("Part 01 retains its complete example, guided practice, answers and next-part link", () => {
+  const page = record(chapters[0]);
+  assert(page.html.includes("Northstar Device Services"));
+  assert(page.html.includes("Casey spoke with Alex Taylor at Contoso Ltd about SR-001."));
+  assert.equal((page.html.match(/<strong>Try it:<\/strong>/g) ?? []).length, 7);
+  assert.equal((page.html.match(/<strong>Q0[1-8] answer:<\/strong>/g) ?? []).length, 8);
+  assert(page.html.includes(`href="${chapters[1].route}"`));
+});
+
+test("the first CRM topic stays short and uses an accessible original-data illustration", () => {
+  const filename = path.join(root, "content", "learning", guide.slug, "chapters", "01-what-is-crm.md");
+  const lesson = matter(fs.readFileSync(filename, "utf8")).content;
+  const topic = lesson.slice(lesson.indexOf("## Step 1 - "), lesson.indexOf("## Step 2 - "));
+  const prose = topic.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  const words = prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length;
+  assert(words <= 180, "Keep this introductory explanation brief.");
+  assert(topic.includes("CRM means Customer Relationship Management"));
+  assert(topic.includes("Day 2 at 11:00"));
+  assert.equal((topic.match(/```mermaid\n/g) ?? []).length, 1);
+  assert.match(topic, /!\[Fictional CRM note: [^\]]+\]\(\.\.\/images\/crm-shared-memory\.svg\)/);
+  const sourceImage = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "crm-shared-memory.svg"), "utf8");
+  const copiedImage = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", "crm-shared-memory.svg"), "utf8");
+  assert.equal(copiedImage, sourceImage);
+  assert.match(sourceImage, /role="img" aria-labelledby="crm-picture-title crm-picture-description"/);
+  assert(sourceImage.includes("<title") && sourceImage.includes("<desc"));
+  assert(sourceImage.includes("10 laptops + setup help") && sourceImage.includes("Day 2, 11:00"));
+  const page = record(chapters[0]);
+  assert(page.html.includes('src="./content/learning/dynamics-365-crm/images/crm-shared-memory.svg"'));
+  assert(page.html.includes('alt="Fictional CRM note:'));
+});
+
+test("Part 01 stays concise and its visual examples retain correct story data", () => {
+  const filename = path.join(root, "content", "learning", guide.slug, "chapters", "01-what-is-crm.md");
+  const lesson = matter(fs.readFileSync(filename, "utf8")).content;
+  const prose = lesson.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  const words = prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length;
+  assert(words <= 1800, "Keep the beginner lesson short and example-led.");
+  assert.equal((lesson.match(/```mermaid\n/g) ?? []).length, 5);
+  assert.equal((lesson.match(/!\[/g) ?? []).length, 3);
+  for (const name of ["crm-shared-memory.svg", "crm-people-and-work.svg", "crm-call-vs-request.svg"]) {
+    const image = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", name), "utf8");
+    const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", name), "utf8");
+    assert.equal(copied, image);
+    assert(image.includes('role="img" aria-labelledby='));
+    assert(image.includes("<title") && image.includes("<desc"));
+    assert(record(chapters[0]).html.includes(`images/${name}"`));
+  }
+  const rows = lesson.split("\n").filter((line) => /^\| Day [1-5] - /.test(line));
+  assert.equal(rows.length, 5);
+  assert.deepEqual(rows.map((line) => line.split("|")[2].trim()), ["Morgan", "Morgan", "Morgan", "Jordan", "Casey"]);
+  assert(lesson.includes("| Owner | Casey |"));
+  assert(lesson.includes("| Business state | In progress |"));
+  assert(lesson.includes("| Resolution | Not yet confirmed |"));
+});
+
+test("Part 02 is concise and reuses the supplied icons in self-contained visual examples", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "02-dynamics-365-and-power-platform.md"), "utf8")).content;
+  const prose = lesson.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  assert(prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length <= 1100);
+  assert.equal((lesson.match(/```mermaid\n/g) ?? []).length, 5);
+  assert.equal((lesson.match(/!\[/g) ?? []).length, 2);
+  assert.equal(lesson.split("\n").filter((line) => /^\| [1-7] \|/.test(line)).length, 7);
+  const embeddedCounts = [];
+  const sourceNames = new Set();
+  for (const name of ["part02-platform-map.svg", "part02-request-flow.svg"]) {
+    const svg = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", name), "utf8");
+    const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", name), "utf8");
+    assert.equal(copied, svg);
+    assert(Buffer.byteLength(svg) < 256 * 1024);
+    assert(svg.includes('role="img" aria-labelledby=') && svg.includes("<title") && svg.includes("<desc"));
+    const embedded = [...svg.matchAll(/<image\b[^>]*data-source="([^"]+)"[^>]*data-source-sha256="([^"]+)"[^>]*href="data:image\/png;base64,([^"]+)"/g)];
+    embeddedCounts.push(embedded.length);
+    for (const [, originalName, expectedHash, base64] of embedded) {
+      const original = fs.readFileSync(path.join(root, "content", "images-icons", originalName));
+      assert.equal(createHash("sha256").update(original).digest("hex"), expectedHash);
+      const png = Buffer.from(base64, "base64");
+      assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+      assert.equal(png.readUInt32BE(16), 128);
+      assert.equal(png.readUInt32BE(20), 128);
+      sourceNames.add(originalName);
+    }
+    assert(record(chapters[1]).html.includes(`images/${name}"`));
+  }
+  assert.deepEqual(embeddedCounts, [6, 4]);
+  assert.equal(sourceNames.size, 6);
+  const story = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part02-request-flow.svg"), "utf8");
+  assert(story.includes("Owner: Casey") && story.includes("State: In progress"));
+  assert(story.includes("Reporting data") && story.includes("Separate access") && story.includes("is not a resolution."));
+});
+
+const explorerFixture = () => ({
+  options: ["model-driven", "canvas", "power-pages"].map((id) => ({
+    id, image: `${id}.svg`, alt: `Concept ${id}`, summary: `Short ${id} explanation`,
+    source: "https://learn.microsoft.com/en-us/power-apps/powerapps-overview",
+    width: 1200, height: 700,
+  })),
+});
+
+test("the app comparison renders native labeled choices and escapes authored text", () => {
+  const data = explorerFixture();
+  data.options[1].alt = 'A "<concept>" & example';
+  data.options[1].summary = "A <brief> explanation & no live app";
+  const copied = [];
+  const html = renderAppTypeExplorer(data, "fixture.md", (image) => {
+    copied.push(image);
+    return `./content/${image}`;
+  });
+  assert.deepEqual(copied, ["model-driven.svg", "canvas.svg", "power-pages.svg"]);
+  assert.equal((html.match(/type="radio"/g) ?? []).length, 3);
+  assert.equal((html.match(/name="app-type-choice"/g) ?? []).length, 3);
+  assert.equal((html.match(/\schecked>/g) ?? []).length, 1);
+  assert.equal((html.match(/\shidden="hidden">/g) ?? []).length, 2);
+  assert(html.includes('aria-controls="experience-canvas-panel"'));
+  assert(html.includes('for="experience-canvas"'));
+  assert(html.includes('aria-labelledby="experience-canvas-label"'));
+  assert(html.includes("A &quot;&lt;concept&gt;&quot; &amp; example"));
+  assert(html.includes("A &lt;brief&gt; explanation &amp; no live app"));
+  assert(html.includes('role="status" aria-live="polite"'));
+  assert(html.includes("Used with permission from Microsoft."));
+  assert(html.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
+  assert(html.includes('width="1200" height="700"'));
+});
+
+for (const [name, invalid] of [
+  ["missing data", null],
+  ["missing options", {}],
+  ["too few options", { options: explorerFixture().options.slice(1) }],
+  ["wrong order", { options: [...explorerFixture().options].reverse() }],
+  ["duplicate type", { options: [explorerFixture().options[0], explorerFixture().options[0], explorerFixture().options[2]] }],
+]) {
+  test(`app comparison rejects ${name} instead of publishing a broken activity`, () => {
+    assert.throws(() => renderAppTypeExplorer(invalid, "fixture.md", () => "unused"), /fixture\.md: app-types/);
+  });
+}
+for (const field of ["image", "alt", "summary", "source"]) {
+  test(`app comparison requires a meaningful ${field}`, () => {
+    const invalid = explorerFixture();
+    invalid.options[1][field] = " ";
+    assert.throws(() => renderAppTypeExplorer(invalid, "fixture.md", () => "unused"), /must be a non-empty string/);
+  });
+}
+for (const source of ["http://learn.microsoft.com/test", "https://example.com/test", "javascript:alert(1)", "https://user:password@learn.microsoft.com/test"]) {
+  test(`app comparison rejects an unsuitable screenshot source: ${source.split(":")[0]}`, () => {
+    const invalid = explorerFixture();
+    invalid.options[1].source = source;
+    assert.throws(() => renderAppTypeExplorer(invalid, "fixture.md", () => "unused"), /Microsoft Learn HTTPS page/);
+  });
+}
+for (const [field, value] of [["width", 0], ["height", -1], ["width", 1.5], ["height", "700"]]) {
+  test(`app comparison requires a positive integer ${field}`, () => {
+    const invalid = explorerFixture();
+    invalid.options[1][field] = value;
+    assert.throws(() => renderAppTypeExplorer(invalid, "fixture.md", () => "unused"), /positive integer/);
+  });
+}
+test("app comparison propagates image-resolution errors", () => {
+  assert.throws(() => renderAppTypeExplorer(explorerFixture(), "fixture.md", () => { throw new Error("Missing image"); }), /Missing image/);
+});
+
+test("Part 03 publishes a concise interactive comparison with attributed, unmodified Microsoft Learn screenshots", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "03-types-of-apps.md"), "utf8")).content;
+  assert.equal((lesson.match(/```mermaid\n/g) ?? []).length, 5);
+  const block = lesson.match(/```app-types\n([\s\S]*?)\n```/);
+  assert(block);
+  const data = YAML.parse(block[1]);
+  const prose = lesson.replace(/```[\s\S]*?```/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") + data.options.map((choice) => `${choice.alt} ${choice.summary}`).join(" ");
+  assert(prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length <= 1200);
+  const page = record(chapters[2]);
+  const inputs = page.html.match(/<input\b[^>]*>/g) ?? [];
+  const panels = (page.html.match(/<section\b[^>]*>/g) ?? []).filter((tag) => tag.includes('class="app-type-explorer__panel"'));
+  assert.equal(inputs.length, 3);
+  assert.equal(inputs.filter((tag) => /\schecked(?:[=\s>])/.test(tag)).length, 1);
+  assert.equal(panels.length, 3);
+  assert.equal(panels.filter((tag) => /\shidden(?:[=\s>])/.test(tag)).length, 2);
+  assert(page.html.includes('aria-controls="experience-canvas-panel"'));
+  assert(page.html.includes('for="experience-power-pages"'));
+  assert(page.html.includes('aria-live="polite"'));
+  const ids = [...page.html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const credits = JSON.parse(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part03-mslearn-sources.json"), "utf8"));
+  assert.equal(credits.length, 3);
+  for (const credit of credits) {
+    const bytes = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", credit.file));
+    const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", credit.file));
+    assert.deepEqual(copied, bytes);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), credit.sha256);
+    assert.equal(bytes.readUInt32BE(16), credit.width);
+    assert.equal(bytes.readUInt32BE(20), credit.height);
+    const choice = data.options.find((option) => option.id === credit.id);
+    assert.equal(choice.source, credit.source);
+    assert.equal(choice.width, credit.width);
+    assert.equal(choice.height, credit.height);
+    assert.equal(credit.license, "CC BY 4.0");
+    assert(page.html.includes(`images/${credit.file}"`));
+    assert(page.html.includes(`href="${credit.source}"`));
+  }
+  assert(page.html.includes("Used with permission from Microsoft."));
+  assert(page.html.includes("Unmodified image."));
+  assert(page.html.includes("Sample data/UI may differ"));
+  assert(lesson.includes("https://learn.microsoft.com/en-us/power-apps/developer/code-apps/overview"));
+});
+
+test("Part 03 explains first, illustrates one story, then answers questions before its references", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "03-types-of-apps.md"), "utf8")).content;
+  const page = record(chapters[2]);
+  assert.deepEqual(page.headings.filter((heading) => heading.level === 2).map((heading) => heading.text), [
+    "Start here",
+    "Example - one customer request",
+    "Questions and answers",
+    "Official references for this part",
+  ]);
+  const explanationAt = lesson.indexOf("## Start here\n");
+  const exampleAt = lesson.indexOf("## Example - one customer request\n");
+  const questionsAt = lesson.indexOf("## Questions and answers\n");
+  const referencesAt = lesson.indexOf("## Official references for this part\n");
+  assert(explanationAt >= 0 && explanationAt < exampleAt && exampleAt < questionsAt && questionsAt < referencesAt);
+  const explanation = lesson.slice(0, exampleAt);
+  assert(!explanation.includes("```"), "Teach the basics before showing any diagram or UI example.");
+  assert(explanation.includes("**System-led UI.**") && explanation.includes("**Custom UI.**") && explanation.includes("**A website.**"));
+  assert(!/Casey|Alex|Contoso|SR-001/.test(explanation), "Keep the worked story out of the explanations.");
+  assert(!lesson.includes("**Lesson path:**") && !lesson.includes("**Prerequisites:**"));
+  assert(!/^#{2,4} Step \d/m.test(lesson));
+  assert.equal((explanation.match(/^> \*\*UI control:\*\*/gm) ?? []).length, 3);
+  assert(explanation.includes("A **form** shows one record. A **view** lists several records."));
+  const example = lesson.slice(exampleAt, questionsAt);
+  assert.equal((example.match(/```mermaid\n/g) ?? []).length, 5);
+  assert.equal((example.match(/```app-types\n/g) ?? []).length, 1);
+  for (const name of ["Alex", "Contoso", "Northstar", "Casey", "SR-001"]) assert(example.includes(name));
+  assert(example.includes("Microsoft's sample data") && example.includes("**In progress**"));
+  const questions = lesson.slice(questionsAt, referencesAt);
+  const answered = [...questions.matchAll(/^#### ([^\n]+\?)\n\n([^\n]+)$/gm)];
+  assert.equal(answered.length, 10);
+  assert.equal(new Set(answered.map((question) => question[1])).size, 10);
+  assert(questions.includes("### Quick check\n") && questions.includes("Casey's request list"));
+  assert(questions.includes("**Ready to continue:**"));
+  assert(!questions.includes("**Answer:**") && !questions.includes("six-field"));
+  assert(!lesson.slice(0, referencesAt).includes("**Microsoft Learn:**"));
+  assert.equal((lesson.slice(referencesAt).match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length, 8);
+  const diagrams = [...lesson.matchAll(/```mermaid\n---\n([\s\S]*?)\n---\n/g)];
+  assert.equal(diagrams.length, 5);
+  for (const diagram of diagrams) {
+    const config = YAML.parse(diagram[1]).config;
+    assert.equal(config.theme, "neutral");
+    assert.equal(config.themeVariables.primaryColor, "#f4f5f4");
+  }
+});
+
+test("Part 03 keeps its original numbered bookmarks mapped to clear topic headings", () => {
+  const aliases = {
+    "step-1-start-with-the-person-and-the-task": "choose-by-the-job",
+    "step-2-understand-model-driven-apps": "model-driven-apps",
+    "step-3-understand-canvas-apps": "canvas-apps",
+    "step-4-understand-power-pages-websites": "power-pages-websites",
+    "step-5-compare-the-three-approaches": "compare-the-interfaces",
+    "step-6-follow-one-customer-request-through-different-experiences": "follow-one-customer-request",
+    "step-7-choose-the-simplest-experience-and-avoid-mistakes": "questions-and-answers",
+    "step-8-complete-the-app-type-decision-exercise": "quick-check",
+  };
+  for (const [old, heading] of Object.entries(aliases)) {
+    assert.equal(guide.anchorRoutes[old], `${chapters[2].route}#${heading}`);
+    assert(chapters[2].headings.some((item) => item.id === heading));
+  }
+});
+
+test("Part 04 explains identity and workspaces before one example, answers and final references", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "04-accounts-and-environments.md"), "utf8")).content.replace(/\r\n/g, "\n");
+  const page = record(chapters[3]);
+  assert.deepEqual(page.headings.filter((heading) => heading.level === 2).map((heading) => heading.text), [
+    "Start here", "Example - find the right workspace", "Questions and answers", "Official references for this part",
+  ]);
+  const exampleAt = lesson.indexOf("## Example - find the right workspace\n");
+  const questionsAt = lesson.indexOf("## Questions and answers\n");
+  const referencesAt = lesson.indexOf("## Official references for this part\n");
+  assert(exampleAt > 0 && exampleAt < questionsAt && questionsAt < referencesAt);
+  const explanation = lesson.slice(0, exampleAt);
+  assert(!explanation.includes("```") && !/Northstar|Contoso|LEARN-01/.test(explanation));
+  assert(!/^#{2,4} Step \d/m.test(lesson) && !lesson.includes("**Planned topics:**"));
+  assert.deepEqual(page.headings.filter((heading) => heading.level === 3).slice(0, 4).map((heading) => heading.id), [
+    "your-sign-in-account", "tenant", "environment", "the-app",
+  ]);
+  assert(!page.headings.some((heading) => heading.id === "app"), "Do not collide with the application root ID.");
+  for (const text of ["customer business", "zero or one Dataverse database", "signing in", "Environment Maker", "15 November 2026", "15 December 2026", "15 January 2027", "premium use rights"]) {
+    assert(explanation.includes(text), text);
+  }
+  const example = lesson.slice(exampleAt, questionsAt);
+  const readiness = example.slice(example.indexOf("| Check | Fictional worked answer |")).split("\n").filter((line) => /^\| [^|]+ \| [^|]+ \|$/.test(line));
+  assert.equal(readiness.length, 9, "Keep eight observations plus their header.");
+  assert(example.includes("worked example, not your completed access check"));
+  assert(example.includes("not a real environment ID or URL"));
+  assert(example.includes("Reading alone does not complete the environment-dependent check."));
+  assert(example.includes("record **Blocked**, the unresolved issue and its responsible owner"));
+  assert(example.includes("authentication codes, recovery codes, tokens or session cookies"));
+  assert(example.includes("Microsoft's sample names"));
+  const questions = lesson.slice(questionsAt, referencesAt);
+  assert.equal([...questions.matchAll(/^#### ([^\n]+\?)\n\n([^\n]+)$/gm)].length, 10);
+  assert(!lesson.slice(0, referencesAt).includes("**Microsoft Learn:**"));
+  assert.equal((lesson.slice(referencesAt).match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length, 8);
+  const prose = lesson.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  assert(prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length <= 1500);
+  const diagrams = [...example.matchAll(/```mermaid\n---\n([\s\S]*?)\n---\n/g)];
+  assert.equal(diagrams.length, 3);
+  for (const diagram of diagrams) {
+    const config = YAML.parse(diagram[1]).config;
+    assert.equal(config.theme, "neutral");
+    assert.equal(config.themeVariables.primaryColor, "#f4f5f4");
+  }
+});
+
+test("Part 04 keeps all eight former numbered bookmarks as topic destinations", () => {
+  const aliases = {
+    "step-1-separate-account-tenant-environment-and-customer-record": "your-sign-in-account",
+    "step-2-confirm-the-approved-learning-arrangement": "check-the-approved-workspace",
+    "step-3-understand-environment-purposes-and-current-setup-limits": "environment-purposes",
+    "step-4-sign-in-safely-with-the-correct-identity": "check-the-approved-workspace",
+    "step-5-select-and-verify-the-environment": "recognize-the-environment-selector",
+    "step-6-verify-dataverse-and-the-required-application": "the-app",
+    "step-7-separate-licensing-from-permissions-and-troubleshoot-safely": "access-is-more-than-signing-in",
+    "step-8-produce-the-environment-readiness-record": "record-what-is-ready",
+  };
+  for (const [old, heading] of Object.entries(aliases)) {
+    assert.equal(guide.anchorRoutes[old], `${chapters[3].route}#${heading}`);
+    assert(chapters[3].headings.some((item) => item.id === heading));
+  }
+});
+
+test("Part 04 attributes its unmodified Microsoft environment-selector screenshot", () => {
+  const credits = JSON.parse(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part04-mslearn-sources.json"), "utf8"));
+  assert.equal(credits.length, 1);
+  const credit = credits[0];
+  const source = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", credit.file));
+  const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", credit.file));
+  assert.deepEqual(source, copied);
+  assert.equal(source.length, credit.bytes);
+  assert.equal(createHash("sha256").update(source).digest("hex"), credit.sha256);
+  assert.equal(source.readUInt32BE(16), credit.width);
+  assert.equal(source.readUInt32BE(20), credit.height);
+  assert.equal(credit.license, "CC BY 4.0");
+  const html = record(chapters[3]).html;
+  assert(html.includes(`images/${credit.file}"`));
+  assert(html.includes(`href="${credit.source}"`));
+  assert(html.includes(`href="${credit.licenseUrl}"`));
+  assert(html.includes("Used with permission from Microsoft.") && html.includes("Unmodified image."));
+});
+
+test("Part 05 teaches Dataverse concepts before one consistent worked example and answered questions", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "05-what-is-dataverse.md"), "utf8")).content.replace(/\r\n/g, "\n");
+  const page = record(chapters[4]);
+  assert.deepEqual(page.headings.filter((heading) => heading.level === 2).map((heading) => heading.text), [
+    "Start here", "Example - one customer and two requests", "Questions and answers", "Official references for this part",
+  ]);
+  const exampleAt = lesson.indexOf("## Example - one customer and two requests\n");
+  const questionsAt = lesson.indexOf("## Questions and answers\n");
+  const referencesAt = lesson.indexOf("## Official references for this part\n");
+  assert(exampleAt > 0 && exampleAt < questionsAt && questionsAt < referencesAt);
+  const explanation = lesson.slice(0, exampleAt);
+  assert(!explanation.includes("```") && !/Northstar|Contoso|SR-001/.test(explanation));
+  assert(!/^#{2,4} Step \d/m.test(lesson) && !lesson.includes("**Planned topics:**"));
+  for (const id of ["dataverse", "tables", "columns-and-records", "relationships", "data-and-metadata", "access-rules-and-auditing", "dataverse-and-the-surrounding-components"]) {
+    assert(page.headings.some((heading) => heading.id === id));
+  }
+  assert(explanation.includes("record's identity, not its name alone"));
+  assert(explanation.includes("complete audit history is not automatic"));
+  assert(explanation.includes("does not automatically remove it"));
+  assert(explanation.includes("not a general backup of customer records"));
+  const example = lesson.slice(exampleAt, questionsAt);
+  const requests = example.split("\n").filter((line) => /^\| SR-00[12] \|/.test(line));
+  assert.equal(requests.length, 2);
+  assert(requests.every((line) => line.split("|").length === 7 && line.includes("| CUST-01 |")));
+  assert(requests[0].includes("| In progress |"));
+  assert(example.includes("Casey owns **SR-001**") && example.includes("not real GUIDs"));
+  const classifications = example.slice(example.indexOf("| Item | Answer | Why |")).split("\n\n")[0].split("\n").slice(2);
+  assert.equal(classifications.length, 6);
+  assert.deepEqual(classifications.map((line) => line.split("|")[2].trim()), ["Data", "Data", "Data", "Metadata", "Metadata", "Metadata"]);
+  const questions = lesson.slice(questionsAt, referencesAt);
+  assert.equal([...questions.matchAll(/^#### ([^\n]+\?)\n\n([^\n]+)$/gm)].length, 10);
+  const quickCheck = questions.slice(questions.indexOf("### Quick check\n"));
+  assert.equal((quickCheck.match(/^- /gm) ?? []).length, 4);
+  assert(quickCheck.includes("does not resolve missing Part 04 environment access"));
+  assert(!lesson.slice(0, referencesAt).includes("**Microsoft Learn:**"));
+  assert.equal((lesson.slice(referencesAt).match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length, 8);
+  const prose = lesson.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  assert(prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length <= 1500);
+  const diagrams = [...example.matchAll(/```mermaid\n---\n([\s\S]*?)\n---\n/g)];
+  assert.equal(diagrams.length, 4);
+  for (const diagram of diagrams) {
+    const config = YAML.parse(diagram[1]).config;
+    assert.equal(config.theme, "neutral");
+    assert.equal(config.themeVariables.primaryColor, "#f4f5f4");
+  }
+});
+
+test("Part 05 retains former numbered bookmarks as conceptual topic links", () => {
+  const aliases = {
+    "step-1-understand-the-problem-dataverse-helps-solve": "dataverse",
+    "step-2-recognize-the-basic-building-blocks": "tables",
+    "step-3-separate-business-data-from-metadata": "data-and-metadata",
+    "step-4-follow-related-records-rather-than-repeated-names": "one-customer-two-requests",
+    "step-5-understand-security-logic-and-auditing": "access-rules-and-auditing",
+    "step-6-distinguish-dataverse-from-the-components-around-it": "dataverse-and-the-surrounding-components",
+    "step-7-correct-common-beginner-assumptions": "questions-and-answers",
+    "step-8-complete-the-dataverse-understanding-exercise": "quick-check",
+  };
+  for (const [old, heading] of Object.entries(aliases)) {
+    assert.equal(guide.anchorRoutes[old], `${chapters[4].route}#${heading}`);
+    assert(chapters[4].headings.some((item) => item.id === heading));
+  }
+});
+
+test("Part 05 uses a credited, unchanged Microsoft Dataverse designer screenshot", () => {
+  const credits = JSON.parse(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part05-mslearn-sources.json"), "utf8"));
+  assert.equal(credits.length, 1);
+  const credit = credits[0];
+  const source = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", credit.file));
+  const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", credit.file));
+  assert.deepEqual(source, copied);
+  assert.equal(source.length, credit.bytes);
+  assert.equal(createHash("sha256").update(source).digest("hex"), credit.sha256);
+  assert.equal(source.readUInt32BE(16), credit.width);
+  assert.equal(source.readUInt32BE(20), credit.height);
+  assert.equal(credit.license, "CC BY 4.0");
+  const html = record(chapters[4]).html;
+  assert(html.includes(`images/${credit.file}"`) && html.includes(`href="${credit.source}"`));
+  assert(html.includes(`href="${credit.licenseUrl}"`));
+  assert(html.includes("Used with permission from Microsoft.") && html.includes("Unmodified image."));
+  assert(html.includes("housekeeping samples, not our Contoso data"));
+});
+
+test("Part 06 explains column and identity concepts before its worked data design", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "06-data-components.md"), "utf8")).content.replace(/\r\n/g, "\n");
+  const page = record(chapters[5]);
+  assert.deepEqual(page.headings.filter((heading) => heading.level === 2).map((heading) => heading.text), [
+    "Start here", "Example - design the request data", "Questions and answers", "Official references for this part",
+  ]);
+  const exampleAt = lesson.indexOf("## Example - design the request data\n");
+  const questionsAt = lesson.indexOf("## Questions and answers\n");
+  const referencesAt = lesson.indexOf("## Official references for this part\n");
+  assert(exampleAt > 0 && exampleAt < questionsAt && questionsAt < referencesAt);
+  const explanation = lesson.slice(0, exampleAt);
+  assert(!explanation.includes("```") && !/Northstar|Contoso|Alex Taylor|SR-001/.test(explanation));
+  assert(!/^#{2,4} Step \d/m.test(lesson) && !lesson.includes("**Planned topics:**"));
+  for (const id of ["table-column-record-and-value", "column-types", "choice-and-choices", "lookup-columns", "relationships", "names-and-record-ids"]) {
+    assert(page.headings.some((heading) => heading.id === id));
+  }
+  for (const phrase of ["Choice selects one", "Choices allows several", "lookup references a related record", "not necessarily unique", "do not guess an API name", "not automatically enforce every rule"]) {
+    assert(explanation.includes(phrase), phrase);
+  }
+  const example = lesson.slice(exampleAt, questionsAt);
+  const dictionary = example.slice(example.indexOf("| Column | Type | Proposed value | Check |")).split("\n\n")[0].split("\n").slice(2);
+  assert.equal(dictionary.length, 6);
+  assert(dictionary.every((line) => line.split("|").length === 6));
+  assert.deepEqual(dictionary.map((line) => line.split("|")[2].trim()), [
+    "Text", "Whole number", "Choice", "Lookup to Account", "Date and time: User local", "Yes/No",
+  ]);
+  assert(example.includes("**In progress**") && example.includes("not real GUIDs"));
+  assert(example.includes("**1:N**") && example.includes("**N:1**"));
+  assert(example.includes('REQUEST1 --- WARRANTY') && example.includes('REQUEST2["SR-002"] --- WARRANTY'));
+  assert(example.includes("11:00 UTC becomes 16:30 at UTC+05:30"));
+  const shifted = new Date(Date.UTC(2026, 11, 3, 11) + 330 * 60_000).toISOString().slice(11, 16);
+  assert.equal(shifted, "16:30");
+  const problems = example.slice(example.indexOf("| Candidate | Problem | Better check |")).split("\n\n")[0].split("\n").slice(2);
+  assert.equal(problems.length, 5);
+  const questions = lesson.slice(questionsAt, referencesAt);
+  assert.equal([...questions.matchAll(/^#### ([^\n]+\?)\n\n([^\n]+)$/gm)].length, 11);
+  assert.equal((questions.slice(questions.indexOf("### Quick check\n")).match(/^- /gm) ?? []).length, 4);
+  assert(questions.includes("no column-type changes, cascading changes, data deletion or security changes"));
+  assert(!lesson.slice(0, referencesAt).includes("**Microsoft Learn:**"));
+  assert.equal((lesson.slice(referencesAt).match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length, 8);
+  const prose = lesson.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  assert(prose.replace(/[^a-zA-Z0-9'-]+/g, " ").trim().split(/\s+/).length <= 1700);
+  const diagrams = [...example.matchAll(/```mermaid\n---\n([\s\S]*?)\n---\n/g)];
+  assert.equal(diagrams.length, 4);
+  for (const diagram of diagrams) {
+    const config = YAML.parse(diagram[1]).config;
+    assert.equal(config.theme, "neutral");
+    assert.equal(config.themeVariables.primaryColor, "#f4f5f4");
+  }
+});
+
+test("Part 06 retains all former numbered bookmarks as topic destinations", () => {
+  const aliases = {
+    "step-1-turn-the-business-story-into-kinds-of-information": "separate-the-kinds-of-information",
+    "step-2-separate-table-column-record-and-value": "table-column-record-and-value",
+    "step-3-choose-a-data-type-that-matches-the-meaning": "column-types",
+    "step-4-distinguish-choices-from-lookups": "choice-and-choices",
+    "step-5-read-relationships-from-both-sides": "relationships",
+    "step-6-separate-readable-names-from-technical-identity": "names-and-record-ids",
+    "step-7-check-candidate-data-and-avoid-unsafe-assumptions": "check-candidate-values",
+    "step-8-complete-the-data-component-worksheet": "quick-check",
+  };
+  for (const [old, heading] of Object.entries(aliases)) {
+    assert.equal(guide.anchorRoutes[old], `${chapters[5].route}#${heading}`);
+    assert(chapters[5].headings.some((item) => item.id === heading));
+  }
+});
+
+test("Part 06 attributes its unchanged Microsoft column-properties screenshot", () => {
+  const credits = JSON.parse(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part06-mslearn-sources.json"), "utf8"));
+  assert.equal(credits.length, 1);
+  const credit = credits[0];
+  const source = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", credit.file));
+  const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", credit.file));
+  assert.deepEqual(source, copied);
+  assert.equal(source.length, credit.bytes);
+  assert.equal(createHash("sha256").update(source).digest("hex"), credit.sha256);
+  assert.equal(source.readUInt32BE(16), credit.width);
+  assert.equal(source.readUInt32BE(20), credit.height);
+  assert.equal(credit.license, "CC BY 4.0");
+  const html = record(chapters[5]).html;
+  assert(html.includes(`images/${credit.file}"`) && html.includes(`href="${credit.source}"`));
+  assert(html.includes(`href="${credit.licenseUrl}"`));
+  assert(html.includes("Used with permission from Microsoft.") && html.includes("Unmodified images"));
+  assert(html.includes("Multi Select Choice") && html.includes("not our proposed column"));
+});
+
+const fieldTypeIds = ["text", "multiline-text", "whole-number", "decimal", "currency", "date-time", "yes-no", "file", "choice", "choices", "lookup", "customer"];
+function fieldSettingsFixture() {
+  return {
+    images: {
+      common: { image: "example.png", alt: "Shared example", caption: "Shared panel; Text shown.", source: "https://learn.microsoft.com/en-us/example", width: 400, height: 600 },
+      advanced: { image: "advanced.png", alt: "Shared advanced example", caption: "Shared classic Text properties.", source: "https://learn.microsoft.com/en-us/example", width: 500, height: 400 },
+    },
+    fields: fieldTypeIds.map((id) => ({
+      id, image: "common", advancedImage: "advanced", settings: ["Check the type", "Check the format", "Check the requirement"],
+      advanced: ["Check supported controls", "Check prerequisites"], limits: ["Check the configured range", "Check client constraints"],
+      references: [{ label: "Settings guide", url: "https://learn.microsoft.com/en-us/example#settings" }],
+    })),
+  };
+}
+
+test("field settings render twelve references with two previews and escaped text", () => {
+  const data = fieldSettingsFixture();
+  data.fields[0].settings[0] = '<script>alert("x")</script>';
+  data.fields[0].references[0].label = "<unsafe>";
+  data.fields[0].advanced[0] = "<unsafe-advanced>";
+  data.fields[0].limits[0] = "<unsafe-limit>";
+  data.images.common.alt = '" onerror="bad';
+  const copied = [];
+  const html = renderFieldSettings(data, "fixture.md", (image) => { copied.push(image); return `./images/${image}`; });
+  assert.equal((html.match(/class="field-settings__item"/g) ?? []).length, 12);
+  assert.equal((html.match(/<img /g) ?? []).length, 24);
+  assert.deepEqual(copied, ["example.png", "advanced.png"], "Resolve each reused image only once.");
+  assert(html.includes("&lt;script&gt;") && html.includes("&lt;unsafe&gt;"));
+  assert(!html.includes("<script>") && !html.includes('onerror="bad'));
+  assert(html.includes("&lt;unsafe-advanced&gt;") && html.includes("&lt;unsafe-limit&gt;"));
+  assert(html.includes('width="400" height="600"'));
+  assert(html.includes("Shared panel; Text shown.") && html.includes("Used with permission from Microsoft."));
+  assert(!/<input|<button/.test(html), "The reference itself must not create data-entry controls.");
+});
+
+for (const [name, change] of [
+  ["missing catalog", (data) => { delete data.images; }],
+  ["missing type", (data) => { data.fields.pop(); }],
+  ["wrong order", (data) => { data.fields.reverse(); }],
+  ["duplicate type", (data) => { data.fields[1].id = "text"; }],
+  ["missing settings", (data) => { data.fields[0].settings = []; }],
+  ["blank setting", (data) => { data.fields[0].settings[0] = " "; }],
+  ["missing advanced notes", (data) => { delete data.fields[0].advanced; }],
+  ["missing limits", (data) => { data.fields[0].limits = []; }],
+  ["blank limit", (data) => { data.fields[0].limits[0] = " "; }],
+  ["missing advanced image", (data) => { delete data.fields[0].advancedImage; }],
+  ["unknown advanced image", (data) => { data.fields[0].advancedImage = "missing"; }],
+  ["duplicate preview image", (data) => { data.fields[0].advancedImage = "common"; }],
+  ["missing references", (data) => { data.fields[0].references = []; }],
+  ["unsafe reference", (data) => { data.fields[0].references[0].url = "javascript:alert(1)"; }],
+  ["untrusted image source", (data) => { data.images.common.source = "https://example.com/image"; }],
+  ["remote image", (data) => { data.images.common.image = "https://example.com/image.png"; }],
+  ["bad dimensions", (data) => { data.images.common.width = 0; }],
+  ["missing caption", (data) => { data.images.common.caption = " "; }],
+  ["unknown image", (data) => { data.fields[0].image = "missing"; }],
+  ["unused image", (data) => { data.images.extra = { ...data.images.common }; }],
+]) {
+  test(`field settings reject ${name}`, () => {
+    const data = fieldSettingsFixture();
+    change(data);
+    assert.throws(() => renderFieldSettings(data, "fixture.md", () => "unused"), /field-settings/);
+  });
+}
+
+test("field settings propagate missing-image failures", () => {
+  assert.throws(() => renderFieldSettings(fieldSettingsFixture(), "fixture.md", () => { throw new Error("Missing image"); }), /Missing image/);
+});
+
+test("Part 06 publishes twelve complete settings/advanced/limit references with labelled previews", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "06-data-components.md"), "utf8")).content.replace(/\r\n/g, "\n");
+  const blocks = [...lesson.matchAll(/```field-settings\n([\s\S]*?)\n```/g)];
+  assert.equal(blocks.length, 1);
+  const data = YAML.parse(blocks[0][1]);
+  assert.deepEqual(data.fields.map((field) => field.id), fieldTypeIds);
+  for (const field of data.fields) {
+    assert.equal(field.settings.length, 3);
+    assert.equal(field.advanced.length, 2);
+    assert.equal(field.limits.length, 2);
+    assert.notEqual(data.images[field.image].image, data.images[field.advancedImage].image);
+    assert(field.settings.every((setting) => setting.length <= 110), "Keep individual setting notes short.");
+    assert([...field.advanced, ...field.limits].every((note) => note.length <= 160), "Keep advanced and limit notes concise.");
+    assert(field.references.length >= 1);
+    for (const reference of field.references) assert.equal(new URL(reference.url).hostname, "learn.microsoft.com");
+  }
+  assert(data.images.common.caption.includes("Shared") && data.images.common.caption.includes("Text"));
+  assert(data.images.choice.caption.includes("Shared") && data.images.choice.caption.includes("multiple"));
+  assert(data.images.advanced.caption.includes("Shared") && data.images.advanced.caption.includes("100"));
+  assert(data.fields.find((field) => field.id === "choices").settings.some((setting) => setting.includes("does not support a default")));
+  assert(data.fields.find((field) => field.id === "file").settings.some((setting) => setting.includes("app upload limits")));
+  const html = record(chapters[5]).html;
+  assert.equal((html.match(/class="field-settings__item"/g) ?? []).length, 12);
+  assert.equal((html.match(/class="field-settings__image"/g) ?? []).length, 24);
+  assert.equal((html.match(/class="field-settings__advanced"/g) ?? []).length, 12);
+  assert.equal((html.match(/class="field-settings__limits"/g) ?? []).length, 12);
+  for (const field of data.fields) assert(html.includes(`id="field-settings-${field.id}"`));
+  assert(html.includes("Shared panels show common controls"));
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const referenceWords = data.fields.flatMap((field) => [...field.settings, ...field.advanced, ...field.limits, ...field.references.map((reference) => reference.label)]).join(" ").split(/\s+/).length;
+  assert(referenceWords <= 1500, "Keep the expanded reference notes compact.");
+  assert(!chapters[5].headings.some((heading) => heading.id.startsWith("field-settings-")), "Keep the shared Contents compact.");
+  const referenceText = sanitizeHtml(renderFieldSettings(data, "fixture.md", (image) => image), { allowedTags: [], allowedAttributes: {} });
+  const readingWords = (lesson + "\n" + referenceText).replace(/```[\s\S]*?```/g, " ").replace(/[^\p{L}\p{N}'-]+/gu, " ").trim().split(/\s+/).filter(Boolean).length;
+  assert.equal(record(chapters[5]).readingTime, Math.max(1, Math.ceil(readingWords / 220)), "Count the visible reference notes in reading time.");
+});
+
+test("Customer is distinct from the example's Account-only lookup and limits are explicit", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "06-data-components.md"), "utf8")).content;
+  const data = YAML.parse(lesson.match(/```field-settings\r?\n([\s\S]*?)\r?\n```/)[1]);
+  const byId = Object.fromEntries(data.fields.map((field) => [field.id, field]));
+  assert(lesson.includes("### Customer columns") && lesson.includes("one **Account or Contact**, not both"));
+  assert(lesson.includes("This worksheet's customer lookup targets **Account**"));
+  assert(byId.customer.limits.some((limit) => limit.includes("fixed target types")));
+  assert(byId.customer.advanced.some((note) => note.includes("Account") && note.includes("Contact")));
+  const expectedLimits = {
+    text: ["4,000"], "multiline-text": ["1,048,576"], "whole-number": ["-2,147,483,648", "2,147,483,647"],
+    decimal: ["-100,000,000,000", "100,000,000,000", "10 decimal"], currency: ["922,337,203,685,477", "0-4"],
+    file: ["10,485,760 KB", "10 GB", "128 MB"], choices: ["150", "No default"],
+    customer: ["Account", "Contact", "not both"],
+  };
+  for (const [id, values] of Object.entries(expectedLimits)) {
+    for (const value of values) assert(byId[id].limits.join(" ").includes(value), `${id}: ${value}`);
+  }
+  assert(lesson.includes("configured ranges, clients and controls can impose lower limits"));
+});
+
+test("field-settings provenance covers every unchanged screenshot and authored dimensions", () => {
+  const lesson = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "06-data-components.md"), "utf8")).content;
+  const data = YAML.parse(lesson.match(/```field-settings\r?\n([\s\S]*?)\r?\n```/)[1]);
+  const credits = JSON.parse(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part06-field-settings-sources.json"), "utf8"));
+  assert.deepEqual(credits.map((credit) => credit.id).sort(), Object.keys(data.images).sort());
+  for (const credit of credits) {
+    const source = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", credit.file));
+    const copied = fs.readFileSync(path.join(root, "public", "content", "learning", guide.slug, "images", credit.file));
+    const image = data.images[credit.id];
+    assert.deepEqual(source, copied);
+    assert.equal(source.length, credit.bytes);
+    assert.equal(createHash("sha256").update(source).digest("hex"), credit.sha256);
+    assert.equal(source.readUInt32BE(16), image.width);
+    assert.equal(source.readUInt32BE(20), image.height);
+    assert.equal(image.width, credit.width);
+    assert.equal(image.height, credit.height);
+    assert.equal(image.source, credit.source);
+    assert.equal(path.basename(image.image), credit.file);
+    assert.equal(credit.license, "CC BY 4.0");
+    assert(credit.usage.length > 0);
+  }
+});
+
+test("lesson frontmatter uses string dates and keeps all 224 contextual reference notes", () => {
+  let notes = 0;
+  for (const chapter of chapters) {
+    const filename = `${String(chapter.order).padStart(2, "0")}-${chapter.slug}.md`;
+    const parsed = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", filename), "utf8"));
+    assert.equal(typeof parsed.data.updated, "string");
+    notes += (parsed.content.match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length;
+  }
+  assert.equal(notes, 224);
+});
+
+test("Previous/Next stays in core order and ends at the course contents", () => {
+  chapters.forEach((chapter, position) => {
+    const page = record(chapter);
+    assert.equal(page.previous?.route ?? null, chapters[position - 1]?.route ?? null);
+    assert.equal(page.next?.route ?? null, chapters[position + 1]?.route ?? null);
+  });
+});
+
+test("the existing Copilot course keeps its chapter-based presentation and reader records", () => {
+  const copilot = index.guides.find((item) => item.slug === "copilot-studio");
+  assert.equal(copilot.presentation, "guide");
+  assert.equal(copilot.chapterCount, 19);
+  assert.deepEqual(copilot.anchorRoutes, {});
+  for (const chapter of copilot.parts.flatMap((part) => part.chapters)) {
+    assert.deepEqual(chapter.headings, record(chapter).headings);
+  }
+});

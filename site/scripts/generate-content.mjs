@@ -185,6 +185,163 @@ function copyLocalImage(sourceFile, imagePath) {
   return `./content/${relativeImage.replaceAll("\\", "/")}`;
 }
 
+function requireMicrosoftLearnUrl(value, field, sourcePath) {
+  const source = requireString(value, field, sourcePath);
+  let url;
+  try {
+    url = new URL(source);
+  } catch {
+    throw new Error(`${sourcePath}: ${field} must be a Microsoft Learn HTTPS page.`);
+  }
+  if (url.protocol !== "https:" || url.hostname !== "learn.microsoft.com" || url.username || url.password) {
+    throw new Error(`${sourcePath}: ${field} must be a Microsoft Learn HTTPS page.`);
+  }
+  return source;
+}
+
+export function renderFieldSettings(data, sourcePath, copyImage) {
+  const types = [
+    ["text", "Text"], ["multiline-text", "Multiline text"], ["whole-number", "Whole number"],
+    ["decimal", "Decimal number"], ["currency", "Currency"], ["date-time", "Date and time"],
+    ["yes-no", "Yes/No"], ["file", "File"], ["choice", "Choice"],
+    ["choices", "Choices (multiple selection)"], ["lookup", "Lookup"], ["customer", "Customer"],
+  ];
+  if (!data || typeof data !== "object" || Array.isArray(data) ||
+      !data.images || typeof data.images !== "object" || Array.isArray(data.images) ||
+      !Object.keys(data.images).length || !Array.isArray(data.fields) || data.fields.length !== types.length) {
+    throw new Error(`${sourcePath}: field-settings requires an image catalog and all twelve field types.`);
+  }
+  const images = Object.fromEntries(Object.entries(data.images).map(([id, image]) => {
+    assertSlug(id, `${sourcePath}: field-settings image`);
+    if (!image || typeof image !== "object" || Array.isArray(image)) {
+      throw new Error(`${sourcePath}: field-settings image "${id}" must be an object.`);
+    }
+    const file = requireString(image.image, `field-settings.images.${id}.image`, sourcePath);
+    if (/^(?:[a-z][a-z0-9+.-]*:|[/\\])/i.test(file)) {
+      throw new Error(`${sourcePath}: field-settings images must use content-relative paths.`);
+    }
+    return [id, {
+      image: file,
+      alt: requireString(image.alt, `field-settings.images.${id}.alt`, sourcePath),
+      caption: requireString(image.caption, `field-settings.images.${id}.caption`, sourcePath),
+      source: requireMicrosoftLearnUrl(image.source, `field-settings.images.${id}.source`, sourcePath),
+      width: requirePositiveInteger(image.width, `field-settings.images.${id}.width`, sourcePath),
+      height: requirePositiveInteger(image.height, `field-settings.images.${id}.height`, sourcePath),
+    }];
+  }));
+  const fields = types.map(([id, label], index) => {
+    const field = data.fields[index];
+    if (!field || typeof field !== "object" || Array.isArray(field) || field.id !== id) {
+      throw new Error(`${sourcePath}: field-settings field ${index + 1} must be "${id}".`);
+    }
+    const settings = optionalStringArray(field.settings, `field-settings.${id}.settings`, sourcePath);
+    const advanced = optionalStringArray(field.advanced, `field-settings.${id}.advanced`, sourcePath);
+    const limits = optionalStringArray(field.limits, `field-settings.${id}.limits`, sourcePath);
+    if (settings.length !== 3 || advanced.length !== 2 || limits.length !== 2 ||
+        !Array.isArray(field.references) || field.references.length < 1 || field.references.length > 3) {
+      throw new Error(`${sourcePath}: field-settings.${id} requires three settings, two advanced notes, two limits and one to three references.`);
+    }
+    const image = requireString(field.image, `field-settings.${id}.image`, sourcePath);
+    const advancedImage = requireString(field.advancedImage, `field-settings.${id}.advancedImage`, sourcePath);
+    if (!Object.hasOwn(images, image)) throw new Error(`${sourcePath}: field-settings.${id} references an unknown image "${image}".`);
+    if (!Object.hasOwn(images, advancedImage)) throw new Error(`${sourcePath}: field-settings.${id} references an unknown advanced image "${advancedImage}".`);
+    if (images[image].image === images[advancedImage].image) {
+      throw new Error(`${sourcePath}: field-settings.${id} requires different properties and advanced preview images.`);
+    }
+    const references = field.references.map((reference, position) => {
+      if (!reference || typeof reference !== "object" || Array.isArray(reference)) {
+        throw new Error(`${sourcePath}: field-settings.${id} reference ${position + 1} must be an object.`);
+      }
+      return {
+        label: requireString(reference.label, `field-settings.${id}.references.${position}.label`, sourcePath),
+        url: requireMicrosoftLearnUrl(reference.url, `field-settings.${id}.references.${position}.url`, sourcePath),
+      };
+    });
+    return { id, label, image, advancedImage, settings, advanced, limits, references };
+  });
+  if (Object.keys(images).some((id) => !fields.some((field) => field.image === id || field.advancedImage === id))) {
+    throw new Error(`${sourcePath}: field-settings contains an unused image.`);
+  }
+  const copied = Object.fromEntries(Object.entries(images).map(([id, image]) => [id, copyImage(image.image)]));
+  const preview = (id, label, fieldLabel) => {
+    const image = images[id];
+    return `<figure class="field-settings__image">
+      <span class="field-settings__preview-label">${label}</span>
+      <img src="${escapeHtml(copied[id])}" alt="${escapeHtml(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy">
+      <figcaption><span>${escapeHtml(image.caption)}</span> <a href="${escapeHtml(image.source)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(fieldLabel)} ${label} screenshot source">Image source</a></figcaption>
+    </figure>`;
+  };
+  return `<div class="field-settings" role="region" aria-label="Field settings references">
+    <p class="field-settings__credit">Screenshots &copy; Microsoft. Used with permission from Microsoft.
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+      Unmodified images, proportionally scaled. Shared panels are labelled; expand a preview for detail.</p>
+    ${fields.map((field) => {
+      return `<section class="field-settings__item" id="field-settings-${field.id}" aria-labelledby="field-settings-${field.id}-title">
+        <div class="field-settings__body">
+          <h4 id="field-settings-${field.id}-title">${field.label}</h4>
+          <ul>${field.settings.map((setting) => `<li>${escapeHtml(setting)}</li>`).join("")}</ul>
+          <p class="field-settings__section-label">Advanced properties</p>
+          <ul class="field-settings__advanced">${field.advanced.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>
+          <p class="field-settings__section-label">Limits and cautions</p>
+          <ul class="field-settings__limits">${field.limits.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>
+          <p class="field-settings__links">${field.references.map((reference) => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.label)}</a>`).join(" &middot; ")}</p>
+        </div>
+        <div class="field-settings__previews">
+          ${preview(field.image, "Properties", field.label)}
+          ${preview(field.advancedImage, "Advanced example", field.label)}
+        </div>
+      </section>`;
+    }).join("")}
+  </div>`;
+}
+
+export function renderAppTypeExplorer(data, sourcePath, copyImage) {
+  const types = [
+    { id: "model-driven", label: "Model-driven", product: "Power Apps app" },
+    { id: "canvas", label: "Canvas", product: "Power Apps app" },
+    { id: "power-pages", label: "Power Pages", product: "Website product" },
+  ];
+  if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.options) || data.options.length !== types.length) {
+    throw new Error(`${sourcePath}: app-types requires three options: model-driven, canvas, power-pages.`);
+  }
+  const choices = types.map((type, index) => {
+    const option = data.options[index];
+    if (!option || typeof option !== "object" || Array.isArray(option) || option.id !== type.id) {
+      throw new Error(`${sourcePath}: app-types option ${index + 1} must be "${type.id}".`);
+    }
+    const source = requireMicrosoftLearnUrl(option.source, `app-types.${type.id}.source`, sourcePath);
+    return {
+      ...type,
+      image: requireString(option.image, `app-types.${type.id}.image`, sourcePath),
+      alt: requireString(option.alt, `app-types.${type.id}.alt`, sourcePath),
+      summary: requireString(option.summary, `app-types.${type.id}.summary`, sourcePath),
+      source,
+      width: requirePositiveInteger(option.width, `app-types.${type.id}.width`, sourcePath),
+      height: requirePositiveInteger(option.height, `app-types.${type.id}.height`, sourcePath),
+    };
+  });
+  return `
+    <div class="app-type-explorer" role="group" aria-label="Interactive app and website comparison" aria-describedby="app-types-note">
+      <fieldset class="app-type-explorer__controls">
+        <legend>Choose an experience</legend>
+        <div class="app-type-explorer__choices">
+          ${choices.map((choice, index) => `<label class="app-type-explorer__choice${index === 0 ? " is-selected" : ""}" for="experience-${choice.id}">
+            <input id="experience-${choice.id}" type="radio" name="app-type-choice" value="${choice.id}" aria-controls="experience-${choice.id}-panel"${index === 0 ? " checked" : ""}>
+            <span id="experience-${choice.id}-label"><strong>${choice.label}</strong> <small>${choice.product}</small></span>
+          </label>`).join("")}
+        </div>
+      </fieldset>
+      ${choices.map((choice, index) => `<section class="app-type-explorer__panel" id="experience-${choice.id}-panel" role="region" aria-labelledby="experience-${choice.id}-label"${index === 0 ? "" : ' hidden="hidden"'}>
+        <figure>
+          <img src="${escapeHtml(copyImage(choice.image))}" alt="${escapeHtml(choice.alt)}" width="${choice.width}" height="${choice.height}" loading="lazy">
+          <figcaption><span class="app-type-explorer__summary">${escapeHtml(choice.summary)}</span><span class="app-type-explorer__credit">Screenshot &copy; Microsoft. Used with permission from Microsoft. <a href="${escapeHtml(choice.source)}" target="_blank" rel="noopener noreferrer">Microsoft Learn source</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Unmodified image.</span></figcaption>
+        </figure>
+      </section>`).join("")}
+      <p class="app-type-explorer__note" id="app-types-note">Documentation screenshots, not live apps. Sample data/UI may differ from your environment. Use expand for details; selecting a view creates no app or data.</p>
+      <p class="app-type-explorer__status" role="status" aria-live="polite" aria-atomic="true">Showing Model-driven.</p>
+    </div>`;
+}
+
 function normalizeVideoEmbedUrl(value, sourcePath) {
   let parsed;
   try {
@@ -269,6 +426,8 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   const markdown = new MarkdownIt({ html: false, linkify: true, typographer: true });
   const defaultFence = markdown.renderer.rules.fence.bind(markdown.renderer.rules);
   const defaultImage = markdown.renderer.rules.image.bind(markdown.renderer.rules);
+  let hasAppTypeExplorer = false;
+  let fieldSettingsHtml = "";
 
   markdown.renderer.rules.heading_open = (tokens, index, options, environment, renderer) => {
     const heading = headingQueue.shift();
@@ -307,6 +466,24 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
     if (language === "mermaid") {
       return `<div class="mermaid-shell"><pre class="mermaid" aria-label="Diagram">${markdown.utils.escapeHtml(tokens[index].content)}</pre></div>`;
     }
+    if (language === "app-types") {
+      if (hasAppTypeExplorer) throw new Error(`${document.sourcePath}: only one app-types comparison is allowed per page.`);
+      hasAppTypeExplorer = true;
+      return renderAppTypeExplorer(
+        YAML.parse(tokens[index].content),
+        document.sourcePath,
+        (image) => copyLocalImage(document.absolutePath, image),
+      );
+    }
+    if (language === "field-settings") {
+      if (fieldSettingsHtml) throw new Error(`${document.sourcePath}: only one field-settings reference is allowed per page.`);
+      fieldSettingsHtml = renderFieldSettings(
+        YAML.parse(tokens[index].content),
+        document.sourcePath,
+        (image) => copyLocalImage(document.absolutePath, image),
+      );
+      return fieldSettingsHtml;
+    }
     if (language === "video-placeholder") {
       const caption = tokens[index].content.trim() || "Responsive video embed appears here";
       return `<figure class="video-embed"><div class="video-embed__frame video-embed__placeholder" role="img" aria-label="${markdown.utils.escapeHtml(caption)}"><span aria-hidden="true">▶</span><strong>${markdown.utils.escapeHtml(caption)}</strong><small>YouTube or Vimeo URL supplied by the contributor</small></div><figcaption>Optional video placement</figcaption></figure>`;
@@ -324,12 +501,16 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
 
   const sourceBody = options.contentShortcuts ? expandContentShortcuts(document.body) : document.body;
   let html = sanitizeHtml(markdown.render(sourceBody), {
-    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "figure", "figcaption", "iframe"]),
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "figure", "figcaption", "iframe", "fieldset", "legend", "label", "input"]),
     allowedAttributes: {
-      "*": ["id", "class", "role", "aria-label", "tabindex"],
+      "*": ["id", "class", "role", "aria-label", "aria-labelledby", "aria-describedby", "tabindex"],
       a: ["href", "title", "target", "rel"],
       img: ["src", "alt", "title", "width", "height", "loading"],
       iframe: ["src", "title", "loading", "referrerpolicy", "allow", "allowfullscreen"],
+      input: ["type", "name", "value", "checked", "aria-controls"],
+      label: ["for"],
+      section: ["hidden"],
+      p: ["aria-live", "aria-atomic"],
     },
     allowedSchemes: ["http", "https", "mailto"],
     allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
@@ -343,7 +524,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   return {
     html,
     headings,
-    readingTime: calculateReadingTime(document.body),
+    readingTime: calculateReadingTime(document.body + "\n" + sanitizeHtml(fieldSettingsHtml, { allowedTags: [], allowedAttributes: {} })),
     hasMermaid: /```mermaid\s/i.test(document.body),
   };
 }
@@ -486,9 +667,6 @@ function readGuideConfig(guideSlug) {
   if (presentation === "guide" && config.parts.length === 0) {
     throw new Error(`${sourcePath}: guide parts must be a non-empty array.`);
   }
-  if (presentation === "roadmap" && config.parts.length !== 0) {
-    throw new Error(`${sourcePath}: roadmap-only guides must use empty parts; lessons are not published yet.`);
-  }
   return { config, sourcePath, presentation };
 }
 
@@ -570,6 +748,17 @@ function buildGuide(guideSlug) {
       document,
       (href) => rewriteChapterLink(href, guideSlug, chapterSlugs, document.sourcePath),
     );
+    const legacyAnchors = document.data.legacyAnchors ?? {};
+    if (!legacyAnchors || typeof legacyAnchors !== "object" || Array.isArray(legacyAnchors)) {
+      throw new Error(`${document.sourcePath}: legacyAnchors must be an anchor-to-heading mapping.`);
+    }
+    for (const [anchor, target] of Object.entries(legacyAnchors)) {
+      assertSlug(anchor, document.sourcePath);
+      requireString(target, `legacyAnchors.${anchor}`, document.sourcePath);
+      if (!rendered.headings.some((heading) => heading.id === target)) {
+        throw new Error(`${document.sourcePath}: legacy anchor "${anchor}" targets a missing heading "${target}".`);
+      }
+    }
     const part = partDefinitions.find((candidate) => candidate.chapterSlugs.includes(chapterSlug));
     const recordFile = `chapter--${guideSlug}--${chapterSlug}`;
     const core = {
@@ -585,8 +774,9 @@ function buildGuide(guideSlug) {
       readingTime: rendered.readingTime,
       route: `#/learn/${guideSlug}/${chapterSlug}`,
       recordFile,
+      headings: rendered.headings,
     };
-    return { core, rendered, partTitle: part.title, position };
+    return { core, rendered, partTitle: part.title, position, legacyAnchors };
   });
 
   for (let index = 1; index < compiled.length; index += 1) {
@@ -632,6 +822,29 @@ function buildGuide(guideSlug) {
       }
     });
   }
+  const anchorRoutes = new Map();
+  const addAnchorRoute = (anchor, route) => {
+    if (anchorRoutes.has(anchor) && anchorRoutes.get(anchor) !== route) {
+      throw new Error(`${sourcePath}: legacy anchor "${anchor}" has conflicting lesson destinations.`);
+    }
+    anchorRoutes.set(anchor, route);
+  };
+  if (presentation === "roadmap") {
+    for (const chapter of compiled) {
+      const outline = introduction.headings.find((heading) =>
+        heading.level === 3 && /^\d+\s*-\s+/.test(heading.text) &&
+        Number.parseInt(heading.text, 10) === chapter.core.order,
+      );
+      if (!outline) throw new Error(`${sourcePath}: lesson "${chapter.core.slug}" has no numbered roadmap entry.`);
+      addAnchorRoute(outline.id, chapter.core.route);
+      for (const [anchor, target] of Object.entries(chapter.legacyAnchors)) {
+        addAnchorRoute(anchor, `${chapter.core.route}#${target}`);
+      }
+    }
+    for (const [alias, target] of Object.entries(config.anchorAliases ?? {})) {
+      if (anchorRoutes.has(target)) addAnchorRoute(alias, anchorRoutes.get(target));
+    }
+  }
   const parts = partDefinitions.map((part) => {
     const chapters = summaries.filter((chapter) => part.chapterSlugs.includes(chapter.slug));
     return {
@@ -652,14 +865,14 @@ function buildGuide(guideSlug) {
     route: `#/learn/${guideSlug}`,
     chapterCount: summaries.length,
     partCount: parts.length,
-    readingTime: presentation === "roadmap"
-      ? introduction.readingTime
-      : summaries.reduce((total, chapter) => total + chapter.readingTime, 0),
+    readingTime: summaries.reduce((total, chapter) => total + chapter.readingTime, 0) +
+      (presentation === "roadmap" ? introduction.readingTime : 0),
     updated: presentation === "roadmap"
-      ? requireDate(config.updated, "updated", sourcePath)
+      ? summaries.reduce((latest, chapter) => chapter.updated > latest ? chapter.updated : latest, requireDate(config.updated, "updated", sourcePath))
       : summaries.reduce((latest, chapter) => chapter.updated > latest ? chapter.updated : latest, "0000-00-00"),
     introductionHtml: introduction?.html ?? "",
     headings: introduction?.headings ?? [],
+    anchorRoutes: Object.fromEntries(anchorRoutes),
     parts,
   };
 }
