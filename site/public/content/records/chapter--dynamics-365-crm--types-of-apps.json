@@ -1,0 +1,329 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "types-of-apps",
+  "order": 3,
+  "title": "03 - Types of Apps",
+  "summary": "Model-driven apps, canvas apps and Power Pages: what each does and how to choose.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-02",
+  "readingTime": 5,
+  "route": "#/learn/dynamics-365-crm/types-of-apps",
+  "recordFile": "chapter--dynamics-365-crm--types-of-apps",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 3,
+      "text": "Choose by the job",
+      "id": "choose-by-the-job"
+    },
+    {
+      "level": 3,
+      "text": "Model-driven apps",
+      "id": "model-driven-apps"
+    },
+    {
+      "level": 3,
+      "text": "Canvas apps",
+      "id": "canvas-apps"
+    },
+    {
+      "level": 3,
+      "text": "Power Pages websites",
+      "id": "power-pages-websites"
+    },
+    {
+      "level": 2,
+      "text": "Example - one customer request",
+      "id": "example-one-customer-request"
+    },
+    {
+      "level": 3,
+      "text": "Compare the interfaces",
+      "id": "compare-the-interfaces"
+    },
+    {
+      "level": 3,
+      "text": "Follow one customer request",
+      "id": "follow-one-customer-request"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Can I completely redesign a model-driven app?",
+      "id": "can-i-completely-redesign-a-model-driven-app"
+    },
+    {
+      "level": 4,
+      "text": "Does a model-driven app need Dataverse?",
+      "id": "does-a-model-driven-app-need-dataverse"
+    },
+    {
+      "level": 4,
+      "text": "Does a canvas app always need Dataverse?",
+      "id": "does-a-canvas-app-always-need-dataverse"
+    },
+    {
+      "level": 4,
+      "text": "Is a Power Pages website always public?",
+      "id": "is-a-power-pages-website-always-public"
+    },
+    {
+      "level": 4,
+      "text": "Does mobile mean I must choose canvas?",
+      "id": "does-mobile-mean-i-must-choose-canvas"
+    },
+    {
+      "level": 4,
+      "text": "Does an external user always need Power Pages?",
+      "id": "does-an-external-user-always-need-power-pages"
+    },
+    {
+      "level": 4,
+      "text": "Will hiding a button protect the records?",
+      "id": "will-hiding-a-button-protect-the-records"
+    },
+    {
+      "level": 4,
+      "text": "Do these experiences give Alex and Casey the same access?",
+      "id": "do-these-experiences-give-alex-and-casey-the-same-access"
+    },
+    {
+      "level": 4,
+      "text": "Does Alex sending details close SR-001?",
+      "id": "does-alex-sending-details-close-sr-001"
+    },
+    {
+      "level": 3,
+      "text": "Quick check",
+      "id": "quick-check"
+    },
+    {
+      "level": 4,
+      "text": "Does Casey's request list automatically need a new canvas app?",
+      "id": "does-caseys-request-list-automatically-need-a-new-canvas-app"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 3,
+  "chapterCount": 28,
+  "html": "<h2 id=\"start-here\">Start here</h2>\n<p>An <strong>app</strong> gives people screens to work with data. <strong>UI</strong> means those screens and their controls.</p>\n<p>Here we compare two low-code Power Apps approaches and a separate website product. They are choices, not a checklist: you may only need one.</p>\n<h3 id=\"choose-by-the-job\">Choose by the job</h3>\n<p>Begin with the job, not the product name. Work out <strong>who is using it, what they need to do, where the data lives and which records they may access</strong>.</p>\n<p>A phone or an external user alone does not decide the app type. The task and the allowed access matter more.</p>\n<h3 id=\"model-driven-apps\">Model-driven apps</h3>\n<p><strong>System-led UI.</strong> You start with a screen structure provided by the platform, rather than drawing every screen yourself.</p>\n<ul>\n<li>The platform provides navigation, forms and record lists.</li>\n<li>You choose the fields on forms and the columns in views using supported options.</li>\n<li>Dataverse is required. This approach suits work with many related records.</li>\n</ul>\n<p>A <strong>form</strong> shows one record. A <strong>view</strong> lists several records.</p>\n<blockquote>\n<p><strong>UI control:</strong> Configure the platform’s layout and components. It is not locked, but it is less free-form than a canvas app.</p>\n</blockquote>\n<h3 id=\"canvas-apps\">Canvas apps</h3>\n<p><strong>Custom UI.</strong> You design the screen around the task: where controls sit, what they show and how people move between screens.</p>\n<ul>\n<li>Use Power Fx formulas for button actions, validation and behaviour.</li>\n<li>Connect to Dataverse or other supported data sources.</li>\n<li>Design and test the layout for the devices people will use.</li>\n</ul>\n<blockquote>\n<p><strong>UI control:</strong> Build a tailored screen. Its data still lives in a connected source, not permanently inside the screen.</p>\n</blockquote>\n<h3 id=\"power-pages-websites\">Power Pages websites</h3>\n<p><strong>A website.</strong> People open pages in their browser to read or submit business information.</p>\n<ul>\n<li>Build website pages, navigation and forms.</li>\n<li>Configure sign-in and which Dataverse records each person may access.</li>\n<li>A website link alone does not grant access to every record.</li>\n</ul>\n<blockquote>\n<p><strong>UI control:</strong> Design website pages with their own access rules. This is a separate website product, not a model-driven app made public.</p>\n</blockquote>\n<h2 id=\"example-one-customer-request\">Example - one customer request</h2>\n<p><strong>Our story:</strong> Alex at Contoso asks Northstar for help with a laptop’s Wi-Fi. Casey owns request <strong>SR-001</strong>, which is still <strong>In progress</strong>.</p>\n<p>These are possible designs, not apps we have created. The diagrams use our fictional story.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: Two low-code app choices and a website product\n    accDescr: Within Power Platform, this lesson compares model-driven and canvas Power Apps with the separate Power Pages website product.\n    PLATFORM[\"Power Platform\"] --&gt; APPS[\"Power Apps\"]\n    PLATFORM --&gt; PAGES[\"Power Pages: website\"]\n    APPS --&gt; MODEL[\"Model-driven\"]\n    APPS --&gt; CANVAS[\"Canvas\"]\n</pre></div><h3 id=\"compare-the-interfaces\">Compare the interfaces</h3>\n<p>Choose a UI example. These unmodified <strong>Microsoft Learn screenshots show Microsoft’s sample data</strong>, not Contoso or a live app.</p>\n\n    <div class=\"app-type-explorer\" role=\"group\" aria-label=\"Interactive app and website comparison\" aria-describedby=\"app-types-note\">\n      <fieldset class=\"app-type-explorer__controls\">\n        <legend>Choose an experience</legend>\n        <div class=\"app-type-explorer__choices\">\n          <label class=\"app-type-explorer__choice is-selected\" for=\"experience-model-driven\">\n            <input id=\"experience-model-driven\" type=\"radio\" name=\"app-type-choice\" value=\"model-driven\" aria-controls=\"experience-model-driven-panel\" checked />\n            <span id=\"experience-model-driven-label\"><strong>Model-driven</strong> <small>Power Apps app</small></span>\n          </label><label class=\"app-type-explorer__choice\" for=\"experience-canvas\">\n            <input id=\"experience-canvas\" type=\"radio\" name=\"app-type-choice\" value=\"canvas\" aria-controls=\"experience-canvas-panel\" />\n            <span id=\"experience-canvas-label\"><strong>Canvas</strong> <small>Power Apps app</small></span>\n          </label><label class=\"app-type-explorer__choice\" for=\"experience-power-pages\">\n            <input id=\"experience-power-pages\" type=\"radio\" name=\"app-type-choice\" value=\"power-pages\" aria-controls=\"experience-power-pages-panel\" />\n            <span id=\"experience-power-pages-label\"><strong>Power Pages</strong> <small>Website product</small></span>\n          </label>\n        </div>\n      </fieldset>\n      <section class=\"app-type-explorer__panel\" id=\"experience-model-driven-panel\" role=\"region\" aria-labelledby=\"experience-model-driven-label\">\n        <figure>\n          <img src=\"./content/learning/dynamics-365-crm/images/part03-learn-model-driven.png\" alt=\"Microsoft Learn model-driven app screenshot: Innovation Challenge navigation, dashboards and related records.\" width=\"2736\" height=\"1615\" loading=\"lazy\" />\n          <figcaption><span class=\"app-type-explorer__summary\">System-led UI. Configure supported forms, views and components.</span><span class=\"app-type-explorer__credit\">Screenshot © Microsoft. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. Unmodified image.</span></figcaption>\n        </figure>\n      </section><section class=\"app-type-explorer__panel\" id=\"experience-canvas-panel\" role=\"region\" aria-labelledby=\"experience-canvas-label\" hidden=\"hidden\">\n        <figure>\n          <img src=\"./content/learning/dynamics-365-crm/images/part03-learn-canvas.png\" alt=\"Microsoft Learn canvas app preview screenshot: a custom hotel housekeeping task screen and the preview device picker.\" width=\"846\" height=\"515\" loading=\"lazy\" />\n          <figcaption><span class=\"app-type-explorer__summary\">Custom UI. Choose the screen layout, controls and behaviour.</span><span class=\"app-type-explorer__credit\">Screenshot © Microsoft. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/preview-app\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. Unmodified image.</span></figcaption>\n        </figure>\n      </section><section class=\"app-type-explorer__panel\" id=\"experience-power-pages-panel\" role=\"region\" aria-labelledby=\"experience-power-pages-label\" hidden=\"hidden\">\n        <figure>\n          <img src=\"./content/learning/dynamics-365-crm/images/part03-learn-power-pages.png\" alt=\"Microsoft Learn Power Pages website screenshot: an Applications list filtered to the signed-in sample contact.\" width=\"3117\" height=\"1327\" loading=\"lazy\" />\n          <figcaption><span class=\"app-type-explorer__summary\">A website. Design pages and configure site/record access.</span><span class=\"app-type-explorer__credit\">Screenshot © Microsoft. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-pages/getting-started/tutorial-display-data-securely\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. Unmodified image.</span></figcaption>\n        </figure>\n      </section>\n      <p class=\"app-type-explorer__note\" id=\"app-types-note\">Documentation screenshots, not live apps. Sample data/UI may differ from your environment. Use expand for details; selecting a view creates no app or data.</p>\n      <p class=\"app-type-explorer__status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">Showing Model-driven.</p>\n    </div><h3 id=\"follow-one-customer-request\">Follow one customer request</h3>\n<p><strong>Model-driven: Casey manages the request.</strong></p>\n<p>Casey checks its history and records the next action using forms and views.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Casey works with a request through model-driven forms and views\n    accDescr: Conceptual example: Casey uses a model-driven app to read or update SR-001 in Dataverse, subject to app and data permissions.\n    PERSON[\"Casey\"] --&gt; UI[\"Forms + views\"]\n    UI --&gt; DATA[\"SR-001 in Dataverse\"]\n</pre></div><p><strong>Canvas: an optional shorter task screen.</strong></p>\n<p>If useful, Casey could add a note through a custom screen. This example chooses Dataverse as its data source.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: A custom canvas screen for Casey's update\n    accDescr: An optional canvas app could give Casey a shorter update screen. Dataverse is chosen for this example; canvas apps can also use other supported sources.\n    PERSON[\"Casey\"] --&gt; UI[\"Custom update screen\"]\n    UI --&gt; DATA[\"SR-001 in Dataverse\"]\n</pre></div><p><strong>Power Pages: Alex uses a customer website.</strong></p>\n<p>Alex could send the requested details. Other customers’ records remain unavailable in this configured example.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Alex accesses only permitted request information through a website\n    accDescr: In this configured example, Alex signs in to a Power Pages website. Web roles and table permissions restrict which request records Alex can access.\n    PERSON[\"Alex\"] --&gt; SITE[\"Customer website\"]\n    SITE --&gt; DATA[\"Alex's allowed records\"]\n</pre></div><p><strong>Same record does not mean the same access.</strong></p>\n<p>When deliberately connected, these experiences can use the same request without copying the customer.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  themeVariables: {primaryColor: \"#f4f5f4\", primaryBorderColor: \"#a4aca7\", lineColor: \"#66706a\"}\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: One request with separately configured staff and customer access\n    accDescr: Casey's app and data permissions are configured separately from Alex's website identity, web roles and table permissions. Sharing Dataverse data does not grant identical access.\n    DATA[\"SR-001 in Dataverse\"] --&gt;|Staff permissions| STAFF[\"Casey's work\"]\n    DATA --&gt;|Website permissions| CUSTOMER[\"Alex's permitted details\"]\n</pre></div><p>Plan an <strong>allowed and a denied</strong> record/action test for each experience. Sending details does not prove that the Wi-Fi issue is fixed.</p>\n<h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"can-i-completely-redesign-a-model-driven-app\">Can I completely redesign a model-driven app?</h4>\n<p>Not like a canvas app. Change its forms, views and supported components; advanced extensions come later.</p>\n<h4 id=\"does-a-model-driven-app-need-dataverse\">Does a model-driven app need Dataverse?</h4>\n<p>Yes. Model-driven apps are built on Dataverse.</p>\n<h4 id=\"does-a-canvas-app-always-need-dataverse\">Does a canvas app always need Dataverse?</h4>\n<p>No. It can use other supported data sources, with the right connections and permissions.</p>\n<h4 id=\"is-a-power-pages-website-always-public\">Is a Power Pages website always public?</h4>\n<p>No. Configure who can access its pages and data. Anonymous data access needs deliberate approval.</p>\n<h4 id=\"does-mobile-mean-i-must-choose-canvas\">Does mobile mean I must choose canvas?</h4>\n<p>No. Model-driven apps can be mobile too. Check the task and supported device experience.</p>\n<h4 id=\"does-an-external-user-always-need-power-pages\">Does an external user always need Power Pages?</h4>\n<p>No. Licensed guest options may fit. Check identity, data access, licensing and where the app runs.</p>\n<h4 id=\"will-hiding-a-button-protect-the-records\">Will hiding a button protect the records?</h4>\n<p>No. Enforce the actual platform and data-source permissions.</p>\n<h4 id=\"do-these-experiences-give-alex-and-casey-the-same-access\">Do these experiences give Alex and Casey the same access?</h4>\n<p>No. Each person and experience needs the correct permissions.</p>\n<h4 id=\"does-alex-sending-details-close-sr-001\">Does Alex sending details close SR-001?</h4>\n<p>No. It remains <strong>In progress</strong> until the issue is resolved and verified.</p>\n<h3 id=\"quick-check\">Quick check</h3>\n<h4 id=\"does-caseys-request-list-automatically-need-a-new-canvas-app\">Does Casey’s request list automatically need a new canvas app?</h4>\n<p>No. A model-driven app may already provide the forms and views Casey needs. Build a custom screen only when the task benefits from it.</p>\n<p><strong>Ready to continue:</strong> explain the three choices and why one fits a task. No app/site creation or environment changes are required.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<p><strong>Microsoft Learn:</strong> <strong>Plan the task</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/guidance/planning/introduction\" target=\"_blank\" rel=\"noreferrer\">Plan a Power Apps project</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>System-led UI</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Custom UI</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/getting-started\" target=\"_blank\" rel=\"noreferrer\">Canvas app overview</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/preview-app\" target=\"_blank\" rel=\"noreferrer\">UI example and preview tools</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Websites</strong> - <a href=\"https://learn.microsoft.com/en-us/power-pages/introduction\" target=\"_blank\" rel=\"noreferrer\">Power Pages overview</a>; <a href=\"https://learn.microsoft.com/en-us/power-pages/security/table-permissions\" target=\"_blank\" rel=\"noreferrer\">table permissions</a>; <a href=\"https://learn.microsoft.com/en-us/power-pages/getting-started/tutorial-display-data-securely\" target=\"_blank\" rel=\"noreferrer\">UI example and secure data filtering</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Compare the options</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/powerapps-overview\" target=\"_blank\" rel=\"noreferrer\">Power Apps app types</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Related records</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Dataverse table relationships</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>App and data access</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/share-app\" target=\"_blank\" rel=\"noreferrer\">Canvas app and data sharing</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Dataverse ownership and role access</a>.</p>\n<p><strong>Microsoft Learn:</strong> <strong>Optional advanced reading</strong> - <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/code-apps/overview\" target=\"_blank\" rel=\"noreferrer\">Code-first Power Apps</a>, outside this beginner comparison.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "dynamics-365-and-power-platform",
+    "order": 2,
+    "title": "02 - Dynamics 365 and Power Platform",
+    "summary": "See which apps, data and tools work together in one simple customer-request story.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 6,
+    "route": "#/learn/dynamics-365-crm/dynamics-365-and-power-platform",
+    "recordFile": "chapter--dynamics-365-crm--dynamics-365-and-power-platform",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Understand Dynamics 365 as an application family",
+        "id": "step-1-understand-dynamics-365-as-an-application-family"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Recognize the scope of this learning path",
+        "id": "step-2-recognize-the-scope-of-this-learning-path"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Give each platform component a clear responsibility",
+        "id": "step-3-give-each-platform-component-a-clear-responsibility"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Connect the application, data, and interface",
+        "id": "step-4-connect-the-application-data-and-interface"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Walk through one connected business scenario",
+        "id": "step-5-walk-through-one-connected-business-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Distinguish standard features, configuration, and development",
+        "id": "step-6-distinguish-standard-features-configuration-and-development"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Recognize access and tool boundaries",
+        "id": "step-7-recognize-access-and-tool-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the platform-matching exercise",
+        "id": "step-8-complete-the-platform-matching-exercise"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "accounts-and-environments",
+    "order": 4,
+    "title": "04 - Accounts and environments",
+    "summary": "Know which identity, organization, workspace and app you are using before you make a change.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 7,
+    "route": "#/learn/dynamics-365-crm/accounts-and-environments",
+    "recordFile": "chapter--dynamics-365-crm--accounts-and-environments",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Your sign-in account",
+        "id": "your-sign-in-account"
+      },
+      {
+        "level": 3,
+        "text": "Tenant",
+        "id": "tenant"
+      },
+      {
+        "level": 3,
+        "text": "Environment",
+        "id": "environment"
+      },
+      {
+        "level": 3,
+        "text": "The app",
+        "id": "the-app"
+      },
+      {
+        "level": 3,
+        "text": "Environment purposes",
+        "id": "environment-purposes"
+      },
+      {
+        "level": 3,
+        "text": "Access is more than signing in",
+        "id": "access-is-more-than-signing-in"
+      },
+      {
+        "level": 3,
+        "text": "Current developer setup",
+        "id": "current-developer-setup"
+      },
+      {
+        "level": 2,
+        "text": "Example - find the right workspace",
+        "id": "example-find-the-right-workspace"
+      },
+      {
+        "level": 3,
+        "text": "Recognize the environment selector",
+        "id": "recognize-the-environment-selector"
+      },
+      {
+        "level": 3,
+        "text": "Check the approved workspace",
+        "id": "check-the-approved-workspace"
+      },
+      {
+        "level": 3,
+        "text": "Record what is ready",
+        "id": "record-what-is-ready"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Is my sign-in account the same as a CRM Account?",
+        "id": "is-my-sign-in-account-the-same-as-a-crm-account"
+      },
+      {
+        "level": 4,
+        "text": "Is a tenant the same as an environment?",
+        "id": "is-a-tenant-the-same-as-an-environment"
+      },
+      {
+        "level": 4,
+        "text": "Can one environment contain several apps?",
+        "id": "can-one-environment-contain-several-apps"
+      },
+      {
+        "level": 4,
+        "text": "Does every environment have Dataverse?",
+        "id": "does-every-environment-have-dataverse"
+      },
+      {
+        "level": 4,
+        "text": "Does Power Apps automatically install every Dynamics 365 app?",
+        "id": "does-power-apps-automatically-install-every-dynamics-365-app"
+      },
+      {
+        "level": 4,
+        "text": "If I can open an app, may I create tables or change roles?",
+        "id": "if-i-can-open-an-app-may-i-create-tables-or-change-roles"
+      },
+      {
+        "level": 4,
+        "text": "Does a license give me access to every record?",
+        "id": "does-a-license-give-me-access-to-every-record"
+      },
+      {
+        "level": 4,
+        "text": "Can I use Default or production because it is the only environment I see?",
+        "id": "can-i-use-default-or-production-because-it-is-the-only-environment-i-see"
+      },
+      {
+        "level": 4,
+        "text": "Will a free Developer Plan signup now create my learning environment?",
+        "id": "will-a-free-developer-plan-signup-now-create-my-learning-environment"
+      },
+      {
+        "level": 4,
+        "text": "Can I continue if I do not have an approved environment yet?",
+        "id": "can-i-continue-if-i-do-not-have-an-approved-environment-yet"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

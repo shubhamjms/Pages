@@ -96,7 +96,7 @@ interface HomeCarouselItem {
 interface RoadmapPartView {
   heading: HTMLHeadingElement;
   panel: HTMLElement;
-  trigger: HTMLButtonElement;
+  trigger: HTMLButtonElement | HTMLAnchorElement;
   core: boolean;
 }
 
@@ -175,7 +175,7 @@ function guideStats(guide: GuideSummary): string {
   return `
     <dl class="stat-line" aria-label="Guide details">
       ${guide.presentation === "roadmap"
-        ? "<div><dt>Content</dt><dd>Roadmap</dd></div><div><dt>Lessons</dt><dd>Planned</dd></div>"
+        ? `<div><dt>Content</dt><dd>Roadmap</dd></div><div><dt>Parts</dt><dd>${guide.chapterCount || "Planned"}</dd></div>`
         : `<div><dt>Parts</dt><dd>${guide.partCount}</dd></div><div><dt>Chapters</dt><dd>${guide.chapterCount}</dd></div>`}
       <div><dt>Reading</dt><dd>${guide.readingTime} min</dd></div>
     </dl>`;
@@ -290,7 +290,7 @@ function renderHome(): string {
       summary: guide.summary,
       route: guide.route,
       label: guide.presentation === "roadmap" ? "Learning roadmap" : "Learning course",
-      detail: guide.presentation === "roadmap" ? "Roadmap only · Lessons planned" : `${guide.chapterCount} chapters · ${guide.readingTime} min`,
+      detail: guide.presentation === "roadmap" ? (guide.chapterCount ? `Roadmap · ${guide.chapterCount} lesson pages` : "Roadmap only · Lessons planned") : `${guide.chapterCount} chapters · ${guide.readingTime} min`,
       action: guide.presentation === "roadmap" ? "Explore roadmap" : "Open course",
       kind: "learning" as const,
       icon: "book-open" as const,
@@ -455,7 +455,7 @@ function guideCard(guide: GuideSummary): string {
   const firstChapter = guide.parts[0]?.chapters[0];
   return `
     <article class="guide-card${guide.presentation === "roadmap" ? " guide-card--roadmap" : ""}">
-      <p class="metadata">${escapeHtml(displayLabel(guide.level))}${guide.presentation === "roadmap" ? " · Roadmap only" : ""}</p>
+      <p class="metadata">${escapeHtml(displayLabel(guide.level))}${guide.presentation === "roadmap" ? (guide.chapterCount ? " · Roadmap and lessons" : " · Roadmap only") : ""}</p>
       <h2><a href="${guide.route}">${escapeHtml(guide.title)}</a></h2>
       <p>${escapeHtml(guide.summary)}</p>
       ${guideStats(guide)}
@@ -481,14 +481,16 @@ function chapterCard(chapter: ChapterSummary, position: number): string {
 
 function renderGuide(guide: GuideSummary): string {
   if (guide.presentation === "roadmap") {
+    const firstChapter = guide.parts[0]?.chapters[0];
     return `
       <div class="view guide-view roadmap-view" id="view-learning-${guide.slug}">
-        ${pageHeader("Learning roadmap", guide.title, guide.summary, `Roadmap only · Updated ${formatDate(guide.updated)}`)}
+        ${pageHeader("Roadmap and table of contents", guide.title, guide.summary, `${guide.chapterCount ? `${guide.partCount} stages · ${guide.chapterCount} part pages` : "Roadmap only"} · Updated ${formatDate(guide.updated)}`)}
         <section class="roadmap-notice" aria-label="Learning path availability">
           <span class="roadmap-badge">Roadmap available</span>
-          <p>Lessons and labs are planned, not published yet. Choose a small part box to see its topic points below.</p>
+          <p>${firstChapter ? "This page is the course overview. Open a numbered part for its lesson; use the common Contents menu for parts, sections and subsections." : "Lessons and labs are planned, not published yet. Choose a small part box to see its topic points below."}</p>
+          ${firstChapter ? `<a class="button-link" href="${firstChapter.route}">Start Part 01 <i data-lucide="arrow-right"></i></a>` : ""}
         </section>
-        ${readerLayout(guide.route, guide.headings, guide.introductionHtml)}
+        ${readerLayout(guide.route, guide.headings, guide.introductionHtml, "", firstChapter ? courseTableOfContents(guide, guide.route) : undefined)}
       </div>`;
   }
   let position = 0;
@@ -569,10 +571,48 @@ function tableOfContents(route: string, headings: HeadingRecord[]): string {
     </nav>`;
 }
 
-function readerLayout(route: string, headings: HeadingRecord[], html: string, aside = ""): string {
+function courseContentsHeadings(headings: HeadingRecord[]): HeadingRecord[] {
+  let questionsLevel: number | undefined;
+  return headings.filter((heading) => {
+    if (questionsLevel !== undefined && heading.level > questionsLevel) return false;
+    questionsLevel = heading.id === "questions-and-answers" ? heading.level : undefined;
+    return true;
+  });
+}
+
+function courseTableOfContents(guide: GuideSummary, currentRoute: string): string {
+  const atRoadmap = currentRoute === guide.route;
+  const roadmapTopics = guide.headings.filter((heading) =>
+    heading.id !== "roadmap" &&
+    !(heading.level === 2 && /^\d+\s*-\s+/.test(heading.text)) &&
+    !(heading.level === 3 && /^\d{2}\s*-\s+/.test(heading.text)),
+  );
+  return `
+    <nav class="reader-toc course-toc" aria-label="Course table of contents">
+      <p class="kicker">Course contents</p>
+      <a href="${guide.route}">Roadmap and table of contents</a>
+      <ol>${guide.parts.map((part, index) => {
+        const selected = part.chapters.some((chapter) => chapter.route === currentRoute);
+        return `<li><details${selected || (atRoadmap && index === 0) ? " open" : ""}>
+          <summary>${escapeHtml(part.title)}</summary>
+          <ol>${part.chapters.map((chapter) => `<li><details${chapter.route === currentRoute ? " open" : ""}>
+            <summary>${escapeHtml(chapter.title)}</summary>
+            <ol>
+              <li><a href="${chapter.route}">Open ${escapeHtml(chapter.title)}</a></li>
+              ${courseContentsHeadings(chapter.headings).map((heading) => `<li class="course-toc__level-${heading.level}"><a href="${chapter.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`).join("")}
+            </ol>
+          </details></li>`).join("")}</ol>
+        </details></li>`;
+      }).join("")}
+        ${roadmapTopics.length ? `<li><details><summary>Roadmap topics and checkpoints</summary><ol>${roadmapTopics.map((heading) => `<li class="course-toc__level-${heading.level}"><a href="${guide.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`).join("")}</ol></details></li>` : ""}
+      </ol>
+    </nav>`;
+}
+
+function readerLayout(route: string, headings: HeadingRecord[], html: string, aside = "", contents = tableOfContents(route, headings)): string {
   return `
     <div class="reader-layout">
-      <aside class="reader-sidebar">${tableOfContents(route, headings)}${aside}</aside>
+      <aside class="reader-sidebar">${contents}${aside}</aside>
       <article class="reader-prose">${html}</article>
     </div>`;
 }
@@ -595,34 +635,37 @@ function renderArticleReader(article: ArticleRecord): string {
     </div>`;
 }
 
-function chapterNavigation(chapter: ChapterRecord): string {
+function chapterNavigation(chapter: ChapterRecord, roadmapCourse = false): string {
   return `
     <nav class="chapter-navigation" aria-label="Chapter navigation">
       ${chapter.previous ? `<a class="chapter-navigation__previous" href="${chapter.previous.route}"><span class="metadata"><i data-lucide="arrow-left"></i> Previous</span><strong>${escapeHtml(chapter.previous.title)}</strong></a>` : `<span></span>`}
-      ${chapter.next ? `<a class="chapter-navigation__next" href="${chapter.next.route}"><span class="metadata">Next <i data-lucide="arrow-right"></i></span><strong>${escapeHtml(chapter.next.title)}</strong></a>` : `<a class="chapter-navigation__next" href="#/learn/${chapter.guideSlug}"><span class="metadata">Guide complete</span><strong>Return to the contents</strong></a>`}
+      ${chapter.next ? `<a class="chapter-navigation__next" href="${chapter.next.route}"><span class="metadata">Next <i data-lucide="arrow-right"></i></span><strong>${escapeHtml(chapter.next.title)}</strong></a>` : `<a class="chapter-navigation__next" href="#/learn/${chapter.guideSlug}"><span class="metadata">${roadmapCourse ? "Back to roadmap" : "Guide complete"}</span><strong>Return to the contents</strong></a>`}
     </nav>`;
 }
 
 function renderChapterReader(chapter: ChapterRecord): string {
+  const guide: GuideSummary | undefined = contentIndex.guides.find((candidate) => candidate.slug === chapter.guideSlug);
+  if (!guide) throw new Error("The lesson's guide is missing.");
+  const roadmapCourse = guide.presentation === "roadmap";
   const progress = Math.round((chapter.position / chapter.chapterCount) * 100);
   const guideRoute = `#/learn/${chapter.guideSlug}`;
   const guideFacts = `
     <section class="reader-facts" aria-label="Chapter details">
-      <p class="kicker">Guide progress</p>
-      <div class="progress-track" role="progressbar" aria-valuenow="${chapter.position}" aria-valuemin="1" aria-valuemax="${chapter.chapterCount}" aria-label="Chapter ${chapter.position} of ${chapter.chapterCount}"><span style="width: ${progress}%"></span></div>
-      <p class="metadata">${progress}% complete</p>
+      <p class="kicker">${roadmapCourse ? "Course position" : "Guide progress"}</p>
+      <div class="progress-track" role="progressbar" aria-valuenow="${chapter.position}" aria-valuemin="1" aria-valuemax="${chapter.chapterCount}" aria-label="${roadmapCourse ? "Part" : "Chapter"} ${chapter.position} of ${chapter.chapterCount}"><span style="width: ${progress}%"></span></div>
+      <p class="metadata">${roadmapCourse ? `Part ${chapter.position} of ${chapter.chapterCount}` : `${progress}% complete`}</p>
     </section>`;
   return `
-    <div class="view reader-view reader-view--chapter" id="view-learn-${chapter.guideSlug}-${chapter.slug}">
+    <div class="view reader-view reader-view--chapter${roadmapCourse ? " reader-view--course" : ""}" id="view-learn-${chapter.guideSlug}-${chapter.slug}" data-reader-path="/learn/${chapter.guideSlug}/${chapter.slug}">
       ${breadcrumbMarkup([{ label: "Learning", route: "#/learn" }, { label: chapter.guideTitle, route: guideRoute }, { label: chapter.title }])}
       <header class="reader-header">
-        <p class="kicker">Chapter ${chapter.position} of ${chapter.chapterCount} · ${escapeHtml(chapter.partTitle)}</p>
+        <p class="kicker">${roadmapCourse ? "Part" : "Chapter"} ${chapter.position} of ${chapter.chapterCount} · ${escapeHtml(chapter.partTitle)}</p>
         <h1 tabindex="-1">${escapeHtml(chapter.title)}</h1>
         <p class="reader-deck">${escapeHtml(chapter.summary)}</p>
         <div class="reader-byline"><span>${escapeHtml(displayLabel(chapter.type))}</span><span>${escapeHtml(displayLabel(chapter.level))}</span><span>${chapter.readingTime} min read</span><span>Updated ${formatDate(chapter.updated)}</span></div>
       </header>
-      ${readerLayout(chapter.route, chapter.headings, chapter.html, guideFacts)}
-      ${chapterNavigation(chapter)}
+      ${readerLayout(chapter.route, chapter.headings, chapter.html, guideFacts, roadmapCourse ? courseTableOfContents(guide, chapter.route) : undefined)}
+      ${chapterNavigation(chapter, roadmapCourse)}
     </div>`;
 }
 
@@ -877,6 +920,7 @@ function setupRoadmapOverview(anchor: string): ((anchor: string) => boolean) | u
   if (!view) return;
   const prose = view.querySelector<HTMLElement>(".reader-prose");
   const title = view.querySelector("h1")?.textContent?.trim();
+  const guide: GuideSummary | undefined = contentIndex.guides.find((candidate) => candidate.route === `#${parseRoute().path}`);
   const diagram = prose?.querySelector<HTMLElement>(".mermaid-shell");
   if (!prose || !title || !diagram) throw new Error("The roadmap is missing its title, content, or diagram.");
   const headings = [...prose.children].filter((element): element is HTMLHeadingElement =>
@@ -961,7 +1005,7 @@ function setupRoadmapOverview(anchor: string): ((anchor: string) => boolean) | u
     const part = partViews.find((part) => part.panel.contains(target));
     selectOptionalPart(part && !part.core ? part : null);
     for (const item of partViews.filter((item) => item.core)) {
-      if (item === part) item.trigger.setAttribute("aria-current", "location");
+      if (item === part && item.trigger instanceof HTMLButtonElement) item.trigger.setAttribute("aria-current", "location");
       else item.trigger.removeAttribute("aria-current");
     }
     const destination = part && target.classList.contains("roadmap-stage-anchor") ? part.heading : target;
@@ -982,6 +1026,7 @@ function setupRoadmapOverview(anchor: string): ((anchor: string) => boolean) | u
     if (!moveTo(id)) throw new Error(`Roadmap destination "${id}" is missing.`);
     const hash = `${routePrefix}#${encodeURIComponent(id)}`;
     if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+    updateCourseContents(parseRoute());
   };
   const backFooter = (): HTMLElement => {
     const footer = document.createElement("footer");
@@ -1021,15 +1066,19 @@ function setupRoadmapOverview(anchor: string): ((anchor: string) => boolean) | u
       panel.hidden = !area.core;
       panel.setAttribute("role", "region");
       panel.setAttribute("aria-labelledby", part.heading.id);
-      const trigger = document.createElement("button");
-      trigger.type = "button";
+      const number = part.title.match(/^(\d+)\s*-\s+/)?.[1];
+      const chapter = area.core && number
+        ? guide?.parts.flatMap((group) => group.chapters).find((candidate) => candidate.order === Number(number))
+        : undefined;
+      const trigger = document.createElement(chapter ? "a" : "button");
+      if (trigger instanceof HTMLButtonElement) trigger.type = "button";
+      if (trigger instanceof HTMLAnchorElement && chapter) trigger.href = chapter.route;
       trigger.className = "roadmap-part-button";
       trigger.hidden = true;
       trigger.dataset.roadmapPart = part.heading.id;
       if (!area.core) trigger.setAttribute("aria-expanded", "false");
-      trigger.setAttribute("aria-controls", panel.id);
-      trigger.setAttribute("aria-label", `${part.title}: ${area.core ? "go to part" : "view topic points"}`);
-      const number = part.title.match(/^(\d+)\s*-\s+/)?.[1];
+      if (!chapter) trigger.setAttribute("aria-controls", panel.id);
+      trigger.setAttribute("aria-label", `${part.title}: ${chapter ? "open lesson" : area.core ? "go to part" : "view topic points"}`);
       if (number) trigger.dataset.roadmapNumber = number;
       trigger.dataset.roadmapLabel = part.title.replace(/\s+/g, "");
       trigger.title = part.title;
@@ -1111,7 +1160,7 @@ function setupRoadmapOverview(anchor: string): ((anchor: string) => boolean) | u
       (stage ?? details).append(panel);
       const partView = { heading: part.heading, panel, trigger, core: area.core };
       partViews.push(partView);
-      trigger.addEventListener("click", () => {
+      if (!chapter) trigger.addEventListener("click", () => {
         if (area.core) visitAnchor(part.heading.id);
         else if (panel.hidden) moveTo(part.heading.id);
         else closePart(partView);
@@ -1179,8 +1228,8 @@ function setupRoadmapDiagramTargets(root: HTMLElement): void {
   const baseWidth = Math.max(1100, svg.viewBox.baseVal.width / 2);
   let zoom = 1;
   svg.style.maxWidth = "none";
-  const buttons = [...overview.querySelectorAll<HTMLButtonElement>(".roadmap-part-button")];
-  const targets: Array<{ node: SVGGElement; button: HTMLButtonElement }> = [];
+  const buttons = [...overview.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>(".roadmap-part-button")];
+  const targets: Array<{ node: SVGGElement; button: HTMLButtonElement | HTMLAnchorElement }> = [];
   for (const node of svg.querySelectorAll<SVGGElement>(".node")) {
     const number = node.textContent?.trim().match(/^(\d{2})\s*-/)?.[1];
     const label = node.textContent?.replace(/\s+/g, "");
@@ -1413,16 +1462,37 @@ function setMobileSocialRail(open: boolean): void {
 }
 
 function closeReaderContents(): void {
-  const button = mainElement?.querySelector<HTMLButtonElement>("#reader-contents-toggle");
+  const button = document.querySelector<HTMLButtonElement>("#reader-contents-toggle");
   const sidebar = mainElement?.querySelector<HTMLElement>(".reader-sidebar");
+  const restoreFocus = sidebar?.contains(document.activeElement);
   sidebar?.removeAttribute("data-mobile-open");
   button?.setAttribute("aria-expanded", "false");
-  button?.setAttribute("aria-label", "Open page contents");
+  button?.setAttribute("aria-label", sidebar?.querySelector(".course-toc") ? "Open course contents" : "Open page contents");
+  if (restoreFocus) button?.focus({ preventScroll: true });
+}
+
+function updateCourseContents(route: RouteState): void {
+  const page = `#${route.path}`;
+  let anchor = route.anchor;
+  if (anchor && mainElement.querySelector(".course-toc")) {
+    let parentSection: Element | null = mainElement.querySelector(`.reader-prose #${CSS.escape(anchor)}`);
+    while (parentSection && !/^H[12]$/.test(parentSection.tagName)) {
+      parentSection = parentSection.previousElementSibling;
+    }
+    if (parentSection?.id === "questions-and-answers") anchor = parentSection.id;
+  }
+  const section = anchor ? `${page}#${encodeURIComponent(anchor)}` : "";
+  mainElement.querySelectorAll<HTMLAnchorElement>(".course-toc a").forEach((link) => {
+    const href = link.getAttribute("href");
+    if (href === section) link.setAttribute("aria-current", "location");
+    else if (href === page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
 }
 
 function positionReaderContents(button: HTMLButtonElement, sidebar: HTMLElement): void {
   const buttonBounds = button.getBoundingClientRect();
-  const readerBounds = sidebar.closest<HTMLElement>(".reader-view")?.getBoundingClientRect();
+  const readerBounds = sidebar.closest<HTMLElement>(".view")?.getBoundingClientRect();
   const mobile = window.matchMedia("(max-width: 47.99rem)").matches;
   const rightAllowance = mobile ? 28 : 16;
   const pane = contentScrollMedia.matches ? mainElement.getBoundingClientRect() : null;
@@ -1447,7 +1517,7 @@ function positionReaderContents(button: HTMLButtonElement, sidebar: HTMLElement)
 function setupReaderContents(): void {
   const sidebar = mainElement.querySelector<HTMLElement>(".reader-sidebar");
   const hasContents = Boolean(sidebar?.querySelector(".reader-toc"));
-  const heading = mainElement.querySelector<HTMLHeadingElement>(".reader-header h1");
+  const heading = mainElement.querySelector<HTMLHeadingElement>("h1");
   if (!sidebar || !hasContents || !heading) return;
 
   sidebar.id = "reader-contents-panel";
@@ -1458,11 +1528,20 @@ function setupReaderContents(): void {
   button.className = "icon-button reader-contents-toggle";
   button.type = "button";
   button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-label", "Open page contents");
+  const courseContents = Boolean(sidebar.querySelector(".course-toc"));
+  sidebar.classList.toggle("reader-sidebar--course", courseContents);
+  button.setAttribute("aria-label", courseContents ? "Open course contents" : "Open page contents");
   button.setAttribute("aria-controls", sidebar.id);
   button.innerHTML = '<i data-lucide="book-open"></i>';
   heading.before(titleRow);
-  titleRow.append(button, heading);
+  titleRow.append(heading);
+  if (courseContents) {
+    const navigation = document.getElementById("app-floating-navigation-controls");
+    if (!navigation) throw new Error("Course contents require the page navigation controls.");
+    navigation.append(button);
+  } else {
+    titleRow.prepend(button);
+  }
   button.addEventListener("click", () => {
     const isOpen = !sidebar.hasAttribute("data-mobile-open");
     closeReaderContents();
@@ -1470,12 +1549,14 @@ function setupReaderContents(): void {
       positionReaderContents(button, sidebar);
       sidebar.setAttribute("data-mobile-open", "");
       button.setAttribute("aria-expanded", "true");
-      button.setAttribute("aria-label", "Close page contents");
+      button.setAttribute("aria-label", courseContents ? "Close course contents" : "Close page contents");
     }
   });
   sidebar.addEventListener("click", (event) => {
     if ((event.target as Element).closest("a")) closeReaderContents();
   });
+  updateCourseContents(parseRoute());
+  refreshIcons(button);
 }
 
 function updateReaderImageScale(nextScale: number, focus?: { x: number; y: number }): void {
@@ -1901,12 +1982,67 @@ function setupToolProductTabs(anchor?: string): void {
   selectTab(anchoredPanel?.dataset.toolPanel ?? "overview", false);
 }
 
+function moveWithinChapter(route: RouteState): boolean {
+  const view = mainElement.querySelector<HTMLElement>(".reader-view--chapter");
+  if (!view || view.dataset.readerPath !== route.path) return false;
+  const destination = route.anchor
+    ? view.querySelector<HTMLElement>(`#${CSS.escape(route.anchor)}`)
+    : view.querySelector<HTMLElement>("h1");
+  if (!destination) {
+    console.error("The requested lesson section could not be found.");
+    return false;
+  }
+  closeReaderContents();
+  destination.tabIndex = -1;
+  destination.focus({ preventScroll: true });
+  if (route.anchor) scrollContentIntoView(destination);
+  else resetContentScroll();
+  updateCourseContents(route);
+  return true;
+}
+
+function setupAppTypeExplorers(): void {
+  for (const root of mainElement.querySelectorAll<HTMLElement>(".app-type-explorer")) {
+    const choices = [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>(".app-type-explorer__panel")];
+    const status = root.querySelector<HTMLElement>('[role="status"]');
+    if (choices.length !== 3 || panels.length !== 3 || !status) {
+      throw new Error("The app-type comparison is missing its controls or panels.");
+    }
+    const select = (choice: HTMLInputElement, announce: boolean): void => {
+      const selected = panels.find((panel) => panel.id === choice.getAttribute("aria-controls"));
+      const image = selected?.querySelector<HTMLImageElement>("img");
+      const caption = selected?.querySelector(".app-type-explorer__summary")?.textContent?.trim();
+      const title = choice.closest("label")?.querySelector("strong")?.textContent?.trim();
+      if (!selected || !image || !caption || !title) throw new Error("The selected app-type illustration is incomplete.");
+      for (const option of choices) {
+        option.checked = option === choice;
+        option.closest("label")?.classList.toggle("is-selected", option === choice);
+      }
+      for (const panel of panels) panel.hidden = panel !== selected;
+      image.loading = "eager";
+      image.setAttribute("fetchpriority", "auto");
+      if (announce) status.textContent = `Showing ${title}. ${caption}`;
+    };
+    for (const choice of choices) {
+      choice.addEventListener("change", () => {
+        if (choice.checked) select(choice, true);
+      });
+    }
+    const initial = choices.find((choice) => choice.checked);
+    if (!initial) throw new Error("The app-type comparison has no initial selection.");
+    select(initial, false);
+  }
+}
+
 function finishRoute(route: RouteState): void {
   setupReaderContents();
   setupReaderImages();
+  setupAppTypeExplorers();
   refreshIcons(mainElement);
   if (route.anchor) {
     if (!roadmapNavigation) requestAnimationFrame(() => {
+      if (parseRoute().path !== route.path || moveWithinChapter(parseRoute())) return;
       const destination = document.getElementById(route.anchor);
       if (destination) scrollContentIntoView(destination);
     });
@@ -1919,7 +2055,22 @@ function finishRoute(route: RouteState): void {
 
 async function renderRoute(): Promise<void> {
   const route = parseRoute();
-  if (roadmapNavigation?.path === route.path && roadmapNavigation.moveTo(route.anchor)) return;
+  const guide: GuideSummary | undefined = contentIndex.guides.find((candidate) =>
+    candidate.route === `#${route.path}` ||
+    candidate.parts.some((part) => part.chapters.some((chapter) => chapter.route === `#${route.path}`)),
+  );
+  const legacyDestination = route.anchor ? guide?.anchorRoutes[route.anchor] : undefined;
+  const currentDestination = `#${route.path}${route.anchor ? `#${route.anchor}` : ""}`;
+  if (typeof legacyDestination === "string" && legacyDestination !== currentDestination &&
+      (guide?.route === `#${route.path}` || legacyDestination.startsWith(`#${route.path}#`))) {
+    window.history.replaceState(null, "", legacyDestination);
+    return renderRoute();
+  }
+  if (moveWithinChapter(route)) return;
+  if (roadmapNavigation?.path === route.path && roadmapNavigation.moveTo(route.anchor)) {
+    updateCourseContents(route);
+    return;
+  }
   roadmapDiagramObserver?.disconnect();
   roadmapDiagramObserver = null;
   roadmapDiagramRefresh = null;
@@ -1931,6 +2082,7 @@ async function renderRoute(): Promise<void> {
   const contentLayout = mainElement.parentElement;
   contentLayout?.classList.remove("app-content-layout--wide");
   closeReaderContents();
+  document.getElementById("reader-contents-toggle")?.remove();
   closeReaderImageViewer();
   setMobileSocialRail(false);
   mainElement.setAttribute("aria-busy", "true");
@@ -1972,6 +2124,9 @@ async function renderRoute(): Promise<void> {
         } catch (error) {
           if (version === renderVersion) showDiagramError(mainElement, error);
         }
+      }
+      if (version === renderVersion && parseRoute().path === route.path && parseRoute().anchor) {
+        moveWithinChapter(parseRoute());
       }
       return;
     } catch (error) {

@@ -1260,6 +1260,11 @@ p { text-wrap: pretty; }
   flex: 1;
 }
 
+.reader-view--course .reader-header:not(.reader-header--tool) > .reader-title-row h1 {
+  white-space: normal;
+  text-wrap: wrap;
+}
+
 .reader-contents-toggle {
   flex: 0 0 44px;
 }
@@ -1615,6 +1620,10 @@ p { text-wrap: pretty; }
   transform: translateY(0);
 }
 
+.reader-sidebar.reader-sidebar--course {
+  transition: none;
+}
+
 .reader-toc {
   padding: 1rem 0;
   border-top: 1px solid var(--line-strong);
@@ -1652,6 +1661,41 @@ p { text-wrap: pretty; }
 .reader-toc__level-4 a {
   padding-left: 1rem;
   font-size: 0.68rem;
+}
+
+.course-toc ol {
+  max-height: none;
+  overflow: visible;
+}
+
+.course-toc ol ol {
+  padding-left: 0.7rem;
+  border-left: 1px solid var(--line);
+}
+
+.course-toc summary {
+  padding: 0.45rem 0;
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.course-toc details details > summary {
+  font-size: 0.72rem;
+}
+
+.course-toc__level-3 a { padding-left: 0.7rem; }
+.course-toc__level-4 a { padding-left: 1.4rem; }
+
+.course-toc a[aria-current] {
+  color: var(--sky);
+  font-weight: 600;
+}
+
+.course-toc summary:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
 }
 
 .reader-facts {
@@ -1832,6 +1876,90 @@ p { text-wrap: pretty; }
   text-underline-offset: 0.16em;
 }
 
+.app-type-explorer {
+  margin-bottom: 1.5rem;
+  padding: 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #f4f8fa;
+}
+
+.app-type-explorer__controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-type-explorer__controls legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.app-type-explorer__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.app-type-explorer__choice {
+  min-width: 0;
+  padding: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.app-type-explorer__choice.is-selected { border-color: var(--sky); background: #e8f4fa; }
+.app-type-explorer__choice:focus-within { outline: 2px solid var(--sky); outline-offset: 2px; }
+.app-type-explorer__choice input { width: 1rem; min-width: 1rem; height: 1rem; margin: 0; flex: 0 0 1rem; accent-color: var(--sky); }
+.app-type-explorer__choice strong { display: block; font-size: 0.95rem; }
+.app-type-explorer__choice small { display: block; font-size: 0.75rem; color: var(--muted-ink); }
+.app-type-explorer__panel { margin-top: 1rem; }
+.app-type-explorer__panel[hidden] { display: none; }
+.app-type-explorer__panel figure { margin: 0; }
+.app-type-explorer__panel .reader-image { width: 100%; height: clamp(180px, 40vw, 420px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center; }
+.app-type-explorer__panel .reader-image img { min-width: 0; min-height: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.app-type-explorer__panel figcaption { color: var(--muted-ink); font-size: 0.95rem; }
+.app-type-explorer__credit { display: block; margin-top: 0.45rem; font-size: 0.75rem; line-height: 1.5; }
+.reader-prose .app-type-explorer__note { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted-ink); }
+.reader-prose .app-type-explorer__status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 40rem) {
+  .app-type-explorer__choices { grid-template-columns: 1fr; }
+}
+
+.reader-prose .field-settings__credit { margin-bottom: 1rem; color: var(--muted-ink); font-family: var(--interface); font-size: 0.8rem; line-height: 1.6; }
+.field-settings__item { min-width: 0; padding: 1.2rem 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: start; gap: 1.5rem; border-top: 1px solid var(--line); }
+.field-settings__body { min-width: 0; font-size: 1rem; line-height: 1.7; }
+.reader-prose .field-settings h4 { margin: 0 0 0.55rem; font-family: var(--interface); font-size: 1rem; line-height: 1.5; }
+.reader-prose .field-settings ul { margin: 0 0 0.65rem; padding-left: 1.25rem; }
+.reader-prose .field-settings li + li { margin-top: 0.3rem; }
+.reader-prose .field-settings__links { margin: 0; font-size: 0.85rem; }
+.reader-prose .field-settings__section-label { margin: 0.75rem 0 0.3rem; font-family: var(--interface); font-size: 0.85rem; font-weight: 600; }
+.field-settings__previews { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.field-settings__preview-label { margin-bottom: 0.35rem; display: block; font-family: var(--interface); font-size: 0.75rem; font-weight: 600; }
+.field-settings__image { min-width: 0; margin: 0; }
+.field-settings__image .reader-image { width: 100%; height: 180px; margin: 0 0 0.45rem; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center; }
+.reader-prose .field-settings__image .reader-image img { min-width: 0; min-height: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.field-settings__image figcaption { color: var(--muted-ink); font-family: var(--interface); font-size: 0.72rem; line-height: 1.5; }
+.field-settings__image figcaption span { display: block; }
+
+@media (max-width: 70rem) {
+  .field-settings__item { grid-template-columns: minmax(0, 1fr) 220px; }
+  .field-settings__previews { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 40rem) {
+  .field-settings__item { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .field-settings__previews { width: min(100%, 440px); grid-template-columns: repeat(2, minmax(0, 1fr)); justify-self: end; }
+}
+
 .reader-prose strong {
   font-weight: 650;
 }
@@ -1847,6 +1975,23 @@ p { text-wrap: pretty; }
 .reader-prose blockquote > :last-child {
   margin-bottom: 0;
 }
+
+#app-shell:has(:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components)) { background: var(--paper); }
+#app-shell:has(:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components)) #app-main-fox-field { display: none; }
+
+:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .reader-prose :is(#model-driven-apps, #canvas-apps, #power-pages-websites, #your-sign-in-account, #tenant, #environment, #the-app, #dataverse, #tables, #columns-and-records, #relationships, #data-and-metadata, #table-column-record-and-value, #column-types, #choice-and-choices, #lookup-columns, #customer-columns, #names-and-record-ids) + p {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #d3e2e8;
+  border-left: 3px solid #91b5c5;
+  border-radius: 4px;
+  background: #edf5f9;
+}
+
+:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .reader-prose blockquote { color: var(--ink); border-left-color: #a4aca7; background: #f5f6f5; }
+:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .mermaid-shell { border-color: var(--line); background: #fafbfa; }
+#view-learn-dynamics-365-crm-types-of-apps .app-type-explorer { border-color: var(--line); background: #fafbfa; }
+#view-learn-dynamics-365-crm-types-of-apps .app-type-explorer__choice.is-selected { background: #f0f6f8; }
+:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .reader-image { box-shadow: none; background: var(--paper); }
 
 .reader-prose code {
   padding: 0.12em 0.3em;

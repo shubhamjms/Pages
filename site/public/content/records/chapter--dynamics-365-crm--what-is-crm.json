@@ -1,0 +1,169 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "what-is-crm",
+  "order": 1,
+  "title": "01 - What is CRM?",
+  "summary": "Understand CRM through the fictional Northstar and Contoso story, guided practice, and an explained knowledge check.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-02",
+  "readingTime": 10,
+  "route": "#/learn/dynamics-365-crm/what-is-crm",
+  "recordFile": "chapter--dynamics-365-crm--what-is-crm",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 3,
+      "text": "Meet the business in our example",
+      "id": "meet-the-business-in-our-example"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Understand what CRM means",
+      "id": "step-1-understand-what-crm-means"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Identify the business problem",
+      "id": "step-2-identify-the-business-problem"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Identify the customer and the related information",
+      "id": "step-3-identify-the-customer-and-the-related-information"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Follow the customer lifecycle",
+      "id": "step-4-follow-the-customer-lifecycle"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Understand employee responsibilities",
+      "id": "step-5-understand-employee-responsibilities"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Build a useful interaction history",
+      "id": "step-6-build-a-useful-interaction-history"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Explain the value and avoid common mistakes",
+      "id": "step-7-explain-the-value-and-avoid-common-mistakes"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the beginner exercise",
+      "id": "step-8-complete-the-beginner-exercise"
+    },
+    {
+      "level": 3,
+      "text": "Guided practice - produce your customer-story worksheet",
+      "id": "guided-practice-produce-your-customer-story-worksheet"
+    },
+    {
+      "level": 3,
+      "text": "Worked solution - compare the reasoning",
+      "id": "worked-solution-compare-the-reasoning"
+    },
+    {
+      "level": 3,
+      "text": "Knowledge check - answer before looking below",
+      "id": "knowledge-check-answer-before-looking-below"
+    },
+    {
+      "level": 3,
+      "text": "Explained answers",
+      "id": "explained-answers"
+    },
+    {
+      "level": 3,
+      "text": "Completion checkpoint",
+      "id": "completion-checkpoint"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 1,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: One customer connects the teams\n    accDescr: In this fictional example, relevant Contoso and Alex history connects Northstar's sales, onboarding and support work. Access still depends on permissions.\n    CUSTOMER[\"Contoso + Alex\"] --&gt; SALES[\"Sales: Morgan\"]\n    CUSTOMER --&gt; SETUP[\"Onboarding: Jordan\"]\n    CUSTOMER --&gt; SERVICE[\"Support: Casey\"]\n</pre></div><p><strong>Prerequisites:</strong> none beyond basic computer skills. No login, installation or code.</p>\n<p><strong>In this lesson:</strong></p>\n<ul>\n<li>Know who is who.</li>\n<li>Follow one customer story.</li>\n<li>Record a clear next action.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Take one short section at a time. Use paper or a note: <strong>nothing needs to be created in Dynamics 365</strong>. The Microsoft links are optional background reading.</p>\n<h3 id=\"meet-the-business-in-our-example\">Meet the business in our example</h3>\n<p><strong>Northstar Device Services</strong> sells ten laptops to <strong>Contoso Ltd</strong> and provides agreed setup help. Later, one laptop has a Wi-Fi issue.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Who</th>\n<th>Person or business</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Seller</td>\n<td>Northstar Device Services</td>\n</tr>\n<tr>\n<td>Customer</td>\n<td>Contoso Ltd</td>\n</tr>\n<tr>\n<td>Customer contact</td>\n<td>Alex Taylor</td>\n</tr>\n<tr>\n<td>Northstar team</td>\n<td>Morgan: sales; Jordan: onboarding; Casey: service; Riley: manager</td>\n</tr>\n</tbody>\n</table></div><p>All people/data are fictional. Day 1-Day 5 mean story working days in one fictional office timezone, not real appointments. Share relevant history only with authorized colleagues.</p>\n<h2 id=\"step-1-understand-what-crm-means\">Step 1 - Understand what CRM means</h2>\n<p><strong>CRM means Customer Relationship Management.</strong> In simple words: <strong>remember the customer, keep useful history, and know what to do next.</strong></p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 20, rankSpacing: 26, padding: 12}\n---\nflowchart LR\n    accTitle: CRM in three small actions\n    accDescr: Understand the customer's need, keep useful context, and give someone the next action.\n    NEED[\"Understand the need\"] --&gt; CONTEXT[\"Keep the context\"] --&gt; NEXT[\"Follow up\"]\n    classDef customer fill:#EAF4FF,stroke:#3674B5,color:#193A5C;\n    classDef memory fill:#E8F8F3,stroke:#167A69,color:#173D32;\n    classDef action fill:#FFF4DC,stroke:#A76E10,color:#553F18;\n    class NEED customer;\n    class CONTEXT memory;\n    class NEXT action;\n</pre></div><p><strong>Example:</strong> Alex at Contoso asks for <strong>10 laptops and setup help</strong>. Morgan records the need and will confirm the requirements on <strong>Day 2 at 11:00</strong>.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/crm-shared-memory.svg\" alt=\"Fictional CRM note: Alex at Contoso needs ten laptops and setup help. Morgan owns the follow-up to confirm requirements on Day 2 at 11:00.\" loading=\"lazy\" /></p>\n<p><em>Original illustration with fictional data, not a Dynamics 365 screen.</em></p>\n<p>Shared information is for <strong>authorized colleagues</strong>. People still need to follow through.</p>\n<p>Dynamics 365 can support this work; it is <strong>not the definition of CRM</strong>.</p>\n<p><strong>Try it:</strong> “We saved Alex’s number.” What is missing?</p>\n<p><strong>Worked answer:</strong> the customer’s need, who’s responsible, and the next action.</p>\n<p><strong>Expected result:</strong> explain CRM as customer context plus follow-up, not just a contact list.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/get-started/intro-crossapp-index\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 overview</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics business-process guidance</a>.</p>\n<h2 id=\"step-2-identify-the-business-problem\">Step 2 - Identify the business problem</h2>\n<p>Alex has to repeat the purchase story because Casey cannot find Morgan’s earlier agreement.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Missing context versus shared context\n    accDescr: A private agreement leaves Casey asking Alex again. A relevant shared note helps an authorized colleague understand the agreement.\n    subgraph BEFORE[\"Missing context\"]\n      EMAIL[\"Private email\"] --&gt; REPEAT[\"Alex repeats the story\"]\n    end\n    subgraph AFTER[\"Shared context\"]\n      NOTE[\"Relevant shared note\"] --&gt; KNOW[\"Casey knows the agreement\"]\n    end\n    style BEFORE fill:#FFF3E8,stroke:#CB996B\n    style AFTER fill:#EAF7F0,stroke:#6FA98D\n</pre></div><p>The problem is <strong>missing context, ownership and follow-up</strong>, not spreadsheets themselves. Software alone cannot fix an unclear process.</p>\n<p><strong>Try it:</strong> what could cause the promised setup call to be missed?</p>\n<p><strong>Worked answer:</strong> the agreement, owner or follow-up time was not passed on.</p>\n<p><strong>Expected result:</strong> explain one business problem that shared customer context can help address.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics business-process guidance</a>.</p>\n<h2 id=\"step-3-identify-the-customer-and-the-related-information\">Step 3 - Identify the customer and the related information</h2>\n<p>Keep <strong>who the customer is</strong> separate from <strong>the work being done</strong>.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/crm-people-and-work.svg\" alt=\"Contoso is the organization, Alex is its contact, a potential deal and a later support request are different work, and calls, emails and tasks are activities.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Name</th>\n<th>In our story</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Account</td>\n<td>Contoso, the organization; not a sign-in account</td>\n</tr>\n<tr>\n<td>Contact</td>\n<td>Alex, the person at Contoso</td>\n</tr>\n<tr>\n<td>Lead</td>\n<td>Alex’s early enquiry</td>\n</tr>\n<tr>\n<td>Opportunity</td>\n<td>The potential ten-laptop deal, not a confirmed sale</td>\n</tr>\n<tr>\n<td>Request/case</td>\n<td>The laptop Wi-Fi issue</td>\n</tr>\n<tr>\n<td>Activity</td>\n<td>A call, email, meeting or task about the work</td>\n</tr>\n<tr>\n<td>Owner</td>\n<td>Casey, responsible for the request</td>\n</tr>\n<tr>\n<td>Business state</td>\n<td>In progress, not resolved</td>\n</tr>\n</tbody>\n</table></div><p>A <strong>record</strong> is one saved item; a <strong>field</strong> is one detail on it. A customer can also be an individual: this is a company example.</p>\n<p>Available records depend on the app, configuration and license. A custom request is not automatically a Dynamics Customer Service case.</p>\n<p><strong>Try it:</strong> which item is “Casey calls Alex”: customer, deal or activity?</p>\n<p><strong>Worked answer:</strong> an activity around the existing customer work, not another customer.</p>\n<p><strong>Expected result:</strong> tell the customer, person, deal, request and interaction apart.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/accounts-contacts\" target=\"_blank\" rel=\"noreferrer\">Accounts and contacts</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/nurture-sales-from-lead-order-sales\" target=\"_blank\" rel=\"noreferrer\">Sales process and lead/opportunity concepts</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse data terminology</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Records, lists and forms</a>.</p>\n<h2 id=\"step-4-follow-the-customer-lifecycle\">Step 4 - Follow the customer lifecycle</h2>\n<p>Follow the <strong>same customer</strong> through this example:</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Contoso's five-event customer story\n    accDescr: Morgan handles enquiry, potential sale and purchase; Jordan handles onboarding; Casey handles the later support request.\n    ASK[\"Day 1: Enquiry\"] --&gt; DEAL[\"Day 2: Potential sale\"]\n    DEAL --&gt; BUY[\"Day 3: Purchase\"]\n    BUY --&gt; SETUP[\"Day 4: Onboarding\"]\n    SETUP --&gt; HELP[\"Day 5: Support\"]\n    classDef sales fill:#EAF4FF,stroke:#3674B5,color:#193A5C;\n    classDef setup fill:#E8F8F3,stroke:#167A69,color:#173D32;\n    classDef service fill:#FFF4DC,stroke:#A76E10,color:#553F18;\n    class ASK,DEAL,BUY sales;\n    class SETUP setup;\n    class HELP service;\n</pre></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Event</th>\n<th>Owner</th>\n<th>Next action</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Day 1 - Enquiry</td>\n<td>Morgan</td>\n<td>Confirm requirements: Day 2, 11:00</td>\n</tr>\n<tr>\n<td>Day 2 - Potential sale</td>\n<td>Morgan</td>\n<td>Confirm Contoso’s decision: Day 3, 10:00</td>\n</tr>\n<tr>\n<td>Day 3 - Purchase</td>\n<td>Morgan</td>\n<td>Hand over to Jordan: Day 3, 15:00</td>\n</tr>\n<tr>\n<td>Day 4 - Onboarding completed</td>\n<td>Jordan</td>\n<td>Share the relevant service handover: Day 4, 16:00</td>\n</tr>\n<tr>\n<td>Day 5 - Wi-Fi issue</td>\n<td>Casey</td>\n<td>Request non-sensitive error details: Day 5, 11:00</td>\n</tr>\n</tbody>\n</table></div><p>This is <strong>one example, not a mandatory path</strong>. Not every enquiry becomes a sale. Purchase confirmation does not prove payment or delivery.</p>\n<p><strong>Try it:</strong> Alex calls again about the same issue. New customer or new interaction?</p>\n<p><strong>Worked answer:</strong> a new interaction. Link it to the verified customer/request; do not create or merge customers by name alone.</p>\n<p><strong>Expected result:</strong> retell the five events and their handovers without duplicating the customer.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 Sales overview</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/nurture-sales-from-lead-order-sales\" target=\"_blank\" rel=\"noreferrer\">Sales process</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/customer-service/implement/overview\" target=\"_blank\" rel=\"noreferrer\">Customer Service overview</a>.</p>\n<h2 id=\"step-5-understand-employee-responsibilities\">Step 5 - Understand employee responsibilities</h2>\n<p>A handover needs <strong>the right customer, the agreement, the remaining work, an owner and a next-action time</strong>.</p>\n<p>At <strong>Day 5, 09:15</strong>, our paper snapshot is:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Current value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request</td>\n<td>SR-001: Contoso/Alex, one laptop’s Wi-Fi issue</td>\n</tr>\n<tr>\n<td>Owner</td>\n<td>Casey</td>\n</tr>\n<tr>\n<td>Business state</td>\n<td>In progress</td>\n</tr>\n<tr>\n<td>Next action</td>\n<td>Get non-sensitive error details by Day 5, 11:00</td>\n</tr>\n<tr>\n<td>Resolution</td>\n<td>Not yet confirmed</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: Casey keeps ownership while waiting for the customer\n    accDescr: Casey owns the request. If Alex replies, Casey reviews the details. Otherwise Casey follows up. Waiting does not transfer internal ownership to Alex.\n    OWNER[\"Owner: Casey\"] --&gt; REPLY{\"Alex replied?\"}\n    REPLY --&gt;|Yes| REVIEW[\"Casey reviews details\"]\n    REPLY --&gt;|No| FOLLOW[\"Casey follows up\"]\n</pre></div><p>Morgan sells, Jordan onboards, Casey supports, and Riley arranges help. <strong>Job responsibilities do not grant app permissions.</strong> These business states are not instructions to change system Status.</p>\n<p><strong>Try it:</strong> while waiting for Alex, who owns the internal follow-up?</p>\n<p><strong>Worked answer:</strong> Casey. Alex is the customer contact, not the assigned internal owner.</p>\n<p><strong>Expected result:</strong> name the owner and next action even when work is waiting.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/roles/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics implementation and user roles</a>.</p>\n<h2 id=\"step-6-build-a-useful-interaction-history\">Step 6 - Build a useful interaction history</h2>\n<p><strong>Record what happened, not what you hope happened.</strong></p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/crm-call-vs-request.svg\" alt=\"The phone call is completed, but SR-001 remains In progress because the Wi-Fi issue is unresolved. Casey still owns the follow-up.\" loading=\"lazy\" /></p>\n<p><strong>Weak note:</strong> “Called customer. Wi-Fi problem.”</p>\n<p><strong>Useful fictional note:</strong></p>\n<blockquote>\n<p>Day 5, 09:15. Casey spoke with Alex Taylor at Contoso Ltd about SR-001. Alex reported that one of the ten laptops cannot connect to office Wi-Fi. Cause not confirmed. Agreed next step: Casey requests non-sensitive error details by Day 5 at 11:00. Request: In progress; resolution not confirmed.</p>\n</blockquote>\n<p>Include <strong>who, customer/work reference, when, what happened, agreement, next-action owner and follow-up time</strong>.</p>\n<p>A real timeline depends on capture, configuration and access. Never record passwords, tokens or unrelated personal details.</p>\n<p><strong>Try it:</strong> name three things missing from “Called customer.”</p>\n<p><strong>Worked answer:</strong> the customer/request, what was agreed, and who acts next with a follow-up time.</p>\n<p><strong>Expected result:</strong> write a factual note and distinguish a completed call from a resolved request.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Timeline and activities</a>.</p>\n<h2 id=\"step-7-explain-the-value-and-avoid-common-mistakes\">Step 7 - Explain the value and avoid common mistakes</h2>\n<p>CRM supports relationships <strong>before and after the sale</strong>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>It helps with</th>\n<th>People still must</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Less repeated explanation</td>\n<td>Record accurate, useful facts</td>\n</tr>\n<tr>\n<td>Clear follow-up</td>\n<td>Actually do the work</td>\n</tr>\n<tr>\n<td>Better handovers</td>\n<td>Accept responsibility and use the right access</td>\n</tr>\n</tbody>\n</table></div><p>It does <strong>not</strong> guarantee sales, fix laptops, make every record correct or give everyone unlimited access.</p>\n<p><strong>Try it:</strong> give one benefit and one limit for Casey.</p>\n<p><strong>Worked answer:</strong> Casey can find the relevant agreement, but must still investigate the new issue.</p>\n<p><strong>Expected result:</strong> explain practical value without promising automatic outcomes.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics business-process guidance</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Dataverse access and security</a>.</p>\n<h2 id=\"step-8-complete-the-beginner-exercise\">Step 8 - Complete the beginner exercise</h2>\n<h3 id=\"guided-practice-produce-your-customer-story-worksheet\">Guided practice - produce your customer-story worksheet</h3>\n<p>Use Northstar/Contoso or a consistent fictional alternative:</p>\n<ol>\n<li>Identify the seller, customer, contact and internal team.</li>\n<li>Draw the five lifecycle events.</li>\n<li>Give each event an owner, next action and follow-up time.</li>\n<li>Describe the current request, including its unresolved state.</li>\n<li>Write one note using Step 6’s seven ingredients.</li>\n<li>Explain two improvements and their privacy/process limits.</li>\n</ol>\n<h3 id=\"worked-solution-compare-the-reasoning\">Worked solution - compare the reasoning</h3>\n<ul>\n<li><strong>People:</strong> Northstar sells; Contoso buys; Alex is its contact. Morgan, Jordan, Casey and Riley are internal staff.</li>\n<li><strong>Journey:</strong> Morgan owns Days 1-3, Jordan Day 4, Casey Day 5. Use Step 4’s handovers.</li>\n<li><strong>Current work:</strong> at Day 5, 09:15, Casey owns SR-001. It is In progress; error details are due at 11:00. Resolution is not confirmed.</li>\n<li><strong>History:</strong> Step 6 shows a complete factual note.</li>\n<li><strong>Value:</strong> less repetition and clearer follow-up; accurate records, authorized access and people acting are still necessary.</li>\n</ul>\n<h3 id=\"knowledge-check-answer-before-looking-below\">Knowledge check - answer before looking below</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Question</th>\n<th>Explain briefly</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Q01</td>\n<td>What does CRM mean? Is it a product name?</td>\n</tr>\n<tr>\n<td>Q02</td>\n<td>Contoso, Alex and Casey: who is each?</td>\n</tr>\n<tr>\n<td>Q03</td>\n<td>Does an opportunity mean a sale is complete?</td>\n</tr>\n<tr>\n<td>Q04</td>\n<td>Does Alex’s next call require a new customer record?</td>\n</tr>\n<tr>\n<td>Q05</td>\n<td>Call completed: is SR-001 therefore resolved?</td>\n</tr>\n<tr>\n<td>Q06</td>\n<td>Waiting for Alex: who still owns the follow-up?</td>\n</tr>\n<tr>\n<td>Q07</td>\n<td>What is missing from “Called customer”?</td>\n</tr>\n<tr>\n<td>Q08</td>\n<td>Should every employee see every customer’s information?</td>\n</tr>\n</tbody>\n</table></div><h3 id=\"explained-answers\">Explained answers</h3>\n<ul>\n<li><strong>Q01 answer:</strong> Customer Relationship Management: looking after customer relationships. Software supports it; Dynamics 365 is not its definition. See Step 1.</li>\n<li><strong>Q02 answer:</strong> Contoso is the organization, Alex its contact, Casey Northstar’s service employee. See Step 3.</li>\n<li><strong>Q03 answer:</strong> No. A potential deal is not a confirmed sale or received payment. See Steps 3-4.</li>\n<li><strong>Q04 answer:</strong> No. Verify the identity and record the interaction against the appropriate existing work. See Step 4.</li>\n<li><strong>Q05 answer:</strong> No. The conversation ended, but the issue is still In progress. See Step 6.</li>\n<li><strong>Q06 answer:</strong> Casey. Waiting for the customer does not remove internal responsibility. See Step 5.</li>\n<li><strong>Q07 answer:</strong> For example: who/which request, when, the agreement and the next owner/action/time. Explain any three. See Step 6.</li>\n<li><strong>Q08 answer:</strong> No. Share only relevant information with authorized people. A job title is not unlimited access. See Steps 5-7.</li>\n</ul>\n<h3 id=\"completion-checkpoint\">Completion checkpoint</h3>\n<p>Check the six worksheet items and explain all eight answers. Then tell the story aloud in two minutes: <strong>who, what happened, who acts next, and why shared history helps</strong>.</p>\n<p>This is a learning check, not certification or environment work. Keep the issue unresolved unless you add a verified outcome.</p>\n<p><strong>Expected result:</strong> a short, consistent customer story and useful note, without signing in or creating anything.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics business-process guidance</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse data and terminology</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/get-started/intro-crossapp-index\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics business-process guidance</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/accounts-contacts\" target=\"_blank\" rel=\"noreferrer\">Accounts and contacts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/nurture-sales-from-lead-order-sales\" target=\"_blank\" rel=\"noreferrer\">Understand the sales process</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse data and terminology</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven navigation, lists, and forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/sales/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 Sales overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/customer-service/implement/overview\" target=\"_blank\" rel=\"noreferrer\">Customer Service overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/roles/overview\" target=\"_blank\" rel=\"noreferrer\">Dynamics implementation and user roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Timeline and activities</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Dataverse ownership and role access</a></li>\n</ul>\n<p>Continue to <a href=\"#/learn/dynamics-365-crm/dynamics-365-and-power-platform\">Part 02 - Dynamics 365 and Power Platform</a> when you can explain the business story; the next part introduces how the platform pieces support it.</p>\n<p><strong>Practice goal:</strong> draw the customer story, assign clear follow-up, write one useful note and explain the eight answers.</p>\n<p><strong>Readiness check:</strong> distinguish customer/contact/deal/request/activity and explain who acts next. No sign-in, license purchase, app creation or environment changes are needed.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "dynamics-365-and-power-platform",
+    "order": 2,
+    "title": "02 - Dynamics 365 and Power Platform",
+    "summary": "See which apps, data and tools work together in one simple customer-request story.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 6,
+    "route": "#/learn/dynamics-365-crm/dynamics-365-and-power-platform",
+    "recordFile": "chapter--dynamics-365-crm--dynamics-365-and-power-platform",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Understand Dynamics 365 as an application family",
+        "id": "step-1-understand-dynamics-365-as-an-application-family"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Recognize the scope of this learning path",
+        "id": "step-2-recognize-the-scope-of-this-learning-path"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Give each platform component a clear responsibility",
+        "id": "step-3-give-each-platform-component-a-clear-responsibility"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Connect the application, data, and interface",
+        "id": "step-4-connect-the-application-data-and-interface"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Walk through one connected business scenario",
+        "id": "step-5-walk-through-one-connected-business-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Distinguish standard features, configuration, and development",
+        "id": "step-6-distinguish-standard-features-configuration-and-development"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Recognize access and tool boundaries",
+        "id": "step-7-recognize-access-and-tool-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the platform-matching exercise",
+        "id": "step-8-complete-the-platform-matching-exercise"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

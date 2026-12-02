@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "data-migration-and-data-quality",
+  "order": 23,
+  "title": "23 - Data migration and data quality",
+  "summary": "profile and rehearse TRAIN-B01 with exact 10/5/5 source accounting, verified target outcomes, relationship/value checks and a controlled repeat/cutover plan.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/data-migration-and-data-quality",
+  "recordFile": "chapter--dynamics-365-crm--data-migration-and-data-quality",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Inventory the source and freeze a training manifest",
+      "id": "step-1-inventory-the-source-and-freeze-a-training-manifest"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Write the mapping before opening an import wizard",
+      "id": "step-2-write-the-mapping-before-opening-an-import-wizard"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Select the tool and rehearse parent-first loading",
+      "id": "step-3-select-the-tool-and-rehearse-parent-first-loading"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Classify valid and held rows without silently repairing them",
+      "id": "step-4-classify-valid-and-held-rows-without-silently-repairing-them"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Submit only the eligible batch and capture real outcomes",
+      "id": "step-5-submit-only-the-eligible-batch-and-capture-real-outcomes"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Reconcile keys, relationships and values, not just totals",
+      "id": "step-6-reconcile-keys-relationships-and-values-not-just-totals"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Rehearse repeat and unknown-outcome recovery",
+      "id": "step-7-rehearse-repeat-and-unknown-outcome-recovery"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Produce a cutover checklist and a go/no-go decision",
+      "id": "step-8-produce-a-cutover-checklist-and-a-gono-go-decision"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 23,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Reconcile accepted and rejected migration records\n    SOURCE[\"Source data\"] --&gt; MAP[\"Map and transform\"]\n    MAP --&gt; IMPORT[\"Import\"]\n    IMPORT --&gt; VERIFY[\"Reconcile\"]\n    IMPORT --&gt; REJECT[\"Rejected rows\"]\n</pre></div><p><strong>Prerequisites:</strong> Part 22’s design review, Parts 09 and 11, approved source data, and an appropriate learning/test target environment.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Prepare deliberately:</strong> source profiling, explicit mappings, active keys, relationships and business validation.</li>\n<li><strong>Account for every row:</strong> separate preflight holds, submissions, accepted/rejected/unknown outcomes and repeat effects.</li>\n<li><strong>Rehearse cutover:</strong> freezes, approved identities, reconciliation, recovery, sign-off and retained evidence.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Migration is a controlled change to data, not just a successful file upload. Use this new synthetic batch independently of Part 09’s earlier import exercise. Do not add its counts to that exercise’s counts.</p>\n<p>Use two small worksheets/files below. Display labels are teaching aliases, not guaranteed target metadata. Reuse reviewed source-key columns where possible; otherwise request approval for the needed schema and mapping. No import, connection, real data export, bulk update, cleanup or production cutover is performed by reading this lesson.</p>\n<h2 id=\"step-1-inventory-the-source-and-freeze-a-training-manifest\">Step 1 - Inventory the source and freeze a training manifest</h2>\n<p>Create batch <strong>TRAIN-B01</strong> with a source-system identifier, extract time, file names/digests, row counts, owner and classification. Keep the original unchanged; do transformations in a separately versioned working copy. Agree whether a complete replacement, one-time migration or ongoing synchronization is actually needed.</p>\n<p>The parent fixture contains two customers:</p>\n<pre aria-label=\"csv code sample\"><code class=\"language-csv\">AccountKey,AccountName\nC001,Northwind Demo\nC002,Contoso Demo\n</code></pre>\n<p>The request fixture contains ten source rows, not ten unique valid requests. <code>Row</code> identifies the input line; <code>RequestKey</code> is the proposed external business identifier.</p>\n<pre aria-label=\"csv code sample\"><code class=\"language-csv\">Row,RequestKey,AccountKey,Stage,Priority,SourceCreatedAt,ResolutionSummary\nM01,MIG-001,C001,New,Normal,2026-11-30T23:30:00Z,\nM02,MIG-002,C001,In progress,High,2026-12-01T00:15:00Z,\nM03,MIG-003,C002,Resolved,Normal,2026-11-30T10:00:00Z,Training issue resolved\nM04,MIG-004,C002,New,High,2026-12-01T08:00:00Z,\nM05,MIG-005,C001,Resolved,Normal,2026-11-30T20:00:00Z,Training setup completed\nM06,MIG-006,C999,New,Low,2026-12-01T01:00:00Z,\nM07,MIG-007,C001,New,Urgent,2026-12-01T02:00:00Z,\nM08,MIG-008,C002,Resolved,Normal,2026-12-01T03:00:00Z,\nM09,MIG-009,C001,New,Normal,2026-12-01T04:00:00Z,\nM10,MIG-009,C001,New,Normal,2026-12-01T05:00:00Z,\n</code></pre>\n<p>Use an approved empty batch namespace for the golden exercise, or record the existing key baseline and adjust created/updated expectations. Never delete existing records to force an empty target.</p>\n<p><strong>Expected result:</strong> immutable originals with <strong>two parent rows and ten request rows</strong>, a batch identity, and a known target baseline.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data\" target=\"_blank\" rel=\"noreferrer\">Import/export approaches</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Data access privileges</a>.</p>\n<h2 id=\"step-2-write-the-mapping-before-opening-an-import-wizard\">Step 2 - Write the mapping before opening an import wizard</h2>\n<p>Map the source-system plus source key to reviewed alternate-key columns, AccountKey to the actual customer lookup, Stage to the custom Request Stage choice, and Priority to verified Low/Normal/High options. Generate the required title as <code>Training MIG-001</code>, and so on. Add the approved training batch marker without overwriting unrelated rows.</p>\n<p>Map <code>SourceCreatedAt</code> to an approved <strong>Source Created At</strong> timestamp column, not directly to the system Created On field. Record its actual DateTime behavior and the import tool’s timezone interpretation; the reporting exercise assumes a verified UTC instant with User Local behavior. Date Only and Time Zone Independent are different contracts.</p>\n<p>Record required fields, maximum lengths, trimming/null rules, owners, lookup matching and actual numeric choice values. Never match a customer by a non-unique display name or turn an unknown choice into zero. If current server policy requires a specific resolution operation, agree an authorized historical-data route; do not disable validation to make the fixture import.</p>\n<p><strong>Expected result:</strong> a signed mapping with actual table/column/key/choice/lookup/timezone metadata and no guessed target fields.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records\" target=\"_blank\" rel=\"noreferrer\">Define alternate keys</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field\" target=\"_blank\" rel=\"noreferrer\">Date/time behavior</a>.</p>\n<h2 id=\"step-3-select-the-tool-and-rehearse-parent-first-loading\">Step 3 - Select the tool and rehearse parent-first loading</h2>\n<p>For this small exercise, use the approved Excel/CSV import experience supported by the actual table/editor. Read its create/update and key-mapping behavior before running it. Larger recurring transformations may justify dataflows or a reviewed integration tool; tool choice does not remove reconciliation or licensing/identity requirements.</p>\n<p>In the correct approved environment/solution, verify table access, create/update/lookup/ownership privileges and key status. Wait for alternate keys to become <strong>Active</strong>; creation is asynchronous and an unsuccessful key is a blocker. Load or match the two parents first and record their actual GUIDs against C001/C002 before loading children.</p>\n<p>Keep the execution identity, batch size, dependencies, business rules, plug-ins and flows in the rehearsal plan. Do not select “skip” or bypass options merely to get a green job. A migration tool’s “upsert” label must be verified against its actual target matching behavior.</p>\n<p><strong>Expected result:</strong> a justified tool/identity plan and two verified parent mappings, with actual loading still approval-gated.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Excel/CSV import experience</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data\" target=\"_blank\" rel=\"noreferrer\">Import and dataflow choices</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/define-alternate-keys-entity\" target=\"_blank\" rel=\"noreferrer\">Alternate-key definition/status</a>.</p>\n<h2 id=\"step-4-classify-valid-and-held-rows-without-silently-repairing-them\">Step 4 - Classify valid and held rows without silently repairing them</h2>\n<p>Profile all source rows before submission. The training policy holds <strong>every occurrence</strong> of a duplicate RequestKey; it does not arbitrarily keep the first or last copy. Check missing parents, approved choices and the resolved-summary rule independently.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Rows</th>\n<th>Preflight disposition</th>\n<th>Reason</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>M01-M05</td>\n<td>Eligible: 5</td>\n<td>Unique keys, known parents, approved values and summaries</td>\n</tr>\n<tr>\n<td>M06</td>\n<td>Held: 1</td>\n<td>C999 has no approved parent mapping</td>\n</tr>\n<tr>\n<td>M07</td>\n<td>Held: 1</td>\n<td>Urgent is not an approved Priority choice</td>\n</tr>\n<tr>\n<td>M08</td>\n<td>Held: 1</td>\n<td>Resolved has no meaningful summary</td>\n</tr>\n<tr>\n<td>M09-M10</td>\n<td>Held: 2</td>\n<td>Both occurrences of MIG-009 are quarantined</td>\n</tr>\n</tbody>\n</table></div><p>Verify <strong>10 = 5 eligible + 5 held</strong>. Keep row-level reason and owner; held rows were never submitted and are not target import errors. Correcting a held source row creates a new reviewed manifest/version, not a retroactive change to the original accounting.</p>\n<p>Duplicate-detection rules and alternate-key uniqueness are different mechanisms. Neither excuses a documented source deduplication policy or validates lookup/business meaning.</p>\n<p><strong>Expected result:</strong> exactly the stated five eligible and five held rows, including both duplicate occurrences and a resolvable issue owner.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records\" target=\"_blank\" rel=\"noreferrer\">Alternate keys</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/set-up-duplicate-detection-rules-keep-data-clean\" target=\"_blank\" rel=\"noreferrer\">Duplicate detection rules</a>.</p>\n<h2 id=\"step-5-submit-only-the-eligible-batch-and-capture-real-outcomes\">Step 5 - Submit only the eligible batch and capture real outcomes</h2>\n<p>After approval, map/import the five eligible requests using the reviewed tool. Retain the job/run ID, batch, identity, UTC start/end, target GUID, source key and per-row result. Do not infer success from the file upload finishing.</p>\n<p>The golden first load into the empty selected namespace has <strong>5 submitted = 5 accepted + 0 rejected + 0 unknown</strong>. Keep the five preflight holds in a separate ledger. Accepted means the target result was verified, not merely queued.</p>\n<p>Use a separate controlled failure rehearsal: an explicit target rejection for MIG-004 would give <strong>5 = 4 accepted + 1 rejected + 0 unknown</strong>. A timeout without a confirmed result instead gives <strong>5 = 4 accepted + 0 rejected + 1 unknown</strong> and blocks completion. These are alternative scenarios, not additional rows in the golden load.</p>\n<p><strong>Expected result:</strong> every submitted row has an accepted, explicit rejected, or unresolved-unknown outcome and sanitized evidence; no partial batch is reported as complete.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Import results and supported mapping</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert behavior</a>.</p>\n<h2 id=\"step-6-reconcile-keys-relationships-and-values-not-just-totals\">Step 6 - Reconcile keys, relationships and values, not just totals</h2>\n<p>Read back only the permitted TRAIN-B01 rows. Match each accepted source key to exactly one actual GUID. Check the mapped title, stage, priority, summary, customer GUID, batch marker and source timestamp; a total of five can still conceal a missing row plus a duplicate or wrong relationship.</p>\n<p>For the golden accepted requests expect <strong>C001: 3</strong>, <strong>C002: 2</strong>, <strong>New: 2</strong>, <strong>In progress: 1</strong>, <strong>Resolved: 2</strong> and <strong>High priority: 2</strong>. Verify that held keys did not appear through this import. Reconcile parents separately: two parent mappings, not seven combined “request” rows.</p>\n<p>Have the data owner sign the exceptions report, including actual target rejections and unknowns. Keep permitted target evidence and transformation version with the manifest; do not export unrelated customer records as proof.</p>\n<p><strong>Expected result:</strong> five unique accepted request keys with exact value/relationship/time matches, zero unexplained differences, and five separately accounted preflight holds.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Import/export verification</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field\" target=\"_blank\" rel=\"noreferrer\">Date/time semantics</a>.</p>\n<h2 id=\"step-7-rehearse-repeat-and-unknown-outcome-recovery\">Step 7 - Rehearse repeat and unknown-outcome recovery</h2>\n<p>Before any repeat, inspect the stored result by the approved key and compare intended values. With an active reviewed key and a tool configured for the intended upsert, repeating the same five golden keys must still leave <strong>five unique requests and zero additional created requests</strong>. Record actual matched/updated behavior; do not assume the tool skipped writes.</p>\n<p>Standard-table Upsert can execute Create/Update processing. Stable keys prevent duplicate identity; they do not guarantee that flows, approvals, notifications or external effects execute once. Check those effects using Parts 14 and 19’s ledgers/contracts.</p>\n<p>For the unknown MIG-004 scenario, establish whether a matching row committed and reconcile it before a permitted retry. A missing/unreadable result is not proof of no commit. Stop/escalate unresolved conflicts; do not change keys, manufacture a new request or blindly replay the whole batch. Observe the actual service’s throttling and approved retry budget.</p>\n<p><strong>Expected result:</strong> a repeat/recovery record showing unchanged request cardinality, inspected side effects and explicit handling of unknown/conflicting outcomes.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Standard versus elastic Upsert behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service-protection limits</a>.</p>\n<h2 id=\"step-8-produce-a-cutover-checklist-and-a-gono-go-decision\">Step 8 - Produce a cutover checklist and a go/no-go decision</h2>\n<p>Write a timed checklist: approved source freeze/change capture; package/schema/key readiness; backup/recovery eligibility; parent load; child load; row/value/relationship reconciliation; automation/integration/report checks; business approval; controlled reopening; and hypercare ownership.</p>\n<p>Name the person who can stop the run, the last safe checkpoint and the authorized contingency for partial data or already-sent external effects. A solution import does not move this business dataset, and deleting the imported rows is not a universal rollback.</p>\n<p>Archive eight items: manifest, original/working files, mapping, key/parent proof, preflight ledger, target outcome ledger, reconciliation/repeat evidence, and signed cutover/recovery decision. Without actual target access, finish the local profiling and mark import/cutover <strong>Not run / Blocked</strong>, not “migration successful.”</p>\n<p><strong>Expected result:</strong> a repeatable, approved rehearsal with every source/submitted row accounted for and a truthful cutover decision.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live and cutover readiness</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore scope</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data\" target=\"_blank\" rel=\"noreferrer\">Import/export approach selection</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles and privileges</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records\" target=\"_blank\" rel=\"noreferrer\">Maker alternate-key configuration</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/behavior-format-date-time-field\" target=\"_blank\" rel=\"noreferrer\">Date/time behavior</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Excel/CSV import/export</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/define-alternate-keys-entity\" target=\"_blank\" rel=\"noreferrer\">Alternate-key metadata/status</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/set-up-duplicate-detection-rules-keep-data-clean\" target=\"_blank\" rel=\"noreferrer\">Duplicate detection</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service protection</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare to go live</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore</a></li>\n</ul>\n<p><strong>Practice goal:</strong> profile and rehearse TRAIN-B01 with exact 10/5/5 source accounting, verified target outcomes, relationship/value checks and a controlled repeat/cutover plan.</p>\n<p><strong>Readiness check:</strong> distinguish held, rejected and unknown rows; prove key/value/lookup reconciliation and repeat effects; do not substitute a successful job badge for migration acceptance.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "solution-architecture-and-design",
+    "order": 22,
+    "title": "22 - Solution architecture and design",
+    "summary": "defend a requirement-led architecture with alternatives, boundaries, permissions, measurable targets and owned risks before migration/release.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/solution-architecture-and-design",
+    "recordFile": "chapter--dynamics-365-crm--solution-architecture-and-design",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Write a one-page workload charter",
+        "id": "step-1-write-a-one-page-workload-charter"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Connect requirements to components and tests",
+        "id": "step-2-connect-requirements-to-components-and-tests"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Draw the boundaries and identify authoritative data",
+        "id": "step-3-draw-the-boundaries-and-identify-authoritative-data"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Record configuration-versus-code decisions",
+        "id": "step-4-record-configuration-versus-code-decisions"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Review identity, privacy and environment responsibilities",
+        "id": "step-5-review-identity-privacy-and-environment-responsibilities"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Define measurable workload and performance budgets",
+        "id": "step-6-define-measurable-workload-and-performance-budgets"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Plan recovery and make unresolved risks visible",
+        "id": "step-7-plan-recovery-and-make-unresolved-risks-visible"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Hold the design review and publish the decision",
+        "id": "step-8-hold-the-design-review-and-publish-the-decision"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "reporting-and-analytics",
+    "order": 24,
+    "title": "24 - Reporting and analytics",
+    "summary": "build the justified report and reconcile the five-row training population, date/freshness boundaries and actual consumer access.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/reporting-and-analytics",
+    "recordFile": "chapter--dynamics-365-crm--reporting-and-analytics",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define the reporting question, grain and definitions",
+        "id": "step-1-define-the-reporting-question-grain-and-definitions"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Calculate the expected result before building visuals",
+        "id": "step-2-calculate-the-expected-result-before-building-visuals"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Build the operational chart and dashboard",
+        "id": "step-3-build-the-operational-chart-and-dashboard"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Add Power BI only when the analytical need justifies it",
+        "id": "step-4-add-power-bi-only-when-the-analytical-need-justifies-it"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Test timezone boundaries and freshness separately",
+        "id": "step-5-test-timezone-boundaries-and-freshness-separately"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Verify the real consumer and reporting security boundary",
+        "id": "step-6-verify-the-real-consumer-and-reporting-security-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Reproduce and correct controlled reporting failures",
+        "id": "step-7-reproduce-and-correct-controlled-reporting-failures"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Publish the report contract and evidence pack",
+        "id": "step-8-publish-the-report-contract-and-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

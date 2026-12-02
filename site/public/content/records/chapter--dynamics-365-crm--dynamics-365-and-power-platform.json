@@ -1,0 +1,289 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "dynamics-365-and-power-platform",
+  "order": 2,
+  "title": "02 - Dynamics 365 and Power Platform",
+  "summary": "See which apps, data and tools work together in one simple customer-request story.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-02",
+  "readingTime": 6,
+  "route": "#/learn/dynamics-365-crm/dynamics-365-and-power-platform",
+  "recordFile": "chapter--dynamics-365-crm--dynamics-365-and-power-platform",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Understand Dynamics 365 as an application family",
+      "id": "step-1-understand-dynamics-365-as-an-application-family"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Recognize the scope of this learning path",
+      "id": "step-2-recognize-the-scope-of-this-learning-path"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Give each platform component a clear responsibility",
+      "id": "step-3-give-each-platform-component-a-clear-responsibility"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Connect the application, data, and interface",
+      "id": "step-4-connect-the-application-data-and-interface"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Walk through one connected business scenario",
+      "id": "step-5-walk-through-one-connected-business-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Distinguish standard features, configuration, and development",
+      "id": "step-6-distinguish-standard-features-configuration-and-development"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Recognize access and tool boundaries",
+      "id": "step-7-recognize-access-and-tool-boundaries"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the platform-matching exercise",
+      "id": "step-8-complete-the-platform-matching-exercise"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 2,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Start with the business need, then select suitable tools\n    accDescr: Use a suitable business application or build/extend with Power Platform. These are related approaches: a business application may itself be extended.\n    NEED[\"Business need\"] --&gt; APP[\"Use a suitable business app\"]\n    NEED --&gt; BUILD[\"Build or extend with Power Platform\"]\n    APP -. \"Can be extended\" .-&gt; BUILD\n</pre></div><p><strong>Prerequisites:</strong> Part 01.</p>\n<p><strong>In this lesson:</strong></p>\n<ul>\n<li>Choose by the business job.</li>\n<li>Give each component a clear responsibility.</li>\n<li>Check access before any future lab.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Part 01 explained <strong>why CRM helps</strong>. Now see <strong>which tool does what</strong>, using the same fictional Northstar/Contoso story. No sign-in, installation or code is needed.</p>\n<h2 id=\"step-1-understand-dynamics-365-as-an-application-family\">Step 1 - Understand Dynamics 365 as an application family</h2>\n<p><strong>Dynamics 365 is a family of business apps, not one app containing everything.</strong></p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Choose a Dynamics 365 application by the business job\n    accDescr: Sales, Customer Service and Field Service serve different customer jobs. Finance and other ERP applications are separate learning tracks.\n    D365[\"Dynamics 365\"] --&gt; SALES[\"Sales: sell\"]\n    D365 --&gt; SERVICE[\"Customer Service: support\"]\n    D365 --&gt; FIELD[\"Field Service: on-site work\"]\n    D365 --&gt; ERP[\"Finance / ERP: separate track\"]\n</pre></div><p>Apps must be available and licensed; one sign-in does not automatically include every product.</p>\n<p><strong>Try it:</strong> selling and on-site repair: always the same app?</p>\n<p><strong>Worked answer:</strong> no. Choose the app for the business task.</p>\n<p><strong>Expected result:</strong> explain Dynamics 365 as an application family.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/get-started/intro-crossapp-index\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 overview</a>.</p>\n<h2 id=\"step-2-recognize-the-scope-of-this-learning-path\">Step 2 - Recognize the scope of this learning path</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>This course</th>\n<th>Separate paths</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>CRM/customer-engagement apps + Dataverse + Power Platform</td>\n<td>Finance, supply chain, commerce, HR and Business Central</td>\n</tr>\n</tbody>\n</table></div><p>Other application and AI branches are optional. <strong>Not every Dynamics app stores data or supports development in the same way.</strong></p>\n<p><strong>Try it:</strong> does finance implementation belong in this core CRM track?</p>\n<p><strong>Worked answer:</strong> no: use its separate business-operations path.</p>\n<p><strong>Expected result:</strong> recognize the boundary of this learning path.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/get-started/developers\" target=\"_blank\" rel=\"noreferrer\">Dynamics developer tracks</a>.</p>\n<h2 id=\"step-3-give-each-platform-component-a-clear-responsibility\">Step 3 - Give each platform component a clear responsibility</h2>\n<p><strong>Power Platform is a toolkit. Give each tool a job.</strong></p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part02-platform-map.svg\" alt=\"Power Apps provides app screens, Power Automate automation, Power BI analytics, Power Pages websites and Copilot Studio agents. Dataverse provides shared data and security for this CRM example.\" loading=\"lazy\" /></p>\n<p><em>Uses supplied Microsoft product icons; an original teaching layout, not product screens. Copilot Studio is shown as text.</em></p>\n<p>Use only what you need. <strong>Dataverse is not the screen; a flow is not a form.</strong></p>\n<p><strong>Try it:</strong> in this CRM example, which component stores the customer?</p>\n<p><strong>Worked answer:</strong> Dataverse. Power Apps provides the app experience.</p>\n<p><strong>Expected result:</strong> match a tool to its main responsibility.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/\" target=\"_blank\" rel=\"noreferrer\">Power Platform products and capabilities</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse data and terminology</a>; <a href=\"https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio\" target=\"_blank\" rel=\"noreferrer\">Copilot Studio overview</a>.</p>\n<h2 id=\"step-4-connect-the-application-data-and-interface\">Step 4 - Connect the application, data, and interface</h2>\n<p>Keep <strong>business app, screen, data and automation</strong> apart:</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart LR\n    accTitle: Business features, app experience, data and automation\n    accDescr: A Dynamics CRM app or a custom model-driven app presents forms and views over Dataverse. An optional flow handles automation when set up. These are different jobs, not automatically completed steps.\n    D365[\"Dynamics 365 CRM app\"] --&gt; UI[\"Model-driven forms + views\"]\n    CUSTOM[\"Custom model-driven app\"] --&gt; UI\n    UI &lt;--&gt;|Read / write| DATA[\"Dataverse: data + security\"]\n    DATA --&gt;|Configured| FLOW[\"Power Automate\"]\n</pre></div><p>A custom app does not automatically include licensed Sales/Service features. Model-driven apps need Dataverse; <strong>canvas apps can use other data sources</strong>. Part 03 compares app/site types.</p>\n<p><strong>Try it:</strong> does building a custom app automatically give it Sales features?</p>\n<p><strong>Worked answer:</strong> no: product features, licensing and access remain separate.</p>\n<p><strong>Expected result:</strong> distinguish the four jobs without mixing their responsibilities.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse data and terminology</a>.</p>\n<h2 id=\"step-5-walk-through-one-connected-business-scenario\">Step 5 - Walk through one connected business scenario</h2>\n<p>Casey captures Contoso’s <strong>SR-001</strong> request. It is still <strong>In progress</strong>.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part02-request-flow.svg\" alt=\"Casey edits SR-001 in an app; Dataverse stores its owner and state; a configured flow can notify; Power BI reads approved reporting data separately. Casey must still investigate the issue.\" loading=\"lazy\" /></p>\n<p>Power BI is optional: a basic app chart may be enough. Notifications are not resolution evidence; reporting access needs its own checks.</p>\n<p><strong>Try it:</strong> a notification was sent. Is SR-001 fixed?</p>\n<p><strong>Worked answer:</strong> no. Casey must do and verify the work.</p>\n<p><strong>Expected result:</strong> explain each tool’s job without assuming every tool is required or a message means the work is finished.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/getting-started\" target=\"_blank\" rel=\"noreferrer\">Power Automate introduction</a>; <a href=\"https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview\" target=\"_blank\" rel=\"noreferrer\">Power BI overview</a>.</p>\n<h2 id=\"step-6-distinguish-standard-features-configuration-and-development\">Step 6 - Distinguish standard features, configuration, and development</h2>\n<p><strong>Use the simplest supported option first.</strong></p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: Prefer existing capability and configuration before code\n    accDescr: Use a suitable standard feature. If it does not fit, check supported configuration. Justify code only when simpler supported options are insufficient.\n    STANDARD{\"Standard feature fits?\"} --&gt;|Yes| USE[\"Use it\"]\n    STANDARD --&gt;|No| CONFIG{\"Can configuration meet the need?\"}\n    CONFIG --&gt;|Yes| ADAPT[\"Adjust supported settings\"]\n    CONFIG --&gt;|No| CODE[\"Add code only if needed\"]\n</pre></div><p><strong>Configure = adjust supported settings or components.</strong> This is customization too; it does not always need code.</p>\n<p><strong>Try it:</strong> show an existing field on a form: adjust settings or write code?</p>\n<p><strong>Worked answer:</strong> configure first; code is not justified for that task.</p>\n<p><strong>Expected result:</strong> explain one configuration-versus-code decision.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/guidance/planning/introduction\" target=\"_blank\" rel=\"noreferrer\">Plan a Power Apps project</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview\" target=\"_blank\" rel=\"noreferrer\">Solutions and component packaging</a>.</p>\n<h2 id=\"step-7-recognize-access-and-tool-boundaries\">Step 7 - Recognize access and tool boundaries</h2>\n<p><strong>A login or visible app does not grant every permission.</strong></p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 18, rankSpacing: 24, padding: 10}\n---\nflowchart TD\n    accTitle: Four separate checks before a future lab\n    accDescr: Verify the environment, required app and license, allowed records and actions, and the identities/access of connections and reports. One check does not grant the others.\n    LAB[\"Before a lab, check\"] --&gt; ENV[\"Right environment\"]\n    LAB --&gt; APP[\"Required app + license\"]\n    LAB --&gt; PERMS[\"Allowed records + actions\"]\n    LAB --&gt; CONNECTION[\"Connections + reporting access\"]\n</pre></div><p>Opening an app, changing its design and administering an environment are different powers. Flows, agents and websites also need the right identity and data access. No setup or permission changes are required here.</p>\n<p><strong>Try it:</strong> can someone who opens the app read every record?</p>\n<p><strong>Worked answer:</strong> no: check their actual data permissions.</p>\n<p><strong>Expected result:</strong> name checks that must pass before an actual lab.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/environments-overview\" target=\"_blank\" rel=\"noreferrer\">Environment types and roles</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a>.</p>\n<h2 id=\"step-8-complete-the-platform-matching-exercise\">Step 8 - Complete the platform-matching exercise</h2>\n<p>Try matching the need before checking the answer:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>#</th>\n<th>Need</th>\n<th>Main component</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>Ready-made sales process</td>\n<td>Dynamics 365 Sales</td>\n</tr>\n<tr>\n<td>2</td>\n<td>Store customer/request relationships</td>\n<td>Dataverse</td>\n</tr>\n<tr>\n<td>3</td>\n<td>Employee edits a permitted request</td>\n<td>Power Apps</td>\n</tr>\n<tr>\n<td>4</td>\n<td>Configured notification or approval</td>\n<td>Power Automate</td>\n</tr>\n<tr>\n<td>5</td>\n<td>Analyse service trends</td>\n<td>Power BI, when justified</td>\n</tr>\n<tr>\n<td>6</td>\n<td>External customer website</td>\n<td>Power Pages</td>\n</tr>\n<tr>\n<td>7</td>\n<td>Agent using approved knowledge/tools</td>\n<td>Copilot Studio, optional</td>\n</tr>\n</tbody>\n</table></div><p>Then explain:</p>\n<ul>\n<li>The four jobs: <strong>business app, screen, data, automation</strong>.</li>\n<li>One configuration-first choice and why it is enough.</li>\n<li>Two access checks: the right environment and permitted records, for example.</li>\n</ul>\n<p>This is a matching exercise, <strong>not a requirement to build seven services</strong>.</p>\n<p><strong>Expected result:</strong> seven reasoned matches, one simple design choice and two access checks.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/\" target=\"_blank\" rel=\"noreferrer\">Power Platform products and capabilities</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/guidance/planning/introduction\" target=\"_blank\" rel=\"noreferrer\">Plan a Power Apps project</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/get-started/intro-crossapp-index\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 application family</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/\" target=\"_blank\" rel=\"noreferrer\">Power Platform products and capabilities</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-intro\" target=\"_blank\" rel=\"noreferrer\">Dataverse data and platform responsibilities</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/get-started/developers\" target=\"_blank\" rel=\"noreferrer\">Dynamics developer tracks</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio\" target=\"_blank\" rel=\"noreferrer\">Copilot Studio overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-overview\" target=\"_blank\" rel=\"noreferrer\">Model-driven app overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/getting-started\" target=\"_blank\" rel=\"noreferrer\">Power Automate introduction</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview\" target=\"_blank\" rel=\"noreferrer\">Power BI overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/guidance/planning/introduction\" target=\"_blank\" rel=\"noreferrer\">Plan a Power Apps project</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview\" target=\"_blank\" rel=\"noreferrer\">Solutions and component packaging</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/environments-overview\" target=\"_blank\" rel=\"noreferrer\">Environment types and roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a></li>\n</ul>\n<p><strong>Practice goal:</strong> match seven needs, sketch the four jobs, justify one simple design choice and name two access checks.</p>\n<p><strong>Readiness check:</strong> explain the app/data/interface/automation/reporting/site/agent roles without assuming one sign-in or license grants every feature or permission.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "what-is-crm",
+    "order": 1,
+    "title": "01 - What is CRM?",
+    "summary": "Understand CRM through the fictional Northstar and Contoso story, guided practice, and an explained knowledge check.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 10,
+    "route": "#/learn/dynamics-365-crm/what-is-crm",
+    "recordFile": "chapter--dynamics-365-crm--what-is-crm",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Meet the business in our example",
+        "id": "meet-the-business-in-our-example"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Understand what CRM means",
+        "id": "step-1-understand-what-crm-means"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Identify the business problem",
+        "id": "step-2-identify-the-business-problem"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Identify the customer and the related information",
+        "id": "step-3-identify-the-customer-and-the-related-information"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Follow the customer lifecycle",
+        "id": "step-4-follow-the-customer-lifecycle"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Understand employee responsibilities",
+        "id": "step-5-understand-employee-responsibilities"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Build a useful interaction history",
+        "id": "step-6-build-a-useful-interaction-history"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Explain the value and avoid common mistakes",
+        "id": "step-7-explain-the-value-and-avoid-common-mistakes"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the beginner exercise",
+        "id": "step-8-complete-the-beginner-exercise"
+      },
+      {
+        "level": 3,
+        "text": "Guided practice - produce your customer-story worksheet",
+        "id": "guided-practice-produce-your-customer-story-worksheet"
+      },
+      {
+        "level": 3,
+        "text": "Worked solution - compare the reasoning",
+        "id": "worked-solution-compare-the-reasoning"
+      },
+      {
+        "level": 3,
+        "text": "Knowledge check - answer before looking below",
+        "id": "knowledge-check-answer-before-looking-below"
+      },
+      {
+        "level": 3,
+        "text": "Explained answers",
+        "id": "explained-answers"
+      },
+      {
+        "level": 3,
+        "text": "Completion checkpoint",
+        "id": "completion-checkpoint"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "types-of-apps",
+    "order": 3,
+    "title": "03 - Types of Apps",
+    "summary": "Model-driven apps, canvas apps and Power Pages: what each does and how to choose.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 5,
+    "route": "#/learn/dynamics-365-crm/types-of-apps",
+    "recordFile": "chapter--dynamics-365-crm--types-of-apps",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Choose by the job",
+        "id": "choose-by-the-job"
+      },
+      {
+        "level": 3,
+        "text": "Model-driven apps",
+        "id": "model-driven-apps"
+      },
+      {
+        "level": 3,
+        "text": "Canvas apps",
+        "id": "canvas-apps"
+      },
+      {
+        "level": 3,
+        "text": "Power Pages websites",
+        "id": "power-pages-websites"
+      },
+      {
+        "level": 2,
+        "text": "Example - one customer request",
+        "id": "example-one-customer-request"
+      },
+      {
+        "level": 3,
+        "text": "Compare the interfaces",
+        "id": "compare-the-interfaces"
+      },
+      {
+        "level": 3,
+        "text": "Follow one customer request",
+        "id": "follow-one-customer-request"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Can I completely redesign a model-driven app?",
+        "id": "can-i-completely-redesign-a-model-driven-app"
+      },
+      {
+        "level": 4,
+        "text": "Does a model-driven app need Dataverse?",
+        "id": "does-a-model-driven-app-need-dataverse"
+      },
+      {
+        "level": 4,
+        "text": "Does a canvas app always need Dataverse?",
+        "id": "does-a-canvas-app-always-need-dataverse"
+      },
+      {
+        "level": 4,
+        "text": "Is a Power Pages website always public?",
+        "id": "is-a-power-pages-website-always-public"
+      },
+      {
+        "level": 4,
+        "text": "Does mobile mean I must choose canvas?",
+        "id": "does-mobile-mean-i-must-choose-canvas"
+      },
+      {
+        "level": 4,
+        "text": "Does an external user always need Power Pages?",
+        "id": "does-an-external-user-always-need-power-pages"
+      },
+      {
+        "level": 4,
+        "text": "Will hiding a button protect the records?",
+        "id": "will-hiding-a-button-protect-the-records"
+      },
+      {
+        "level": 4,
+        "text": "Do these experiences give Alex and Casey the same access?",
+        "id": "do-these-experiences-give-alex-and-casey-the-same-access"
+      },
+      {
+        "level": 4,
+        "text": "Does Alex sending details close SR-001?",
+        "id": "does-alex-sending-details-close-sr-001"
+      },
+      {
+        "level": 3,
+        "text": "Quick check",
+        "id": "quick-check"
+      },
+      {
+        "level": 4,
+        "text": "Does Casey's request list automatically need a new canvas app?",
+        "id": "does-caseys-request-list-automatically-need-a-new-canvas-app"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

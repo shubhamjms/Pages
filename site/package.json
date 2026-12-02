@@ -7,7 +7,8 @@
     "generate:content": "node scripts/generate-content.mjs",
     "dev": "npm run generate:content && vite",
     "build": "npm run generate:content && tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:learning": "npm run generate:content && node --test scripts/learning-content.test.mjs"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",

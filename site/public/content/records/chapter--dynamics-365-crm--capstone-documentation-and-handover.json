@@ -1,0 +1,139 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "capstone-documentation-and-handover",
+  "order": 28,
+  "title": "28 - Capstone, documentation, and handover",
+  "summary": "complete and defend the selected project, then transfer a traceable eight-section pack through independent user/support exercises and an explicit acceptance decision.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/capstone-documentation-and-handover",
+  "recordFile": "chapter--dynamics-365-crm--capstone-documentation-and-handover",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Freeze the capstone scope and acceptance rubric",
+      "id": "step-1-freeze-the-capstone-scope-and-acceptance-rubric"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Assemble a traceable eight-section evidence pack",
+      "id": "step-2-assemble-a-traceable-eight-section-evidence-pack"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Demonstrate the business journey with separate demo data",
+      "id": "step-3-demonstrate-the-business-journey-with-separate-demo-data"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Defend data, report and repeated-processing correctness",
+      "id": "step-4-defend-data-report-and-repeated-processing-correctness"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Prove quality and target delivery for the same version",
+      "id": "step-5-prove-quality-and-target-delivery-for-the-same-version"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Train another authorized user using the task guide",
+      "id": "step-6-train-another-authorized-user-using-the-task-guide"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Transfer support through an independent runbook exercise",
+      "id": "step-7-transfer-support-through-an-independent-runbook-exercise"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Record the final decision and the next learning branch",
+      "id": "step-8-record-the-final-decision-and-the-next-learning-branch"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 28,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Demonstrate, verify, explain, and hand over the project\n    DEMO[\"Demonstrate\"] --&gt; EVIDENCE[\"Verify evidence\"]\n    EVIDENCE --&gt; EXPLAIN[\"Defend choices\"]\n    EXPLAIN --&gt; HANDOVER[\"Handover\"]\n</pre></div><p><strong>Prerequisites:</strong> the relevant core modules, Parts 22-27 delivery evidence, and a defined capstone scope. Optional application/AI branches and every UI technology are not mandatory.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Demonstrate the selected solution:</strong> business workflow, permitted users and justified extensions.</li>\n<li><strong>Defend the evidence:</strong> design, migration/report accuracy, tests, release and recovery limitations.</li>\n<li><strong>Transfer ownership:</strong> usable documentation, independent user/support exercises, approvals and improvement backlog.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>The capstone joins prior evidence; it does not require every application branch, AI feature or UI technology. The result is a supported learning solution that another authorized person can use, explain and maintain.</p>\n<p>Agree two distinct outcomes: <strong>locally prepared learning pack</strong> and <strong>environment-verified operational handover</strong>. The first is valuable preparation, but it cannot be relabeled as the second without actual approved environment, user, release and recovery evidence.</p>\n<h2 id=\"step-1-freeze-the-capstone-scope-and-acceptance-rubric\">Step 1 - Freeze the capstone scope and acceptance rubric</h2>\n<p>Write the selected business scenario, requirement IDs, persona matrix, components, environment/version, dataset, limitations and reviewers on the cover sheet. Link the Part 22 decisions and Parts 25-27 gates.</p>\n<p>For each optional integration/API/PCF/Canvas/custom-page/AI branch, state Included or Not selected with an approved reason. A smaller justified solution is better than an untested collection of features. Not selected is not the same as a required component that failed.</p>\n<p>Set the rubric: traceable design; correct allowed/denied business behavior; reconciled data/report; repeat/failure handling for selected automation; required test/UAT evidence; target release proof; owned operations/recovery; independent user/support handover. All mandatory items require evidence, not a weighted average that hides a data/access blocker.</p>\n<p><strong>Expected result:</strong> one reviewed scope/rubric with clear inclusion, reviewers and truthful local-versus-operational outcomes.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/success-by-design\" target=\"_blank\" rel=\"noreferrer\">Success by Design</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist\" target=\"_blank\" rel=\"noreferrer\">Go-live checklist</a>.</p>\n<h2 id=\"step-2-assemble-a-traceable-eight-section-evidence-pack\">Step 2 - Assemble a traceable eight-section evidence pack</h2>\n<p>Use the existing project repository/approved document location. Create an index with section, owner, version/date, evidence location, requirement/case IDs, actual environment/build, status and reviewer.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Pack section</th>\n<th>Minimum content</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1. Business and design</td>\n<td>Charter, requirements, context/data-flow diagram, ADRs, risks and acceptance targets</td>\n</tr>\n<tr>\n<td>2. Schema and access</td>\n<td>Actual metadata/keys/choices/relationships, persona/role/row/field matrix and allowed/denied results</td>\n</tr>\n<tr>\n<td>3. App and selected extensions</td>\n<td>Configuration/build instructions, supported registrations/contracts, developer tests and host limitations</td>\n</tr>\n<tr>\n<td>4. Automation and integration</td>\n<td>Selected flow/API/export contracts, identities, attempts/receipts, repeat/unknown-outcome evidence</td>\n</tr>\n<tr>\n<td>5. Migration and reporting</td>\n<td>Manifest/mapping, held/submitted outcomes, key/value/lookup reconciliation, report definitions/access/freshness</td>\n</tr>\n<tr>\n<td>6. Quality and UAT</td>\n<td>Cases, actual results, defects/retests, performance/accessibility/device evidence and business decisions</td>\n</tr>\n<tr>\n<td>7. Release and configuration</td>\n<td>Source/build/artifact version/digest, approved target mappings, import/smoke tests and recovery plan</td>\n</tr>\n<tr>\n<td>8. User and support handover</td>\n<td>Task guides, owners/contacts, monitoring/runbook, recovery limits, training and improvement backlog</td>\n</tr>\n</tbody>\n</table></div><p>Keep secrets out of the pack; provide access-request/secret-reference procedures through approved systems. Missing evidence remains Not run/Blocked, not an empty link or copied expected result.</p>\n<p><strong>Expected result:</strong> a navigable pack where a reviewer can trace an assertion to actual appropriately scoped evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational documentation/ownership</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">ALM traceability</a>.</p>\n<h2 id=\"step-3-demonstrate-the-business-journey-with-separate-demo-data\">Step 3 - Demonstrate the business journey with separate demo data</h2>\n<p>Use a separately marked synthetic DEMO/QA population for writes so the frozen TRAIN-B01 report fixture remains reproducible. Identify the actual user, environment, solution version and intended row before each action.</p>\n<p>Show an authorized customer/request journey, valid progression/resolution and read-back of the stored result. Demonstrate blank/invalid resolution and another persona’s restricted read/write. Show useful feedback without exposing restricted data. If a custom API, flow, integration or extra UI is selected, demonstrate its real registered/published behavior and one meaningful failure.</p>\n<p>Keep the operator non-admin. An administrator may explain approved configuration separately, but must not silently perform the operator’s denied action to rescue the demonstration. A toast, dialog close or successful HTTP response alone is not final business-state evidence.</p>\n<p><strong>Expected result:</strong> reproducible positive/negative business behavior under intended personas, with exact stored-result and selected downstream evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security-role behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Event/transaction execution</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Business acceptance</a>.</p>\n<h2 id=\"step-4-defend-data-report-and-repeated-processing-correctness\">Step 4 - Defend data, report and repeated-processing correctness</h2>\n<p>Explain the independent ledgers: ten source requests become five eligible plus five preflight holds; the golden first target load has five accepted and no unresolved rejected/unknown outcomes. Show the five unique keys and actual customer/value/time matches, not just totals.</p>\n<p>Demonstrate the report population <strong>5 = 3 Open + 2 Resolved</strong>, C001’s three/C002’s two, the UTC versus agreed local-day boundary and current freshness evidence. For selected Power BI, demonstrate actual consumer/RLS behavior rather than administrator visibility.</p>\n<p>For selected automation/integration, explain how stable attempts/keys and receipts are used, what an unknown write outcome means, what is safe to retry, and what is not guaranteed exactly once. Show actual repeat/outage evidence under the selected contract. Do not mix the independent migration/report and Part 19 export fixtures just because both contain five accepted items.</p>\n<p><strong>Expected result:</strong> a reviewer can reconcile every population/effect and identify the documented limits of the selected repeat/recovery design.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Import/export evidence</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert processing</a>; <a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">Reporting RLS</a>.</p>\n<h2 id=\"step-5-prove-quality-and-target-delivery-for-the-same-version\">Step 5 - Prove quality and target delivery for the same version</h2>\n<p>Walk the Part 25 summary: selected mandatory case statuses, denied/invalid paths, fixed and retested defects, real performance/device/accessibility evidence, checker findings and UAT approvers.</p>\n<p>Match that evidence to Part 26’s source/build, managed artifact/digest, actual target environment/version, configuration/identities, final import history and non-admin smoke tests. If the code/configuration changed after testing, identify affected checks and rerun them.</p>\n<p>State pending approvals and recovery gaps explicitly. A locally calculated p95, prepared managed package or tabletop RTO/RPO is not proof of actual target performance, deployment or restore capability. A production release is outside this capstone unless separately authorized.</p>\n<p><strong>Expected result:</strong> one consistent version/evidence chain or an explicit blocked chain with owned actions.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live readiness</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Managed solution lifecycle</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore limits</a>.</p>\n<h2 id=\"step-6-train-another-authorized-user-using-the-task-guide\">Step 6 - Train another authorized user using the task guide</h2>\n<p>Write short role-specific instructions for opening the correct app, locating permitted work, entering valid values, saving/verifying results, understanding rejection/validation, protecting unsaved work and requesting help. Include actual supported host/device limitations and sanitized screenshots where approved.</p>\n<p>Ask a second user to complete one valid and one invalid/denied task using only that guide and their own approved identity. Record where they hesitate, the actual outcome and whether the instructions correctly distinguish “saved”, “pending” and “failed/unknown.”</p>\n<p>Revise the guide and repeat the problematic task. Do not hand over the maker’s account, a privileged connection or passwords as a substitute for provisioning the correct approved role.</p>\n<p><strong>Expected result:</strong> independently tested user instructions with real feedback, corrections and evidence of the intended access boundary.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/\" target=\"_blank\" rel=\"noreferrer\">Experience Optimization</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles and permissions</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Training/go-live preparation</a>.</p>\n<h2 id=\"step-7-transfer-support-through-an-independent-runbook-exercise\">Step 7 - Transfer support through an independent runbook exercise</h2>\n<p>Have the named support owner use Part 27’s runbook to identify the version/component, inspect permitted diagnostics, correlate a sample incident, explain business impact and choose an authorized action/escalation.</p>\n<p>Use a labeled tabletop or separately approved test failure. Ask the owner to explain unknown-outcome replay safety, alert thresholds, backup eligibility, the 240/1,440-minute proposed objectives and which actual recovery evidence exists. They must not promise a restore the environment cannot support.</p>\n<p>Record contact/escalation coverage, access gaps, maintenance calendar, connection/owner changes, external dependencies and unresolved limitations. Correct the runbook and retest gaps. Ownership is accepted by the receiving person, not merely assigned by the author.</p>\n<p><strong>Expected result:</strong> a receiving support owner can operate the documented procedure independently and explicitly accepts its scope and limits.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore responsibilities</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Support transition/readiness</a>.</p>\n<h2 id=\"step-8-record-the-final-decision-and-the-next-learning-branch\">Step 8 - Record the final decision and the next learning branch</h2>\n<p>Review every mandatory rubric item with the business, quality, platform/security and support owners. Record actual signatures/decisions, versions, dates, unresolved defects/risks, accepted lower-risk exceptions and next review. Do not infer acceptance from silence.</p>\n<p>Use <strong>Ready for the agreed operational handover</strong> only when mandatory runtime, UAT, release, access and required recovery evidence is complete. Otherwise record <strong>Locally prepared / Operational handover blocked</strong> with specific missing checks, owner and next action. Course reading completion is not a vendor certification, production approval or evidence of environment work.</p>\n<p>Create a prioritized improvement backlog with business value, risk and owner. After the core roadmap, select an appropriate existing application or AI branch according to the job and actual entitlements. Specializations remain optional and separate from the 28 core parts.</p>\n<p><strong>Expected result:</strong> a defensible handover decision, independently usable documentation/support ownership and an honest next-step backlog.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist\" target=\"_blank\" rel=\"noreferrer\">Go-live checklist and decisions</a>; <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 guidance and specializations</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/success-by-design\" target=\"_blank\" rel=\"noreferrer\">Success by Design</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist\" target=\"_blank\" rel=\"noreferrer\">Go-live checklist</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">ALM overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Event framework</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare to go live</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export\" target=\"_blank\" rel=\"noreferrer\">Import/export</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">Power BI RLS</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution concepts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments\" target=\"_blank\" rel=\"noreferrer\">Backup/restore</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/\" target=\"_blank\" rel=\"noreferrer\">Experience Optimization</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/\" target=\"_blank\" rel=\"noreferrer\">Dynamics 365 guidance</a></li>\n</ul>\n<p><strong>Practice goal:</strong> complete and defend the selected project, then transfer a traceable eight-section pack through independent user/support exercises and an explicit acceptance decision.</p>\n<p><strong>Readiness check:</strong> another authorized person can use, explain and support the actual agreed solution without undocumented knowledge; missing runtime/release/recovery evidence remains blocked rather than disguised as completion.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "operations-monitoring-and-support",
+    "order": 27,
+    "title": "27 - Operations, monitoring, and support",
+    "summary": "prepare and independently rehearse an owned incident/recovery runbook, with correlated evidence, safe replay decisions and exact tabletop RTO/RPO calculations.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/operations-monitoring-and-support",
+    "recordFile": "chapter--dynamics-365-crm--operations-monitoring-and-support",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Assign service ownership and define operational signals",
+        "id": "step-1-assign-service-ownership-and-define-operational-signals"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Find the right diagnostics and control their lifetime",
+        "id": "step-2-find-the-right-diagnostics-and-control-their-lifetime"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Correlate an incident without assuming all IDs are equal",
+        "id": "step-3-correlate-an-incident-without-assuming-all-ids-are-equal"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Rehearse detection, diagnosis and safe remediation",
+        "id": "step-4-rehearse-detection-diagnosis-and-safe-remediation"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Review backup eligibility and the complete recovery scope",
+        "id": "step-5-review-backup-eligibility-and-the-complete-recovery-scope"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Calculate RTO and RPO from explicit recovery evidence",
+        "id": "step-6-calculate-rto-and-rpo-from-explicit-recovery-evidence"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Schedule maintenance and close incidents with evidence",
+        "id": "step-7-schedule-maintenance-and-close-incidents-with-evidence"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Have a second support person execute the runbook",
+        "id": "step-8-have-a-second-support-person-execute-the-runbook"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": null
+}

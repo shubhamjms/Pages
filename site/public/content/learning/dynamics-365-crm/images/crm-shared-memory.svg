@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="crm-picture-title crm-picture-description">
+  <title id="crm-picture-title">CRM keeps customer context and the next action together</title>
+  <desc id="crm-picture-description">A fictional Northstar Device Services example. Alex at Contoso asks for ten laptops and setup help. Morgan records the customer, need and owner, with a follow-up to confirm requirements on Day 2 at 11:00. The information is for authorized colleagues.</desc>
+  <defs>
+    <marker id="crm-picture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#397283"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="420" rx="18" fill="#F4F8FA"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17343E">
+    <text x="24" y="36" font-size="30" font-weight="700">CRM: remember the customer and the next step.</text>
+    <text x="24" y="66" font-size="18" fill="#4C6670">Northstar Device Services | Original fictional illustration</text>
+
+    <rect x="20" y="90" width="270" height="280" rx="16" fill="#EAF4FF" stroke="#9CBFDD" stroke-width="2"/>
+    <text x="40" y="130" font-size="26" font-weight="700">1. Alex asks</text>
+    <g aria-hidden="true">
+      <circle cx="155" cy="184" r="26" fill="#F1C9AD"/>
+      <path d="M129 183Q126 151 155 151Q185 151 181 183L172 170Q151 179 136 170Z" fill="#304B58"/>
+      <path d="M104 260Q104 212 155 212Q206 212 206 260Z" fill="#6BA8C4"/>
+      <rect x="122" y="226" width="66" height="39" rx="4" fill="#FFFFFF" stroke="#3B6679" stroke-width="2"/>
+      <path d="M115 266H195" stroke="#3B6679" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <text x="155" y="294" font-size="27" font-weight="700" text-anchor="middle">10 laptops</text>
+    <text x="155" y="323" font-size="23" text-anchor="middle">+ setup help</text>
+    <text x="155" y="351" font-size="17" fill="#4C6670" text-anchor="middle">Alex at Contoso</text>
+
+    <path d="M302 234H332" fill="none" stroke="#397283" stroke-width="3" marker-end="url(#crm-picture-arrow)"/>
+
+    <rect x="346" y="90" width="508" height="280" rx="16" fill="#FFFFFF" stroke="#9DC8CE" stroke-width="2"/>
+    <text x="366" y="130" font-size="26" font-weight="700">2. Morgan records</text>
+    <g stroke="#DCE8EB">
+      <path d="M366 194H834"/>
+      <path d="M366 240H834"/>
+      <path d="M366 286H834"/>
+    </g>
+    <g font-size="17" fill="#4C6670">
+      <text x="368" y="179">CUSTOMER</text>
+      <text x="368" y="224">NEED</text>
+      <text x="368" y="270">OWNER</text>
+      <text x="368" y="315">NEXT</text>
+    </g>
+    <g font-size="22">
+      <text x="510" y="179">Contoso Ltd</text>
+      <text x="510" y="224">10 laptops + setup help</text>
+      <text x="510" y="270">Morgan</text>
+      <text x="510" y="315">Confirm requirements</text>
+    </g>
+    <text x="510" y="344" font-size="19" fill="#4C6670">Day 2, 11:00</text>
+
+    <path d="M868 234H900" fill="none" stroke="#397283" stroke-width="3" marker-end="url(#crm-picture-arrow)"/>
+
+    <rect x="914" y="90" width="266" height="280" rx="16" fill="#EFF9F5" stroke="#94CDB8" stroke-width="2"/>
+    <text x="934" y="130" font-size="26" font-weight="700">3. Follow up</text>
+    <g aria-hidden="true">
+      <rect x="990" y="163" width="114" height="91" rx="10" fill="#FFFFFF" stroke="#367B66" stroke-width="2"/>
+      <rect x="990" y="163" width="114" height="30" rx="10" fill="#367B66"/>
+      <rect x="990" y="178" width="114" height="15" fill="#367B66"/>
+      <path d="M1014 153V171M1080 153V171" stroke="#17343E" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <text x="1047" y="185" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">DAY 2</text>
+    <text x="1047" y="234" font-size="29" font-weight="700" text-anchor="middle">11:00</text>
+    <text x="1047" y="290" font-size="21" text-anchor="middle">Morgan confirms</text>
+    <text x="1047" y="318" font-size="21" text-anchor="middle">what Alex needs.</text>
+    <rect x="933" y="335" width="228" height="25" rx="12" fill="#D9EFE4"/>
+    <text x="1047" y="353" font-size="16" fill="#285741" text-anchor="middle">Authorized team only</text>
+
+    <text x="600" y="403" font-size="18" fill="#4C6670" text-anchor="middle">Useful customer context + a clear next action. People still do the work.</text>
+  </g>
+</svg>

@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-4",
+  "slug": "testing-and-quality-assurance",
+  "order": 25,
+  "title": "25 - Testing and quality assurance",
+  "summary": "execute the selected solution-level test/UAT pack with exact expected outcomes, meaningful failures, performance calculations and a defensible release recommendation.",
+  "type": "chapter",
+  "level": "advanced",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/testing-and-quality-assurance",
+  "recordFile": "chapter--dynamics-365-crm--testing-and-quality-assurance",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Agree scope, risks and release gates",
+      "id": "step-1-agree-scope-risks-and-release-gates"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Choose the right evidence layer and supported tools",
+      "id": "step-2-choose-the-right-evidence-layer-and-supported-tools"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Prepare isolated data, identities and a reproducible baseline",
+      "id": "step-3-prepare-isolated-data-identities-and-a-reproducible-baseline"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Execute functional, negative and repeated-processing cases",
+      "id": "step-4-execute-functional-negative-and-repeated-processing-cases"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Calculate the exact performance gate and then measure honestly",
+      "id": "step-5-calculate-the-exact-performance-gate-and-then-measure-honestly"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Validate accessibility, devices and complete business journeys",
+      "id": "step-6-validate-accessibility-devices-and-complete-business-journeys"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Run UAT and manage defects through retest",
+      "id": "step-7-run-uat-and-manage-defects-through-retest"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Publish the test summary and release recommendation",
+      "id": "step-8-publish-the-test-summary-and-release-recommendation"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 4 - Test, Deploy and Design Solutions",
+  "position": 25,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Evidence-based solution acceptance\n    CRITERIA[\"Acceptance criteria\"] --&gt; CASES[\"Test cases\"]\n    CASES --&gt; RESULTS[\"Actual results\"]\n    RESULTS --&gt; DECISION[\"Release decision\"]\n</pre></div><p><strong>Prerequisites:</strong> the components being tested, approved test personas/data, and measurable acceptance criteria from Part 22.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Plan coverage:</strong> requirements, risks, personas, data, entry points and supported tools.</li>\n<li><strong>Test beyond the happy path:</strong> stored results, denied access, failures, repeats, performance and accessibility.</li>\n<li><strong>Make an evidence-based decision:</strong> actual results, defects, retests, UAT approval and explicit release blockers.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Developer tests started in Stage 3. This part reuses those tests and adds solution-level integration, nonfunctional and business acceptance. A local helper test, solution-checker report or screenshot is not an end-to-end or non-admin security pass.</p>\n<p>Create a test workbook with case ID, requirement, build/environment, persona, prerequisites, exact input/actions, expected result, actual result, stored-result evidence, status, defect and tester/time. Use <strong>Pass</strong>, <strong>Fail</strong>, <strong>Blocked</strong>, <strong>Not run</strong> or <strong>Not applicable - reviewed</strong>; never convert an unexecuted case into Pass.</p>\n<h2 id=\"step-1-agree-scope-risks-and-release-gates\">Step 1 - Agree scope, risks and release gates</h2>\n<p>Copy Part 22’s selected requirements and component inventory. Build a coverage matrix across each approved entry point: model-driven UI, selected Canvas/custom page, imports, flows, selected server operations and integration. Do not assume a form test covers an API or a code unit test covers actual registration.</p>\n<p>Prioritize cross-team access, invalid resolution, unknown write outcome, repeated delivery, wrong environment/configuration, inaccurate reporting and recovery. Identify who can authorize test data, failures, load, diagnostic access and reset procedures.</p>\n<p>For the training release, require every mandatory selected case to pass, zero unresolved Critical/High defects, no unresolved data/access violation, and business/security/platform approval. These are project gates, not Microsoft certification rules.</p>\n<p><strong>Expected result:</strong> a reviewed coverage/gate matrix with owners and explicit scope for optional components.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live testing and acceptance</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/\" target=\"_blank\" rel=\"noreferrer\">Well-Architected review</a>.</p>\n<h2 id=\"step-2-choose-the-right-evidence-layer-and-supported-tools\">Step 2 - Choose the right evidence layer and supported tools</h2>\n<p>Reuse relevant language, SDK, Power Fx and DOM tests from Parts 15-21 as developer evidence. Preserve their limits: mocks do not validate actual Dataverse metadata, authentication, delegation, transactions or persistence.</p>\n<p>Run solution checker on the reviewed exportable unmanaged solution when authorized; triage every relevant finding. It performs static analysis, not a live UAT, security-permission or full runtime test. A clean report does not replace the rest of this lesson.</p>\n<p>Canvas Test Studio is for Canvas apps, not a universal model-driven/custom-page host validator. Check actual feature/host support before selecting automation. <strong>Power Platform Test Engine is deprecated</strong>; do not make a new course dependency on it. Follow the current deprecation notice and replacement automation guidance rather than old setup tutorials. Manual repeatable cases remain necessary where automation is unavailable.</p>\n<p><strong>Expected result:</strong> each test has an appropriate execution/evidence layer and a supported, recorded tool/version or a justified manual procedure.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker\" target=\"_blank\" rel=\"noreferrer\">Solution checker</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/test-studio\" target=\"_blank\" rel=\"noreferrer\">Canvas Test Studio scope</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-test-engine\" target=\"_blank\" rel=\"noreferrer\">Test Engine deprecation notice</a>.</p>\n<h2 id=\"step-3-prepare-isolated-data-identities-and-a-reproducible-baseline\">Step 3 - Prepare isolated data, identities and a reproducible baseline</h2>\n<p>Record the actual app/solution/component versions, environment and connection identities. Obtain approved non-admin test personas with known role/team/sharing/field permissions. Do not change the same account’s privileges mid-test and treat cached sessions as independent identities.</p>\n<p>Keep the five accepted TRAIN-B01 requests frozen for migration/report reconciliation. Use separately identified QA records/keys for edits, invalid resolution, repeated events and deletion/reset tests; record creation and cleanup approval. Seed expected state explicitly instead of depending on yesterday’s run.</p>\n<p>Give each run an ID and preserve relevant correlation/run IDs, expected row snapshots and a sanitized evidence location. No credentials, real customer payloads or full authorization headers belong in the test pack.</p>\n<p><strong>Expected result:</strong> a reproducible, permitted baseline with clearly separated golden and mutable QA data and actual persona/session evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security-role behavior</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm\" target=\"_blank\" rel=\"noreferrer\">Environment separation</a>.</p>\n<h2 id=\"step-4-execute-functional-negative-and-repeated-processing-cases\">Step 4 - Execute functional, negative and repeated-processing cases</h2>\n<p>Adapt this minimum matrix to the selected scope; attach the actual steps and stored-result check to each case.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Case</th>\n<th>Action</th>\n<th>Required result/evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>QA-01</td>\n<td>Authorized user updates a dedicated QA request</td>\n<td>Correct GUID/fields persist; no unrelated row changes</td>\n</tr>\n<tr>\n<td>QA-02</td>\n<td>Resolve with blank/whitespace, then a valid summary</td>\n<td>Invalid operation is rejected with unchanged intended state; valid selected path persists</td>\n</tr>\n<tr>\n<td>QA-03</td>\n<td>Other-team persona attempts restricted read/write</td>\n<td>Access is denied according to platform behavior; no restricted values leak</td>\n</tr>\n<tr>\n<td>QA-04</td>\n<td>Missing input, pending request or failed UI save</td>\n<td>Correct validation/error state; no fabricated success or silent draft loss</td>\n</tr>\n<tr>\n<td>QA-05</td>\n<td>Selected approval succeeds, rejects, fails and repeats</td>\n<td>Actual outcome/attempt identity is recorded; duplicate effects are accounted for</td>\n</tr>\n<tr>\n<td>QA-06</td>\n<td>Selected custom API gets invalid/unauthorized/stale/repeated input</td>\n<td>Contract, caller checks, conflict behavior and stored result match Part 18</td>\n</tr>\n<tr>\n<td>QA-07</td>\n<td>Selected export delivers five fixtures, repeats and loses a response</td>\n<td>Receipts/ledger reconcile; no unbounded retry or assumed exactly-once behavior</td>\n</tr>\n<tr>\n<td>QA-08</td>\n<td>Migration golden and rejected/unknown scenarios</td>\n<td>Separate 10/5/5 preflight accounting and exact submitted-outcome equations</td>\n</tr>\n<tr>\n<td>QA-09</td>\n<td>Reporting filters, timezone, freshness and audience</td>\n<td>Expected 5/3/2 totals and applicable allowed/denied consumer results</td>\n</tr>\n<tr>\n<td>QA-10</td>\n<td>Required target dependency/connection is missing</td>\n<td>Deployment/runtime blocks visibly; diagnosis and correction are recorded</td>\n</tr>\n<tr>\n<td>QA-11</td>\n<td>Keyboard, assistive technology and supported device/host</td>\n<td>Task, focus, labels, errors and layout work in the actual selected host</td>\n</tr>\n<tr>\n<td>QA-12</td>\n<td>Controlled incident/recovery exercise</td>\n<td>Detection, authorized action, data/effect reconciliation and verification are evidenced</td>\n</tr>\n</tbody>\n</table></div><p>For a non-selected extension, record the scope decision and reviewer instead of inventing a pass. For a selected but inaccessible environment or device, use Blocked/Not run. A denied read may surface as unavailable/not found rather than one mandatory HTTP status; prove the data is not exposed.</p>\n<p><strong>Expected result:</strong> actual positive, negative, repeat and stored-result evidence for every selected case, with honest statuses for the rest.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Go-live integration/UAT readiness</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Dataverse event execution</a>; <a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">RLS consumer testing</a>.</p>\n<h2 id=\"step-5-calculate-the-exact-performance-gate-and-then-measure-honestly\">Step 5 - Calculate the exact performance gate and then measure honestly</h2>\n<p>First use this <strong>synthetic worksheet</strong>, not a fabricated benchmark. Durations are milliseconds for 30 operations, all successful:</p>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"fixtureOnly\": true,\n  \"method\": \"nearest-rank\",\n  \"percentile\": 95,\n  \"requiredSamples\": 30,\n  \"targetMs\": 2000,\n  \"successfulOperations\": 30,\n  \"failedOperations\": 0,\n  \"durationMs\": [\n    1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200,\n    1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200,\n    1800, 1800, 1800, 1800, 1800, 1800, 1800, 1800, 1900, 2200\n  ]\n}\n</code></pre>\n<p>Sort the 30 values, calculate <code>ceil(0.95 * 30) = 29</code>, and take the <strong>29th</strong> value: <strong>p95 = 1,900 ms</strong>, so the stated p95 threshold passes. Maximum is still 2,200 ms and must be reported. Replacing the 1,900 value with 2,100 makes p95 2,100 and fails. Exactly 2,000 meets this inclusive threshold; 2,001 does not.</p>\n<p>The overall case also requires 30 successful operations, zero failures and valid complete measurements. A fast error, missing timeout duration, dropped outlier or 29 samples cannot be turned into a performance pass.</p>\n<p>For actual testing, obtain an approved load budget, representative data/concurrency, named operation/start-end boundaries and stop conditions. Record the real samples, errors, cold/warm conditions and bottlenecks. Do not launch load against a shared/production tenant merely to replace these fixture values.</p>\n<p><strong>Expected result:</strong> a correct fixture calculation plus separately labeled actual measurements or an explicit blocked live-performance case.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/\" target=\"_blank\" rel=\"noreferrer\">Performance Efficiency</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service-protection limits</a>.</p>\n<h2 id=\"step-6-validate-accessibility-devices-and-complete-business-journeys\">Step 6 - Validate accessibility, devices and complete business journeys</h2>\n<p>With the actual intended users/hosts, test keyboard-only operation, visible focus, meaningful labels, reading order, error announcements, contrast and zoom/reflow. An automated scan or screenshot alone cannot establish screen-reader usability.</p>\n<p>Test the agreed browser/device sizes and each selected host. Record actual dimensions/device and supported features; a viewport request that did not resize is not a mobile pass. Recheck custom-page/Canvas/PCF host limitations from their modules instead of advertising unsupported offline/device behavior.</p>\n<p>Run a whole journey as the intended persona: open the app, find an allowed request, complete the valid task, inspect its stored result, observe selected downstream work and consume the permitted report. Test interrupted navigation/unsaved work without assuming every host supports the same exit prompt.</p>\n<p><strong>Expected result:</strong> actual accessibility/device/journey results with known host restrictions, blocked tests and remediation owners.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/\" target=\"_blank\" rel=\"noreferrer\">Experience Optimization</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/accessible-apps\" target=\"_blank\" rel=\"noreferrer\">Canvas accessibility</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues\" target=\"_blank\" rel=\"noreferrer\">Custom-page limitations</a>.</p>\n<h2 id=\"step-7-run-uat-and-manage-defects-through-retest\">Step 7 - Run UAT and manage defects through retest</h2>\n<p>Give a business tester task-based scripts and expected outcomes, not a demonstration to watch. Record the actual build, persona, keys, time, result and business acceptance. A maker’s successful session is not the business owner’s signature.</p>\n<p>For each defect record severity/impact, requirement/case, reproducible steps, sanitized evidence, expected/actual state, owner, fix build and retest. Retest the original failure and relevant regression paths; do not close a defect because its code changed.</p>\n<p>A lower-risk exception needs an authorized owner, reason, mitigation and expiry/review date. It does not erase the failed result or override mandatory data/access/recovery gates. Critical/High issues remain blockers under this training release policy.</p>\n<p><strong>Expected result:</strong> reproducible UAT results and defect histories showing verified fixes or explicit outstanding blockers.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Business acceptance and readiness</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a>.</p>\n<h2 id=\"step-8-publish-the-test-summary-and-release-recommendation\">Step 8 - Publish the test summary and release recommendation</h2>\n<p>Summarize selected cases by Pass/Fail/Blocked/Not run/reviewed exclusion, requirement coverage, persona/entry-point coverage, checker findings, performance/device/accessibility results, defects and UAT decisions. Count statuses against the agreed denominator; a high pass percentage cannot hide one mandatory failed case.</p>\n<p>Attach exact build/environment and evidence references, named reviewers and a <strong>Recommend release</strong> or <strong>Blocked</strong> decision. Part 26 still requires target-specific validation and release approval; this report cannot authorize production changes by itself.</p>\n<p>Without tenant execution, retain the prepared test plan and local fixture/developer results as such. Do not fill the Actual column with the expected text or infer approval from missing feedback.</p>\n<p><strong>Expected result:</strong> an auditable test/UAT summary that makes every unresolved required check visible before deployment.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist\" target=\"_blank\" rel=\"noreferrer\">Go-live checklist</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker\" target=\"_blank\" rel=\"noreferrer\">Solution checker scope</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live\" target=\"_blank\" rel=\"noreferrer\">Prepare to go live</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/\" target=\"_blank\" rel=\"noreferrer\">Well-Architected</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker\" target=\"_blank\" rel=\"noreferrer\">Solution checker</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/test-studio\" target=\"_blank\" rel=\"noreferrer\">Canvas Test Studio</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-test-engine\" target=\"_blank\" rel=\"noreferrer\">Test Engine deprecation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm\" target=\"_blank\" rel=\"noreferrer\">Environment strategy</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Event framework</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security\" target=\"_blank\" rel=\"noreferrer\">Power BI RLS</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/\" target=\"_blank\" rel=\"noreferrer\">Performance Efficiency</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service protection</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/experience-optimization/\" target=\"_blank\" rel=\"noreferrer\">Experience Optimization</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/accessible-apps\" target=\"_blank\" rel=\"noreferrer\">Canvas accessibility</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-app-page-issues\" target=\"_blank\" rel=\"noreferrer\">Custom-page limitations</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/\" target=\"_blank\" rel=\"noreferrer\">Operational Excellence</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-go-live-checklist\" target=\"_blank\" rel=\"noreferrer\">Go-live checklist</a></li>\n</ul>\n<p><strong>Practice goal:</strong> execute the selected solution-level test/UAT pack with exact expected outcomes, meaningful failures, performance calculations and a defensible release recommendation.</p>\n<p><strong>Readiness check:</strong> required cases actually passed across intended identities/entry points, defects were retested, and missing host/device/approval evidence remains visibly blocked.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "reporting-and-analytics",
+    "order": 24,
+    "title": "24 - Reporting and analytics",
+    "summary": "build the justified report and reconcile the five-row training population, date/freshness boundaries and actual consumer access.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/reporting-and-analytics",
+    "recordFile": "chapter--dynamics-365-crm--reporting-and-analytics",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define the reporting question, grain and definitions",
+        "id": "step-1-define-the-reporting-question-grain-and-definitions"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Calculate the expected result before building visuals",
+        "id": "step-2-calculate-the-expected-result-before-building-visuals"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Build the operational chart and dashboard",
+        "id": "step-3-build-the-operational-chart-and-dashboard"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Add Power BI only when the analytical need justifies it",
+        "id": "step-4-add-power-bi-only-when-the-analytical-need-justifies-it"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Test timezone boundaries and freshness separately",
+        "id": "step-5-test-timezone-boundaries-and-freshness-separately"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Verify the real consumer and reporting security boundary",
+        "id": "step-6-verify-the-real-consumer-and-reporting-security-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Reproduce and correct controlled reporting failures",
+        "id": "step-7-reproduce-and-correct-controlled-reporting-failures"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Publish the report contract and evidence pack",
+        "id": "step-8-publish-the-report-contract-and-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-4",
+    "slug": "alm-deployment-and-releases",
+    "order": 26,
+    "title": "26 - ALM, deployment, and releases",
+    "summary": "deliver one reviewed version to a different approved target, with reproducible source/artifact, target bindings, actual smoke tests and authorized contingencies.",
+    "type": "chapter",
+    "level": "advanced",
+    "updated": "2026-12-01",
+    "readingTime": 10,
+    "route": "#/learn/dynamics-365-crm/alm-deployment-and-releases",
+    "recordFile": "chapter--dynamics-365-crm--alm-deployment-and-releases",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Inventory environments, identities and release scope",
+        "id": "step-1-inventory-environments-identities-and-release-scope"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Review solution contents, dependencies and layers",
+        "id": "step-2-review-solution-contents-dependencies-and-layers"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create reproducible source and a versioned artifact",
+        "id": "step-3-create-reproducible-source-and-a-versioned-artifact"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Map target configuration and verify runtime ownership",
+        "id": "step-4-map-target-configuration-and-verify-runtime-ownership"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Choose the supported delivery path and enforce gates",
+        "id": "step-5-choose-the-supported-delivery-path-and-enforce-gates"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Deploy to the approved test target and inspect the real result",
+        "id": "step-6-deploy-to-the-approved-test-target-and-inspect-the-real-result"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Run target smoke tests as the real intended users",
+        "id": "step-7-run-target-smoke-tests-as-the-real-intended-users"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Close the release and document non-destructive-first contingencies",
+        "id": "step-8-close-the-release-and-document-non-destructive-first-contingencies"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

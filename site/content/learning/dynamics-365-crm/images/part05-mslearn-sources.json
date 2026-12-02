@@ -1,0 +1,20 @@
+[
+  {
+    "id": "table-designer",
+    "file": "part05-learn-table-designer.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entities-portal",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/table-visual-designer.png",
+    "copyright": "Microsoft",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "repositoryLicense": "https://github.com/MicrosoftDocs/powerapps-docs/blob/main/LICENSE",
+    "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+    "attribution": "Used with permission from Microsoft.",
+    "changes": "None. Original documentation image bytes; proportionally scaled for display only.",
+    "retrieved": "2026-12-02",
+    "width": 1928,
+    "height": 982,
+    "bytes": 136664,
+    "sha256": "0da621019aba4a379772f51387935ac66d6db53731dab582cbbeb0f0c1d14680"
+  }
+]

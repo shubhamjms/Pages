@@ -1,0 +1,204 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "solutions-and-customization-foundations",
+  "order": 8,
+  "title": "08 - Solutions and customization foundations",
+  "summary": "create/reopen the approved publisher and unmanaged project solution, then verify the eight foundation items; retain Blocked status when actual customization access is missing.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/solutions-and-customization-foundations",
+  "recordFile": "chapter--dynamics-365-crm--solutions-and-customization-foundations",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Confirm the target and customization permission",
+      "id": "step-1-confirm-the-target-and-customization-permission"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Understand the solution container",
+      "id": "step-2-understand-the-solution-container"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Choose or create the approved publisher",
+      "id": "step-3-choose-or-create-the-approved-publisher"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Create the named unmanaged learning solution",
+      "id": "step-4-create-the-named-unmanaged-learning-solution"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Understand New, Add existing, and dependencies",
+      "id": "step-5-understand-new-add-existing-and-dependencies"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Separate saving, publishing, and exporting",
+      "id": "step-6-separate-saving-publishing-and-exporting"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Understand unmanaged, managed, and layer behavior",
+      "id": "step-7-understand-unmanaged-managed-and-layer-behavior"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the solution-foundation record",
+      "id": "step-8-complete-the-solution-foundation-record"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 8,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Solution publisher and components\n    PUBLISHER[\"Publisher\"] --&gt; SOLUTION[\"Solution\"]\n    SOLUTION --&gt; TABLES[\"Tables\"]\n    SOLUTION --&gt; APPS[\"Apps\"]\n    SOLUTION --&gt; LOGIC[\"Automation\"]\n</pre></div><p><strong>Prerequisites:</strong> Stage 1 (Parts 01-07) and appropriate customization permissions.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li>Publishers, prefixes, naming conventions, and component descriptions.</li>\n<li>Create a named unmanaged solution before substantial customization.</li>\n<li>Create and add components inside the intended solution.</li>\n<li>Dependencies, saving, and publishing.</li>\n<li>Managed versus unmanaged solutions, versioning, and solution layers.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Stage 1 explained the platform and safe inspection. This part begins the configuration foundation: organize the project in an <strong>approved unmanaged learning solution</strong> with the correct publisher before creating substantial customizations.</p>\n<p>Actual publisher/solution creation needs the approved environment, entitlements, and maker/customizer permissions. Stage 1 read access is not automatically permission to configure. If those prerequisites are missing, record the practical work as Blocked; do not switch to production or grant yourself broad administrator access.</p>\n<p>The values below are fictional teaching examples. Reuse the organization’s approved publisher and naming conventions when provided. This guide does not mean environment changes have already been performed.</p>\n<h2 id=\"step-1-confirm-the-target-and-customization-permission\">Step 1 - Confirm the target and customization permission</h2>\n<ol>\n<li>Recheck the account, tenant, environment name/identifier, and purpose recorded in Part 04.</li>\n<li>Confirm that this is the approved development/learning target, not production or an unrelated shared workspace.</li>\n<li>Confirm the appropriate solution/publisher permissions with the responsible owner.</li>\n<li>Agree which objects you may create or add, and whether any publishing action is in scope.</li>\n<li>Keep synthetic business data separate from the configuration inventory.</li>\n</ol>\n<p>A solution is not an isolation or security boundary within an environment. Several makers can affect shared components; the named container does not make every change harmless.</p>\n<p><strong>Expected result:</strong> an identified learning target and explicit customization scope, or a recorded Blocked prerequisite.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/environments-overview\" target=\"_blank\" rel=\"noreferrer\">Environment types and roles</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a>.</p>\n<h2 id=\"step-2-understand-the-solution-container\">Step 2 - Understand the solution container</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Why it may belong in a solution</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Table/column definitions</td>\n<td>Package the approved data-model configuration</td>\n</tr>\n<tr>\n<td>Model-driven app</td>\n<td>Include the application definition and relevant components</td>\n</tr>\n<tr>\n<td>Forms and views</td>\n<td>Include the configured record/list experiences</td>\n</tr>\n<tr>\n<td>Solution-aware flows</td>\n<td>Include automation definitions and relevant references</td>\n</tr>\n<tr>\n<td>Supported code components</td>\n<td>Include justified web resources, plug-ins, or other extensions when those modules are reached</td>\n</tr>\n</tbody>\n</table></div><p>The solution primarily organizes and transports <strong>components/configuration</strong>, not the customer-record dataset. Creating the container does not create every planned table, app, or flow automatically.</p>\n<p>Some standard components already exist in the environment. The project should include what it changes or requires, not every object merely because it is available.</p>\n<p><strong>Expected result:</strong> explain what the project solution contains and why it is different from a database, security role, or backup of business records.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview\" target=\"_blank\" rel=\"noreferrer\">Solutions and component packaging</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution concepts</a>.</p>\n<h2 id=\"step-3-choose-or-create-the-approved-publisher\">Step 3 - Choose or create the approved publisher</h2>\n<p>First check whether the organization already has a publisher you should reuse. If a new learning publisher is explicitly authorized, the maker experience provides <strong>New publisher</strong> when creating a solution.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>Teaching example</th>\n<th>What to verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Display Name</td>\n<td>Learning Publisher</td>\n<td>A recognizable label following the owner’s convention</td>\n</tr>\n<tr>\n<td>Name</td>\n<td><code>learningpublisher</code></td>\n<td>The intended unique publisher name</td>\n</tr>\n<tr>\n<td>Prefix</td>\n<td><code>learn</code></td>\n<td>An approved prefix chosen before creating custom components</td>\n</tr>\n<tr>\n<td>Choice value prefix</td>\n<td>The generated value in the form</td>\n<td>Record the value; do not invent or override it without a requirement</td>\n</tr>\n<tr>\n<td>Description</td>\n<td>Publisher for approved learning exercises</td>\n<td>Explain purpose and ownership</td>\n</tr>\n</tbody>\n</table></div><ol>\n<li>Select the approved publisher, or open <strong>New publisher</strong> only within the authorized scope.</li>\n<li>Check names and prefix before saving.</li>\n<li>Save the publisher and verify it is available for the intended solution.</li>\n</ol>\n<p>The prefix helps avoid component-name collisions; it is not the record owner or a security permission. Later changing a publisher prefix does not retroactively rename existing components.</p>\n<p><strong>Expected result:</strong> identify the approved publisher and actual prefix, with saved/verified information rather than an assumed default.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution\" target=\"_blank\" rel=\"noreferrer\">Create a solution and publisher</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Publisher concepts and prefixes</a>.</p>\n<h2 id=\"step-4-create-the-named-unmanaged-learning-solution\">Step 4 - Create the named unmanaged learning solution</h2>\n<p>In the approved maker experience:</p>\n<ol>\n<li>Open <strong>Solutions</strong>; if it is not in the side navigation, use the available <strong>More</strong> navigation.</li>\n<li>Select <strong>New solution</strong>.</li>\n<li>Review the fields below using the approved values.</li>\n<li>Save/create using the action presented by the current interface.</li>\n<li>Find and reopen the solution to verify its details.</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>Teaching example</th>\n<th>Important distinction</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Display Name</td>\n<td>Customer Onboarding and Service Requests</td>\n<td>A readable label</td>\n</tr>\n<tr>\n<td>Name</td>\n<td><code>CustomerOnboardingServiceRequests</code></td>\n<td>The unique solution name; choose it before the first save</td>\n</tr>\n<tr>\n<td>Publisher</td>\n<td>Approved Learning Publisher or organizational equivalent</td>\n<td>Do not accidentally use an unrelated/default publisher</td>\n</tr>\n<tr>\n<td>Version</td>\n<td><code>1.0.0.0</code></td>\n<td>Use four numeric parts: major.minor.build.revision</td>\n</tr>\n<tr>\n<td>Description</td>\n<td>Learning solution for customer onboarding and service-request exercises</td>\n<td>Explain the business purpose</td>\n</tr>\n</tbody>\n</table></div><p>A solution’s unique name supports letters, numbers, and underscores and cannot be changed after saving. Do not use the reserved <code>_upgrade</code> term in the solution name.</p>\n<p>Work inside this solution for later customizations. A preferred-solution setting can affect where components are stored outside an explicit solution context, but changing that setting is not required here; follow the owner’s policy rather than altering shared defaults.</p>\n<p><strong>Expected result:</strong> a saved, reopenable unmanaged project solution with the intended publisher, name, version, and description.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution\" target=\"_blank\" rel=\"noreferrer\">Create a solution</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution version and lifecycle concepts</a>.</p>\n<h2 id=\"step-5-understand-new-add-existing-and-dependencies\">Step 5 - Understand New, Add existing, and dependencies</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Action</th>\n<th>Meaning</th>\n<th>Boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>New</td>\n<td>Create a component in the current solution context</td>\n<td>Follow the appropriate later lesson and approved scope</td>\n</tr>\n<tr>\n<td>Add existing</td>\n<td>Include an available component in the solution</td>\n<td>This does not copy its business records or create another database</td>\n</tr>\n<tr>\n<td>Remove from this solution</td>\n<td>Remove its inclusion in the container</td>\n<td>Not the same as deleting the object from the environment</td>\n</tr>\n<tr>\n<td>Delete from this environment</td>\n<td>Remove the actual object</td>\n<td>Destructive; not part of this learning exercise</td>\n</tr>\n</tbody>\n</table></div><p>For this part, the container can remain empty, or you may add a specifically approved existing component. Do not create tables or flows solely to make the inventory look complete.</p>\n<p>Dependencies describe what another component needs. An app may require its tables/forms/views; a lookup depends on its target table; an automation may need relevant tables and connection references.</p>\n<p>Inspect dependency information where available. When including a table, review which metadata and objects are selected rather than blindly selecting every available object. Actual packaging/deployment checks come in later modules.</p>\n<p><strong>Expected result:</strong> list the components actually included, distinguish New from Add existing, and identify any real dependencies without deleting or over-including unrelated objects.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution\" target=\"_blank\" rel=\"noreferrer\">Add and remove solution objects</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/dependency-tracking-solution-components\" target=\"_blank\" rel=\"noreferrer\">Solution-component dependency tracking</a>.</p>\n<h2 id=\"step-6-separate-saving-publishing-and-exporting\">Step 6 - Separate saving, publishing, and exporting</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Operation</th>\n<th>What it does</th>\n<th>What it does not prove</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Save</td>\n<td>Persist the applicable definition or editor changes</td>\n<td>That every changed component is already active for users</td>\n</tr>\n<tr>\n<td>Publish</td>\n<td>Promote applicable unpublished customizations to runtime use</td>\n<td>That access, dependencies, or business behavior were tested</td>\n</tr>\n<tr>\n<td>Export</td>\n<td>Package solution components in the selected form</td>\n<td>That the target environment is configured or that customer data was backed up</td>\n</tr>\n</tbody>\n</table></div><p>Saving an empty project solution does not require <strong>Publish all customizations</strong>. Later component editors may require a publish step; use the correct supported action within the approved scope.</p>\n<p><strong>Publish all customizations is environment-wide.</strong> Even when opened from a solution, it can publish other pending work in that environment. Do not run it indiscriminately in a shared or production environment.</p>\n<p>After an authorized publish, verify the actual runtime behavior rather than treating a success message as the entire test. This lesson does not ask you to export/import releases or activate flows.</p>\n<p><strong>Expected result:</strong> distinguish saved configuration, published runtime state, and packaged components, and identify when no publishing action is needed.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution\" target=\"_blank\" rel=\"noreferrer\">Saving and publishing customizations</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution lifecycle</a>.</p>\n<h2 id=\"step-7-understand-unmanaged-managed-and-layer-behavior\">Step 7 - Understand unmanaged, managed, and layer behavior</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Solution form</th>\n<th>Introductory purpose</th>\n<th>Caution</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Unmanaged</td>\n<td>Author/customize in the approved development environment</td>\n<td>The container is not an undo boundary; unmanaged customizations share an active layer</td>\n</tr>\n<tr>\n<td>Managed</td>\n<td>Deliver supported solution releases to target environments</td>\n<td>Do not directly alter/uninstall vendor components to follow this beginner exercise</td>\n</tr>\n</tbody>\n</table></div><p>Layering helps determine which component configuration takes effect. Some component types use merge behavior and others use the top layer; do not assume one simple “last import wins” rule explains every component.</p>\n<p>Deleting an unmanaged solution removes the container, not a reliable rollback of its customizations. Removing/uninstalling managed components can have dependency and data consequences. Neither is a default cleanup step here.</p>\n<p>Keep a meaningful version and change description. Source control, managed exports, updates/upgrades, pipelines, and recovery planning are expanded in the delivery stage.</p>\n<p><strong>Expected result:</strong> explain why authoring containers, deployment packages, and active component layers differ, without performing destructive layer or solution operations.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Managed/unmanaged solution concepts</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm\" target=\"_blank\" rel=\"noreferrer\">Solution layers and merge behavior</a>.</p>\n<h2 id=\"step-8-complete-the-solution-foundation-record\">Step 8 - Complete the solution-foundation record</h2>\n<p>Produce an <strong>eight-item foundation record</strong>:</p>\n<ol>\n<li>Approved environment and confirmed customization scope.</li>\n<li>Publisher display/unique names, prefix, and observed choice value prefix where applicable.</li>\n<li>Solution display name and saved unique name.</li>\n<li>Actual four-part version.</li>\n<li>Description and business purpose.</li>\n<li>Actual included components, clearly distinguishing an empty container from planned future components.</li>\n<li>Relevant dependencies and save/publish state, including why an empty solution needs no Publish all action.</li>\n<li>Ready or Blocked status, unresolved issues, responsible owner, and approved next steps.</li>\n</ol>\n<p>If you have only conceptual access, record a proposed plan and the missing prerequisite as Blocked; do not claim the publisher or solution was created. If creation is authorized, reopen the saved objects and verify each item.</p>\n<p><strong>Expected result:</strong> an evidence-based project foundation ready for the data-modeling lesson, with no invented components, unapproved publishes, imports, security changes, or deletions.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution\" target=\"_blank\" rel=\"noreferrer\">Create and verify a solution</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution concepts and dependencies</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/environments-overview\" target=\"_blank\" rel=\"noreferrer\">Power Platform environment types and roles</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview\" target=\"_blank\" rel=\"noreferrer\">Solutions overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution\" target=\"_blank\" rel=\"noreferrer\">Create a solution and publisher</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm\" target=\"_blank\" rel=\"noreferrer\">Solution concepts and lifecycle</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/dependency-tracking-solution-components\" target=\"_blank\" rel=\"noreferrer\">Solution-component dependencies</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm\" target=\"_blank\" rel=\"noreferrer\">Solution layers and merge behavior</a></li>\n</ul>\n<p><strong>Practice goal:</strong> create/reopen the approved publisher and unmanaged project solution, then verify the eight foundation items; retain Blocked status when actual customization access is missing.</p>\n<p><strong>Readiness check:</strong> verify environment, publisher/prefix, solution names/version, actual component inventory, dependencies and save/publish distinctions. Do not assume deletion is rollback, publishing is a complete test, or a named solution isolates changes from other environment work.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "application-components",
+    "order": 7,
+    "title": "07 - Application components",
+    "summary": "inspect the approved app and complete the six-observation log; perform a synthetic write workflow only when explicitly authorized and verify its saved result.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/application-components",
+    "recordFile": "chapter--dynamics-365-crm--application-components",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Recognize the application components",
+        "id": "step-1-recognize-the-application-components"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Open the correct app and find the relevant page",
+        "id": "step-2-open-the-correct-app-and-find-the-relevant-page"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Inspect a view and its grid",
+        "id": "step-3-inspect-a-view-and-its-grid"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Open the same record on its form",
+        "id": "step-4-open-the-same-record-on-its-form"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Inspect lookups and related-record experiences",
+        "id": "step-5-inspect-lookups-and-related-record-experiences"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Read activities, notes, and the timeline",
+        "id": "step-6-read-activities-notes-and-the-timeline"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Understand commands, ownership, and status before acting",
+        "id": "step-7-understand-commands-ownership-and-status-before-acting"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the application-component observation log",
+        "id": "step-8-complete-the-application-component-observation-log"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "dataverse-data-modeling",
+    "order": 9,
+    "title": "09 - Dataverse data modeling",
+    "summary": "model the approved customer/contact/request/category scenario, verify the selected schema and relationships, and complete the eight-item evidence pack with a reconciled five-candidate sample.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 12,
+    "route": "#/learn/dynamics-365-crm/dataverse-data-modeling",
+    "recordFile": "chapter--dynamics-365-crm--dataverse-data-modeling",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Review requirements and reuse appropriate tables",
+        "id": "step-1-review-requirements-and-reuse-appropriate-tables"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Create only the approved custom tables in the project solution",
+        "id": "step-2-create-only-the-approved-custom-tables-in-the-project-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Define and verify the request columns",
+        "id": "step-3-define-and-verify-the-request-columns"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Configure choices and related-record references",
+        "id": "step-4-configure-choices-and-related-record-references"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Distinguish alternate keys from duplicate-detection rules",
+        "id": "step-5-distinguish-alternate-keys-from-duplicate-detection-rules"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Choose derived values and date/time behavior deliberately",
+        "id": "step-6-choose-derived-values-and-datetime-behavior-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Validate five candidates, import the approved subset, and reconcile",
+        "id": "step-7-validate-five-candidates-import-the-approved-subset-and-reconcile"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Produce the eight-item data-model evidence pack",
+        "id": "step-8-produce-the-eight-item-data-model-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

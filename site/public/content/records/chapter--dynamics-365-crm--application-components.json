@@ -1,0 +1,309 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "application-components",
+  "order": 7,
+  "title": "07 - Application components",
+  "summary": "inspect the approved app and complete the six-observation log; perform a synthetic write workflow only when explicitly authorized and verify its saved result.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-01",
+  "readingTime": 9,
+  "route": "#/learn/dynamics-365-crm/application-components",
+  "recordFile": "chapter--dynamics-365-crm--application-components",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Recognize the application components",
+      "id": "step-1-recognize-the-application-components"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Open the correct app and find the relevant page",
+      "id": "step-2-open-the-correct-app-and-find-the-relevant-page"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Inspect a view and its grid",
+      "id": "step-3-inspect-a-view-and-its-grid"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Open the same record on its form",
+      "id": "step-4-open-the-same-record-on-its-form"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Inspect lookups and related-record experiences",
+      "id": "step-5-inspect-lookups-and-related-record-experiences"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Read activities, notes, and the timeline",
+      "id": "step-6-read-activities-notes-and-the-timeline"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Understand commands, ownership, and status before acting",
+      "id": "step-7-understand-commands-ownership-and-status-before-acting"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Complete the application-component observation log",
+      "id": "step-8-complete-the-application-component-observation-log"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 7,
+  "chapterCount": 28,
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Data records and application components\n    TABLE[\"Table\"] --&gt; COLUMNS[\"Columns\"]\n    TABLE --&gt; RECORDS[\"Records\"]\n    RECORDS --&gt; FORMS[\"Forms\"]\n    RECORDS --&gt; VIEWS[\"Views\"]\n</pre></div><p><strong>Prerequisites:</strong> Parts 01-06 and access to a model-driven application.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Data fundamentals:</strong> what tables, columns, records, relationships, and lookups mean.</li>\n<li><strong>Application fundamentals:</strong> how forms, views, grids, navigation, commands, charts, and dashboards present shared data.</li>\n<li>Navigation, record creation, editing, deactivation, and status changes.</li>\n<li>Search, filtering, sorting, and views.</li>\n<li>Accounts, contacts, lookups, and related records.</li>\n<li>Activities, timelines, notes, and attachments.</li>\n<li>Ownership, assignment, permission errors, and everyday user responsibilities.</li>\n<li><strong>Same-record walkthrough:</strong> inspect one sample service request on its form, locate it in an Open Requests view, and inspect related records through a subgrid or timeline.</li>\n<li><strong>Form / view comparison:</strong> a form presents one record; a view selects records and columns for a list. They use the same underlying data rather than independent copies.</li>\n<li><strong>Security awareness:</strong> hiding a column on a form is not a security rule, and different users may have different access to the same underlying records.</li>\n<li><strong>Understanding check:</strong> identify the interface component and the data component separately when navigating the sample app.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>The earlier parts explained the business, platform, and data. This part shows how a person <strong>finds and works with information through a model-driven application</strong>.</p>\n<p>Use the approved application and synthetic sample records from Part 04. The default walkthrough is read-only inspection. Learn what create/edit/assign/status commands mean, but perform writes only when the owner has explicitly approved the action and sample data.</p>\n<p>If application or record access is missing, record the issue as Blocked and request help. Do not customize the app, create tables, change security, or use production records to complete this beginner inspection.</p>\n<h2 id=\"step-1-recognize-the-application-components\">Step 1 - Recognize the application components</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>What it helps the user do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>App navigation</td>\n<td>Move between the app’s areas, pages, tables, and dashboards</td>\n</tr>\n<tr>\n<td>View</td>\n<td>Define a list of records, displayed columns, and filters</td>\n</tr>\n<tr>\n<td>Grid</td>\n<td>Display the record list and supported list interactions</td>\n</tr>\n<tr>\n<td>Form</td>\n<td>Work with an individual record</td>\n</tr>\n<tr>\n<td>Lookup or quick-view experience</td>\n<td>Reference or display related-record information</td>\n</tr>\n<tr>\n<td>Subgrid</td>\n<td>Show a record list within another record’s form</td>\n</tr>\n<tr>\n<td>Timeline</td>\n<td>Present configured notes, posts, and activities associated with a record</td>\n</tr>\n<tr>\n<td>Command bar</td>\n<td>Offer supported actions for the current list or record</td>\n</tr>\n<tr>\n<td>Chart or dashboard</td>\n<td>Present configured visual summaries and work information</td>\n</tr>\n</tbody>\n</table></div><p>These are interface components. The table, column, record, and relationship concepts from Part 06 describe the underlying information.</p>\n<p><strong>Expected result:</strong> distinguish what presents the information from the data it presents.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-glossary\" target=\"_blank\" rel=\"noreferrer\">Application-component glossary</a>.</p>\n<h2 id=\"step-2-open-the-correct-app-and-find-the-relevant-page\">Step 2 - Open the correct app and find the relevant page</h2>\n<ol>\n<li>Open the approved app link or select the assigned application.</li>\n<li>Confirm the app name, account, and environment against the Part 04 arrangement.</li>\n<li>Use the app’s navigation to find the relevant table/page, such as Accounts, Contacts, or the available request/case area.</li>\n<li>Note which areas/pages are present; app configuration and permissions affect what is available.</li>\n<li>If the expected page is absent, verify the target and ask the owner rather than editing navigation.</li>\n</ol>\n<p>The same Dataverse table can appear in more than one app or area. Switching applications does not automatically create another copy of its records.</p>\n<p><strong>Expected result:</strong> reach the intended page in the approved app and explain how app navigation differs from changing environment or creating a table.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven navigation, lists, and forms</a>.</p>\n<h2 id=\"step-3-inspect-a-view-and-its-grid\">Step 3 - Inspect a view and its grid</h2>\n<p>Find an approved sample customer or request through an available view:</p>\n<ol>\n<li>Record the selected view’s name and the kind of records it shows.</li>\n<li>Identify three displayed columns.</li>\n<li>Use a permitted temporary search, filter, or sort to locate the sample.</li>\n<li>Observe how the list changes without assuming the underlying records were created or deleted.</li>\n<li>Clear temporary filtering when needed and find the record again.</li>\n</ol>\n<p>An Open Requests view is an example, not a promise that every app has that exact name. Use the configured equivalent and do not create or save a public view just to match the tutorial.</p>\n<p>If the list is empty, consider filtering, record access, available data, and whether you are in the correct app/environment. An empty list is not evidence that all records were deleted.</p>\n<p><strong>Expected result:</strong> explain a view’s selection/columns and a grid’s display, and find the sample through permitted list interactions.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven navigation, lists, and forms</a>.</p>\n<h2 id=\"step-4-open-the-same-record-on-its-form\">Step 4 - Open the same record on its form</h2>\n<p>Select the sample record’s supported link to open its form.</p>\n<ol>\n<li>Identify the record’s readable name and enough approved information to recognize the same entry later.</li>\n<li>Inspect available tabs, sections, fields/controls, and notifications.</li>\n<li>Identify the customer/contact lookup or other relevant related information.</li>\n<li>Notice required/read-only indicators where present, without trying to unlock or edit fields.</li>\n<li>Return to the view and confirm that you are looking at the same record.</li>\n</ol>\n<p>The form presents an individual record; the view lists records. They are not separate databases. Different forms may display different columns while using the same underlying record.</p>\n<p><strong>Expected result:</strong> trace one record between its form and view and separate the displayed interface from the stored values.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven navigation, lists, and forms</a>.</p>\n<h2 id=\"step-5-inspect-lookups-and-related-record-experiences\">Step 5 - Inspect lookups and related-record experiences</h2>\n<p>Use an available permitted relationship in the sample app:</p>\n<ul>\n<li><strong>Lookup:</strong> identify the related record being referenced, such as the customer account.</li>\n<li><strong>Quick view:</strong> where configured, inspect selected information from a related record.</li>\n<li><strong>Subgrid:</strong> identify which kind of records the embedded list displays and how they relate to the current record.</li>\n<li><strong>Related navigation:</strong> where available, open a permitted related-record list using the app’s supported navigation.</li>\n</ul>\n<p>Not every form includes every component. Note unavailable features and use the agreed sample app; do not add subgrids, controls, or relationships during this inspection.</p>\n<p>Related-record navigation still respects access. If a link opens an access-denied message, record the issue; do not assume the relationship grants permission or ask for unrestricted administrator access.</p>\n<p><strong>Expected result:</strong> identify a real relationship and its presentation component rather than treating all visible information as copied text on one form.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Dataverse table relationships</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-glossary\" target=\"_blank\" rel=\"noreferrer\">Application-component glossary</a>.</p>\n<h2 id=\"step-6-read-activities-notes-and-the-timeline\">Step 6 - Read activities, notes, and the timeline</h2>\n<p>Inspect an existing permitted activity or note associated with the sample record, if that experience is configured.</p>\n<ol>\n<li>Identify the item type, such as a task, phone call, email, appointment, or note.</li>\n<li>Identify who was involved, when it happened, and what business work it describes.</li>\n<li>Distinguish that history item from the request’s current status and next action.</li>\n<li>Note any configured timeline filters or visibility limitations.</li>\n<li>Keep attachments and customer information within the approved learning scope.</li>\n</ol>\n<p>A timeline displays configured information; it is not proof of a complete audit history or every customer interaction. Different users/configurations may show different items.</p>\n<p>Do not send emails, create activities, add attachments, or post notes merely to make the timeline look like an example.</p>\n<p><strong>Expected result:</strong> explain a permitted history item and how it helps another employee understand the customer work.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Timeline and activities</a>.</p>\n<h2 id=\"step-7-understand-commands-ownership-and-status-before-acting\">Step 7 - Understand commands, ownership, and status before acting</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Operation</th>\n<th>What it can do</th>\n<th>Inspection boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Create or New</td>\n<td>Add a record</td>\n<td>Do not create data without approved write practice</td>\n</tr>\n<tr>\n<td>Edit or Save</td>\n<td>Update record information</td>\n<td>Changes may be saved explicitly or by configured autosave</td>\n</tr>\n<tr>\n<td>Assign</td>\n<td>Change ownership</td>\n<td>Requires appropriate permissions and can affect access/work</td>\n</tr>\n<tr>\n<td>Activate or Deactivate</td>\n<td>Change an applicable record’s active state</td>\n<td>Not the same as deleting the record</td>\n</tr>\n<tr>\n<td>Resolve or Close</td>\n<td>Perform an application-specific lifecycle action</td>\n<td>Availability and effect depend on the app/table/process</td>\n</tr>\n<tr>\n<td>Delete</td>\n<td>Remove data</td>\n<td>Not part of this inspection</td>\n</tr>\n<tr>\n<td>Export</td>\n<td>Copy information into another file or system</td>\n<td>Needs separate approval and data-handling consideration</td>\n</tr>\n</tbody>\n</table></div><p>A visible command is not proof that every operation is authorized or appropriate. Observe its meaning without executing it to test your rights.</p>\n<p>Owner, Status, and Status Reason describe different things, and their behavior depends on the table/application. The owner is not necessarily the only person with access; security roles, teams, sharing, and other controls also matter.</p>\n<p><strong>Optional approved write practice:</strong> if the owner explicitly authorizes a synthetic record workflow, agree the values and allowed actions first, create/edit through supported UI, verify the saved record and relationships, and find it again. Assignment, lifecycle changes, deletion, exports, and external communication need their own approval when not already in scope. Otherwise keep this walkthrough read-only.</p>\n<p><strong>Expected result:</strong> explain basic record operations, ownership, and status without causing unapproved writes or treating form visibility as security.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven navigation, lists, and forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a>.</p>\n<h2 id=\"step-8-complete-the-application-component-observation-log\">Step 8 - Complete the application-component observation log</h2>\n<p>Produce <strong>six observations</strong>:</p>\n<ol>\n<li>Approved app name, environment context, and the page/table visited.</li>\n<li>View name, three displayed columns, and a permitted search/filter/sort observation.</li>\n<li>The same sample record identified on its form and in the view.</li>\n<li>One lookup/related record and the interface component used to inspect it.</li>\n<li>One available activity/note or related-history observation; record configuration/access limitations if the agreed sample does not expose a timeline.</li>\n<li>Observed ownership/status information, one command’s meaning, allowed/prohibited actions, and any unresolved access issue.</li>\n</ol>\n<p>Use synthetic information and redacted identifiers where appropriate. A missing core app/record permission remains Blocked; an optional component’s absence should be documented, not fixed by unapproved customization.</p>\n<p>Explain how tables, columns, records, and relationships differ from forms, views, grids, navigation, and timeline controls.</p>\n<p><strong>Expected result:</strong> a complete six-observation log showing that you can navigate and explain the sample without making unapproved changes. Any separately approved write exercise must record what changed and how the saved result was verified.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven navigation, lists, and forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Timeline and activities</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation\" target=\"_blank\" rel=\"noreferrer\">Model-driven app navigation, lists, and forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/model-driven-app-glossary\" target=\"_blank\" rel=\"noreferrer\">Model-driven application-component glossary</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Timeline and activity overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Dataverse table relationships</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a></li>\n</ul>\n<p><strong>Practice goal:</strong> inspect the approved app and complete the six-observation log; perform a synthetic write workflow only when explicitly authorized and verify its saved result.</p>\n<p><strong>Readiness check:</strong> navigate to the same record through form/view/related experiences, distinguish UI components from data, explain history/ownership/status and commands, and account for every observation/access issue. Do not change configuration, security, production data, or external communications to pass.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "data-components",
+    "order": 6,
+    "title": "06 - Data components",
+    "summary": "Choose suitable columns, connect records, and distinguish readable names from technical identity.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-02",
+    "readingTime": 14,
+    "route": "#/learn/dynamics-365-crm/data-components",
+    "recordFile": "chapter--dynamics-365-crm--data-components",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 3,
+        "text": "Separate the kinds of information",
+        "id": "separate-the-kinds-of-information"
+      },
+      {
+        "level": 3,
+        "text": "Table, column, record and value",
+        "id": "table-column-record-and-value"
+      },
+      {
+        "level": 3,
+        "text": "Column types",
+        "id": "column-types"
+      },
+      {
+        "level": 3,
+        "text": "Choice and Choices",
+        "id": "choice-and-choices"
+      },
+      {
+        "level": 3,
+        "text": "Lookup columns",
+        "id": "lookup-columns"
+      },
+      {
+        "level": 3,
+        "text": "Customer columns",
+        "id": "customer-columns"
+      },
+      {
+        "level": 3,
+        "text": "Relationships",
+        "id": "relationships"
+      },
+      {
+        "level": 3,
+        "text": "Names and record IDs",
+        "id": "names-and-record-ids"
+      },
+      {
+        "level": 2,
+        "text": "Example - design the request data",
+        "id": "example-design-the-request-data"
+      },
+      {
+        "level": 3,
+        "text": "Propose the columns",
+        "id": "propose-the-columns"
+      },
+      {
+        "level": 3,
+        "text": "Compare an option with a record reference",
+        "id": "compare-an-option-with-a-record-reference"
+      },
+      {
+        "level": 3,
+        "text": "Read the relationship both ways",
+        "id": "read-the-relationship-both-ways"
+      },
+      {
+        "level": 3,
+        "text": "Recognize a many-to-many design",
+        "id": "recognize-a-many-to-many-design"
+      },
+      {
+        "level": 3,
+        "text": "Check names and identity",
+        "id": "check-names-and-identity"
+      },
+      {
+        "level": 3,
+        "text": "Check candidate values",
+        "id": "check-candidate-values"
+      },
+      {
+        "level": 3,
+        "text": "Recognize column properties",
+        "id": "recognize-column-properties"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Does another request need another table?",
+        "id": "does-another-request-need-another-table"
+      },
+      {
+        "level": 4,
+        "text": "Should every number be stored as text or currency?",
+        "id": "should-every-number-be-stored-as-text-or-currency"
+      },
+      {
+        "level": 4,
+        "text": "Is Choices the same as a many-to-many relationship?",
+        "id": "is-choices-the-same-as-a-many-to-many-relationship"
+      },
+      {
+        "level": 4,
+        "text": "Is the displayed customer name enough for a lookup?",
+        "id": "is-the-displayed-customer-name-enough-for-a-lookup"
+      },
+      {
+        "level": 4,
+        "text": "Is every column labelled Customer the Customer data type?",
+        "id": "is-every-column-labelled-customer-the-customer-data-type"
+      },
+      {
+        "level": 4,
+        "text": "Are 1:N and N:1 two unrelated relationships?",
+        "id": "are-1n-and-n1-two-unrelated-relationships"
+      },
+      {
+        "level": 4,
+        "text": "Does relating records automatically decide what is deleted with them?",
+        "id": "does-relating-records-automatically-decide-what-is-deleted-with-them"
+      },
+      {
+        "level": 4,
+        "text": "Can only the owner see a record?",
+        "id": "can-only-the-owner-see-a-record"
+      },
+      {
+        "level": 4,
+        "text": "Does a Date only display format remove time-zone conversion?",
+        "id": "does-a-date-only-display-format-remove-time-zone-conversion"
+      },
+      {
+        "level": 4,
+        "text": "Can I guess a Web API entity set by pluralizing the label?",
+        "id": "can-i-guess-a-web-api-entity-set-by-pluralizing-the-label"
+      },
+      {
+        "level": 3,
+        "text": "Quick check",
+        "id": "quick-check"
+      },
+      {
+        "level": 4,
+        "text": "Should I change the column or delete data to make an invalid sample fit?",
+        "id": "should-i-change-the-column-or-delete-data-to-make-an-invalid-sample-fit"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "solutions-and-customization-foundations",
+    "order": 8,
+    "title": "08 - Solutions and customization foundations",
+    "summary": "create/reopen the approved publisher and unmanaged project solution, then verify the eight foundation items; retain Blocked status when actual customization access is missing.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 9,
+    "route": "#/learn/dynamics-365-crm/solutions-and-customization-foundations",
+    "recordFile": "chapter--dynamics-365-crm--solutions-and-customization-foundations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Confirm the target and customization permission",
+        "id": "step-1-confirm-the-target-and-customization-permission"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Understand the solution container",
+        "id": "step-2-understand-the-solution-container"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Choose or create the approved publisher",
+        "id": "step-3-choose-or-create-the-approved-publisher"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Create the named unmanaged learning solution",
+        "id": "step-4-create-the-named-unmanaged-learning-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Understand New, Add existing, and dependencies",
+        "id": "step-5-understand-new-add-existing-and-dependencies"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Separate saving, publishing, and exporting",
+        "id": "step-6-separate-saving-publishing-and-exporting"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Understand unmanaged, managed, and layer behavior",
+        "id": "step-7-understand-unmanaged-managed-and-layer-behavior"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the solution-foundation record",
+        "id": "step-8-complete-the-solution-foundation-record"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}
