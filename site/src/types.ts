@@ -58,6 +58,8 @@ export interface ChapterSummary {
   route: string;
   recordFile: string;
   headings: HeadingRecord[];
+  topics?: ChapterSummary[];
+  sectionRoutes?: Partial<Record<string, string>>;
 }
 
 export interface GuidePart {
@@ -96,6 +98,7 @@ export interface ChapterRecord extends ChapterSummary {
   hasMermaid: boolean;
   previous: ChapterSummary | null;
   next: ChapterSummary | null;
+  parentChapter?: Pick<ChapterSummary, "title" | "route">;
 }
 
 export interface ToolSummary {

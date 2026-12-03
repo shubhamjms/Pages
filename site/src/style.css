@@ -1979,7 +1979,8 @@ p { text-wrap: pretty; }
 #app-shell:has(:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components)) { background: var(--paper); }
 #app-shell:has(:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components)) #app-main-fox-field { display: none; }
 
-:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .reader-prose :is(#model-driven-apps, #canvas-apps, #power-pages-websites, #your-sign-in-account, #tenant, #environment, #the-app, #dataverse, #tables, #columns-and-records, #relationships, #data-and-metadata, #table-column-record-and-value, #column-types, #choice-and-choices, #lookup-columns, #customer-columns, #names-and-record-ids) + p {
+:is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .reader-prose :is(#model-driven-apps, #canvas-apps, #power-pages-websites, #your-sign-in-account, #tenant, #environment, #the-app, #dataverse, #tables, #columns-and-records, #relationships, #data-and-metadata, #table-column-record-and-value, #column-types, #choice-and-choices, #lookup-columns, #customer-columns, #names-and-record-ids) + p,
+.reader-view--chapter-topic .reader-prose #what-it-is + p {
   padding: 0.9rem 1.1rem;
   border: 1px solid #d3e2e8;
   border-left: 3px solid #91b5c5;
@@ -1992,6 +1993,46 @@ p { text-wrap: pretty; }
 #view-learn-dynamics-365-crm-types-of-apps .app-type-explorer { border-color: var(--line); background: #fafbfa; }
 #view-learn-dynamics-365-crm-types-of-apps .app-type-explorer__choice.is-selected { background: #f0f6f8; }
 :is(#view-learn-dynamics-365-crm-types-of-apps, #view-learn-dynamics-365-crm-accounts-and-environments, #view-learn-dynamics-365-crm-what-is-dataverse, #view-learn-dynamics-365-crm-data-components) .reader-image { box-shadow: none; background: var(--paper); }
+
+#app-shell:has(:is(#view-learn-dynamics-365-crm-application-components, .reader-view--chapter-topic)) { background: var(--paper); }
+#app-shell:has(:is(#view-learn-dynamics-365-crm-application-components, .reader-view--chapter-topic)) #app-main-fox-field { display: none; }
+:is(#view-learn-dynamics-365-crm-application-components, .reader-view--chapter-topic) .reader-prose blockquote { color: var(--ink); border-left-color: #a4aca7; background: #f5f6f5; }
+:is(#view-learn-dynamics-365-crm-application-components, .reader-view--chapter-topic) .mermaid-shell { border-color: var(--line); background: #fafbfa; }
+
+.reader-view--chapter-topic .reader-prose p:has(img):has(> em:last-child) {
+  max-width: 62rem;
+  margin-inline: auto;
+  color: var(--muted-ink);
+  font-family: var(--interface);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.reader-view--chapter-topic .reader-prose p:has(> em:last-child) .reader-image {
+  margin: 0 auto 0.65rem;
+  box-shadow: none;
+  background: var(--paper);
+}
+
+.reader-view--chapter-topic .reader-prose p:has(> .reader-image):has(> em:last-child) > br { display: none; }
+.reader-view--chapter-topic .reader-prose p:has(> em:last-child) .reader-image img { max-height: min(72vh, 570px); }
+
+.reader-prose .screenshot-callouts {
+  max-width: 62rem;
+  margin: 1.5rem auto;
+  color: var(--muted-ink);
+  font: 0.875rem/1.55 var(--interface);
+}
+
+.reader-prose .screenshot-callouts .reader-image {
+  margin: 0 auto 0.65rem;
+  box-shadow: none;
+  background: var(--paper);
+}
+
+.reader-prose .screenshot-callouts summary { cursor: pointer; }
+.reader-prose .screenshot-callouts details { margin-top: 0.35rem; }
+.reader-prose .screenshot-callouts ul { margin: 0.35rem 0 0; }
 
 .reader-prose code {
   padding: 0.12em 0.3em;

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="575" viewBox="0 0 1040 575" role="img" aria-labelledby="title description">
+  <title id="title">More settings: Table behavior</title>
+  <desc id="description">Six table metadata checkboxes and what enabling each one does. This teaching diagram is not a screenshot or a recommendation.</desc>
+  <defs>
+    <g id="row">
+      <rect x="24" width="470" height="60" rx="8" fill="#fff" stroke="#9ebac9"/>
+      <rect x="42" y="21" width="18" height="18" rx="2" fill="#fff" stroke="#286484" stroke-width="2"/>
+      <path d="M502 30h39m-8-6 8 6-8 6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="550" width="466" height="60" rx="8" fill="#fff" stroke="#9ebac9"/>
+    </g>
+  </defs>
+  <rect width="1040" height="575" rx="12" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="40" fill="#163a50" font-size="29" font-weight="700">More settings: Table behavior</text>
+    <text x="24" y="68" fill="#274553" font-size="18">Table metadata · Teaching diagram, not a live setup</text>
+    <g fill="#163a50" font-size="18" font-weight="700">
+      <text x="24" y="105">Checkbox label</text>
+      <text x="550" y="105">What enabling it does</text>
+    </g>
+    <g font-size="19" fill="#274553">
+      <g transform="translate(0 120)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Apply duplicate detection rules</text>
+        <text x="570" y="26">Checks published rules for possible</text><text x="570" y="49">duplicates. Not a unique key.</text>
+      </g>
+      <g transform="translate(0 192)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Audit changes to its data</text>
+        <text x="570" y="26">Logs eligible changes when auditing</text><text x="570" y="49">is configured.</text>
+      </g>
+      <g transform="translate(0 264)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Track changes</text>
+        <text x="570" y="26">Helps integrations sync changed rows.</text><text x="570" y="49">You cannot turn it off once enabled.</text>
+      </g>
+      <g transform="translate(0 336)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Leverage quick-create form if available</text>
+        <text x="570" y="26">Lets supported New actions use a</text><text x="570" y="49">published Quick Create form.</text>
+      </g>
+      <g transform="translate(0 408)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Provide custom help</text>
+        <text x="570" y="37">Uses the Help URL you specify.</text>
+      </g>
+      <g transform="translate(0 480)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Enable long term retention</text>
+        <text x="570" y="26">Makes eligible data available to</text><text x="570" y="49">retention policies you configure.</text>
+      </g>
+    </g>
+  </g>
+</svg>

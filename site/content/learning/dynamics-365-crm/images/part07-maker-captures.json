@@ -1,0 +1,56 @@
+[
+  {
+    "file": "part07-maker-standard-properties.png",
+    "subject": "Standard table advanced properties",
+    "context": "New table pane for a synthetic training example; whole pane captured directly.",
+    "width": 644,
+    "height": 753,
+    "bytes": 39985,
+    "sha256": "8942fe1ca55a4e64393658fa0b464408f8fc146a21f8f034d96532d49f86d813"
+  },
+  {
+    "file": "part07-maker-standard-primary.png",
+    "subject": "Standard table primary column metadata",
+    "context": "Primary column pane for Request Title on the synthetic training table; whole pane captured directly.",
+    "width": 644,
+    "height": 753,
+    "bytes": 28733,
+    "sha256": "aab69dc9a689a3a2fcc25338327f9de6fb6837a890eac748bcc563aa5990f3e9"
+  },
+  {
+    "file": "part07-maker-activity-properties.png",
+    "subject": "Activity table advanced properties",
+    "context": "Unsaved synthetic Activity draft, showing the Subject notice, menu option and fixed ownership.",
+    "width": 643,
+    "height": 940,
+    "bytes": 53849,
+    "sha256": "e0db8402d9e87fe2cbc455900ca899120166951628a01b1f465e24045ccc4a5a"
+  },
+  {
+    "file": "part07-maker-virtual-properties.png",
+    "subject": "Virtual table advanced properties",
+    "context": "Unsaved Virtual draft, with no external data source selected or connected.",
+    "width": 643,
+    "height": 940,
+    "bytes": 51734,
+    "sha256": "2f328f355ae555576c5de93a5027d9d32a07368305455f06a7a2d5293e755c3c"
+  },
+  {
+    "file": "part07-maker-elastic-properties.png",
+    "subject": "Elastic table advanced properties",
+    "context": "New table pane for the empty Device Reading training table, showing available and unavailable options.",
+    "width": 643,
+    "height": 940,
+    "bytes": 54805,
+    "sha256": "34c5becac8f26f5dc6ec9cd79792868bad4041f9a08dd2e750591c5fe6e93ce8"
+  },
+  {
+    "file": "part07-maker-elastic-columns.png",
+    "subject": "Generated Elastic table column metadata",
+    "context": "Columns list for the saved, empty Device Reading training table. Shows definitions, not business records.",
+    "width": 1509,
+    "height": 756,
+    "bytes": 59429,
+    "sha256": "f3a55aea2d0bba45fdb35c6c335ef93bbe53ee540537858a79804b27f3d7a2f4"
+  }
+]

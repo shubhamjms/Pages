@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="575" viewBox="0 0 1040 575" role="img" aria-labelledby="title description">
+  <title id="title">More settings: Record capabilities</title>
+  <desc id="description">Six table metadata checkboxes that affect what people can do with records. This teaching diagram is not a screenshot or a recommendation.</desc>
+  <defs>
+    <g id="row">
+      <rect x="24" width="470" height="60" rx="8" fill="#fff" stroke="#9ebac9"/>
+      <rect x="42" y="21" width="18" height="18" rx="2" fill="#fff" stroke="#286484" stroke-width="2"/>
+      <path d="M502 30h39m-8-6 8 6-8 6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="550" width="466" height="60" rx="8" fill="#fff" stroke="#9ebac9"/>
+    </g>
+  </defs>
+  <rect width="1040" height="575" rx="12" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="40" fill="#163a50" font-size="29" font-weight="700">More settings: Record capabilities</text>
+    <text x="24" y="68" fill="#274553" font-size="18">Table metadata · Teaching diagram, not a live setup</text>
+    <g fill="#163a50" font-size="18" font-weight="700">
+      <text x="24" y="105">Checkbox label</text>
+      <text x="550" y="105">What enabling it does</text>
+    </g>
+    <g font-size="19" fill="#274553">
+      <g transform="translate(0 120)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Can have connections</text>
+        <text x="570" y="26">Lets users make informal links</text><text x="570" y="49">between records, not app connectors.</text>
+      </g>
+      <g transform="translate(0 192)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Appear in search results</text>
+        <text x="570" y="26">Makes records eligible for supported</text><text x="570" y="49">app search. Permissions still apply.</text>
+      </g>
+      <g transform="translate(0 264)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Can be taken offline</text>
+        <text x="570" y="26">Makes the table eligible for offline use</text><text x="570" y="49">with a supported app and profile.</text>
+      </g>
+      <g transform="translate(0 336)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Can be added to a queue</text>
+        <text x="570" y="26">Lets users put records in a queue.</text><text x="570" y="49">It does not route them automatically.</text>
+      </g>
+      <g transform="translate(0 408)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Have an access team</text>
+        <text x="570" y="26">Allows team templates to share</text><text x="570" y="49">individual records, not take ownership.</text>
+      </g>
+      <g transform="translate(0 480)">
+        <use href="#row"/>
+        <text x="74" y="37" font-weight="700">Can be linked to feedback</text>
+        <text x="570" y="26">Lets records have feedback or ratings</text><text x="570" y="49">where the app supports them.</text>
+      </g>
+    </g>
+  </g>
+</svg>

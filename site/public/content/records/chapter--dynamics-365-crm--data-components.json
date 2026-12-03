@@ -331,11 +331,11 @@
     "slug": "application-components",
     "order": 7,
     "title": "07 - Application components",
-    "summary": "inspect the approved app and complete the six-observation log; perform a synthetic write workflow only when explicitly authorized and verify its saved result.",
+    "summary": "Start with Dataverse tables, then see how app screens, activities, and connections use that data.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 9,
+    "updated": "2026-12-03",
+    "readingTime": 7,
     "route": "#/learn/dynamics-365-crm/application-components",
     "recordFile": "chapter--dynamics-365-crm--application-components",
     "headings": [
@@ -345,50 +345,1020 @@
         "id": "start-here"
       },
       {
-        "level": 2,
-        "text": "Step 1 - Recognize the application components",
-        "id": "step-1-recognize-the-application-components"
+        "level": 3,
+        "text": "What you'll cover",
+        "id": "what-youll-cover"
       },
       {
         "level": 2,
-        "text": "Step 2 - Open the correct app and find the relevant page",
-        "id": "step-2-open-the-correct-app-and-find-the-relevant-page"
+        "text": "Example - follow one request",
+        "id": "example-follow-one-request"
+      },
+      {
+        "level": 3,
+        "text": "Observation log",
+        "id": "observation-log"
       },
       {
         "level": 2,
-        "text": "Step 3 - Inspect a view and its grid",
-        "id": "step-3-inspect-a-view-and-its-grid"
+        "text": "Covered in later parts",
+        "id": "covered-in-later-parts"
+      },
+      {
+        "level": 3,
+        "text": "Recognize classic workflow components",
+        "id": "recognize-classic-workflow-components"
       },
       {
         "level": 2,
-        "text": "Step 4 - Open the same record on its form",
-        "id": "step-4-open-the-same-record-on-its-form"
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
       },
       {
-        "level": 2,
-        "text": "Step 5 - Inspect lookups and related-record experiences",
-        "id": "step-5-inspect-lookups-and-related-record-experiences"
+        "level": 3,
+        "text": "Finding information",
+        "id": "finding-information"
       },
       {
-        "level": 2,
-        "text": "Step 6 - Read activities, notes, and the timeline",
-        "id": "step-6-read-activities-notes-and-the-timeline"
+        "level": 4,
+        "text": "Is a view the same as a grid?",
+        "id": "is-a-view-the-same-as-a-grid"
       },
       {
-        "level": 2,
-        "text": "Step 7 - Understand commands, ownership, and status before acting",
-        "id": "step-7-understand-commands-ownership-and-status-before-acting"
+        "level": 4,
+        "text": "Does opening the form create another copy?",
+        "id": "does-opening-the-form-create-another-copy"
       },
       {
-        "level": 2,
-        "text": "Step 8 - Complete the application-component observation log",
-        "id": "step-8-complete-the-application-component-observation-log"
+        "level": 4,
+        "text": "Does an empty grid prove the records were deleted?",
+        "id": "does-an-empty-grid-prove-the-records-were-deleted"
+      },
+      {
+        "level": 4,
+        "text": "How do a quick view and subgrid differ?",
+        "id": "how-do-a-quick-view-and-subgrid-differ"
+      },
+      {
+        "level": 4,
+        "text": "Why does Account show more than four forms?",
+        "id": "why-does-account-show-more-than-four-forms"
+      },
+      {
+        "level": 4,
+        "text": "Why is the Lookup view missing from the view selector?",
+        "id": "why-is-the-lookup-view-missing-from-the-view-selector"
+      },
+      {
+        "level": 4,
+        "text": "Can a chart replace checking the original record?",
+        "id": "can-a-chart-replace-checking-the-original-record"
+      },
+      {
+        "level": 3,
+        "text": "Understanding actions and access",
+        "id": "understanding-actions-and-access"
+      },
+      {
+        "level": 4,
+        "text": "Does a completed call resolve the request?",
+        "id": "does-a-completed-call-resolve-the-request"
+      },
+      {
+        "level": 4,
+        "text": "Is deactivating a record the same as deleting it?",
+        "id": "is-deactivating-a-record-the-same-as-deleting-it"
+      },
+      {
+        "level": 4,
+        "text": "Is the owner the only person who can read the record?",
+        "id": "is-the-owner-the-only-person-who-can-read-the-record"
+      },
+      {
+        "level": 4,
+        "text": "Does hiding a field on the form protect its data?",
+        "id": "does-hiding-a-field-on-the-form-protect-its-data"
+      },
+      {
+        "level": 4,
+        "text": "Is it safe to edit a field if I never press Save?",
+        "id": "is-it-safe-to-edit-a-field-if-i-never-press-save"
       },
       {
         "level": 2,
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "tables",
+        "order": 7,
+        "type": "chapter",
+        "title": "Tables and table types",
+        "summary": "Compare the four Dataverse table types, find a table in a solution, and learn what its metadata and checkboxes control.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/tables",
+        "recordFile": "topic--dynamics-365-crm--application-components--tables",
+        "readingTime": 18,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 3,
+            "text": "Built-in versus custom",
+            "id": "built-in-versus-custom"
+          },
+          {
+            "level": 3,
+            "text": "Table types and when to use them",
+            "id": "table-types-and-when-to-use-them"
+          },
+          {
+            "level": 4,
+            "text": "Standard table",
+            "id": "standard-table"
+          },
+          {
+            "level": 4,
+            "text": "Activity table",
+            "id": "activity-table"
+          },
+          {
+            "level": 4,
+            "text": "Virtual table",
+            "id": "virtual-table"
+          },
+          {
+            "level": 4,
+            "text": "Elastic table",
+            "id": "elastic-table"
+          },
+          {
+            "level": 3,
+            "text": "What a table contains",
+            "id": "what-a-table-contains"
+          },
+          {
+            "level": 3,
+            "text": "What is table metadata",
+            "id": "what-is-table-metadata"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Find a table in your solution",
+            "id": "find-a-table-in-your-solution"
+          },
+          {
+            "level": 3,
+            "text": "Common table properties and checkboxes",
+            "id": "common-table-properties-and-checkboxes"
+          },
+          {
+            "level": 4,
+            "text": "Basic and advanced properties",
+            "id": "basic-and-advanced-properties"
+          },
+          {
+            "level": 4,
+            "text": "Checkbox reference",
+            "id": "checkbox-reference"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Do I need a new table for each customer request?",
+            "id": "do-i-need-a-new-table-for-each-customer-request"
+          },
+          {
+            "level": 4,
+            "text": "Does adding a timeline turn a Standard table into an Activity table?",
+            "id": "does-adding-a-timeline-turn-a-standard-table-into-an-activity-table"
+          },
+          {
+            "level": 4,
+            "text": "If I change a request's priority, did I change the table metadata?",
+            "id": "if-i-change-a-requests-priority-did-i-change-the-table-metadata"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "columns",
+        "order": 7,
+        "type": "chapter",
+        "title": "Columns",
+        "summary": "See how table column types and properties shape the values users can enter and see.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/columns",
+        "recordFile": "topic--dynamics-365-crm--application-components--columns",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Is a field label its technical name?",
+            "id": "is-a-field-label-its-technical-name"
+          },
+          {
+            "level": 4,
+            "text": "Should the customer name be copied into a text field instead of a lookup?",
+            "id": "should-the-customer-name-be-copied-into-a-text-field-instead-of-a-lookup"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "records-and-relationships",
+        "order": 7,
+        "type": "chapter",
+        "title": "Records and relationships",
+        "summary": "Tell a row name from its ID, then understand how lookups and relationships connect records.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/records-and-relationships",
+        "recordFile": "topic--dynamics-365-crm--application-components--records-and-relationships",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Do one-to-many and many-to-one describe two separate links here?",
+            "id": "do-one-to-many-and-many-to-one-describe-two-separate-links-here"
+          },
+          {
+            "level": 4,
+            "text": "Is a multiple-choice column a many-to-many relationship?",
+            "id": "is-a-multiple-choice-column-a-many-to-many-relationship"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "navigation",
+        "order": 7,
+        "type": "chapter",
+        "title": "Navigation",
+        "summary": "Find pages in a running model-driven app and connect them to the maker's navigation tree.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/navigation",
+        "recordFile": "topic--dynamics-365-crm--application-components--navigation",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "If a page is absent, should I add it?",
+            "id": "if-a-page-is-absent-should-i-add-it"
+          },
+          {
+            "level": 4,
+            "text": "Does moving a link move data?",
+            "id": "does-moving-a-link-move-data"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "views",
+        "order": 7,
+        "type": "chapter",
+        "title": "Views and grids",
+        "summary": "Recognize Personal, Public and System views, read the running app, and find the view settings in Power Apps.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/views",
+        "recordFile": "topic--dynamics-365-crm--application-components--views",
+        "readingTime": 7,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 3,
+            "text": "Types of views",
+            "id": "types-of-views"
+          },
+          {
+            "level": 3,
+            "text": "System views and their jobs",
+            "id": "system-views-and-their-jobs"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 3,
+            "text": "The view selector in the running app",
+            "id": "the-view-selector-in-the-running-app"
+          },
+          {
+            "level": 3,
+            "text": "Find the request",
+            "id": "find-the-request"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Inspect views in the maker portal",
+            "id": "inspect-views-in-the-maker-portal"
+          },
+          {
+            "level": 3,
+            "text": "Table views and the View type column",
+            "id": "table-views-and-the-view-type-column"
+          },
+          {
+            "level": 3,
+            "text": "What opens in the view designer",
+            "id": "what-opens-in-the-view-designer"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Why are some views absent from the running app?",
+            "id": "why-are-some-views-absent-from-the-running-app"
+          },
+          {
+            "level": 4,
+            "text": "Can a view filter secure confidential records?",
+            "id": "can-a-view-filter-secure-confidential-records"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "forms",
+        "order": 7,
+        "type": "chapter",
+        "title": "Forms",
+        "summary": "Recognize all four form types, inspect common properties, and see how roles, order and fallback affect the main form.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/forms",
+        "recordFile": "topic--dynamics-365-crm--application-components--forms",
+        "readingTime": 9,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 3,
+            "text": "Types of forms",
+            "id": "types-of-forms"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Inspect forms in the maker portal",
+            "id": "inspect-forms-in-the-maker-portal"
+          },
+          {
+            "level": 3,
+            "text": "Table forms and the New form menu",
+            "id": "table-forms-and-the-new-form-menu"
+          },
+          {
+            "level": 3,
+            "text": "Common form properties",
+            "id": "common-form-properties"
+          },
+          {
+            "level": 3,
+            "text": "Forms included in the app",
+            "id": "forms-included-in-the-app"
+          },
+          {
+            "level": 3,
+            "text": "Form settings: security, order and fallback",
+            "id": "form-settings-security-order-and-fallback"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 3,
+            "text": "Open the same record",
+            "id": "open-the-same-record"
+          },
+          {
+            "level": 3,
+            "text": "Quick Create example",
+            "id": "quick-create-example"
+          },
+          {
+            "level": 3,
+            "text": "Quick View example",
+            "id": "quick-view-example"
+          },
+          {
+            "level": 3,
+            "text": "Card example",
+            "id": "card-example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Why does Account show more than four forms?",
+            "id": "why-does-account-show-more-than-four-forms"
+          },
+          {
+            "level": 4,
+            "text": "Should form order be used to prevent access?",
+            "id": "should-form-order-be-used-to-prevent-access"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "related-records",
+        "order": 7,
+        "type": "chapter",
+        "title": "Related records",
+        "summary": "Choose between a lookup, a Quick View, a subgrid and the Related menu.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/related-records",
+        "recordFile": "topic--dynamics-365-crm--application-components--related-records",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Follow the related records",
+            "id": "follow-the-related-records"
+          },
+          {
+            "level": 4,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Does a link grant access to the target?",
+            "id": "does-a-link-grant-access-to-the-target"
+          },
+          {
+            "level": 4,
+            "text": "Should I add a second lookup to show a list?",
+            "id": "should-i-add-a-second-lookup-to-show-a-list"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "timeline",
+        "order": 7,
+        "type": "chapter",
+        "title": "Activities and timeline",
+        "summary": "Tell calls, tasks, emails, notes and files apart, then see what links them to a record and what the timeline shows.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/timeline",
+        "recordFile": "topic--dynamics-365-crm--application-components--timeline",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 3,
+            "text": "Read the history",
+            "id": "read-the-history"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Does an empty timeline mean nobody contacted the customer?",
+            "id": "does-an-empty-timeline-mean-nobody-contacted-the-customer"
+          },
+          {
+            "level": 4,
+            "text": "Does a timeline show all changes for auditing?",
+            "id": "does-a-timeline-show-all-changes-for-auditing"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "commands",
+        "order": 7,
+        "type": "chapter",
+        "title": "Commands and record state",
+        "summary": "Recognize actions, their targets, and the difference between ownership, status and access.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/commands",
+        "recordFile": "topic--dynamics-365-crm--application-components--commands",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Is pressing Cancel a reliable way to undo all changes?",
+            "id": "is-pressing-cancel-a-reliable-way-to-undo-all-changes"
+          },
+          {
+            "level": 4,
+            "text": "Does hiding a button stop someone changing the data elsewhere?",
+            "id": "does-hiding-a-button-stop-someone-changing-the-data-elsewhere"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "charts",
+        "order": 7,
+        "type": "chapter",
+        "title": "Charts",
+        "summary": "Read a chart in a model-driven app and see how makers choose the measure, grouping and preview data.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/charts",
+        "recordFile": "topic--dynamics-365-crm--application-components--charts",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Why does the number change when I switch views?",
+            "id": "why-does-the-number-change-when-i-switch-views"
+          },
+          {
+            "level": 4,
+            "text": "Can a chart replace opening SR-001?",
+            "id": "can-a-chart-replace-opening-sr-001"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "dashboards",
+        "order": 7,
+        "type": "chapter",
+        "title": "Dashboards",
+        "summary": "Read a dashboard, trace its tiles to records, and inspect its layout and component settings.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/dashboards",
+        "recordFile": "topic--dynamics-365-crm--application-components--dashboards",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Should two tiles always have the same count?",
+            "id": "should-two-tiles-always-have-the-same-count"
+          },
+          {
+            "level": 4,
+            "text": "Is selecting a dashboard the same as changing it for everyone?",
+            "id": "is-selecting-a-dashboard-the-same-as-changing-it-for-everyone"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-1",
+        "slug": "connections",
+        "order": 7,
+        "type": "chapter",
+        "title": "Connections",
+        "summary": "Distinguish a connector, an authenticated connection and a solution connection reference.",
+        "level": "beginner",
+        "updated": "2026-12-03",
+        "route": "#/learn/dynamics-365-crm/application-components/connections",
+        "recordFile": "topic--dynamics-365-crm--application-components--connections",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What it is",
+            "id": "what-it-is"
+          },
+          {
+            "level": 2,
+            "text": "What users see",
+            "id": "what-users-see"
+          },
+          {
+            "level": 2,
+            "text": "What makers configure",
+            "id": "what-makers-configure"
+          },
+          {
+            "level": 2,
+            "text": "Example",
+            "id": "example"
+          },
+          {
+            "level": 3,
+            "text": "Worked settings example",
+            "id": "worked-settings-example"
+          },
+          {
+            "level": 2,
+            "text": "Questions and answers",
+            "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Does exporting a solution export credentials?",
+            "id": "does-exporting-a-solution-export-credentials"
+          },
+          {
+            "level": 4,
+            "text": "Does an automation always run as the person who changed the record?",
+            "id": "does-an-automation-always-run-as-the-person-who-changed-the-record"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sectionRoutes": {
+      "navigation": "#/learn/dynamics-365-crm/application-components/navigation",
+      "views-and-grids": "#/learn/dynamics-365-crm/application-components/views",
+      "types-of-views": "#/learn/dynamics-365-crm/application-components/views#types-of-views",
+      "system-views-and-their-jobs": "#/learn/dynamics-365-crm/application-components/views#system-views-and-their-jobs",
+      "forms": "#/learn/dynamics-365-crm/application-components/forms",
+      "types-of-forms": "#/learn/dynamics-365-crm/application-components/forms#types-of-forms",
+      "related-information": "#/learn/dynamics-365-crm/application-components/related-records",
+      "timeline": "#/learn/dynamics-365-crm/application-components/timeline",
+      "commands-ownership-and-status": "#/learn/dynamics-365-crm/application-components/commands",
+      "charts-and-dashboards": "#/learn/dynamics-365-crm/application-components/charts",
+      "find-the-request": "#/learn/dynamics-365-crm/application-components/views#find-the-request",
+      "open-the-same-record": "#/learn/dynamics-365-crm/application-components/forms#open-the-same-record",
+      "follow-the-related-records": "#/learn/dynamics-365-crm/application-components/related-records#follow-the-related-records",
+      "read-the-history": "#/learn/dynamics-365-crm/application-components/timeline#read-the-history",
+      "inspect-forms-in-the-maker-portal": "#/learn/dynamics-365-crm/application-components/forms#inspect-forms-in-the-maker-portal",
+      "table-forms-and-the-new-form-menu": "#/learn/dynamics-365-crm/application-components/forms#table-forms-and-the-new-form-menu",
+      "forms-included-in-the-app": "#/learn/dynamics-365-crm/application-components/forms#forms-included-in-the-app",
+      "quick-create-example": "#/learn/dynamics-365-crm/application-components/forms#quick-create-example",
+      "quick-view-example": "#/learn/dynamics-365-crm/application-components/forms#quick-view-example",
+      "card-example": "#/learn/dynamics-365-crm/application-components/forms#card-example",
+      "inspect-views-in-the-maker-portal": "#/learn/dynamics-365-crm/application-components/views#inspect-views-in-the-maker-portal",
+      "table-views-and-the-view-type-column": "#/learn/dynamics-365-crm/application-components/views#table-views-and-the-view-type-column",
+      "what-opens-in-the-view-designer": "#/learn/dynamics-365-crm/application-components/views#what-opens-in-the-view-designer",
+      "the-view-selector-in-the-running-app": "#/learn/dynamics-365-crm/application-components/views#the-view-selector-in-the-running-app"
+    }
   }
 }
