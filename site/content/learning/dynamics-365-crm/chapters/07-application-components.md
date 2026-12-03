@@ -58,12 +58,12 @@ Start with **Tables**. Select the corresponding **Open lesson** link to read abo
 | **Navigation** | Where do I go? How do areas, groups and pages fit together? | [Open Navigation](#/learn/dynamics-365-crm/application-components/navigation) |
 | **Views and grids** | Which rows appear? How do Personal, Public and System views, filters, and defaults work? | [Open Views and grids](#/learn/dynamics-365-crm/application-components/views) |
 | **Forms** | How do I work with one row? What do layout, fields and subgrids control? Which form opens for each user? | [Open Forms](#/learn/dynamics-365-crm/application-components/forms) |
-| **Related records** | Is this a link, a preview of one row, or a list of related rows? | [Open Related records](#/learn/dynamics-365-crm/application-components/related-records) |
-| **Activities and timeline** | How does a call, task, note or attachment relate to a request? What is still due? | [Open Activities and timeline](#/learn/dynamics-365-crm/application-components/timeline) |
-| **Commands and record state** | What will an action change? What do Owner, Status and Status Reason tell me? | [Open Commands and record state](#/learn/dynamics-365-crm/application-components/commands) |
-| **Charts** | What is being measured, grouped and filtered? | [Open Charts](#/learn/dynamics-365-crm/application-components/charts) |
-| **Dashboards** | Which lists and charts help me decide what to do next? | [Open Dashboards](#/learn/dynamics-365-crm/application-components/dashboards) |
-| **Connections** | What are connectors, connections and connection references? Whose permissions does a flow use? | [Open Connections](#/learn/dynamics-365-crm/application-components/connections) |
+| **Related records** | How do a lookup, a Quick View, a subgrid and the Related menu use the same relationship? | [Open Related records](#/learn/dynamics-365-crm/application-components/related-records) |
+| **Activities and timeline** | How do Regarding, filters and maker settings affect what appears? What's the difference between a completed call and a resolved request? | [Open Activities and timeline](#/learn/dynamics-365-crm/application-components/timeline) |
+| **Commands and record state** | Which records will a command act on? What do Owner, Status and Status Reason tell me? | [Open Commands and record state](#/learn/dynamics-365-crm/application-components/commands) |
+| **Charts** | Which view supplies the rows, what does the chart measure, and how can I drill down? | [Open Charts](#/learn/dynamics-365-crm/application-components/charts) |
+| **Dashboards** | How do chart and list tiles get their data, and why might their counts differ? | [Open Dashboards](#/learn/dynamics-365-crm/application-components/dashboards) |
+| **Connections** | How does a Dataverse record connection differ from a connector, a service connection, or a connection reference? | [Open Connections](#/learn/dynamics-365-crm/application-components/connections) |
 
 **Also introduced:** [solutions, security, rules, processes, workflows, plug-ins, custom operations and other developer extensions](./07-application-components.md#covered-in-later-parts). Part 07 explains how to recognize them and when they matter; the later parts teach the builds.
 

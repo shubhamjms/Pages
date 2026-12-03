@@ -288,6 +288,24 @@
     "sha256": "49677d0a053f4ac4e318a30ea615b1a3370ab9b76c93fcca553530dafd7ddba4"
   },
   {
+    "id": "related-lookup",
+    "file": "part07-learn-related-lookup.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-lookup",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/form-designer-add-configure-lookup/lookup-matching-records.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 861, "height": 531, "bytes": 49134,
+    "sha256": "c2fd6abc3350aec893148284b50a3a37913bef4d58c53abb4ca4913f7117ce77"
+  },
+  {
+    "id": "related-designer",
+    "file": "part07-learn-related-designer.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-the-form-editor-legacy",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/add-relationship-form-designer.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1972, "height": 1050, "bytes": 207083,
+    "sha256": "668b1f1844898b5180bed529501f42c4e395f2c6c45c60ca186bcef08a8fb6fe"
+  },
+  {
     "id": "subgrid",
     "file": "part07-learn-subgrid.png",
     "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-subgrid",
@@ -304,6 +322,51 @@
     "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
     "width": 279, "height": 357, "bytes": 25533,
     "sha256": "d56b7059d943914680015f8e5a8a1b66e4fee7e9ee707a09126498919b1fe2de"
+  },
+  {
+    "id": "timeline-filter",
+    "file": "part07-learn-timeline-filter.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/user/add-activities#filter-rows-on-timeline",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/timeline-filter-12b.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 662, "height": 539, "bytes": 38874,
+    "sha256": "68536c103dc802105a0e457f8e887928ca4edecbe614be930a9bf49ff8f523e4"
+  },
+  {
+    "id": "timeline-note",
+    "file": "part07-learn-timeline-note.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/user/add-activities#add-a-note-or-post-to-a-row-on-timeline",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/timeline-add-a-note-to-a-record.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1294, "height": 172, "bytes": 10045,
+    "sha256": "632024ef73203d2e389b7ac2d8ce2fcf863b1ed4d6ba1bafb7bbd5166d19fafc"
+  },
+  {
+    "id": "timeline-advanced",
+    "file": "part07-learn-timeline-advanced.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#quick-entry-record-type-and-sort-order-default",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/timeline-quick-entry-record-type-and-sort-order-default-display-settings-advanced-2a.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 399, "height": 302, "bytes": 39436,
+    "sha256": "f525491a58b63d280f89f4d4ebaae1875e0900035064dae2d2a854b1b70c1b49"
+  },
+  {
+    "id": "command-entry",
+    "file": "part07-learn-command-entry.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer#open-the-command-designer-to-edit-a-command-bar",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/commanddesigner-app-designer-entry-point.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 2766, "height": 1423, "bytes": 267123,
+    "sha256": "a480dc98991bc1b0cf2b21e39bdd4296a96974e2d62eb415c2da382481470916"
+  },
+  {
+    "id": "command-action",
+    "file": "part07-learn-command-action.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer#use-javascript-for-actions",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/commanddesigner-add-javascript-parameters.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 250, "height": 405, "bytes": 9794,
+    "sha256": "e00c411c1d37561260bc2370f6d7e7b2ae9255ce87cc3c18b39cdca13683d544"
   },
   {
     "id": "command-designer",
@@ -342,6 +405,15 @@
     "sha256": "71848aafb7e21417240b117b56bd572ce616f26adc04506af159cd193a44b6bd"
   },
   {
+    "id": "dashboard-layout",
+    "file": "part07-learn-dashboard-layout.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards#create-a-new-standard-dashboard",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/create-new-dashboard-layouts.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 649, "height": 293, "bytes": 20228,
+    "sha256": "63f35f02902d27a8a1b2ad17d8de74e39d4bbe87dfc962c30e339dca453e17e2"
+  },
+  {
     "id": "dashboard-designer",
     "file": "part07-learn-dashboard-designer.png",
     "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards#create-a-new-standard-dashboard",
@@ -367,6 +439,24 @@
     "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
     "width": 2930, "height": 1396, "bytes": 313844,
     "sha256": "51ff320d1626935bd2e55bd9c28b7ce069930f30007cf90a370a807ca7fda6c4"
+  },
+  {
+    "id": "record-connection",
+    "file": "part07-learn-record-connection.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/user/add-connection-role",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/connection3.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1055, "height": 376, "bytes": 35544,
+    "sha256": "7023aee81cceacb0f4f44509b17ed363a65f94045f51f67e982a956313a6d122"
+  },
+  {
+    "id": "service-connection",
+    "file": "part07-learn-service-connection.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/add-manage-connections#update-or-delete-a-connection",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/media/add-manage-connections/auth-or-delete.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1088, "height": 608, "bytes": 51614,
+    "sha256": "265fdced6d8734fed60a6fb3b32ae3d23268be4bc0ffb656cf78f4a820163740"
   },
   {
     "id": "connector-picker",

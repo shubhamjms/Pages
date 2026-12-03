@@ -335,7 +335,7 @@
     "type": "chapter",
     "level": "beginner",
     "updated": "2026-12-03",
-    "readingTime": 7,
+    "readingTime": 8,
     "route": "#/learn/dynamics-365-crm/application-components",
     "recordFile": "chapter--dynamics-365-crm--application-components",
     "headings": [
@@ -994,12 +994,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Related records",
-        "summary": "Choose between a lookup, a Quick View, a subgrid and the Related menu.",
+        "summary": "Follow SR-001 to its customer, then compare a lookup, Quick View, subgrid and the Related menu in labeled examples.",
         "level": "beginner",
         "updated": "2026-12-03",
         "route": "#/learn/dynamics-365-crm/application-components/related-records",
         "recordFile": "topic--dynamics-365-crm--application-components--related-records",
-        "readingTime": 3,
+        "readingTime": 7,
         "headings": [
           {
             "level": 2,
@@ -1010,6 +1010,26 @@
             "level": 2,
             "text": "What users see",
             "id": "what-users-see"
+          },
+          {
+            "level": 3,
+            "text": "Lookup and row selection",
+            "id": "lookup-and-row-selection"
+          },
+          {
+            "level": 3,
+            "text": "Quick View preview",
+            "id": "quick-view-preview"
+          },
+          {
+            "level": 3,
+            "text": "Subgrid inside the form",
+            "id": "subgrid-inside-the-form"
+          },
+          {
+            "level": 3,
+            "text": "Related menu",
+            "id": "related-menu"
           },
           {
             "level": 2,
@@ -1060,12 +1080,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Activities and timeline",
-        "summary": "Tell calls, tasks, emails, notes and files apart, then see what links them to a record and what the timeline shows.",
+        "summary": "Read a timeline, recognize activities, notes and files, and see how Regarding and maker settings control what appears.",
         "level": "beginner",
         "updated": "2026-12-03",
         "route": "#/learn/dynamics-365-crm/application-components/timeline",
         "recordFile": "topic--dynamics-365-crm--application-components--timeline",
-        "readingTime": 3,
+        "readingTime": 7,
         "headings": [
           {
             "level": 2,
@@ -1083,9 +1103,24 @@
             "id": "read-the-history"
           },
           {
+            "level": 3,
+            "text": "Regarding and participants",
+            "id": "regarding-and-participants"
+          },
+          {
+            "level": 3,
+            "text": "Notes and attachments",
+            "id": "notes-and-attachments"
+          },
+          {
             "level": 2,
             "text": "What makers configure",
             "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Timeline settings",
+            "id": "timeline-settings"
           },
           {
             "level": 2,
@@ -1126,12 +1161,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Commands and record state",
-        "summary": "Recognize actions, their targets, and the difference between ownership, status and access.",
+        "summary": "Identify what a command acts on, what it changes, and how Owner, Status and Status Reason differ.",
         "level": "beginner",
         "updated": "2026-12-03",
         "route": "#/learn/dynamics-365-crm/application-components/commands",
         "recordFile": "topic--dynamics-365-crm--application-components--commands",
-        "readingTime": 3,
+        "readingTime": 7,
         "headings": [
           {
             "level": 2,
@@ -1144,9 +1179,29 @@
             "id": "what-users-see"
           },
           {
+            "level": 3,
+            "text": "Form and grid commands",
+            "id": "form-and-grid-commands"
+          },
+          {
+            "level": 3,
+            "text": "Owner, Status and Status Reason",
+            "id": "owner-status-and-status-reason"
+          },
+          {
             "level": 2,
             "text": "What makers configure",
             "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Open the command designer",
+            "id": "open-the-command-designer"
+          },
+          {
+            "level": 3,
+            "text": "Command settings",
+            "id": "command-settings"
           },
           {
             "level": 2,
@@ -1174,6 +1229,11 @@
             "id": "does-hiding-a-button-stop-someone-changing-the-data-elsewhere"
           },
           {
+            "level": 4,
+            "text": "Did a deactivated row get deleted because it disappeared from the list?",
+            "id": "did-a-deactivated-row-get-deleted-because-it-disappeared-from-the-list"
+          },
+          {
             "level": 2,
             "text": "References",
             "id": "references"
@@ -1187,12 +1247,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Charts",
-        "summary": "Read a chart in a model-driven app and see how makers choose the measure, grouping and preview data.",
+        "summary": "See how a view supplies chart rows, how makers configure grouping and aggregation, and how to drill down.",
         "level": "beginner",
         "updated": "2026-12-03",
         "route": "#/learn/dynamics-365-crm/application-components/charts",
         "recordFile": "topic--dynamics-365-crm--application-components--charts",
-        "readingTime": 3,
+        "readingTime": 4,
         "headings": [
           {
             "level": 2,
@@ -1205,9 +1265,19 @@
             "id": "what-users-see"
           },
           {
+            "level": 3,
+            "text": "Read and drill down",
+            "id": "read-and-drill-down"
+          },
+          {
             "level": 2,
             "text": "What makers configure",
             "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Chart designer",
+            "id": "chart-designer"
           },
           {
             "level": 2,
@@ -1248,12 +1318,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Dashboards",
-        "summary": "Read a dashboard, trace its tiles to records, and inspect its layout and component settings.",
+        "summary": "Read a model-driven dashboard, configure chart and list tiles, and explain why their counts can differ.",
         "level": "beginner",
         "updated": "2026-12-03",
         "route": "#/learn/dynamics-365-crm/application-components/dashboards",
         "recordFile": "topic--dynamics-365-crm--application-components--dashboards",
-        "readingTime": 3,
+        "readingTime": 4,
         "headings": [
           {
             "level": 2,
@@ -1266,9 +1336,19 @@
             "id": "what-users-see"
           },
           {
+            "level": 3,
+            "text": "Read a dashboard",
+            "id": "read-a-dashboard"
+          },
+          {
             "level": 2,
             "text": "What makers configure",
             "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Configure a standard dashboard",
+            "id": "configure-a-standard-dashboard"
           },
           {
             "level": 2,
@@ -1309,12 +1389,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Connections",
-        "summary": "Distinguish a connector, an authenticated connection and a solution connection reference.",
+        "summary": "Distinguish Dataverse record connections from connectors, authenticated connections and solution connection references.",
         "level": "beginner",
         "updated": "2026-12-03",
         "route": "#/learn/dynamics-365-crm/application-components/connections",
         "recordFile": "topic--dynamics-365-crm--application-components--connections",
-        "readingTime": 3,
+        "readingTime": 6,
         "headings": [
           {
             "level": 2,
@@ -1327,9 +1407,29 @@
             "id": "what-users-see"
           },
           {
+            "level": 3,
+            "text": "Connect two records",
+            "id": "connect-two-records"
+          },
+          {
+            "level": 3,
+            "text": "Whose identity is used",
+            "id": "whose-identity-is-used"
+          },
+          {
             "level": 2,
             "text": "What makers configure",
             "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Connector and service connection",
+            "id": "connector-and-service-connection"
+          },
+          {
+            "level": 3,
+            "text": "Connection reference in a solution",
+            "id": "connection-reference-in-a-solution"
           },
           {
             "level": 2,
@@ -1345,6 +1445,11 @@
             "level": 2,
             "text": "Questions and answers",
             "id": "questions-and-answers"
+          },
+          {
+            "level": 4,
+            "text": "Is a connection role a security role?",
+            "id": "is-a-connection-role-a-security-role"
           },
           {
             "level": 4,

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="376" viewBox="0 0 1040 376" role="img" aria-labelledby="title description">
+  <title id="title">Regarding links two separate records</title>
+  <desc id="description">Casey calls Alex Taylor. The Phone Call is complete at Day 5, 09:15. Its Regarding lookup points to service request SR-001. The request remains In progress and needs follow-up by 11:00.</desc>
+  <rect width="1040" height="376" rx="12" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="26" y="41" fill="#163a50" font-size="29" font-weight="700">Regarding links two separate records</text>
+    <text x="26" y="69" fill="#274553" font-size="18">Course illustration &#183; completing a call does not close a request</text>
+    <rect x="26" y="94" width="459" height="245" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <rect x="556" y="94" width="458" height="245" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <text x="48" y="128" fill="#163a50" font-size="24" font-weight="700">Phone Call</text>
+    <text x="48" y="158" fill="#274553" font-size="19">Wi-Fi follow-up with Alex</text>
+    <text x="48" y="194" fill="#274553" font-size="18">Participants</text>
+    <text x="191" y="194" fill="#163a50" font-size="19" font-weight="700">Casey and Alex Taylor</text>
+    <rect x="46" y="215" width="420" height="42" rx="6" fill="#f3f8fb" stroke="#9ebac9"/>
+    <text x="60" y="242" fill="#274553" font-size="18">Regarding</text>
+    <text x="191" y="242" fill="#174d71" font-size="19" font-weight="700">SR-001</text>
+    <path d="M470 236H548m-9-6 9 6-9 6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="294" fill="#274553" font-size="18">Activity status</text>
+    <text x="191" y="294" fill="#163a50" font-size="19" font-weight="700">Complete &#183; Day 5, 09:15</text>
+    <text x="578" y="128" fill="#163a50" font-size="24" font-weight="700">Service Request SR-001</text>
+    <text x="578" y="158" fill="#274553" font-size="19">Laptop Wi-Fi issue &#183; Contoso Ltd</text>
+    <text x="578" y="211" fill="#274553" font-size="18">Request state</text>
+    <rect x="720" y="190" width="136" height="34" rx="17" fill="#e1f0fa"/>
+    <text x="788" y="212" fill="#174d71" text-anchor="middle" font-size="18" font-weight="700">In progress</text>
+    <text x="578" y="263" fill="#163a50" font-size="18" font-weight="700">Follow-up due by 11:00</text>
+    <text x="578" y="290" fill="#274553" font-size="18">Obtain non-sensitive error details.</text>
+  </g>
+</svg>

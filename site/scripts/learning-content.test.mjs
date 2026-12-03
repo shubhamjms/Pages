@@ -985,6 +985,121 @@ test("Part 07 Views labels maker and running-app controls and keeps the Open Req
   assert(worked.includes("forms#subgrid-on-a-form") && worked.includes("A view filter is not a security rule."));
 });
 
+test("Part 07 Related records illustrates four experiences without changing the Dataverse example", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "related-records");
+  const page = record(topic);
+  const { html } = page;
+  assertLabeledLearnScreenshots(html, {
+    "related-lookup": ["Target table", "Candidate records", "Search the lookup"],
+    subgrid: ["Parent record", "Students section", "View and commands"],
+    form: ["Related tab", "Menu entries", "Reservations"],
+    "quick-view": ["Lookup: Primary Contact", "Contact Quick Form"],
+    "related-designer": ["Related in the designer", "Search existing links", "New relationship"],
+  });
+  const intro = html.split('<h2 id="what-users-see">')[0];
+  for (const anchor of ["lookup-and-row-selection", "quick-view-preview", "subgrid-inside-the-form", "related-menu"]) {
+    assert(page.headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("part07-quick-view-request.svg") && html.includes("not a live app screenshot"));
+  assert(html.includes("forms#subgrid-on-a-form") && html.includes("forms#quick-view-example"));
+  assert(html.includes("as a preview feature") && html.includes("Hiding an entry does not delete the relationship or protect the data."));
+  const worked = html.split('<h3 id="follow-the-related-records">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert(worked.includes("<strong>SR-001</strong> (<em>In progress</em>) and <strong>SR-002</strong> (<em>New</em>)"));
+  assert(worked.includes("A closed Contoso request might appear in the associated list if its view includes closed rows"));
+});
+
+test("Part 07 Activities and timeline labels user controls and keeps Regarding separate from status", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "timeline");
+  const { html, headings } = record(topic);
+  assertLabeledLearnScreenshots(html, {
+    timeline: ["Timeline controls", "Quick note entry", "Activity card", "Note card"],
+    "timeline-filter": ["1. Filter button", "5. Clear filters", "4. Record type", "4. Activity type", "4. Activity status"],
+    "timeline-note": ["Search timeline", "Note box and paperclip"],
+    "timeline-settings": ["Records shown on page", "Activities", "Notes", "Posts"],
+    "timeline-advanced": ["1. Quick entry record type", "2. Sort default", "Enable filter pane", "Enable search bar"],
+  });
+  const intro = html.split('<h2 id="what-users-see">')[0];
+  for (const anchor of ["read-the-history", "regarding-and-participants", "notes-and-attachments", "timeline-settings"]) {
+    assert(headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("part07-timeline-regarding.svg") && html.includes("Course illustration, not a live form."));
+  assert(html.includes("<strong>Regarding</strong> is a lookup") && html.includes("<strong>Participants</strong> are the people involved"));
+  const worked = html.split('<h3 id="worked-settings-example">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert(worked.includes("<strong>SR-001 remains In progress</strong>") && worked.includes("<strong>11:00</strong>"));
+  assert(worked.includes("Completing the call does not close the request."));
+  assert(worked.includes("can hide a completed call") && worked.includes("A note can give context but is not a Task."));
+});
+
+test("Part 07 Commands labels the target, placement and action without changing SR-001", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "commands");
+  const { html, headings } = record(topic);
+  assertLabeledLearnScreenshots(html, {
+    form: ["3. Form command bar", "4. Record header", "5. Form body"],
+    list: ["6. Grid command bar", "2. Selected row", "Selection count"],
+    "command-entry": ["Accounts view menu", "Edit command bar"],
+    "command-designer": ["Main grid", "Main form", "Subgrid view", "Associated view"],
+    "command-action": ["Action type", "Library", "Function name", "Parameters"],
+  });
+  const intro = html.split('<h2 id="what-users-see">')[0];
+  for (const anchor of ["form-and-grid-commands", "owner-status-and-status-reason", "open-the-command-designer"]) {
+    assert(headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("<strong>Status</strong> (<code>statecode</code>)"));
+  assert(html.includes("<strong>Status Reason</strong> (<code>statuscode</code>)"));
+  assert(html.includes("part07-command-record-state.svg") && html.includes("not a live form or a required schema"));
+  assert(html.includes("Service Request → Subgrid view") && html.includes("related-records#related-menu"));
+  assert(html.includes("A visibility rule is not authorization."));
+  const worked = html.split('<h3 id="worked-settings-example">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert(worked.includes("<strong>Owner: Casey</strong> and <strong>In progress</strong>"));
+  assert(worked.includes("due by <strong>11:00</strong>") && worked.includes("Casey does neither during this tour."));
+  assert(worked.includes("some commands save the form before running"));
+});
+
+test("Part 07 Charts labels drill-down and separates the chart definition from the rows it counts", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "charts"));
+  assertLabeledLearnScreenshots(html, {
+    "chart-user": ["Source view", "Home and breadcrumb", "Legend", "Measure"],
+    "chart-designer": ["Chart name", "View used for preview", "Series and aggregate", "Horizontal category"],
+  });
+  assert(html.includes('id="read-and-drill-down"') && html.includes('id="chart-designer"'));
+  assert(html.includes("It is not a permanent chart binding."));
+  assert.match(html, /In progress<\/strong><\/td>\s*<td>SR-001[^<]+<\/td>\s*<td>1<\/td>/);
+  assert.match(html, /New<\/strong><\/td>\s*<td>SR-002[^<]+<\/td>\s*<td>1<\/td>/);
+  assert(html.includes("dashboards#configure-a-standard-dashboard"));
+});
+
+test("Part 07 Dashboards labels layout and tile settings and explains the sample count difference", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "dashboards"));
+  assertLabeledLearnScreenshots(html, {
+    "dashboard-user": ["Dashboard selector", "Top row", "Bottom row", "List counts and paging"],
+    "dashboard-layout": ["2-Column overview", "Other overview layouts", "Power BI embedded"],
+    "dashboard-designer": ["Record Type", "View", "Chart", "Chart preview"],
+  });
+  assert(html.includes('id="read-a-dashboard"') && html.includes('id="configure-a-standard-dashboard"'));
+  assert.match(html, /Chart tile: <strong>Open Requests<\/strong> view \+ <strong>Requests by State<\/strong> chart<\/td>\s*<td><strong>2<\/strong> open requests/);
+  assert.match(html, /List tile: <strong>Follow-ups Due<\/strong> view[^<]+<strong>Day 5, 11:00<\/strong>[^<]+<\/td>\s*<td><strong>1<\/strong> row, <strong>SR-001<\/strong>/);
+  assert(html.includes("charts#worked-settings-example"));
+});
+
+test("Part 07 Connections labels record roles, service connections, and solution references separately", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "connections"));
+  assertLabeledLearnScreenshots(html, {
+    "record-connection": ["New Connection form", "Name and As this Role", "Stakeholder", "New Connection Role"],
+    "connector-picker": ["New connection", "Connector name", "Start setup"],
+    "service-connection": ["Status column", "A connection instance", "Details"],
+    "connection-reference": ["Display name", "Name", "Connector", "Connection"],
+  });
+  for (const anchor of ["connect-two-records", "connector-and-service-connection", "connection-reference-in-a-solution"]) {
+    assert(html.includes(`id="${anchor}"`) && html.includes(`connections#${anchor}"`), anchor);
+  }
+  assert(html.includes("It is not a security role.") && html.includes("without replacing that lookup"));
+  assert.match(html, /<strong>Request Data<\/strong> reference → an approved connection for this environment\. Verify the action['’]s effective identity can read the row\./);
+  assert(html.includes("the solution does not contain its credentials."));
+});
+
 test("Part 07 Forms links component, formatting, and subgrid examples from the introduction", () => {
   const topic = chapters[6].topics.find(({ slug }) => slug === "forms");
   const { html } = record(topic);
@@ -1075,7 +1190,7 @@ test("Part 07 displays unchanged and credited Microsoft images for the app and m
     const original = /images\/(part(?:06|07)-(?:learn|settings)-[^"]+\.png)"[^>]*>Original screenshot<\/a>/.exec(credit);
     if (original) previews.push({ file: original[1], svgPath: image, credit });
   }
-  assert.equal(screenshots.length, 38);
+  assert.equal(screenshots.length, 48);
   assert.equal(new Set(previews.map(({ file }) => file)).size, screenshots.length);
   for (const screenshot of screenshots) {
     const bytes = fs.readFileSync(path.join(root, "content", directory, screenshot.file));

@@ -241,12 +241,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Related records",
-    "summary": "Choose between a lookup, a Quick View, a subgrid and the Related menu.",
+    "summary": "Follow SR-001 to its customer, then compare a lookup, Quick View, subgrid and the Related menu in labeled examples.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/related-records",
     "recordFile": "topic--dynamics-365-crm--application-components--related-records",
-    "readingTime": 3,
+    "readingTime": 7,
     "headings": [
       {
         "level": 2,
@@ -257,6 +257,26 @@
         "level": 2,
         "text": "What users see",
         "id": "what-users-see"
+      },
+      {
+        "level": 3,
+        "text": "Lookup and row selection",
+        "id": "lookup-and-row-selection"
+      },
+      {
+        "level": 3,
+        "text": "Quick View preview",
+        "id": "quick-view-preview"
+      },
+      {
+        "level": 3,
+        "text": "Subgrid inside the form",
+        "id": "subgrid-inside-the-form"
+      },
+      {
+        "level": 3,
+        "text": "Related menu",
+        "id": "related-menu"
       },
       {
         "level": 2,
