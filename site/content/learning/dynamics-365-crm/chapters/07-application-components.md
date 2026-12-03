@@ -56,7 +56,7 @@ Start with **Tables**. Select the corresponding **Open lesson** link to read abo
 | **Columns** | What does each column store? How do types, defaults and required settings affect the app? | [Open Columns](#/learn/dynamics-365-crm/application-components/columns) |
 | **Records and relationships** | How can I identify a row, link it to another row and understand what happens to related records? | [Open Records and relationships](#/learn/dynamics-365-crm/application-components/records-and-relationships) |
 | **Navigation** | Where do I go? How do areas, groups and pages fit together? | [Open Navigation](#/learn/dynamics-365-crm/application-components/navigation) |
-| **Views and grids** | Which rows appear? Which views can I select, and why? | [Open Views and grids](#/learn/dynamics-365-crm/application-components/views) |
+| **Views and grids** | Which rows appear? How do Personal, Public and System views, filters, and defaults work? | [Open Views and grids](#/learn/dynamics-365-crm/application-components/views) |
 | **Forms** | How do I work with one row? What do layout, fields and subgrids control? Which form opens for each user? | [Open Forms](#/learn/dynamics-365-crm/application-components/forms) |
 | **Related records** | Is this a link, a preview of one row, or a list of related rows? | [Open Related records](#/learn/dynamics-365-crm/application-components/related-records) |
 | **Activities and timeline** | How does a call, task, note or attachment relate to a request? What is still due? | [Open Activities and timeline](#/learn/dynamics-365-crm/application-components/timeline) |

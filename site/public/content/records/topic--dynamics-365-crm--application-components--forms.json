@@ -135,12 +135,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Views and grids",
-    "summary": "Recognize Personal, Public and System views, read the running app, and find the view settings in Power Apps.",
+    "summary": "Compare Personal, Public and System views, label the maker and app screens, and see how Open Requests works on a page and in a subgrid.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/views",
     "recordFile": "topic--dynamics-365-crm--application-components--views",
-    "readingTime": 7,
+    "readingTime": 11,
     "headings": [
       {
         "level": 2,
@@ -173,6 +173,11 @@
         "id": "find-the-request"
       },
       {
+        "level": 3,
+        "text": "Save a personal view",
+        "id": "save-a-personal-view"
+      },
+      {
         "level": 2,
         "text": "What makers configure",
         "id": "what-makers-configure"
@@ -191,6 +196,16 @@
         "level": 3,
         "text": "What opens in the view designer",
         "id": "what-opens-in-the-view-designer"
+      },
+      {
+        "level": 3,
+        "text": "Filter conditions and groups",
+        "id": "filter-conditions-and-groups"
+      },
+      {
+        "level": 3,
+        "text": "View availability and defaults",
+        "id": "view-availability-and-defaults"
       },
       {
         "level": 3,

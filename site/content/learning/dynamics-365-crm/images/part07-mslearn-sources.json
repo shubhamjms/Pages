@@ -225,6 +225,24 @@
     "sha256": "54748f798e402f6da4c89e39c4e7729b1c97e6c823aca0233325ed297a178ecd"
   },
   {
+    "id": "view-filter-builder",
+    "file": "part07-learn-view-filter-builder.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-view-filters#add-a-group-condition-to-a-filter",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/add-group-filter.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 962, "height": 595, "bytes": 19960,
+    "sha256": "101bba1f6b2bd443592b890fb76a1f858e8d9e522045b36e673fbed62f44610c"
+  },
+  {
+    "id": "view-default",
+    "file": "part07-learn-view-default.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/specify-default-views",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/set-as-default-menu-maker.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1215, "height": 621, "bytes": 87949,
+    "sha256": "223e40a65da2ebdc78ed7a7d5ed485701a44603f33779801f0ce96a5e824a7d3"
+  },
+  {
     "id": "form-components",
     "file": "part07-learn-form-components.png",
     "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-move-configure-or-delete-components-on-form#add-components-to-a-form",

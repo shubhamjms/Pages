@@ -916,6 +916,25 @@ test("Part 07 Forms and Views show where to recognize their own settings and pre
 
 const screenshotCalloutFigures = /<figure class="screenshot-callouts">\s*<img src="\.\/content\/(?<image>[^"]+)" alt="(?<alt>[^"]+)"[^>]*>\s*<figcaption>(?<credit>[\s\S]*?)<\/figcaption>\s*<\/figure>/g;
 
+function assertLabeledLearnScreenshots(html, expected) {
+  const figures = [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+  const byAsset = new Map(figures.map(figure => [
+    /part07-learn-(.+)-callouts-[0-9a-f]{12}\.svg$/.exec(figure.image)?.[1], figure,
+  ]));
+  assert.equal(figures.length, Object.keys(expected).length);
+  assert.equal(byAsset.size, figures.length);
+  for (const [asset, labels] of Object.entries(expected)) {
+    const figure = byAsset.get(asset);
+    assert(figure, `Missing labeled ${asset} screenshot`);
+    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+    for (const label of labels) {
+      assert(svg.includes(`>${label}</text>`), `Missing label on ${asset}: ${label}`);
+      assert(figure.credit.includes(`<strong>${label}:</strong>`));
+    }
+    assert(figure.credit.includes('<summary>Read the labels</summary>'));
+  }
+}
+
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
   const intro = html.split('<h3 id="types-of-forms">')[0];
@@ -936,24 +955,34 @@ test("Part 07 Forms teaches the record walkthrough and labels maker and user scr
     card: ["Record name", "Summary fields"],
     "card-maker": ["Legacy Read Only Grid", "Card Form property"],
   };
-  const figures = [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
-  const byAsset = new Map(figures.map(figure => [
-    /part07-learn-(.+)-callouts-[0-9a-f]{12}\.svg$/.exec(figure.image)?.[1], figure,
-  ]));
-  assert.equal(figures.length, Object.keys(expected).length);
-  assert.equal(byAsset.size, figures.length);
-  for (const [asset, labels] of Object.entries(expected)) {
-    const figure = byAsset.get(asset);
-    assert(figure, `Missing labeled ${asset} screenshot`);
-    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
-    for (const label of labels) {
-      assert(svg.includes(`>${label}</text>`), `Missing label on ${asset}: ${label}`);
-      assert(figure.credit.includes(`<strong>${label}:</strong>`));
-    }
-    assert(figure.credit.includes('<summary>Read the labels</summary>'));
-  }
+  assertLabeledLearnScreenshots(html, expected);
   assert(html.includes("part07-quick-view-request.svg") && html.includes("not a live app screenshot"));
   assert(html.includes("A remembered selection can change what opens next."));
+});
+
+test("Part 07 Views labels maker and running-app controls and keeps the Open Requests example consistent", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "views");
+  const page = record(topic);
+  const { html } = page;
+  assertLabeledLearnScreenshots(html, {
+    "view-selector": ["Current view", "Search views", "Personal view icon", "Default"],
+    list: ["6. Command bar", "View, 5. Filter, 7. Search", "4. Column menu", "2. Select or 3. Open"],
+    "personal-view": ["Name", "Description", "Save or Cancel"],
+    "views-list": ["Add view", "Name, View type, Status", "System view examples"],
+    "view-designer": ["Name", "Description", "Sort by / Then sort by", "Filter by", "Edit filters"],
+    "view-filter-builder": ["Outer AND", "Column, operator, value", "Nested OR", "Add a row or group"],
+    "view-default": ["View type column", "Set as default view", "Current default"],
+  });
+  for (const anchor of ["find-the-request", "types-of-views", "system-views-and-their-jobs", "save-a-personal-view", "what-opens-in-the-view-designer", "worked-settings-example"]) {
+    assert(page.headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(html.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("part07-system-views.svg") && html.includes("modern Advanced Find"));
+  const worked = html.split('<h3 id="worked-settings-example">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert.match(worked, /<strong>SR-001<\/strong> · Contoso Ltd · In progress<\/td>\s*<td><strong>Appears\.<\/strong>[^<]+<\/td>\s*<td><strong>Appears\.<\/strong>/);
+  assert.match(worked, /closed request for Contoso<\/td>\s*<td><strong>Excluded by the view\.<\/strong>/);
+  assert.match(worked, /open request for another account<\/td>\s*<td><strong>Appears\.<\/strong>[^<]+<\/td>\s*<td><strong>Excluded by the relationship\.<\/strong>/);
+  assert(worked.includes("forms#subgrid-on-a-form") && worked.includes("A view filter is not a security rule."));
 });
 
 test("Part 07 Forms links component, formatting, and subgrid examples from the introduction", () => {
@@ -1046,7 +1075,7 @@ test("Part 07 displays unchanged and credited Microsoft images for the app and m
     const original = /images\/(part(?:06|07)-(?:learn|settings)-[^"]+\.png)"[^>]*>Original screenshot<\/a>/.exec(credit);
     if (original) previews.push({ file: original[1], svgPath: image, credit });
   }
-  assert.equal(screenshots.length, 36);
+  assert.equal(screenshots.length, 38);
   assert.equal(new Set(previews.map(({ file }) => file)).size, screenshots.length);
   for (const screenshot of screenshots) {
     const bytes = fs.readFileSync(path.join(root, "content", directory, screenshot.file));
