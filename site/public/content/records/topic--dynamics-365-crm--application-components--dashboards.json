@@ -5,12 +5,12 @@
   "order": 7,
   "type": "chapter",
   "title": "Dashboards",
-  "summary": "Read a dashboard, trace its tiles to records, and inspect its layout and component settings.",
+  "summary": "Read a model-driven dashboard, configure chart and list tiles, and explain why their counts can differ.",
   "level": "beginner",
   "updated": "2026-12-03",
   "route": "#/learn/dynamics-365-crm/application-components/dashboards",
   "recordFile": "topic--dynamics-365-crm--application-components--dashboards",
-  "readingTime": 3,
+  "readingTime": 4,
   "headings": [
     {
       "level": 2,
@@ -23,9 +23,19 @@
       "id": "what-users-see"
     },
     {
+      "level": 3,
+      "text": "Read a dashboard",
+      "id": "read-a-dashboard"
+    },
+    {
       "level": 2,
       "text": "What makers configure",
       "id": "what-makers-configure"
+    },
+    {
+      "level": 3,
+      "text": "Configure a standard dashboard",
+      "id": "configure-a-standard-dashboard"
     },
     {
       "level": 2,
@@ -66,7 +76,7 @@
     "title": "07 - Application components",
     "route": "#/learn/dynamics-365-crm/application-components"
   },
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A dashboard puts several pieces of information on one page.</strong> Use it to decide where to look first; use a view or form to check the details.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Distinction</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>System vs user dashboard</strong></td>\n<td>A system dashboard is configured and published for app use. A user dashboard is personal and depends on the user’s privileges.</td>\n</tr>\n<tr>\n<td><strong>Standard vs interactive</strong></td>\n<td>A standard dashboard lays out components such as charts and lists. Interactive dashboards support streams, filtering and working directly with rows in supported scenarios.</td>\n</tr>\n<tr>\n<td><strong>Power BI embedded</strong></td>\n<td>A separate supported embedding route with its own prerequisites and access. It is not the same as adding a native Dataverse chart.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-users-see\">What users see</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-user.png\" alt=\"Microsoft Learn Innovation Challenge dashboard with charts, a timeline and lists in six panels.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn running app. <strong>Top left/middle:</strong> charts. <strong>Top right:</strong> timeline. <strong>Bottom middle/right:</strong> lists. The dashboard selector sits at the top. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Select <strong>Dashboards</strong> in app navigation if it is available, and choose a dashboard from the picker. Check each component’s label and view. Where supported, expand a chart or select <strong>View Records</strong> to see its source rows. Set a personal default only when that action is approved.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>, open <strong>Solutions → your solution → Dashboards</strong> to inspect an existing dashboard. The maker chooses a layout and the components in each position. The app designer determines which dashboard pages appear in the app.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-designer.png\" alt=\"Microsoft Learn dashboard Add Component dialog with Record Type, View and Chart fields beside a sample chart.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn maker view. <strong>Record Type:</strong> table. <strong>View:</strong> which rows feed the tile. <strong>Chart:</strong> how those rows are summarized. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards#create-a-new-standard-dashboard\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Properties</th>\n<th>Why they matter</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Name and layout</strong></td>\n<td>Make the dashboard recognizable and put the most useful component first. The documented standard designer allows up to six components.</td>\n</tr>\n<tr>\n<td><strong>Table, view and chart/list</strong></td>\n<td>Identify the source rows and how the component presents them. Tiles can have different sources or filters.</td>\n</tr>\n<tr>\n<td><strong>View or chart selector</strong></td>\n<td>Determine whether users can switch the component’s view or chart, where supported.</td>\n</tr>\n<tr>\n<td><strong>App inclusion and access</strong></td>\n<td>Determine which dashboard is reachable; data permissions still determine what its tiles display.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>Northstar’s support dashboard combines <strong>Open Requests by State</strong> with a list of requests due for follow-up. If a chart count and list count differ, compare their views, filters and access before calling it a bug. Casey opens SR-001 to verify the specific next action.</p>\n<p><strong>Dashboard definition:</strong> <strong>Name: Support Overview</strong>; <strong>Layout: two columns</strong>. Set the chart tile to <strong>Service Request → Open Requests → Requests by State</strong> and the list tile to <strong>Service Request → Follow-ups Due</strong>. The tiles keep different view settings even though they use the same table.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Two tiles on the support dashboard\n    accDescr: The chart counts open requests by state. The list shows requests due for follow-up. The two view filters are not assumed to match.\n    DASH[\"Dashboard: Support Overview\"] --&gt; CHART[\"Chart tile: Open Requests by State\"]\n    DASH --&gt; LIST[\"List tile: Follow-ups Due\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"should-two-tiles-always-have-the-same-count\">Should two tiles always have the same count?</h4>\n<p>No. They may summarize different rows, filters or measures.</p>\n<h4 id=\"is-selecting-a-dashboard-the-same-as-changing-it-for-everyone\">Is selecting a dashboard the same as changing it for everyone?</h4>\n<p>No. Viewing or choosing a personal default differs from modifying and publishing a system dashboard.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts#view-dashboards\" target=\"_blank\" rel=\"noreferrer\">Use dashboards and charts in the running app</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards\" target=\"_blank\" rel=\"noreferrer\">Standard model-driven dashboard layout and components</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-interactive-experience-dashboards\" target=\"_blank\" rel=\"noreferrer\">Interactive dashboards</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A dashboard puts several pieces of information on one page.</strong> Use it to decide where to look first; use a view or form to check the details.</p>\n<p>Jump to the <a href=\"#/learn/dynamics-365-crm/application-components/dashboards#read-a-dashboard\">running dashboard</a>, <a href=\"#/learn/dynamics-365-crm/application-components/dashboards#configure-a-standard-dashboard\">maker settings</a>, or <a href=\"#/learn/dynamics-365-crm/application-components/dashboards#worked-settings-example\">Support Overview example</a>. Use the expand icon to zoom in or <strong>Read the labels</strong> below each screenshot.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Distinction</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>System vs user dashboard</strong></td>\n<td>A system dashboard is configured and published for app use. A user dashboard is personal and depends on the user’s privileges.</td>\n</tr>\n<tr>\n<td><strong>Standard vs interactive</strong></td>\n<td>A standard dashboard lays out components such as charts and lists; each can use a separate view. Interactive dashboards can have streams and filters that support working directly with records. Don’t assume standard tiles share those filters.</td>\n</tr>\n<tr>\n<td><strong>Power BI embedded</strong></td>\n<td>A separate supported embedding route with its own prerequisites and access. It is not the same as adding a native Dataverse chart.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-users-see\">What users see</h2>\n<h3 id=\"read-a-dashboard\">Read a dashboard</h3>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-user-callouts-895b680a0030.svg\" alt=\"Read a running dashboard with labeled callouts.\" width=\"1341\" height=\"644\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot of the Innovation Challenge app. Each panel has its own purpose and can have a different view. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-user.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Dashboard selector:</strong> Switch to another available dashboard, not to another record.</li><li><strong>Top row:</strong> Charts summarize data on the left and center. Timeline is on the right.</li><li><strong>Bottom row:</strong> A chart is on the left. The two lists have their own view selectors.</li><li><strong>List counts and paging:</strong> The lists have separate counts. Read the label and view before comparing.</li></ul></details>\n      </figcaption>\n    </figure><p>In the running app, open <strong>Dashboards</strong> if it is available and pick a dashboard. Read the tile labels before comparing numbers. Where supported, use <strong>View Records</strong> to inspect the <a href=\"#/learn/dynamics-365-crm/application-components/charts#read-and-drill-down\">chart’s source rows</a>, or open the specific row from a list. A personal default changes what opens for you, not the dashboard for the team.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<h3 id=\"configure-a-standard-dashboard\">Configure a standard dashboard</h3>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>, open <strong>Solutions → your solution → Dashboards</strong>. Check <strong>New → Dashboard</strong> to recognize the layouts, or inspect a component on an existing dashboard with <strong>Edit Component</strong>. These are inspection steps; don’t save or publish.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-layout-callouts-dcf17315bb27.svg\" alt=\"Choose a dashboard layout with labeled callouts.\" width=\"1169\" height=\"450\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn maker screenshot showing the New → Dashboard menu. An overview layout arranges tiles; it does not choose the data. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards#create-a-new-standard-dashboard\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-layout.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>2-Column overview:</strong> A starting layout for a chart beside an action list.</li><li><strong>Other overview layouts:</strong> Choose widths and columns to fit what users need to see.</li><li><strong>Power BI embedded:</strong> A separate dashboard type with its own prerequisites and access.</li></ul></details>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-designer-callouts-ad092d420ab0.svg\" alt=\"Set up a chart tile with labeled callouts.\" width=\"1468\" height=\"633\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn maker screenshot of Add Component for a standard dashboard. For a list tile, choose a table and view rather than a chart. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards#create-a-new-standard-dashboard\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-dashboard-designer.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Record Type:</strong> Select the table, here Account.</li><li><strong>View:</strong> My Active Accounts supplies the rows for this tile.</li><li><strong>Chart:</strong> Accounts by Industry groups and counts the selected rows.</li><li><strong>Chart preview:</strong> The axis shows Count All. The bar is a result, not a setting.</li></ul></details>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Properties</th>\n<th>Why they matter</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Name and layout</strong></td>\n<td>Make the dashboard recognizable and put the most useful component first. The documented standard designer allows up to six components.</td>\n</tr>\n<tr>\n<td><strong>Table, view and chart/list</strong></td>\n<td>Identify the source rows and how the component presents them. Tiles can have different sources or filters.</td>\n</tr>\n<tr>\n<td><strong>View or chart selector</strong></td>\n<td>Determines whether users can switch the component’s view or chart, where supported. In <strong>Edit Component</strong>, check the Default View, Default Chart for a chart tile, and whether selection is enabled.</td>\n</tr>\n<tr>\n<td><strong>App inclusion and access</strong></td>\n<td>Determine which dashboard is reachable; data permissions still determine what its tiles display.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>Northstar’s <strong>Support Overview</strong> uses a two-column layout. Both tiles use <strong>Service Request</strong>, but each answers a different question:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Tile</th>\n<th>Definition</th>\n<th>What the learner should see</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Open Requests by State</strong></td>\n<td>Chart tile: <strong>Open Requests</strong> view + <strong>Requests by State</strong> chart</td>\n<td><strong>2</strong> open requests in the <a href=\"#/learn/dynamics-365-crm/application-components/charts#worked-settings-example\">chart example</a>, one In progress and one New.</td>\n</tr>\n<tr>\n<td><strong>Follow-ups Due</strong></td>\n<td>List tile: <strong>Follow-ups Due</strong> view, narrowed to open requests with a follow-up due by <strong>Day 5, 11:00</strong> for this exercise</td>\n<td><strong>1</strong> row, <strong>SR-001</strong>, if only that row matches the due-time filter.</td>\n</tr>\n</tbody>\n</table></div><p>These are sample results, assuming the learner can read both rows and no extra filters are applied. A difference of <strong>2 vs 1</strong> is expected. Check each tile’s view and filters, the chart’s measure, and record access before calling it a bug. Casey opens SR-001 to verify the next action. The dashboard doesn’t update its state.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Two tiles on the support dashboard\n    accDescr: The chart counts open requests by state. The list shows requests due for follow-up. The two view filters are not assumed to match.\n    DASH[\"Dashboard: Support Overview\"] --&gt; CHART[\"Chart tile: Open Requests by State\"]\n    DASH --&gt; LIST[\"List tile: Follow-ups Due\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"should-two-tiles-always-have-the-same-count\">Should two tiles always have the same count?</h4>\n<p>No. They may summarize different rows, filters or measures.</p>\n<h4 id=\"is-selecting-a-dashboard-the-same-as-changing-it-for-everyone\">Is selecting a dashboard the same as changing it for everyone?</h4>\n<p>No. Viewing or choosing a personal default differs from modifying and publishing a system dashboard.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts#view-dashboards\" target=\"_blank\" rel=\"noreferrer\">Use dashboards and charts in the running app</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-dashboards\" target=\"_blank\" rel=\"noreferrer\">Standard model-driven dashboard layout and components</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-properties-chart-list-included-dashboard\" target=\"_blank\" rel=\"noreferrer\">Set chart and list tile properties</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-interactive-experience-dashboards\" target=\"_blank\" rel=\"noreferrer\">Interactive dashboards</a></li>\n</ul>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "dynamics-365-crm",
@@ -75,12 +85,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Charts",
-    "summary": "Read a chart in a model-driven app and see how makers choose the measure, grouping and preview data.",
+    "summary": "See how a view supplies chart rows, how makers configure grouping and aggregation, and how to drill down.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/charts",
     "recordFile": "topic--dynamics-365-crm--application-components--charts",
-    "readingTime": 3,
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
@@ -93,9 +103,19 @@
         "id": "what-users-see"
       },
       {
+        "level": 3,
+        "text": "Read and drill down",
+        "id": "read-and-drill-down"
+      },
+      {
         "level": 2,
         "text": "What makers configure",
         "id": "what-makers-configure"
+      },
+      {
+        "level": 3,
+        "text": "Chart designer",
+        "id": "chart-designer"
       },
       {
         "level": 2,
@@ -136,12 +156,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Connections",
-    "summary": "Distinguish a connector, an authenticated connection and a solution connection reference.",
+    "summary": "Distinguish Dataverse record connections from connectors, authenticated connections and solution connection references.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/connections",
     "recordFile": "topic--dynamics-365-crm--application-components--connections",
-    "readingTime": 3,
+    "readingTime": 6,
     "headings": [
       {
         "level": 2,
@@ -154,9 +174,29 @@
         "id": "what-users-see"
       },
       {
+        "level": 3,
+        "text": "Connect two records",
+        "id": "connect-two-records"
+      },
+      {
+        "level": 3,
+        "text": "Whose identity is used",
+        "id": "whose-identity-is-used"
+      },
+      {
         "level": 2,
         "text": "What makers configure",
         "id": "what-makers-configure"
+      },
+      {
+        "level": 3,
+        "text": "Connector and service connection",
+        "id": "connector-and-service-connection"
+      },
+      {
+        "level": 3,
+        "text": "Connection reference in a solution",
+        "id": "connection-reference-in-a-solution"
       },
       {
         "level": 2,
@@ -172,6 +212,11 @@
         "level": 2,
         "text": "Questions and answers",
         "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Is a connection role a security role?",
+        "id": "is-a-connection-role-a-security-role"
       },
       {
         "level": 4,

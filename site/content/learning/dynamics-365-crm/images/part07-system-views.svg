@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="438" viewBox="0 0 1040 438" role="img" aria-labelledby="title description">
+  <title id="title">Four System views and the jobs they support</title>
+  <desc id="description">Course examples. Quick Find matches request references. The Advanced Find definition provides starting columns in applicable cases. Associated lists requests linked to the open account. Lookup presents candidates so a user can choose one account.</desc>
+  <defs>
+    <path id="arrow" d="M0 0h27m-6-5 6 5-6 5" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1040" height="438" rx="12" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="26" y="41" fill="#163a50" font-size="29" font-weight="700">System views: four jobs</text>
+    <text x="26" y="70" fill="#274553" font-size="18">Course illustration &#183; Settings are separate from the records returned</text>
+    <g transform="translate(24 96)">
+      <rect width="486" height="148" rx="10" fill="#fff" stroke="#9ebac9"/>
+      <text x="20" y="34" fill="#163a50" font-size="23" font-weight="700">Quick Find</text>
+      <text x="20" y="65" fill="#274553" font-size="18">Find by: Request Reference</text>
+      <use href="#arrow" x="20" y="95"/>
+      <text x="57" y="102" fill="#274553" font-size="18">Typing SR-001 can match the reference.</text>
+      <text x="20" y="128" fill="#274553" font-size="17">Display columns are configured separately.</text>
+    </g>
+    <g transform="translate(530 96)">
+      <rect width="486" height="148" rx="10" fill="#fff" stroke="#9ebac9"/>
+      <text x="20" y="34" fill="#163a50" font-size="23" font-weight="700">Advanced Find</text>
+      <text x="20" y="65" fill="#274553" font-size="18">Definition: Request and State columns</text>
+      <use href="#arrow" x="20" y="95"/>
+      <text x="57" y="102" fill="#274553" font-size="18">Starting layout where this definition applies.</text>
+      <text x="20" y="128" fill="#274553" font-size="17">Modern Advanced Find opens the default grid.</text>
+    </g>
+    <g transform="translate(24 264)">
+      <rect width="486" height="148" rx="10" fill="#fff" stroke="#9ebac9"/>
+      <text x="20" y="34" fill="#163a50" font-size="23" font-weight="700">Associated</text>
+      <text x="20" y="65" fill="#274553" font-size="18">On Contoso Ltd: Related &#8594; Requests</text>
+      <use href="#arrow" x="20" y="95"/>
+      <text x="57" y="102" fill="#274553" font-size="18">Lists requests tied to this account.</text>
+      <text x="20" y="128" fill="#274553" font-size="17">The relationship determines the scope.</text>
+    </g>
+    <g transform="translate(530 264)">
+      <rect width="486" height="148" rx="10" fill="#fff" stroke="#9ebac9"/>
+      <text x="20" y="34" fill="#163a50" font-size="23" font-weight="700">Lookup</text>
+      <text x="20" y="65" fill="#274553" font-size="18">Customer picker: Account Name and Number</text>
+      <use href="#arrow" x="20" y="95"/>
+      <text x="57" y="102" fill="#274553" font-size="18">Distinguish and select one account.</text>
+      <text x="20" y="128" fill="#274553" font-size="17">The form's lookup can specify a starting view.</text>
+    </g>
+  </g>
+</svg>

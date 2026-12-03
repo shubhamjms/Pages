@@ -203,6 +203,11 @@ export function renderScreenshotCallouts(data, png, sourcePath) {
     throw new Error(`${sourcePath}: ${field} requires a nonempty image and at least one callout.`);
   }
   const label = requireString(data.title, `${field}.title`, sourcePath);
+  const railSide = data.railSide === undefined ? "left" : data.railSide;
+  if (railSide !== "left" && railSide !== "right") {
+    throw new Error(`${sourcePath}: ${field}.railSide must be left or right.`);
+  }
+  const onRight = railSide === "right";
   const unit = width >= 1000 ? 1.25 : 1;
   const inset = 24 * unit;
   const cardWidth = 428 * unit;
@@ -210,7 +215,6 @@ export function renderScreenshotCallouts(data, png, sourcePath) {
   const rail = 520 * unit;
   const gap = 16 * unit;
   const start = 85 * unit;
-  let next = start;
   let previousY = 0;
   const callouts = data.callouts.map((item, index) => {
     const name = `${field}.callouts[${index}]`;
@@ -230,40 +234,47 @@ export function renderScreenshotCallouts(data, png, sourcePath) {
     if (title.length > 28 || lines.some((line) => line.length > 34) || lines.length > 3) {
       throw new Error(`${sourcePath}: ${name} needs a short title and at most three lines of detail.`);
     }
-    const size = (53 + lines.length * 25) * unit;
-    const top = Math.max(next, y - size / 2);
-    next = top + size + gap;
-    return { y, title, detail, lines, size, top };
+    return { y, title, detail, lines, size: (53 + lines.length * 25) * unit, top: 0 };
   });
-  let bottom = height - inset;
+  const packedHeight = start + inset + callouts.reduce((total, { size }) => total + size, gap * (callouts.length - 1));
+  const figureHeight = Math.max(height, Math.ceil(packedHeight));
+  const imageTop = Math.floor((figureHeight - height) / 2);
+  let next = start;
+  for (const callout of callouts) {
+    callout.top = Math.max(next, imageTop + callout.y - callout.size / 2);
+    next = callout.top + callout.size + gap;
+  }
+  let bottom = figureHeight - inset;
   for (const callout of [...callouts].reverse()) {
     callout.top = Math.min(callout.top, bottom - callout.size);
     bottom = callout.top - gap;
   }
-  if (callouts[0].top < start) {
-    throw new Error(`${sourcePath}: ${field} labels do not fit; shorten them or use fewer callouts.`);
-  }
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width + rail}" height="${height}" viewBox="0 0 ${width + rail} ${height}">
+  const figureWidth = width + rail;
+  const railX = onRight ? width : 0;
+  const imageX = onRight ? 0 : rail;
+  const cardX = onRight ? figureWidth - cardEnd : inset;
+  const leaderX = (x) => onRight ? figureWidth - x : x;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${figureWidth}" height="${figureHeight}" viewBox="0 0 ${figureWidth} ${figureHeight}">
   <title>${escapeXml(label)}</title>
   <desc>${escapeXml(callouts.map(({ title, detail }) => `${title}: ${detail}`).join(" "))}</desc>
-  <rect width="${rail}" height="${height}" fill="#eff5f8"/>
-  <image x="${rail}" y="0" width="${width}" height="${height}" href="data:image/png;base64,${png.toString("base64")}"/>
+  ${figureHeight > height ? `<rect x="${imageX}" width="${width}" height="${figureHeight}" fill="#f7fafb"/>\n  ` : ""}<rect${railX ? ` x="${railX}"` : ""} width="${rail}" height="${figureHeight}" fill="#eff5f8"/>
+  <image x="${imageX}" y="${imageTop}" width="${width}" height="${height}" href="data:image/png;base64,${png.toString("base64")}"/>
   <g font-family="Arial, sans-serif">
-    <text x="${inset}" y="${50 * unit}" fill="#173648" font-size="${24 * unit}" font-weight="700">${escapeXml(label)}</text>
+    <text x="${railX + inset}" y="${50 * unit}" fill="#173648" font-size="${24 * unit}" font-weight="700">${escapeXml(label)}</text>
     ${callouts.map(({ y, title, lines, top, size }) => {
       const end = rail - 5 * unit;
       const mid = top + size / 2;
-      return `<path d="M ${cardEnd} ${mid} L ${cardEnd + 14 * unit} ${mid} L ${end - 20 * unit} ${y} H ${end - 9 * unit}" fill="none" stroke="#286484" stroke-width="${2.5 * unit}"/>
-    <path d="M ${end} ${y} l ${-10 * unit} ${-6 * unit} v ${12 * unit} Z" fill="#286484"/>
-    <rect x="${inset}" y="${top}" width="${cardWidth}" height="${size}" rx="${9 * unit}" fill="#fff" stroke="#9ebac9"/>
-    <text x="${inset + 18 * unit}" y="${top + 31 * unit}" fill="#163a50" font-size="${24 * unit}" font-weight="700">${escapeXml(title)}</text>
+      const target = imageTop + y;
+      return `<path d="M ${leaderX(cardEnd)} ${mid} L ${leaderX(cardEnd + 14 * unit)} ${mid} L ${leaderX(end - 20 * unit)} ${target} H ${leaderX(end - 9 * unit)}" fill="none" stroke="#286484" stroke-width="${2.5 * unit}"/>
+    <path d="M ${leaderX(end)} ${target} l ${(onRight ? 10 : -10) * unit} ${-6 * unit} v ${12 * unit} Z" fill="#286484"/>
+    <rect x="${cardX}" y="${top}" width="${cardWidth}" height="${size}" rx="${9 * unit}" fill="#fff" stroke="#9ebac9"/>
+    <text x="${cardX + 18 * unit}" y="${top + 31 * unit}" fill="#163a50" font-size="${24 * unit}" font-weight="700">${escapeXml(title)}</text>
     <text fill="#274553" font-size="${21 * unit}">${lines.map((line, index) =>
-        `<tspan x="${inset + 18 * unit}" y="${top + (60 + index * 25) * unit}">${escapeXml(line)}</tspan>`).join("")}</text>`;
+        `<tspan x="${cardX + 18 * unit}" y="${top + (60 + index * 25) * unit}">${escapeXml(line)}</tspan>`).join("")}</text>`;
     }).join("\n    ")}
   </g>
 </svg>\n`;
-  return { svg, label, callouts, width: width + rail, height };
+  return { svg, label, callouts, width: figureWidth, height: figureHeight };
 }
 
 function buildScreenshotCallouts(data, document) {

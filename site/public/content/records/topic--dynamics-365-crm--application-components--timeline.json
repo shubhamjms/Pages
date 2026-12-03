@@ -5,12 +5,12 @@
   "order": 7,
   "type": "chapter",
   "title": "Activities and timeline",
-  "summary": "Tell calls, tasks, emails, notes and files apart, then see what links them to a record and what the timeline shows.",
+  "summary": "Read a timeline, recognize activities, notes and files, and see how Regarding and maker settings control what appears.",
   "level": "beginner",
   "updated": "2026-12-03",
   "route": "#/learn/dynamics-365-crm/application-components/timeline",
   "recordFile": "topic--dynamics-365-crm--application-components--timeline",
-  "readingTime": 3,
+  "readingTime": 7,
   "headings": [
     {
       "level": 2,
@@ -28,9 +28,24 @@
       "id": "read-the-history"
     },
     {
+      "level": 3,
+      "text": "Regarding and participants",
+      "id": "regarding-and-participants"
+    },
+    {
+      "level": 3,
+      "text": "Notes and attachments",
+      "id": "notes-and-attachments"
+    },
+    {
       "level": 2,
       "text": "What makers configure",
       "id": "what-makers-configure"
+    },
+    {
+      "level": 3,
+      "text": "Timeline settings",
+      "id": "timeline-settings"
     },
     {
       "level": 2,
@@ -71,7 +86,7 @@
     "title": "07 - Application components",
     "route": "#/learn/dynamics-365-crm/application-components"
   },
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>An activity is a record of work. The timeline is the control that shows it.</strong> Use the timeline to see what happened, who was involved and what remains due. It does not show every record or replace auditing.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>When to use it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Phone call</strong></td>\n<td>Record a conversation, who called whom, and what was agreed.</td>\n</tr>\n<tr>\n<td><strong>Task</strong></td>\n<td>Track work due, such as requesting the Wi-Fi details by 11:00.</td>\n</tr>\n<tr>\n<td><strong>Email or appointment</strong></td>\n<td>Track a message or meeting and its participants, as supported. Keeping a record is separate from sending a message.</td>\n</tr>\n<tr>\n<td><strong>Note</strong></td>\n<td>Context that is not itself a tracked activity, with an attachment if allowed.</td>\n</tr>\n<tr>\n<td><strong>Post</strong></td>\n<td>An update shown in setups that support it.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Regarding</strong> points to the record the activity is about, such as SR-001. <strong>Participants</strong> are the people involved, such as Casey and Alex. These are different links. An attachment is a file on a supported note or activity, not the note itself or the same as a File column on the request table.</p>\n<h2 id=\"what-users-see\">What users see</h2>\n<h3 id=\"read-the-history\">Read the history</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline.png\" alt=\"Microsoft Learn Account form with the timeline highlighted between the account information and a related contacts list.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn user view. <strong>Red box:</strong> timeline, not the whole form. <strong>Top:</strong> search, filter and actions. <strong>Below:</strong> separate calls, tasks, appointments and notes. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Open the record. Check item type, participants and timestamp; expand the allowed item to read more. Review the timeline filter before deciding that an activity is missing. Attachments, notes and messages remain outside the inspection unless explicitly approved.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a> open the approved <strong>table → Forms → Main form</strong>. Select the existing <strong>Timeline</strong> component; the settings pane shows what is enabled. Do not add a component if it is missing during this read-only exercise.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-settings.png\" alt=\"Microsoft Learn Timeline settings pane with Name, Records shown on page and Activities, Notes and Posts checkboxes.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn maker view. <strong>Records shown on page</strong> controls the batch displayed. <strong>Record types to show</strong> controls which categories are included. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#configure-the-timeline-component\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<ul>\n<li><strong>Display options:</strong> component name, records shown on the page, and record types to show.</li>\n<li><strong>Activity settings:</strong> which activity types and supported commands or display options are enabled. Check table-level support for related activities and notes/attachments separately.</li>\n<li><strong>Advanced:</strong> default order, quick entry, filter pane and search bar where supported. User filters and permissions still affect the result.</li>\n</ul>\n<h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>In this example, a <strong>Phone Call</strong> activity has <strong>Regarding: SR-001</strong> and participants Casey and Alex. The call is complete at <strong>Day 5, 09:15</strong>. The request <strong>SR-001 remains In progress</strong>. The next action is to obtain non-sensitive error details by <strong>11:00</strong>. A completed call is not a resolution.</p>\n<p><strong>Timeline component settings:</strong> on the request Main form, show <strong>Activities</strong> and <strong>Notes</strong>; include <strong>Phone Call</strong> and <strong>Task</strong> among the activity types; set newest first and enable the filter pane if the team needs it. Compare the saved component configuration with the user’s active filters. <strong>Regarding</strong> and the call status are values on the activity, not Timeline properties.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: The call is complete but the request remains open\n    accDescr: After a completed call, Casey still needs to follow up by 11:00. Completing the activity does not close the request.\n    CALL[\"Call complete\"] --&gt; OPEN[\"Request still In progress\"] --&gt; NEXT[\"Follow up by 11:00\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"does-an-empty-timeline-mean-nobody-contacted-the-customer\">Does an empty timeline mean nobody contacted the customer?</h4>\n<p>No. Check the form, configured item types, filters, record link and access.</p>\n<h4 id=\"does-a-timeline-show-all-changes-for-auditing\">Does a timeline show all changes for auditing?</h4>\n<p>No. Timeline history and Dataverse auditing serve different purposes.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Use the timeline in a running app</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/activity-entities\" target=\"_blank\" rel=\"noreferrer\">Dataverse activity records and participants</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#configure-the-timeline-component\" target=\"_blank\" rel=\"noreferrer\">Timeline display, record types and advanced settings</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>An activity is a record of work. The timeline is the control that shows it.</strong> Use the timeline to see what happened, who was involved and what remains due. It does not show every record or replace auditing.</p>\n<p>Start with the <a href=\"#/learn/dynamics-365-crm/application-components/timeline#read-the-history\">running timeline</a>, then see <a href=\"#/learn/dynamics-365-crm/application-components/timeline#regarding-and-participants\">Regarding and participants</a>, <a href=\"#/learn/dynamics-365-crm/application-components/timeline#notes-and-attachments\">notes and attachments</a>, or <a href=\"#/learn/dynamics-365-crm/application-components/timeline#timeline-settings\">maker settings</a>. Use the expand icon to zoom in or <strong>Read the labels</strong> below each screenshot.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>When to use it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Phone call</strong></td>\n<td>Record a conversation, who called whom, and what was agreed.</td>\n</tr>\n<tr>\n<td><strong>Task</strong></td>\n<td>Track work due, such as requesting the Wi-Fi details by 11:00.</td>\n</tr>\n<tr>\n<td><strong>Email or appointment</strong></td>\n<td>Track a message or meeting and its participants, as supported. Keeping a record is separate from sending a message.</td>\n</tr>\n<tr>\n<td><strong>Note</strong></td>\n<td>Context that is not itself a tracked activity, with an attachment if allowed.</td>\n</tr>\n<tr>\n<td><strong>Post</strong></td>\n<td>An update shown in setups that support it.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-users-see\">What users see</h2>\n<h3 id=\"read-the-history\">Read the history</h3>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-callouts-f2fd113dd345.svg\" alt=\"Read a timeline in the app with labeled callouts.\" width=\"1850\" height=\"923\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot from Customer Service Hub. The red box marks the timeline on an Account form. The Contacts list to its right is a separate subgrid. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Open record:</strong> Check which record is open before reading its history.</li><li><strong>Timeline controls:</strong> Search and filter narrow the list. Plus starts a new entry.</li><li><strong>Quick note entry:</strong> The text box and paperclip belong to the note, not the Account fields.</li><li><strong>Activity card:</strong> Read the type, subject and status. Expand it for more details.</li><li><strong>Note card:</strong> A note can appear alongside activities but is not a task or call.</li></ul></details>\n      </figcaption>\n    </figure><ol>\n<li>Check the record heading before reading the timeline. A different record can show a different history.</li>\n<li>Read the item type, subject, and status. Expand the entry to check details. <strong>Modified on</strong> means when the entry changed, not necessarily when a call happened or when a task is due.</li>\n<li>If an item is missing, check the search and filters before concluding that it was never logged.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-filter-callouts-bb27afcba28f.svg\" alt=\"Check active timeline filters with labeled callouts.\" width=\"1182\" height=\"688\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot of the timeline filter pane. This example selects Activities, Email, and Active. These selections narrow the timeline without changing or deleting any records. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities#filter-rows-on-timeline\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-filter.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>1. Filter button:</strong> Opens the pane. A filled icon indicates filters are applied.</li><li><strong>5. Clear filters:</strong> Clears the pane's selections, not the underlying records.</li><li><strong>4. Record type:</strong> Activities is selected, so notes are not in this result.</li><li><strong>4. Activity type:</strong> Email is selected. Other types can be hidden by this filter.</li><li><strong>4. Activity status:</strong> Active is selected, so the list can omit closed activities.</li></ul></details>\n      </figcaption>\n    </figure><h3 id=\"regarding-and-participants\">Regarding and participants</h3>\n<p><strong>Regarding</strong> is a lookup to the record the activity is about. <strong>Participants</strong> are the people involved, such as the caller and recipient on a Phone Call. An activity’s <strong>Owner</strong> is who owns that activity row. A contact can be a participant without being the record in Regarding or the owner.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-timeline-regarding.svg\" alt=\"Teaching diagram: Casey and Alex are the participants on a completed Phone Call. Regarding points to SR-001, which remains In progress with a follow-up due by 11:00.\" loading=\"lazy\" /><br />\n<em>Course illustration, not a live form. The Phone Call and the request are separate records with separate statuses.</em></p>\n<p>When opening an existing activity, inspect <strong>Regarding</strong> rather than inferring the link from the subject or participants. A call to Alex is not automatically about SR-001. Some account and contact timelines can also show related activities through <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#set-the-activity-rollup-type-in-timeline\" target=\"_blank\" rel=\"noreferrer\">rollup settings</a>.</p>\n<h3 id=\"notes-and-attachments\">Notes and attachments</h3>\n<p>A <strong>note</strong> stores context, such as “Waiting for non-sensitive error details.” It isn’t a Task, and typing a time into a note doesn’t give it a task due date. A <strong>file attachment</strong> belongs to a supported record: for example, attach a file to a note if notes and attachments are enabled, or to an email when the email form supports it. A <a href=\"#/learn/dynamics-365-crm/data-components#column-types\">Dataverse File column</a> is a different storage choice.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-note-callouts-b523cc099e1e.svg\" alt=\"Find notes and attachments with labeled callouts.\" width=\"1944\" height=\"414\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot of quick note entry. Inside the red box, the note text is on the left and the attachment paperclip is on the right. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities#add-a-note-or-post-to-a-row-on-timeline\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-note.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Search timeline:</strong> Searches existing history. It does not add a note.</li><li><strong>Note box and paperclip:</strong> Enter note text or attach an approved file where supported.</li></ul></details>\n      </figcaption>\n    </figure><p>In the read-only exercise, recognize these controls without adding a note, uploading or downloading a file, or sending a message.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<h3 id=\"timeline-settings\">Timeline settings</h3>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>, open <strong>Solutions → your solution → Tables → table → Forms → Main form</strong>. Select the existing <strong>Timeline</strong> component in the designer to inspect its properties. Do not add it if it is missing during the read-only exercise.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-settings-callouts-5b434f754256.svg\" alt=\"Timeline display options with labeled callouts.\" width=\"799\" height=\"688\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn maker screenshot. These checkboxes configure the component, not the individual activities displayed in it. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#configure-the-timeline-component\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-settings.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Name:</strong> Identifies this Timeline component on the form.</li><li><strong>Records shown on page:</strong> Controls the first batch. Use Load more for additional entries.</li><li><strong>Activities:</strong> Includes enabled activity types such as Phone Call and Task.</li><li><strong>Notes:</strong> Includes notes when the table supports them.</li><li><strong>Posts:</strong> Includes posts where supported and configured.</li></ul></details>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-advanced-callouts-51667ce1d0df.svg\" alt=\"Advanced timeline options with labeled callouts.\" width=\"919\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn maker screenshot. The red callouts show where to choose the quick-entry type and sort order; the checkboxes show which controls users can see. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#quick-entry-record-type-and-sort-order-default\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-timeline-advanced.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>1. Quick entry record type:</strong> Chooses whether the quick-entry area starts a note or a post.</li><li><strong>2. Sort default:</strong> Chooses the starting order the timeline uses to display history.</li><li><strong>Enable filter pane:</strong> Lets users inspect or narrow the timeline's filters.</li><li><strong>Enable search bar:</strong> Shows Search timeline above the entries.</li></ul></details>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Where to check</th>\n<th>What it controls</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Table properties</strong></td>\n<td>Whether the table supports related activities or <a href=\"#/learn/dynamics-365-crm/application-components/tables#checkbox-reference\">notes and attachments</a>. The Timeline component doesn’t turn those table features on.</td>\n</tr>\n<tr>\n<td><strong>Timeline → Record settings</strong></td>\n<td>Which activity types are shown and which supported actions are available from the timeline. Check Phone Call and Task individually.</td>\n</tr>\n<tr>\n<td><strong>Timeline → Advanced</strong></td>\n<td>Starting sort, quick entry, search and filter controls. These settings are separate from an app user’s active filters.</td>\n</tr>\n<tr>\n<td><strong>Dataverse record access</strong></td>\n<td>What the user can actually read or change. Enabling a type or an action on the timeline doesn’t grant privileges.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>In this example, a <strong>Phone Call</strong> activity has <strong>Regarding: SR-001</strong> and participants Casey and Alex. The call is complete at <strong>Day 5, 09:15</strong>. The request <strong>SR-001 remains In progress</strong>. The next action is to obtain non-sensitive error details by <strong>11:00</strong>. Completing the call does not close the request.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What Casey needs</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Find the completed call</td>\n<td>Confirm <strong>Regarding: SR-001</strong>, the call status, and that <strong>Phone Call</strong> is enabled. An <strong>Active</strong> activity filter can hide a completed call.</td>\n</tr>\n<tr>\n<td>Track the follow-up</td>\n<td>A separate <strong>Task</strong> could track the 11:00 deadline, with its own due time and <strong>Regarding: SR-001</strong>. A note can give context but is not a Task.</td>\n</tr>\n<tr>\n<td>Confirm the request is still open</td>\n<td>Read <strong>In progress</strong> on the request itself, not the badge on an activity card. See <a href=\"#/learn/dynamics-365-crm/application-components/commands\">Commands and record state</a>.</td>\n</tr>\n</tbody>\n</table></div><p>For the example Main form, show <strong>Activities</strong> and <strong>Notes</strong>, include <strong>Phone Call</strong> and <strong>Task</strong>, and make the filter pane available. If an expected call still doesn’t appear, check the <strong>form and type settings → search and filters → Regarding link → access</strong>. These checks do not require changing the record.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: The call is complete but the request remains open\n    accDescr: After a completed call, Casey still needs to follow up by 11:00. Completing the activity does not close the request.\n    CALL[\"Call complete\"] --&gt; OPEN[\"Request still In progress\"] --&gt; NEXT[\"Follow up by 11:00\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"does-an-empty-timeline-mean-nobody-contacted-the-customer\">Does an empty timeline mean nobody contacted the customer?</h4>\n<p>No. Check the form, configured item types, filters, record link and access.</p>\n<h4 id=\"does-a-timeline-show-all-changes-for-auditing\">Does a timeline show all changes for auditing?</h4>\n<p>No. Timeline history and Dataverse auditing serve different purposes.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities\" target=\"_blank\" rel=\"noreferrer\">Use the timeline in a running app</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities#filter-rows-on-timeline\" target=\"_blank\" rel=\"noreferrer\">Filter timeline entries</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/user/add-activities#add-a-note-or-post-to-a-row-on-timeline\" target=\"_blank\" rel=\"noreferrer\">Notes and attachments</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/activity-entities\" target=\"_blank\" rel=\"noreferrer\">Dataverse activity records and participants</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/set-up-timeline-control#configure-the-timeline-component\" target=\"_blank\" rel=\"noreferrer\">Timeline display, record types and advanced settings</a></li>\n</ul>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "dynamics-365-crm",
@@ -80,12 +95,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Related records",
-    "summary": "Choose between a lookup, a Quick View, a subgrid and the Related menu.",
+    "summary": "Follow SR-001 to its customer, then compare a lookup, Quick View, subgrid and the Related menu in labeled examples.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/related-records",
     "recordFile": "topic--dynamics-365-crm--application-components--related-records",
-    "readingTime": 3,
+    "readingTime": 7,
     "headings": [
       {
         "level": 2,
@@ -96,6 +111,26 @@
         "level": 2,
         "text": "What users see",
         "id": "what-users-see"
+      },
+      {
+        "level": 3,
+        "text": "Lookup and row selection",
+        "id": "lookup-and-row-selection"
+      },
+      {
+        "level": 3,
+        "text": "Quick View preview",
+        "id": "quick-view-preview"
+      },
+      {
+        "level": 3,
+        "text": "Subgrid inside the form",
+        "id": "subgrid-inside-the-form"
+      },
+      {
+        "level": 3,
+        "text": "Related menu",
+        "id": "related-menu"
       },
       {
         "level": 2,
@@ -146,12 +181,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Commands and record state",
-    "summary": "Recognize actions, their targets, and the difference between ownership, status and access.",
+    "summary": "Identify what a command acts on, what it changes, and how Owner, Status and Status Reason differ.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/commands",
     "recordFile": "topic--dynamics-365-crm--application-components--commands",
-    "readingTime": 3,
+    "readingTime": 7,
     "headings": [
       {
         "level": 2,
@@ -164,9 +199,29 @@
         "id": "what-users-see"
       },
       {
+        "level": 3,
+        "text": "Form and grid commands",
+        "id": "form-and-grid-commands"
+      },
+      {
+        "level": 3,
+        "text": "Owner, Status and Status Reason",
+        "id": "owner-status-and-status-reason"
+      },
+      {
         "level": 2,
         "text": "What makers configure",
         "id": "what-makers-configure"
+      },
+      {
+        "level": 3,
+        "text": "Open the command designer",
+        "id": "open-the-command-designer"
+      },
+      {
+        "level": 3,
+        "text": "Command settings",
+        "id": "command-settings"
       },
       {
         "level": 2,
@@ -192,6 +247,11 @@
         "level": 4,
         "text": "Does hiding a button stop someone changing the data elsewhere?",
         "id": "does-hiding-a-button-stop-someone-changing-the-data-elsewhere"
+      },
+      {
+        "level": 4,
+        "text": "Did a deactivated row get deleted because it disappeared from the list?",
+        "id": "did-a-deactivated-row-get-deleted-because-it-disappeared-from-the-list"
       },
       {
         "level": 2,

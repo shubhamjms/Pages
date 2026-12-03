@@ -1,6 +1,6 @@
 ---
 title: Charts
-summary: "Read a chart in a model-driven app and see how makers choose the measure, grouping and preview data."
+summary: "See how a view supplies chart rows, how makers configure grouping and aggregation, and how to drill down."
 updated: "2026-12-03"
 ---
 
@@ -8,42 +8,93 @@ updated: "2026-12-03"
 
 **A chart summarizes records visually.** Read it in this order: *which rows are included, what is being measured, and how the rows are grouped?*
 
+Jump to the [running chart](#/learn/dynamics-365-crm/application-components/charts#read-and-drill-down), [chart designer](#/learn/dynamics-365-crm/application-components/charts#chart-designer), or [Open Requests example](#/learn/dynamics-365-crm/application-components/charts#worked-settings-example). Use the expand icon to zoom in or **Read the labels** below each screenshot.
+
 | Choice | When it is useful |
 |---|---|
 | **Column or bar** | Compare counts or values across categories. |
 | **Line** | Show how a measure changes over time. |
 | **Pie or doughnut** | Show shares of a whole when categories have a clear common total. |
-| **System chart** | A reusable chart defined for the organization and surfaced by the app. |
-| **Personal chart** | A user-owned visualization, available or shared where allowed. |
+
+Chart **type** (for example, column or line) changes how the results look. **System vs Personal** tells you who manages the definition. Makers publish System charts for app use. A Personal chart is user-owned and can be shared where supported; sharing the chart does not share the underlying records.
 
 ## What users see
 
-On a supported table list, choose the view, select **Show Chart** and pick an available chart. On a dashboard, open the chart's menu to see options such as **View Records** or **Expand Chart**. Drill down when available; the breadcrumb shows the grouping you selected.
+### Read and drill down
 
-![Microsoft Learn chart after drill-down with a breadcrumb and a highlighted home button above the funnel.](../../images/part07-learn-chart-user.png)\
-*Microsoft Learn user view. **Breadcrumb:** the selected category. **Home icon:** return to the original chart. **Colored sections:** groups within the current drill-down, not independent records. Used with permission from Microsoft. [Source](https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts#drill-down-in-a-chart) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+1. On a supported [table grid](#/learn/dynamics-365-crm/application-components/views#find-the-request), select the **view** first, then choose **Show Chart** and an available chart. The list supplies the rows; the chart supplies the measure and grouping.
+2. Where supported, select a bar or segment and choose **Drill down by**. This narrows the rows to that segment and lets you group them again. It doesn't edit records.
+3. Use the breadcrumb or **Home** to go back. On a dashboard, use **View Records** or **Expand Chart** where available to inspect the result.
+
+```screenshot-callouts
+image: ../../images/part07-learn-chart-user.png
+title: Read a drilled-down chart
+caption: Microsoft Learn screenshot from a running model-driven app. The sample drills into Industry IOT within Active Challenges. It uses different data from the course example.
+learnSource: https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts#drill-down-in-a-chart
+callouts:
+  - y: 18
+    title: Source view
+    detail: Active Challenges identifies the list feeding the chart.
+  - y: 83
+    title: Home and breadcrumb
+    detail: Industry IOT is the current drill-down. Home returns to the start.
+  - y: 109
+    title: Legend
+    detail: Matches each color to a group in the narrowed set of rows.
+  - y: 320
+    title: Measure
+    detail: Each label is a group count, not the ID of an individual record.
+```
 
 ## What makers configure
 
+### Chart designer
+
 In [the maker portal](https://make.powerapps.com), inspect **Solutions → your solution → Tables → your table → Charts** (under **Data experiences** in current documentation). Open an approved chart without saving. Check that the app includes the chart for the table if the app uses an explicit selection.
 
-![Microsoft Learn chart designer with chart types on the left, sample plot in the center, and chart properties, series and category on the right.](../../images/part07-learn-chart-designer.png)\
-*Microsoft Learn maker view. **Left:** chart type. **Middle:** preview. **Right:** name, preview view, series and category. Used with permission from Microsoft. [Source](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart#create-a-chart) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+```screenshot-callouts
+image: ../../images/part07-learn-chart-designer.png
+title: Configure a system chart
+caption: Microsoft Learn screenshot of the Power Apps designer. The chart type picker is on the left, the preview is in the center, and the saved chart properties are on the right.
+learnSource: https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-system-chart#create-a-chart
+railSide: right
+callouts:
+  - y: 211
+    title: Chart name
+    detail: Tell users what the chart measures and how it groups records.
+  - y: 300
+    title: View used for preview
+    detail: Supplies preview rows. It is not a permanent chart binding.
+  - y: 595
+    title: Series and aggregate
+    detail: This example uses Sum of Number of Employees for each group.
+  - y: 756
+    title: Horizontal category
+    detail: Groups the bars by Account Name in this example.
+```
 
 | Setting | What to check |
 |---|---|
-| **Series and aggregate** | What each mark measures. Count All counts rows; Count Non-empty counts populated values for the chosen field. Sum and average answer different questions. |
+| **Type** | Controls how the result is drawn. A column chart makes categories easy to compare. |
+| **Series and aggregate** | **Count All** counts included rows; **Count Non-empty** counts rows with a value in the chosen field. **Sum** adds numeric values; **Average** answers a different question. |
 | **Category** | How rows are grouped, e.g. by State or by a date period. |
-| **Preview view** | Sample rows in the designer. It is not a guarantee of what an app user sees. |
-| **Stacking or top/bottom** | Affects what is grouped or shown; document it when comparing totals. |
+| **Preview view vs runtime view** | The preview view lets the maker try a set of rows. In the app, check the selected grid view or the [dashboard tile's view](#/learn/dynamics-365-crm/application-components/dashboards#configure-a-standard-dashboard), plus filters and access. |
+| **Stacking or top/bottom** | Where available, stacking changes how series are displayed; Top/Bottom can hide categories outside the chosen ranking. Don't assume every category is shown. |
 
 ## Example
 
 ### Worked settings example
 
-Casey needs **count of requests by State** using **Open Requests**. Count rows rather than summing a reference number. If another user has less record access, the chart may show a different count. Inspect the records behind the bar before deciding what to do.
+**Requests by State:** choose **Type: Column**, aggregate the **Request** column with **Count All**, and group by **State**. Preview with [Open Requests](#/learn/dynamics-365-crm/application-components/views#worked-settings-example). Run the same view in the app to compare.
 
-**Chart definition:** **Type: Column**; **Series: Count All** for requests; **Category: State**; **Preview view: Open Requests**. These settings specify the measure and grouping. The preview rows and bar heights are results, not settings, and don't establish what a user can read.
+Assume the viewer can read both fictional rows and hasn't added extra filters:
+
+| Category | Rows that contribute | Count All |
+|---|---|---|
+| **In progress** | SR-001 (Laptop Wi-Fi issue) | 1 |
+| **New** | SR-002 (Delivery follow-up) | 1 |
+
+A closed request is excluded by **Open Requests**, not by the chart's count operation. Drilling into **In progress** narrows the set to SR-001 in this example; it doesn't resolve the request. If someone sees fewer rows, compare the view, extra filters, and Dataverse access.
 
 ```mermaid
 ---

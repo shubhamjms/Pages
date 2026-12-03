@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" viewBox="0 0 1000 340" role="img" aria-labelledby="title description">
+  <title id="title">Three fields on SR-001</title>
+  <desc id="description">An illustrative schema for the Service Request table. Casey is the Owner. Active is the Dataverse Status. In progress is an example of a Status Reason configured under Active. The completed call remains a separate record.</desc>
+  <rect width="1000" height="340" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="28" y="46" fill="#163a50" font-size="29" font-weight="700">Three fields on SR-001</text>
+    <text x="28" y="78" fill="#274553" font-size="18">Course illustration &#183; an example mapping, not a required setup</text>
+    <rect x="28" y="108" width="268" height="157" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <text x="49" y="142" fill="#274553" font-size="18">Owner</text>
+    <text x="49" y="181" fill="#163a50" font-size="25" font-weight="700">Casey</text>
+    <text x="49" y="222" fill="#274553" font-size="18">Who owns the row</text>
+    <rect x="321" y="108" width="268" height="157" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <text x="342" y="142" fill="#274553" font-size="18">Status</text>
+    <text x="342" y="181" fill="#163a50" font-size="25" font-weight="700">Active</text>
+    <text x="342" y="222" fill="#274553" font-size="18">The broad Dataverse state</text>
+    <path d="M597 183H669m-9-6 9 6-9 6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="633" y="163" text-anchor="middle" fill="#274553" font-size="14">Allows</text>
+    <rect x="679" y="108" width="293" height="157" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <text x="700" y="142" fill="#274553" font-size="18">Status Reason</text>
+    <text x="700" y="181" fill="#163a50" font-size="25" font-weight="700">In progress</text>
+    <text x="700" y="222" fill="#274553" font-size="18">A reason under Active</text>
+    <text x="28" y="308" fill="#174d71" font-size="18" font-weight="700">The call is complete. The request is still in progress.</text>
+  </g>
+</svg>

@@ -916,6 +916,214 @@ test("Part 07 Forms and Views show where to recognize their own settings and pre
 
 const screenshotCalloutFigures = /<figure class="screenshot-callouts">\s*<img src="\.\/content\/(?<image>[^"]+)" alt="(?<alt>[^"]+)"[^>]*>\s*<figcaption>(?<credit>[\s\S]*?)<\/figcaption>\s*<\/figure>/g;
 
+function assertLabeledLearnScreenshots(html, expected) {
+  const figures = [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+  const byAsset = new Map(figures.map(figure => [
+    /part07-learn-(.+)-callouts-[0-9a-f]{12}\.svg$/.exec(figure.image)?.[1], figure,
+  ]));
+  assert.equal(figures.length, Object.keys(expected).length);
+  assert.equal(byAsset.size, figures.length);
+  for (const [asset, labels] of Object.entries(expected)) {
+    const figure = byAsset.get(asset);
+    assert(figure, `Missing labeled ${asset} screenshot`);
+    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+    for (const label of labels) {
+      assert(svg.includes(`>${label}</text>`), `Missing label on ${asset}: ${label}`);
+      assert(figure.credit.includes(`<strong>${label}:</strong>`));
+    }
+    assert(figure.credit.includes('<summary>Read the labels</summary>'));
+  }
+}
+
+test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
+  const intro = html.split('<h3 id="types-of-forms">')[0];
+  assert(intro.includes("A view helps you find records. A form lets you work with one."));
+  assert(intro.includes('views#find-the-request">Open Requests view</a>') && intro.includes("SR-001"));
+  const expected = {
+    "forms-list": ["Four form types", "Form type and status"],
+    "form-designer": ["Properties and Events", "Show image", "Max width"],
+    "form-components": ["Tab layouts", "Section layouts", "Subgrid", "Quick View and Timeline"],
+    "form-tab-layout": ["Label", "Name", "Layout columns"],
+    subgrid: ["Parent record", "Students section", "View and commands", "Grid columns and rows"],
+    "manage-forms": ["Included Main form", "Manage forms"],
+    "form-roles": ["Security roles", "Form order", "Fallback forms"],
+    "form-fallback": ["Keep one fallback", "Enable as fallback"],
+    form: ["1. Tabs and 2. Related", "5. Form body"],
+    "quick-create": ["Required field", "Save and Close or Cancel"],
+    "quick-view": ["Lookup: Primary Contact", "Contact Quick Form"],
+    card: ["Record name", "Summary fields"],
+    "card-maker": ["Legacy Read Only Grid", "Card Form property"],
+  };
+  assertLabeledLearnScreenshots(html, expected);
+  assert(html.includes("part07-quick-view-request.svg") && html.includes("not a live app screenshot"));
+  assert(html.includes("A remembered selection can change what opens next."));
+});
+
+test("Part 07 Views labels maker and running-app controls and keeps the Open Requests example consistent", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "views");
+  const page = record(topic);
+  const { html } = page;
+  assertLabeledLearnScreenshots(html, {
+    "view-selector": ["Current view", "Search views", "Personal view icon", "Default"],
+    list: ["6. Command bar", "View, 5. Filter, 7. Search", "4. Column menu", "2. Select or 3. Open"],
+    "personal-view": ["Name", "Description", "Save or Cancel"],
+    "views-list": ["Add view", "Name, View type, Status", "System view examples"],
+    "view-designer": ["Name", "Description", "Sort by / Then sort by", "Filter by", "Edit filters"],
+    "view-filter-builder": ["Outer AND", "Column, operator, value", "Nested OR", "Add a row or group"],
+    "view-default": ["View type column", "Set as default view", "Current default"],
+  });
+  for (const anchor of ["find-the-request", "types-of-views", "system-views-and-their-jobs", "save-a-personal-view", "what-opens-in-the-view-designer", "worked-settings-example"]) {
+    assert(page.headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(html.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("part07-system-views.svg") && html.includes("modern Advanced Find"));
+  const worked = html.split('<h3 id="worked-settings-example">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert.match(worked, /<strong>SR-001<\/strong> · Contoso Ltd · In progress<\/td>\s*<td><strong>Appears\.<\/strong>[^<]+<\/td>\s*<td><strong>Appears\.<\/strong>/);
+  assert.match(worked, /closed request for Contoso<\/td>\s*<td><strong>Excluded by the view\.<\/strong>/);
+  assert.match(worked, /open request for another account<\/td>\s*<td><strong>Appears\.<\/strong>[^<]+<\/td>\s*<td><strong>Excluded by the relationship\.<\/strong>/);
+  assert(worked.includes("forms#subgrid-on-a-form") && worked.includes("A view filter is not a security rule."));
+});
+
+test("Part 07 Related records illustrates four experiences without changing the Dataverse example", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "related-records");
+  const page = record(topic);
+  const { html } = page;
+  assertLabeledLearnScreenshots(html, {
+    "related-lookup": ["Target table", "Candidate records", "Search the lookup"],
+    subgrid: ["Parent record", "Students section", "View and commands"],
+    form: ["Related tab", "Menu entries", "Reservations"],
+    "quick-view": ["Lookup: Primary Contact", "Contact Quick Form"],
+    "related-designer": ["Related in the designer", "Search existing links", "New relationship"],
+  });
+  const intro = html.split('<h2 id="what-users-see">')[0];
+  for (const anchor of ["lookup-and-row-selection", "quick-view-preview", "subgrid-inside-the-form", "related-menu"]) {
+    assert(page.headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("part07-quick-view-request.svg") && html.includes("not a live app screenshot"));
+  assert(html.includes("forms#subgrid-on-a-form") && html.includes("forms#quick-view-example"));
+  assert(html.includes("as a preview feature") && html.includes("Hiding an entry does not delete the relationship or protect the data."));
+  const worked = html.split('<h3 id="follow-the-related-records">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert(worked.includes("<strong>SR-001</strong> (<em>In progress</em>) and <strong>SR-002</strong> (<em>New</em>)"));
+  assert(worked.includes("A closed Contoso request might appear in the associated list if its view includes closed rows"));
+});
+
+test("Part 07 Activities and timeline labels user controls and keeps Regarding separate from status", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "timeline");
+  const { html, headings } = record(topic);
+  assertLabeledLearnScreenshots(html, {
+    timeline: ["Timeline controls", "Quick note entry", "Activity card", "Note card"],
+    "timeline-filter": ["1. Filter button", "5. Clear filters", "4. Record type", "4. Activity type", "4. Activity status"],
+    "timeline-note": ["Search timeline", "Note box and paperclip"],
+    "timeline-settings": ["Records shown on page", "Activities", "Notes", "Posts"],
+    "timeline-advanced": ["1. Quick entry record type", "2. Sort default", "Enable filter pane", "Enable search bar"],
+  });
+  const intro = html.split('<h2 id="what-users-see">')[0];
+  for (const anchor of ["read-the-history", "regarding-and-participants", "notes-and-attachments", "timeline-settings"]) {
+    assert(headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("part07-timeline-regarding.svg") && html.includes("Course illustration, not a live form."));
+  assert(html.includes("<strong>Regarding</strong> is a lookup") && html.includes("<strong>Participants</strong> are the people involved"));
+  const worked = html.split('<h3 id="worked-settings-example">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert(worked.includes("<strong>SR-001 remains In progress</strong>") && worked.includes("<strong>11:00</strong>"));
+  assert(worked.includes("Completing the call does not close the request."));
+  assert(worked.includes("can hide a completed call") && worked.includes("A note can give context but is not a Task."));
+});
+
+test("Part 07 Commands labels the target, placement and action without changing SR-001", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "commands");
+  const { html, headings } = record(topic);
+  assertLabeledLearnScreenshots(html, {
+    form: ["3. Form command bar", "4. Record header", "5. Form body"],
+    list: ["6. Grid command bar", "2. Selected row", "Selection count"],
+    "command-entry": ["Accounts view menu", "Edit command bar"],
+    "command-designer": ["Main grid", "Main form", "Subgrid view", "Associated view"],
+    "command-action": ["Action type", "Library", "Function name", "Parameters"],
+  });
+  const intro = html.split('<h2 id="what-users-see">')[0];
+  for (const anchor of ["form-and-grid-commands", "owner-status-and-status-reason", "open-the-command-designer"]) {
+    assert(headings.some(({ id }) => id === anchor), `Missing ${anchor} heading`);
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing ${anchor} jump link`);
+  }
+  assert(html.includes("<strong>Status</strong> (<code>statecode</code>)"));
+  assert(html.includes("<strong>Status Reason</strong> (<code>statuscode</code>)"));
+  assert(html.includes("part07-command-record-state.svg") && html.includes("not a live form or a required schema"));
+  assert(html.includes("Service Request → Subgrid view") && html.includes("related-records#related-menu"));
+  assert(html.includes("A visibility rule is not authorization."));
+  const worked = html.split('<h3 id="worked-settings-example">')[1].split('<h2 id="questions-and-answers">')[0];
+  assert(worked.includes("<strong>Owner: Casey</strong> and <strong>In progress</strong>"));
+  assert(worked.includes("due by <strong>11:00</strong>") && worked.includes("Casey does neither during this tour."));
+  assert(worked.includes("some commands save the form before running"));
+});
+
+test("Part 07 Charts labels drill-down and separates the chart definition from the rows it counts", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "charts"));
+  assertLabeledLearnScreenshots(html, {
+    "chart-user": ["Source view", "Home and breadcrumb", "Legend", "Measure"],
+    "chart-designer": ["Chart name", "View used for preview", "Series and aggregate", "Horizontal category"],
+  });
+  assert(html.includes('id="read-and-drill-down"') && html.includes('id="chart-designer"'));
+  assert(html.includes("It is not a permanent chart binding."));
+  assert.match(html, /In progress<\/strong><\/td>\s*<td>SR-001[^<]+<\/td>\s*<td>1<\/td>/);
+  assert.match(html, /New<\/strong><\/td>\s*<td>SR-002[^<]+<\/td>\s*<td>1<\/td>/);
+  assert(html.includes("dashboards#configure-a-standard-dashboard"));
+});
+
+test("Part 07 Dashboards labels layout and tile settings and explains the sample count difference", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "dashboards"));
+  assertLabeledLearnScreenshots(html, {
+    "dashboard-user": ["Dashboard selector", "Top row", "Bottom row", "List counts and paging"],
+    "dashboard-layout": ["2-Column overview", "Other overview layouts", "Power BI embedded"],
+    "dashboard-designer": ["Record Type", "View", "Chart", "Chart preview"],
+  });
+  assert(html.includes('id="read-a-dashboard"') && html.includes('id="configure-a-standard-dashboard"'));
+  assert.match(html, /Chart tile: <strong>Open Requests<\/strong> view \+ <strong>Requests by State<\/strong> chart<\/td>\s*<td><strong>2<\/strong> open requests/);
+  assert.match(html, /List tile: <strong>Follow-ups Due<\/strong> view[^<]+<strong>Day 5, 11:00<\/strong>[^<]+<\/td>\s*<td><strong>1<\/strong> row, <strong>SR-001<\/strong>/);
+  assert(html.includes("charts#worked-settings-example"));
+});
+
+test("Part 07 Connections labels record roles, service connections, and solution references separately", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "connections"));
+  assertLabeledLearnScreenshots(html, {
+    "record-connection": ["New Connection form", "Name and As this Role", "Stakeholder", "New Connection Role"],
+    "connector-picker": ["New connection", "Connector name", "Start setup"],
+    "service-connection": ["Status column", "A connection instance", "Details"],
+    "connection-reference": ["Display name", "Name", "Connector", "Connection"],
+  });
+  for (const anchor of ["connect-two-records", "connector-and-service-connection", "connection-reference-in-a-solution"]) {
+    assert(html.includes(`id="${anchor}"`) && html.includes(`connections#${anchor}"`), anchor);
+  }
+  assert(html.includes("It is not a security role.") && html.includes("without replacing that lookup"));
+  assert.match(html, /<strong>Request Data<\/strong> reference → an approved connection for this environment\. Verify the action['’]s effective identity can read the row\./);
+  assert(html.includes("the solution does not contain its credentials."));
+});
+
+test("Part 07 Forms links component, formatting, and subgrid examples from the introduction", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "forms");
+  const { html } = record(topic);
+  const sections = [
+    ["form-components", "form-components", ["Header, tabs, sections, spacer", "Fields and input controls", "Subgrid and grid controls",
+      "Quick View", "Form component control", "Timeline", "Display, embeds and media", "Specialized and custom controls"]],
+    ["layout-and-formatting", "form-tab-layout", ["one to three columns", "up to four slots", "Form field width", "phone"]],
+    ["subgrid-on-a-form", "subgrid", ["Show related records", "Default view", "Service Request (Customer)", "Open Requests", "another account should not appear"]],
+  ];
+  const intro = html.split('<h3 id="types-of-forms">')[0];
+  for (const [anchor, asset, content] of sections) {
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing jump to ${anchor}`);
+    const section = new RegExp(`<h3 id="${anchor}">[^<]+<\\/h3>([\\s\\S]+?)<h[23]\\b`).exec(html)?.[1];
+    assert(section, `Missing ${anchor} section`);
+    assert(section.includes(`part07-learn-${asset}-callouts-`), `Missing image in ${anchor}`);
+    for (const term of content) assert(section.includes(term), `${anchor} is missing ${term}`);
+  }
+  const subgrid = html.split('<h3 id="subgrid-on-a-form">')[1].split('<h3 id="forms-included-in-the-app">')[0];
+  assert(subgrid.includes("part07-subgrid-settings-example.svg") && subgrid.includes("not a live designer screenshot"));
+  assert(subgrid.includes("a separate example from the Service Request exercise above"));
+  const related = record(chapters[6].topics.find(({ slug }) => slug === "related-records")).html;
+  assert(related.includes(`href="${topic.route}#subgrid-on-a-form"`), "Related records needs a link to the subgrid walkthrough");
+});
+
 test("Part 07 labels the Properties pane inside the table metadata section", () => {
   const html = record(chapters[6].topics.find(({ slug }) => slug === "tables")).html;
   const metadata = /<h3 id="what-is-table-metadata">[^<]+<\/h3>([\s\S]+?)<h[23]\b/.exec(html)?.[1];
@@ -982,7 +1190,7 @@ test("Part 07 displays unchanged and credited Microsoft images for the app and m
     const original = /images\/(part(?:06|07)-(?:learn|settings)-[^"]+\.png)"[^>]*>Original screenshot<\/a>/.exec(credit);
     if (original) previews.push({ file: original[1], svgPath: image, credit });
   }
-  assert.equal(screenshots.length, 33);
+  assert.equal(screenshots.length, 48);
   assert.equal(new Set(previews.map(({ file }) => file)).size, screenshots.length);
   for (const screenshot of screenshots) {
     const bytes = fs.readFileSync(path.join(root, "content", directory, screenshot.file));
@@ -1068,6 +1276,32 @@ test("screenshot callouts reject invalid placement and escape labels in the gene
   assert.throws(() => renderScreenshotCallouts({ ...data, callouts: [{ ...data.callouts[0], y: png.readUInt32BE(20) }] }, png, "fixture.md"), /inside the image/);
   assert.throws(() => renderScreenshotCallouts({ ...data, callouts: [...data.callouts, { ...data.callouts[0], y: 100 }] }, png, "fixture.md"), /top-to-bottom/);
   assert.throws(() => renderScreenshotCallouts({ ...data, callouts: [{ y: 146, detail: "No label" }] }, png, "fixture.md"), /title must be a non-empty string/);
+  assert.throws(() => renderScreenshotCallouts({ ...data, railSide: "above" }, png, "fixture.md"), /railSide must be left or right/);
+});
+
+test("screenshot callouts can fit a right-hand rail beside a short, unchanged screenshot", () => {
+  const png = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part07-learn-quick-view.png"));
+  const targets = [100, 172, 212];
+  const figure = renderScreenshotCallouts({
+    title: "Short screenshot",
+    railSide: "right",
+    callouts: targets.map((y) => ({ y, title: "Settings", detail: "A two line description of the selected setting." })),
+  }, png, "fixture.md");
+  const [, top, width, height, imageData] = /<image x="0" y="(\d+)" width="(\d+)" height="(\d+)" href="data:image\/png;base64,([^"]+)"\/>/.exec(figure.svg);
+  assert.deepEqual([Number(width), Number(height)], [584, 268]);
+  assert(Number(top) > 0 && Number(top) + Number(height) < figure.height);
+  assert.deepEqual(Buffer.from(imageData, "base64"), png);
+  const leaders = [...figure.svg.matchAll(/<path d="M ([\d.]+) [\d.]+ L ([\d.]+) [\d.]+ L ([\d.]+) (\d+) H ([\d.]+)"/g)];
+  const arrows = [...figure.svg.matchAll(/<path d="M ([\d.]+) (\d+) l ([\d.]+) -[\d.]+ v [\d.]+ Z"/g)];
+  assert.equal(leaders.length, targets.length);
+  assert.equal(arrows.length, targets.length);
+  for (const [index, [, x, y, dx]] of arrows.entries()) {
+    const [, startX, bendX, targetX, targetY, endX] = leaders[index];
+    assert([x, startX, bendX, targetX, endX].every(value => Number(value) > Number(width) && Number(value) < figure.width));
+    assert(Number(dx) > 0, "The tip of a right-rail arrow must point left");
+    assert.equal(y, targetY);
+    assert.equal(Number(y), Number(top) + targets[index]);
+  }
 });
 
 test("lesson frontmatter uses string dates and keeps all 224 contextual reference notes", () => {
