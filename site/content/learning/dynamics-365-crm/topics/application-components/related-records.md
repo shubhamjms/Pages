@@ -36,6 +36,8 @@ In [the maker portal](https://make.powerapps.com), open the approved **table →
 | **Subgrid: Default view + view selector** | Chooses the starting columns and filters, and whether users can switch to other allowed views. |
 | **Label and display settings** | Help users understand what the component shows. Labels, filters and visibility are not access rules. |
 
+See the [Forms subgrid walkthrough](#/learn/dynamics-365-crm/application-components/forms#subgrid-on-a-form) for the component's placement in the designer and a labeled running-app example.
+
 ## Example
 
 ### Follow the related records

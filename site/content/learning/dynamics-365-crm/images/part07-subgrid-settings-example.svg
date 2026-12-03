@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="404" viewBox="0 0 1040 404" role="img" aria-labelledby="title description">
+  <title id="title">Select subgrid views for Requests</title>
+  <desc id="description">Course illustration. Use Show related records to scope the Requests list to the open Account. Select Service Request (Customer) for the relationship, and choose Open Requests for the default view.</desc>
+  <defs>
+    <path id="arrow" d="M473 0h46m-9-6 9 6-9 6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1040" height="404" rx="12" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="26" y="41" fill="#163a50" font-size="29" font-weight="700">Select subgrid views: Requests</text>
+    <text x="26" y="69" fill="#274553" font-size="18">Form: Account &#183; Course illustration, not a live designer capture</text>
+    <rect x="26" y="95" width="434" height="282" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <rect x="46" y="132" width="20" height="20" rx="3" fill="#286484"/>
+    <path d="M50 142l4 4 8-8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="79" y="149" fill="#163a50" font-size="20" font-weight="700">Show related records</text>
+    <text x="46" y="206" fill="#163a50" font-size="19" font-weight="700">Table (lookup)</text>
+    <rect x="46" y="215" width="394" height="43" rx="5" fill="#f3f8fb" stroke="#9ebac9"/>
+    <text x="61" y="243" fill="#174d71" font-size="20">Service Request (Customer)</text>
+    <text x="46" y="299" fill="#163a50" font-size="19" font-weight="700">Default view</text>
+    <rect x="46" y="309" width="394" height="43" rx="5" fill="#f3f8fb" stroke="#9ebac9"/>
+    <text x="61" y="337" fill="#174d71" font-size="20">Open Requests</text>
+    <g fill="#274553" font-size="19">
+      <rect x="533" y="107" width="481" height="72" rx="8" fill="#fff" stroke="#9ebac9"/>
+      <use href="#arrow" y="143"/>
+      <text x="552" y="136" fill="#163a50" font-weight="700">Scope the list to the open Account</text>
+      <text x="552" y="160">An open request for another account stays out.</text>
+      <rect x="533" y="200" width="481" height="72" rx="8" fill="#fff" stroke="#9ebac9"/>
+      <use href="#arrow" y="236"/>
+      <text x="552" y="229" fill="#163a50" font-weight="700">Choose the relationship via Customer</text>
+      <text x="552" y="253">Customer must point to the current Account.</text>
+      <rect x="533" y="294" width="481" height="72" rx="8" fill="#fff" stroke="#9ebac9"/>
+      <use href="#arrow" y="330"/>
+      <text x="552" y="323" fill="#163a50" font-weight="700">Apply the starting view</text>
+      <text x="552" y="347">Its filters, columns, and sorting still apply.</text>
+    </g>
+  </g>
+</svg>

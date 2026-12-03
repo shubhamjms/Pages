@@ -166,12 +166,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Forms",
-    "summary": "Recognize all four form types, inspect common properties, and see how roles, order and fallback affect the main form.",
+    "summary": "Compare the four form types, see how to lay out fields and subgrids, and understand which Main form opens.",
     "level": "beginner",
     "updated": "2026-12-03",
     "route": "#/learn/dynamics-365-crm/application-components/forms",
     "recordFile": "topic--dynamics-365-crm--application-components--forms",
-    "readingTime": 9,
+    "readingTime": 17,
     "headings": [
       {
         "level": 2,
@@ -202,6 +202,21 @@
         "level": 3,
         "text": "Common form properties",
         "id": "common-form-properties"
+      },
+      {
+        "level": 3,
+        "text": "Form components",
+        "id": "form-components"
+      },
+      {
+        "level": 3,
+        "text": "Layout and formatting",
+        "id": "layout-and-formatting"
+      },
+      {
+        "level": 3,
+        "text": "Subgrid on a form",
+        "id": "subgrid-on-a-form"
       },
       {
         "level": 3,

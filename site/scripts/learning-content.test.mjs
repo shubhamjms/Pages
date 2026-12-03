@@ -916,6 +916,70 @@ test("Part 07 Forms and Views show where to recognize their own settings and pre
 
 const screenshotCalloutFigures = /<figure class="screenshot-callouts">\s*<img src="\.\/content\/(?<image>[^"]+)" alt="(?<alt>[^"]+)"[^>]*>\s*<figcaption>(?<credit>[\s\S]*?)<\/figcaption>\s*<\/figure>/g;
 
+test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
+  const intro = html.split('<h3 id="types-of-forms">')[0];
+  assert(intro.includes("A view helps you find records. A form lets you work with one."));
+  assert(intro.includes('views#find-the-request">Open Requests view</a>') && intro.includes("SR-001"));
+  const expected = {
+    "forms-list": ["Four form types", "Form type and status"],
+    "form-designer": ["Properties and Events", "Show image", "Max width"],
+    "form-components": ["Tab layouts", "Section layouts", "Subgrid", "Quick View and Timeline"],
+    "form-tab-layout": ["Label", "Name", "Layout columns"],
+    subgrid: ["Parent record", "Students section", "View and commands", "Grid columns and rows"],
+    "manage-forms": ["Included Main form", "Manage forms"],
+    "form-roles": ["Security roles", "Form order", "Fallback forms"],
+    "form-fallback": ["Keep one fallback", "Enable as fallback"],
+    form: ["1. Tabs and 2. Related", "5. Form body"],
+    "quick-create": ["Required field", "Save and Close or Cancel"],
+    "quick-view": ["Lookup: Primary Contact", "Contact Quick Form"],
+    card: ["Record name", "Summary fields"],
+    "card-maker": ["Legacy Read Only Grid", "Card Form property"],
+  };
+  const figures = [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+  const byAsset = new Map(figures.map(figure => [
+    /part07-learn-(.+)-callouts-[0-9a-f]{12}\.svg$/.exec(figure.image)?.[1], figure,
+  ]));
+  assert.equal(figures.length, Object.keys(expected).length);
+  assert.equal(byAsset.size, figures.length);
+  for (const [asset, labels] of Object.entries(expected)) {
+    const figure = byAsset.get(asset);
+    assert(figure, `Missing labeled ${asset} screenshot`);
+    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+    for (const label of labels) {
+      assert(svg.includes(`>${label}</text>`), `Missing label on ${asset}: ${label}`);
+      assert(figure.credit.includes(`<strong>${label}:</strong>`));
+    }
+    assert(figure.credit.includes('<summary>Read the labels</summary>'));
+  }
+  assert(html.includes("part07-quick-view-request.svg") && html.includes("not a live app screenshot"));
+  assert(html.includes("A remembered selection can change what opens next."));
+});
+
+test("Part 07 Forms links component, formatting, and subgrid examples from the introduction", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "forms");
+  const { html } = record(topic);
+  const sections = [
+    ["form-components", "form-components", ["Header, tabs, sections, spacer", "Fields and input controls", "Subgrid and grid controls",
+      "Quick View", "Form component control", "Timeline", "Display, embeds and media", "Specialized and custom controls"]],
+    ["layout-and-formatting", "form-tab-layout", ["one to three columns", "up to four slots", "Form field width", "phone"]],
+    ["subgrid-on-a-form", "subgrid", ["Show related records", "Default view", "Service Request (Customer)", "Open Requests", "another account should not appear"]],
+  ];
+  const intro = html.split('<h3 id="types-of-forms">')[0];
+  for (const [anchor, asset, content] of sections) {
+    assert(intro.includes(`href="${topic.route}#${anchor}"`), `Missing jump to ${anchor}`);
+    const section = new RegExp(`<h3 id="${anchor}">[^<]+<\\/h3>([\\s\\S]+?)<h[23]\\b`).exec(html)?.[1];
+    assert(section, `Missing ${anchor} section`);
+    assert(section.includes(`part07-learn-${asset}-callouts-`), `Missing image in ${anchor}`);
+    for (const term of content) assert(section.includes(term), `${anchor} is missing ${term}`);
+  }
+  const subgrid = html.split('<h3 id="subgrid-on-a-form">')[1].split('<h3 id="forms-included-in-the-app">')[0];
+  assert(subgrid.includes("part07-subgrid-settings-example.svg") && subgrid.includes("not a live designer screenshot"));
+  assert(subgrid.includes("a separate example from the Service Request exercise above"));
+  const related = record(chapters[6].topics.find(({ slug }) => slug === "related-records")).html;
+  assert(related.includes(`href="${topic.route}#subgrid-on-a-form"`), "Related records needs a link to the subgrid walkthrough");
+});
+
 test("Part 07 labels the Properties pane inside the table metadata section", () => {
   const html = record(chapters[6].topics.find(({ slug }) => slug === "tables")).html;
   const metadata = /<h3 id="what-is-table-metadata">[^<]+<\/h3>([\s\S]+?)<h[23]\b/.exec(html)?.[1];
@@ -982,7 +1046,7 @@ test("Part 07 displays unchanged and credited Microsoft images for the app and m
     const original = /images\/(part(?:06|07)-(?:learn|settings)-[^"]+\.png)"[^>]*>Original screenshot<\/a>/.exec(credit);
     if (original) previews.push({ file: original[1], svgPath: image, credit });
   }
-  assert.equal(screenshots.length, 33);
+  assert.equal(screenshots.length, 36);
   assert.equal(new Set(previews.map(({ file }) => file)).size, screenshots.length);
   for (const screenshot of screenshots) {
     const bytes = fs.readFileSync(path.join(root, "content", directory, screenshot.file));
@@ -1068,6 +1132,32 @@ test("screenshot callouts reject invalid placement and escape labels in the gene
   assert.throws(() => renderScreenshotCallouts({ ...data, callouts: [{ ...data.callouts[0], y: png.readUInt32BE(20) }] }, png, "fixture.md"), /inside the image/);
   assert.throws(() => renderScreenshotCallouts({ ...data, callouts: [...data.callouts, { ...data.callouts[0], y: 100 }] }, png, "fixture.md"), /top-to-bottom/);
   assert.throws(() => renderScreenshotCallouts({ ...data, callouts: [{ y: 146, detail: "No label" }] }, png, "fixture.md"), /title must be a non-empty string/);
+  assert.throws(() => renderScreenshotCallouts({ ...data, railSide: "above" }, png, "fixture.md"), /railSide must be left or right/);
+});
+
+test("screenshot callouts can fit a right-hand rail beside a short, unchanged screenshot", () => {
+  const png = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "images", "part07-learn-quick-view.png"));
+  const targets = [100, 172, 212];
+  const figure = renderScreenshotCallouts({
+    title: "Short screenshot",
+    railSide: "right",
+    callouts: targets.map((y) => ({ y, title: "Settings", detail: "A two line description of the selected setting." })),
+  }, png, "fixture.md");
+  const [, top, width, height, imageData] = /<image x="0" y="(\d+)" width="(\d+)" height="(\d+)" href="data:image\/png;base64,([^"]+)"\/>/.exec(figure.svg);
+  assert.deepEqual([Number(width), Number(height)], [584, 268]);
+  assert(Number(top) > 0 && Number(top) + Number(height) < figure.height);
+  assert.deepEqual(Buffer.from(imageData, "base64"), png);
+  const leaders = [...figure.svg.matchAll(/<path d="M ([\d.]+) [\d.]+ L ([\d.]+) [\d.]+ L ([\d.]+) (\d+) H ([\d.]+)"/g)];
+  const arrows = [...figure.svg.matchAll(/<path d="M ([\d.]+) (\d+) l ([\d.]+) -[\d.]+ v [\d.]+ Z"/g)];
+  assert.equal(leaders.length, targets.length);
+  assert.equal(arrows.length, targets.length);
+  for (const [index, [, x, y, dx]] of arrows.entries()) {
+    const [, startX, bendX, targetX, targetY, endX] = leaders[index];
+    assert([x, startX, bendX, targetX, endX].every(value => Number(value) > Number(width) && Number(value) < figure.width));
+    assert(Number(dx) > 0, "The tip of a right-rail arrow must point left");
+    assert.equal(y, targetY);
+    assert.equal(Number(y), Number(top) + targets[index]);
+  }
 });
 
 test("lesson frontmatter uses string dates and keeps all 224 contextual reference notes", () => {

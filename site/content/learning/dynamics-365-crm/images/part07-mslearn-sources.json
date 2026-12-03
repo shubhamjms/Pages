@@ -225,6 +225,33 @@
     "sha256": "54748f798e402f6da4c89e39c4e7729b1c97e6c823aca0233325ed297a178ecd"
   },
   {
+    "id": "form-components",
+    "file": "part07-learn-form-components.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-move-configure-or-delete-components-on-form#add-components-to-a-form",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/formdesignercomponentspane.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 862, "height": 1600, "bytes": 108831,
+    "sha256": "c1347a7ccc1b7c737f049867e6b11f101c5d4cb4f241a8915c140c067bec8e89"
+  },
+  {
+    "id": "form-tab-layout",
+    "file": "part07-learn-form-tab-layout.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-and-edit-a-model-driven-form#change-the-tab-layout",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/create-and-edit-a-model-driven-form/changing-the-tab%20layout-1.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1133, "height": 1671, "bytes": 84297,
+    "sha256": "e2a0e9d2fa9abdc91da92ad2032bf777dc6cb1c26d7c34f992d1d38e419480f3"
+  },
+  {
+    "id": "card-maker",
+    "file": "part07-learn-card-maker.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-card-forms#add-a-card-form-to-a-view",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/read-only-grid-for-cardform.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 963, "height": 593, "bytes": 29419,
+    "sha256": "f948814a9478959f2d3b1b1a244005d918b0d47a119d530984cc41e10c3530a7"
+  },
+  {
     "id": "form-roles",
     "file": "part07-learn-form-roles.png",
     "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/control-access-forms#assign-a-security-role-to-a-form",
