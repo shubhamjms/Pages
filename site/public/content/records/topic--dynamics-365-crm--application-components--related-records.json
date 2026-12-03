@@ -1,0 +1,248 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "related-records",
+  "order": 7,
+  "type": "chapter",
+  "title": "Related records",
+  "summary": "Choose between a lookup, a Quick View, a subgrid and the Related menu.",
+  "level": "beginner",
+  "updated": "2026-12-03",
+  "route": "#/learn/dynamics-365-crm/application-components/related-records",
+  "recordFile": "topic--dynamics-365-crm--application-components--related-records",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "What users see",
+      "id": "what-users-see"
+    },
+    {
+      "level": 2,
+      "text": "What makers configure",
+      "id": "what-makers-configure"
+    },
+    {
+      "level": 2,
+      "text": "Example",
+      "id": "example"
+    },
+    {
+      "level": 3,
+      "text": "Follow the related records",
+      "id": "follow-the-related-records"
+    },
+    {
+      "level": 4,
+      "text": "Worked settings example",
+      "id": "worked-settings-example"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Does a link grant access to the target?",
+      "id": "does-a-link-grant-access-to-the-target"
+    },
+    {
+      "level": 4,
+      "text": "Should I add a second lookup to show a list?",
+      "id": "should-i-add-a-second-lookup-to-show-a-list"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 7,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "07 - Application components",
+    "route": "#/learn/dynamics-365-crm/application-components"
+  },
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A lookup links records; a Quick View or subgrid presents information from those records.</strong> The stored relationship and its presentation are separate.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Use it to</th>\n<th>What it shows</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Lookup</strong></td>\n<td>Choose or open a referenced record</td>\n<td>One related row for an ordinary single-value lookup.</td>\n</tr>\n<tr>\n<td><strong>Quick View</strong></td>\n<td>Read a few facts without leaving the form</td>\n<td>Read-only fields from a record referenced by a lookup.</td>\n</tr>\n<tr>\n<td><strong>Subgrid</strong></td>\n<td>See multiple rows while staying on the form</td>\n<td>A list inside the form; it can be configured for related rows or a broader list.</td>\n</tr>\n<tr>\n<td><strong>Related menu</strong></td>\n<td>Open a larger related list on demand</td>\n<td>Available related-record lists for this row.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-users-see\">What users see</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-subgrid.png\" alt=\"Microsoft Learn Teacher form with its Students subgrid marked by a red rectangle.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn user view. <strong>Top:</strong> one Teacher record. <strong>Red box:</strong> an embedded list of Student rows. <strong>Related</strong> above the grid is a different way to open linked lists. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-subgrid\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Look at the row heading first, then the list label and its view. Even a read-only grid can provide commands that open or create records. Do not use a command just to test access. If a link is denied, record the issue rather than trying another user’s account.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<p>In <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">the maker portal</a>, open the approved <strong>table → Forms → Main form → Components</strong>. The design determines which related information is visible and where:</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-quick-view.png\" alt=\"Microsoft Learn designer choosing Primary Contact and Contact Quick Form for a Quick View control.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn maker view. <strong>Lookup</strong> chooses the source record. <strong>Contact</strong> chooses the read-only form used to display it. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms#add-a-quick-view-control-to-a-main-form\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Choice</th>\n<th>Why it matters</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Quick View lookup + form</strong></td>\n<td>Chooses which row and which details the embedded preview displays. A blank lookup may leave the preview empty.</td>\n</tr>\n<tr>\n<td><strong>Subgrid: Show related records + Table/relationship</strong></td>\n<td>Limits the list to rows connected to the current record by the selected relationship. Without this setting it can show unrelated rows.</td>\n</tr>\n<tr>\n<td><strong>Subgrid: Default view + view selector</strong></td>\n<td>Chooses the starting columns and filters, and whether users can switch to other allowed views.</td>\n</tr>\n<tr>\n<td><strong>Label and display settings</strong></td>\n<td>Help users understand what the component shows. Labels, filters and visibility are not access rules.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"example\">Example</h2>\n<h3 id=\"follow-the-related-records\">Follow the related records</h3>\n<p>From SR-001, Casey follows the <strong>Customer</strong> lookup to Contoso Ltd, if allowed. A Quick View might show the account’s main phone; a Requests subgrid on the account might show several requests for Contoso.</p>\n<h4 id=\"worked-settings-example\">Worked settings example</h4>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Settings to recognize</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Quick View on the request</strong></td>\n<td>Lookup: <strong>Customer</strong>; related form: <strong>Account Summary</strong>. The intended value is Contoso’s phone, not another editable copy.</td>\n</tr>\n<tr>\n<td><strong>Subgrid on the account</strong></td>\n<td><strong>Show related records</strong> on; table: <strong>Service Request</strong>; relationship: <strong>Customer</strong>; default view: <strong>Open Requests</strong>. Only open requests for that account should appear, subject to access.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Lookup, quick view and subgrid present a relationship\n    accDescr: The request references a customer account. A quick view shows the account summary; the account form can show a list of related requests.\n    R[\"SR-001 lookup\"] --&gt; A[\"Contoso account\"]\n    A --&gt; Q[\"Quick View: Account Summary\"]\n    A --&gt; S[\"Related subgrid: Open Requests\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"does-a-link-grant-access-to-the-target\">Does a link grant access to the target?</h4>\n<p>No. It references the row; data permissions determine whether you can read or change it.</p>\n<h4 id=\"should-i-add-a-second-lookup-to-show-a-list\">Should I add a second lookup to show a list?</h4>\n<p>Not just to show a list. First inspect the existing relationship and whether a subgrid or Related list can use it.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Dataverse relationships and lookups</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick View controls</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-subgrid#configure-a-subgrid-component\" target=\"_blank\" rel=\"noreferrer\">Subgrid controls and properties</a></li>\n</ul>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "forms",
+    "order": 7,
+    "type": "chapter",
+    "title": "Forms",
+    "summary": "Recognize all four form types, inspect common properties, and see how roles, order and fallback affect the main form.",
+    "level": "beginner",
+    "updated": "2026-12-03",
+    "route": "#/learn/dynamics-365-crm/application-components/forms",
+    "recordFile": "topic--dynamics-365-crm--application-components--forms",
+    "readingTime": 9,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 3,
+        "text": "Types of forms",
+        "id": "types-of-forms"
+      },
+      {
+        "level": 2,
+        "text": "What makers configure",
+        "id": "what-makers-configure"
+      },
+      {
+        "level": 3,
+        "text": "Inspect forms in the maker portal",
+        "id": "inspect-forms-in-the-maker-portal"
+      },
+      {
+        "level": 3,
+        "text": "Table forms and the New form menu",
+        "id": "table-forms-and-the-new-form-menu"
+      },
+      {
+        "level": 3,
+        "text": "Common form properties",
+        "id": "common-form-properties"
+      },
+      {
+        "level": 3,
+        "text": "Forms included in the app",
+        "id": "forms-included-in-the-app"
+      },
+      {
+        "level": 3,
+        "text": "Form settings: security, order and fallback",
+        "id": "form-settings-security-order-and-fallback"
+      },
+      {
+        "level": 2,
+        "text": "What users see",
+        "id": "what-users-see"
+      },
+      {
+        "level": 3,
+        "text": "Open the same record",
+        "id": "open-the-same-record"
+      },
+      {
+        "level": 3,
+        "text": "Quick Create example",
+        "id": "quick-create-example"
+      },
+      {
+        "level": 3,
+        "text": "Quick View example",
+        "id": "quick-view-example"
+      },
+      {
+        "level": 3,
+        "text": "Card example",
+        "id": "card-example"
+      },
+      {
+        "level": 3,
+        "text": "Worked settings example",
+        "id": "worked-settings-example"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why does Account show more than four forms?",
+        "id": "why-does-account-show-more-than-four-forms"
+      },
+      {
+        "level": 4,
+        "text": "Should form order be used to prevent access?",
+        "id": "should-form-order-be-used-to-prevent-access"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "timeline",
+    "order": 7,
+    "type": "chapter",
+    "title": "Activities and timeline",
+    "summary": "Tell calls, tasks, emails, notes and files apart, then see what links them to a record and what the timeline shows.",
+    "level": "beginner",
+    "updated": "2026-12-03",
+    "route": "#/learn/dynamics-365-crm/application-components/timeline",
+    "recordFile": "topic--dynamics-365-crm--application-components--timeline",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "What users see",
+        "id": "what-users-see"
+      },
+      {
+        "level": 3,
+        "text": "Read the history",
+        "id": "read-the-history"
+      },
+      {
+        "level": 2,
+        "text": "What makers configure",
+        "id": "what-makers-configure"
+      },
+      {
+        "level": 2,
+        "text": "Example",
+        "id": "example"
+      },
+      {
+        "level": 3,
+        "text": "Worked settings example",
+        "id": "worked-settings-example"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Does an empty timeline mean nobody contacted the customer?",
+        "id": "does-an-empty-timeline-mean-nobody-contacted-the-customer"
+      },
+      {
+        "level": 4,
+        "text": "Does a timeline show all changes for auditing?",
+        "id": "does-a-timeline-show-all-changes-for-auditing"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

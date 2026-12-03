@@ -335,23 +335,16 @@ flowchart TD
     RECORDS --> VIEWS["Views"]
 ```
 
-**Prerequisites:** Parts 01-06 and access to a model-driven application.
+**Prerequisites:** Parts 01-06. The screenshots are enough to study the lesson; live inspection requires approved app and environment access.
 
-**Planned topics:**
+**What you'll cover:**
 
-- **Data fundamentals:** what tables, columns, records, relationships, and lookups mean.
-- **Application fundamentals:** how forms, views, grids, navigation, commands, charts, and dashboards present shared data.
-- Navigation, record creation, editing, deactivation, and status changes.
-- Search, filtering, sorting, and views.
-- Accounts, contacts, lookups, and related records.
-- Activities, timelines, notes, and attachments.
-- Ownership, assignment, permission errors, and everyday user responsibilities.
-- **Same-record walkthrough:** inspect one sample service request on its form, locate it in an Open Requests view, and inspect related records through a subgrid or timeline.
-- **Form / view comparison:** a form presents one record; a view selects records and columns for a list. They use the same underlying data rather than independent copies.
-- **Security awareness:** hiding a column on a form is not a security rule, and different users may have different access to the same underlying records.
-- **Understanding check:** identify the interface component and the data component separately when navigating the sample app.
+- **Start with data:** table types and properties, columns, records, keys and relationships.
+- **Follow the same request through the app:** navigation, views and grids, forms, related records, activities and timeline, commands and record state, charts and dashboards.
+- **Recognize connections:** connectors, authenticated connections, connection references and execution identity.
+- **Recognize what comes later:** solutions, security, rules, processes, workflows, plug-ins, custom operations and other developer extensions. The build exercises stay in Parts 08-21.
 
-**Lesson:** [Open Part 07 - Application components](#/learn/dynamics-365-crm/application-components). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 07 - Application components](#/learn/dynamics-365-crm/application-components). Twelve linked lessons start with Tables; the overview shows the coverage, the SR-001 example and the read-only observation log.
 
 ## Stage 1 beginner glossary
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -171,18 +172,130 @@ function calculateReadingTime(body) {
   return Math.max(1, Math.ceil(words / 220));
 }
 
-function copyLocalImage(sourceFile, imagePath) {
-  if (/^(?:https?:)?\/\//i.test(imagePath)) return imagePath;
+function resolveLocalImage(sourceFile, imagePath) {
   const cleanPath = imagePath.split(/[?#]/, 1)[0];
   const absoluteImage = path.resolve(path.dirname(sourceFile), cleanPath);
   const relativeImage = path.relative(contentRoot, absoluteImage);
   if (relativeImage.startsWith("..") || path.isAbsolute(relativeImage) || !fs.existsSync(absoluteImage)) {
     throw new Error(`${sourceLabel(sourceFile)}: image "${imagePath}" is missing or outside content/.`);
   }
+  return { absoluteImage, relativeImage };
+}
+
+function copyLocalImage(sourceFile, imagePath) {
+  if (/^(?:https?:)?\/\//i.test(imagePath)) return imagePath;
+  const { absoluteImage, relativeImage } = resolveLocalImage(sourceFile, imagePath);
   const outputPath = path.join(publicContentRoot, relativeImage);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.copyFileSync(absoluteImage, outputPath);
   return `./content/${relativeImage.replaceAll("\\", "/")}`;
+}
+
+export function renderScreenshotCallouts(data, png, sourcePath) {
+  const field = "screenshot-callouts";
+  if (png.length < 24 || png.readUInt32BE(0) !== 0x89504e47 || png.readUInt32BE(4) !== 0x0d0a1a0a ||
+      png.toString("ascii", 12, 16) !== "IHDR") {
+    throw new Error(`${sourcePath}: ${field} requires an original PNG.`);
+  }
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  if (!width || !height || !Array.isArray(data?.callouts) || !data.callouts.length) {
+    throw new Error(`${sourcePath}: ${field} requires a nonempty image and at least one callout.`);
+  }
+  const label = requireString(data.title, `${field}.title`, sourcePath);
+  const unit = width >= 1000 ? 1.25 : 1;
+  const inset = 24 * unit;
+  const cardWidth = 428 * unit;
+  const cardEnd = inset + cardWidth;
+  const rail = 520 * unit;
+  const gap = 16 * unit;
+  const start = 85 * unit;
+  let next = start;
+  let previousY = 0;
+  const callouts = data.callouts.map((item, index) => {
+    const name = `${field}.callouts[${index}]`;
+    const y = item?.y;
+    if (!Number.isInteger(y) || y <= previousY || y >= height) {
+      throw new Error(`${sourcePath}: ${name}.y must be inside the image, in top-to-bottom order.`);
+    }
+    previousY = y;
+    const title = requireString(item.title, `${name}.title`, sourcePath);
+    const detail = requireString(item.detail, `${name}.detail`, sourcePath);
+    const lines = detail.split(/\s+/).reduce((acc, word) => {
+      const last = acc.at(-1);
+      if (last && last.length + word.length + 1 <= 34) acc[acc.length - 1] = `${last} ${word}`;
+      else acc.push(word);
+      return acc;
+    }, []);
+    if (title.length > 28 || lines.some((line) => line.length > 34) || lines.length > 3) {
+      throw new Error(`${sourcePath}: ${name} needs a short title and at most three lines of detail.`);
+    }
+    const size = (53 + lines.length * 25) * unit;
+    const top = Math.max(next, y - size / 2);
+    next = top + size + gap;
+    return { y, title, detail, lines, size, top };
+  });
+  let bottom = height - inset;
+  for (const callout of [...callouts].reverse()) {
+    callout.top = Math.min(callout.top, bottom - callout.size);
+    bottom = callout.top - gap;
+  }
+  if (callouts[0].top < start) {
+    throw new Error(`${sourcePath}: ${field} labels do not fit; shorten them or use fewer callouts.`);
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width + rail}" height="${height}" viewBox="0 0 ${width + rail} ${height}">
+  <title>${escapeXml(label)}</title>
+  <desc>${escapeXml(callouts.map(({ title, detail }) => `${title}: ${detail}`).join(" "))}</desc>
+  <rect width="${rail}" height="${height}" fill="#eff5f8"/>
+  <image x="${rail}" y="0" width="${width}" height="${height}" href="data:image/png;base64,${png.toString("base64")}"/>
+  <g font-family="Arial, sans-serif">
+    <text x="${inset}" y="${50 * unit}" fill="#173648" font-size="${24 * unit}" font-weight="700">${escapeXml(label)}</text>
+    ${callouts.map(({ y, title, lines, top, size }) => {
+      const end = rail - 5 * unit;
+      const mid = top + size / 2;
+      return `<path d="M ${cardEnd} ${mid} L ${cardEnd + 14 * unit} ${mid} L ${end - 20 * unit} ${y} H ${end - 9 * unit}" fill="none" stroke="#286484" stroke-width="${2.5 * unit}"/>
+    <path d="M ${end} ${y} l ${-10 * unit} ${-6 * unit} v ${12 * unit} Z" fill="#286484"/>
+    <rect x="${inset}" y="${top}" width="${cardWidth}" height="${size}" rx="${9 * unit}" fill="#fff" stroke="#9ebac9"/>
+    <text x="${inset + 18 * unit}" y="${top + 31 * unit}" fill="#163a50" font-size="${24 * unit}" font-weight="700">${escapeXml(title)}</text>
+    <text fill="#274553" font-size="${21 * unit}">${lines.map((line, index) =>
+        `<tspan x="${inset + 18 * unit}" y="${top + (60 + index * 25) * unit}">${escapeXml(line)}</tspan>`).join("")}</text>`;
+    }).join("\n    ")}
+  </g>
+</svg>\n`;
+  return { svg, label, callouts, width: width + rail, height };
+}
+
+function buildScreenshotCallouts(data, document) {
+  const field = "screenshot-callouts";
+  const image = requireString(data?.image, `${field}.image`, document.sourcePath);
+  if (!image.endsWith(".png") || /^(?:[a-z][a-z0-9+.-]*:|[/\\])/i.test(image)) {
+    throw new Error(`${document.sourcePath}: ${field}.image must be a content-relative PNG path.`);
+  }
+  const caption = requireString(data.caption, `${field}.caption`, document.sourcePath);
+  const learnSource = data.learnSource === undefined
+    ? ""
+    : requireMicrosoftLearnUrl(data.learnSource, `${field}.learnSource`, document.sourcePath);
+  const { absoluteImage, relativeImage } = resolveLocalImage(document.absolutePath, image);
+  const figure = renderScreenshotCallouts(data, fs.readFileSync(absoluteImage), document.sourcePath);
+  const original = copyLocalImage(document.absolutePath, image);
+  const digest = createHash("sha256").update(figure.svg).digest("hex").slice(0, 12);
+  const relativeFigure = relativeImage.replace(/\.png$/, `-callouts-${digest}.svg`);
+  fs.writeFileSync(path.join(publicContentRoot, relativeFigure), figure.svg);
+  const source = `./content/${relativeFigure.replaceAll("\\", "/")}`;
+  const text = figure.callouts.map(({ title, detail }) => `${title}: ${detail}`).join(" ");
+  const credit = learnSource
+    ? ` <a href="${escapeHtml(learnSource)}" target="_blank" rel="noopener noreferrer">Microsoft Learn source</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.`
+    : "";
+  return {
+    html: `<figure class="screenshot-callouts">
+      <img src="${escapeHtml(source)}" alt="${escapeHtml(figure.label)} with labeled callouts." width="${figure.width}" height="${figure.height}" loading="lazy">
+      <figcaption>${escapeHtml(caption)} Used with permission from Microsoft.${credit} <a href="${escapeHtml(original)}" target="_blank" rel="noopener noreferrer">Original screenshot</a>
+        <details><summary>Read the labels</summary><ul>${figure.callouts.map(({ title, detail }) => `<li><strong>${escapeHtml(title)}:</strong> ${escapeHtml(detail)}</li>`).join("")}</ul></details>
+      </figcaption>
+    </figure>`,
+    text: `${figure.label} ${text} ${caption}`,
+  };
 }
 
 function requireMicrosoftLearnUrl(value, field, sourcePath) {
@@ -428,6 +541,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   const defaultImage = markdown.renderer.rules.image.bind(markdown.renderer.rules);
   let hasAppTypeExplorer = false;
   let fieldSettingsHtml = "";
+  const calloutText = [];
 
   markdown.renderer.rules.heading_open = (tokens, index, options, environment, renderer) => {
     const heading = headingQueue.shift();
@@ -484,6 +598,11 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
       );
       return fieldSettingsHtml;
     }
+    if (language === "screenshot-callouts") {
+      const figure = buildScreenshotCallouts(YAML.parse(tokens[index].content), document);
+      calloutText.push(figure.text);
+      return figure.html;
+    }
     if (language === "video-placeholder") {
       const caption = tokens[index].content.trim() || "Responsive video embed appears here";
       return `<figure class="video-embed"><div class="video-embed__frame video-embed__placeholder" role="img" aria-label="${markdown.utils.escapeHtml(caption)}"><span aria-hidden="true">▶</span><strong>${markdown.utils.escapeHtml(caption)}</strong><small>YouTube or Vimeo URL supplied by the contributor</small></div><figcaption>Optional video placement</figcaption></figure>`;
@@ -501,7 +620,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
 
   const sourceBody = options.contentShortcuts ? expandContentShortcuts(document.body) : document.body;
   let html = sanitizeHtml(markdown.render(sourceBody), {
-    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "figure", "figcaption", "iframe", "fieldset", "legend", "label", "input"]),
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "figure", "figcaption", "details", "summary", "iframe", "fieldset", "legend", "label", "input"]),
     allowedAttributes: {
       "*": ["id", "class", "role", "aria-label", "aria-labelledby", "aria-describedby", "tabindex"],
       a: ["href", "title", "target", "rel"],
@@ -524,7 +643,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   return {
     html,
     headings,
-    readingTime: calculateReadingTime(document.body + "\n" + sanitizeHtml(fieldSettingsHtml, { allowedTags: [], allowedAttributes: {} })),
+    readingTime: calculateReadingTime(document.body + "\n" + sanitizeHtml(fieldSettingsHtml, { allowedTags: [], allowedAttributes: {} }) + "\n" + calloutText.join("\n")),
     hasMermaid: /```mermaid\s/i.test(document.body),
   };
 }
@@ -748,18 +867,59 @@ function buildGuide(guideSlug) {
       document,
       (href) => rewriteChapterLink(href, guideSlug, chapterSlugs, document.sourcePath),
     );
+    const topicSlugs = optionalStringArray(document.data.topics, "topics", document.sourcePath);
+    if (new Set(topicSlugs).size !== topicSlugs.length || (topicSlugs.length && presentation !== "roadmap")) {
+      throw new Error(`${document.sourcePath}: topics must be unique and belong to a roadmap chapter.`);
+    }
+    const chapterRoute = `#/learn/${guideSlug}/${chapterSlug}`;
+    const part = partDefinitions.find((candidate) => candidate.chapterSlugs.includes(chapterSlug));
+    const topics = topicSlugs.map((slug) => {
+      assertSlug(slug, document.sourcePath);
+      const topic = readMarkdown(`learning/${guideSlug}/topics/${chapterSlug}/${slug}.md`);
+      const page = renderDocument(topic, (href) => rewriteChapterLink(href, guideSlug, chapterSlugs, topic.sourcePath));
+      if (!page.headings.length) throw new Error(`${topic.sourcePath}: a topic requires headings.`);
+      return {
+        summary: {
+          guideSlug, partKey: part.key, slug, order: source.order, type: "chapter",
+          title: requireString(topic.data.title, "title", topic.sourcePath),
+          summary: requireString(topic.data.summary, "summary", topic.sourcePath),
+          level: requireString(document.data.level, "level", document.sourcePath),
+          updated: requireDate(topic.data.updated, "updated", topic.sourcePath),
+          route: `${chapterRoute}/${slug}`,
+          recordFile: `topic--${guideSlug}--${chapterSlug}--${slug}`,
+          readingTime: page.readingTime, headings: page.headings,
+        },
+        page,
+      };
+    });
+    const movedAnchors = document.data.movedAnchors ?? {};
+    if (!movedAnchors || typeof movedAnchors !== "object" || Array.isArray(movedAnchors)) {
+      throw new Error(`${document.sourcePath}: movedAnchors must be a mapping.`);
+    }
+    const sectionRoutes = Object.fromEntries(Object.entries(movedAnchors).map(([anchor, target]) => {
+      assertSlug(anchor, document.sourcePath);
+      const [slug, heading, ...rest] = requireString(target, `movedAnchors.${anchor}`, document.sourcePath).split("#");
+      const topic = topics.find(({ summary }) => summary.slug === slug)?.summary;
+      if (!topic || rest.length || (heading !== undefined && !topic.headings.some(({ id }) => id === heading))
+          || rendered.headings.some(({ id }) => id === anchor)) {
+        throw new Error(`${document.sourcePath}: invalid moved topic anchor "${anchor}" → "${target}".`);
+      }
+      return [anchor, `${topic.route}${heading ? `#${heading}` : ""}`];
+    }));
     const legacyAnchors = document.data.legacyAnchors ?? {};
     if (!legacyAnchors || typeof legacyAnchors !== "object" || Array.isArray(legacyAnchors)) {
       throw new Error(`${document.sourcePath}: legacyAnchors must be an anchor-to-heading mapping.`);
     }
+    const legacyRoutes = new Map();
     for (const [anchor, target] of Object.entries(legacyAnchors)) {
       assertSlug(anchor, document.sourcePath);
       requireString(target, `legacyAnchors.${anchor}`, document.sourcePath);
-      if (!rendered.headings.some((heading) => heading.id === target)) {
+      const local = rendered.headings.some((heading) => heading.id === target);
+      if (!local && !Object.hasOwn(sectionRoutes, target)) {
         throw new Error(`${document.sourcePath}: legacy anchor "${anchor}" targets a missing heading "${target}".`);
       }
+      legacyRoutes.set(anchor, local ? `${chapterRoute}#${target}` : sectionRoutes[target]);
     }
-    const part = partDefinitions.find((candidate) => candidate.chapterSlugs.includes(chapterSlug));
     const recordFile = `chapter--${guideSlug}--${chapterSlug}`;
     const core = {
       guideSlug,
@@ -772,11 +932,13 @@ function buildGuide(guideSlug) {
       level: requireString(document.data.level, "level", document.sourcePath),
       updated: requireDate(document.data.updated, "updated", document.sourcePath),
       readingTime: rendered.readingTime,
-      route: `#/learn/${guideSlug}/${chapterSlug}`,
+      route: chapterRoute,
       recordFile,
       headings: rendered.headings,
+      ...(topics.length ? { topics: topics.map(({ summary }) => summary) } : {}),
+      ...(Object.keys(sectionRoutes).length ? { sectionRoutes } : {}),
     };
-    return { core, rendered, partTitle: part.title, position, legacyAnchors };
+    return { core, rendered, partTitle: part.title, position, legacyRoutes, topics };
   });
 
   for (let index = 1; index < compiled.length; index += 1) {
@@ -797,6 +959,21 @@ function buildGuide(guideSlug) {
       hasMermaid: chapter.rendered.hasMermaid,
       previous: summaries[position - 1] ?? null,
       next: summaries[position + 1] ?? null,
+    });
+    const parentChapter = { title: chapter.core.title, route: chapter.core.route };
+    chapter.topics.forEach(({ summary, page }, topicIndex) => {
+      writeRecord(summary.recordFile, {
+        ...summary,
+        guideTitle: title,
+        partTitle: chapter.partTitle,
+        position: position + 1,
+        chapterCount: compiled.length,
+        parentChapter,
+        html: page.html,
+        hasMermaid: page.hasMermaid,
+        previous: chapter.topics[topicIndex - 1]?.summary ?? null,
+        next: chapter.topics[topicIndex + 1]?.summary ?? null,
+      });
     });
   });
 
@@ -837,8 +1014,8 @@ function buildGuide(guideSlug) {
       );
       if (!outline) throw new Error(`${sourcePath}: lesson "${chapter.core.slug}" has no numbered roadmap entry.`);
       addAnchorRoute(outline.id, chapter.core.route);
-      for (const [anchor, target] of Object.entries(chapter.legacyAnchors)) {
-        addAnchorRoute(anchor, `${chapter.core.route}#${target}`);
+      for (const [anchor, route] of chapter.legacyRoutes) {
+        addAnchorRoute(anchor, route);
       }
     }
     for (const [alias, target] of Object.entries(config.anchorAliases ?? {})) {
@@ -851,7 +1028,7 @@ function buildGuide(guideSlug) {
       key: part.key,
       title: part.title,
       summary: part.summary,
-      readingTime: chapters.reduce((total, chapter) => total + chapter.readingTime, 0),
+      readingTime: chapters.reduce((total, chapter) => total + totalChapterReadingTime(chapter), 0),
       chapters,
     };
   });
@@ -865,7 +1042,7 @@ function buildGuide(guideSlug) {
     route: `#/learn/${guideSlug}`,
     chapterCount: summaries.length,
     partCount: parts.length,
-    readingTime: summaries.reduce((total, chapter) => total + chapter.readingTime, 0) +
+    readingTime: summaries.reduce((total, chapter) => total + totalChapterReadingTime(chapter), 0) +
       (presentation === "roadmap" ? introduction.readingTime : 0),
     updated: presentation === "roadmap"
       ? summaries.reduce((latest, chapter) => chapter.updated > latest ? chapter.updated : latest, requireDate(config.updated, "updated", sourcePath))
@@ -875,6 +1052,10 @@ function buildGuide(guideSlug) {
     anchorRoutes: Object.fromEntries(anchorRoutes),
     parts,
   };
+}
+
+function totalChapterReadingTime(chapter) {
+  return chapter.readingTime + (chapter.topics ?? []).reduce((total, topic) => total + topic.readingTime, 0);
 }
 
 function buildGuides() {

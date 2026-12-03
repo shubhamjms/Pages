@@ -1,0 +1,198 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "commands",
+  "order": 7,
+  "type": "chapter",
+  "title": "Commands and record state",
+  "summary": "Recognize actions, their targets, and the difference between ownership, status and access.",
+  "level": "beginner",
+  "updated": "2026-12-03",
+  "route": "#/learn/dynamics-365-crm/application-components/commands",
+  "recordFile": "topic--dynamics-365-crm--application-components--commands",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "What users see",
+      "id": "what-users-see"
+    },
+    {
+      "level": 2,
+      "text": "What makers configure",
+      "id": "what-makers-configure"
+    },
+    {
+      "level": 2,
+      "text": "Example",
+      "id": "example"
+    },
+    {
+      "level": 3,
+      "text": "Worked settings example",
+      "id": "worked-settings-example"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Is pressing Cancel a reliable way to undo all changes?",
+      "id": "is-pressing-cancel-a-reliable-way-to-undo-all-changes"
+    },
+    {
+      "level": 4,
+      "text": "Does hiding a button stop someone changing the data elsewhere?",
+      "id": "does-hiding-a-button-stop-someone-changing-the-data-elsewhere"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 7,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "07 - Application components",
+    "route": "#/learn/dynamics-365-crm/application-components"
+  },
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A command is an action for the current form, list or selection.</strong> Some commands simply change the display; others change data or send information. Identify the target before using an action.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Action</th>\n<th>What it does</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Refresh</strong></td>\n<td>Reloads what is displayed. It is not a write test.</td>\n</tr>\n<tr>\n<td><strong>New / Save</strong></td>\n<td>Adds a row or stores changes. AutoSave can save edits without you pressing Save.</td>\n</tr>\n<tr>\n<td><strong>Assign</strong></td>\n<td>Changes the owning user or team on a table that supports ownership.</td>\n</tr>\n<tr>\n<td><strong>Activate / Deactivate</strong></td>\n<td>Changes active state where supported; does not delete the row.</td>\n</tr>\n<tr>\n<td><strong>Resolve / Close</strong></td>\n<td>Performs a lifecycle action whose effect depends on the table and app.</td>\n</tr>\n<tr>\n<td><strong>Delete / Export</strong></td>\n<td>Removes data or copies it out, respectively. Neither is part of read-only inspection.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Owner</strong> is who owns the row, where ownership applies. <strong>Status</strong> is its state; <strong>Status Reason</strong> is a more specific value associated with that state. Neither the state nor the owner alone tells you who has access.</p>\n<h2 id=\"what-users-see\">What users see</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-form.png\" alt=\"Numbered Microsoft Learn Main form with the record-level command bar highlighted by callout 3.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn user view. <strong>3</strong> marks the command bar. The heading below it identifies the current record. On a main grid, commands might instead act on several selected rows. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation#working-with-row-views\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Before any approved write, check the row, selection count, permitted action and expected effect. A hidden or disabled command is not a complete security rule, and a visible command is not permission. Do not try an action just to see an error.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>, use <strong>Apps → model-driven app → Edit → Pages → … beside the table view → Edit command bar</strong>. Inspect which placement the command belongs to. Opening modern editing for the first time may offer to create a library; do not confirm that during inspection.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-command-designer.png\" alt=\"Microsoft Learn Edit command bar dialog with Main grid, Main form, Subgrid view and Associated view locations.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn maker view. <strong>Left:</strong> highlighted placement. <strong>Right:</strong> choose the command bar location. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer#open-the-command-designer-to-edit-a-command-bar\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>For a supported modern command, inspect <strong>label/icon</strong>, <strong>action</strong>, <strong>visibility</strong>, <strong>order</strong> and <strong>tooltip/accessibility text</strong>. Main grid, Main form, Subgrid view and Associated view can have different commands. App-specific modern commands are not the same as legacy commands; only supported commands can be edited in this designer. Plan a separate permission check for any action that reads or changes data.</p>\n<h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>Casey opens SR-001 and reads <strong>Owner: Casey</strong> and <strong>In progress</strong> in the sample app. <strong>Assign</strong> would change ownership; <strong>Resolve</strong> would be appropriate only after the required work and verification. Casey does neither during this tour.</p>\n<p>For a hypothetical <strong>Open request checklist</strong> command, inspect <strong>Location: Main form</strong>, the <strong>Label</strong>, <strong>Action</strong> (open the checklist for the current request), and <strong>Visibility</strong> (for example, only when an existing row is open). That action does not change request state. If an action did write data, an app visibility rule would not authorize it.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Settings for a request checklist command\n    accDescr: The command is placed on the Main form, uses the current saved request and opens its checklist without changing the request state.\n    PLACE[\"Location: Main form\"] --&gt; BUTTON[\"Label: Open request checklist\"] --&gt; ACTION[\"Action: open checklist for SR-001\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"is-pressing-cancel-a-reliable-way-to-undo-all-changes\">Is pressing Cancel a reliable way to undo all changes?</h4>\n<p>No. AutoSave can already have stored an edit. Leave fields untouched during inspection.</p>\n<h4 id=\"does-hiding-a-button-stop-someone-changing-the-data-elsewhere\">Does hiding a button stop someone changing the data elsewhere?</h4>\n<p>No. The command’s visibility affects the app display. Dataverse security and server rules control allowed operations.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview#command-bar-locations\" target=\"_blank\" rel=\"noreferrer\">Command bar locations and modern commands</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer\" target=\"_blank\" rel=\"noreferrer\">Command designer settings</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/manage-auto-save#how-autosave-works\" target=\"_blank\" rel=\"noreferrer\">AutoSave</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse roles and privileges</a></li>\n</ul>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "timeline",
+    "order": 7,
+    "type": "chapter",
+    "title": "Activities and timeline",
+    "summary": "Tell calls, tasks, emails, notes and files apart, then see what links them to a record and what the timeline shows.",
+    "level": "beginner",
+    "updated": "2026-12-03",
+    "route": "#/learn/dynamics-365-crm/application-components/timeline",
+    "recordFile": "topic--dynamics-365-crm--application-components--timeline",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "What users see",
+        "id": "what-users-see"
+      },
+      {
+        "level": 3,
+        "text": "Read the history",
+        "id": "read-the-history"
+      },
+      {
+        "level": 2,
+        "text": "What makers configure",
+        "id": "what-makers-configure"
+      },
+      {
+        "level": 2,
+        "text": "Example",
+        "id": "example"
+      },
+      {
+        "level": 3,
+        "text": "Worked settings example",
+        "id": "worked-settings-example"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Does an empty timeline mean nobody contacted the customer?",
+        "id": "does-an-empty-timeline-mean-nobody-contacted-the-customer"
+      },
+      {
+        "level": 4,
+        "text": "Does a timeline show all changes for auditing?",
+        "id": "does-a-timeline-show-all-changes-for-auditing"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "charts",
+    "order": 7,
+    "type": "chapter",
+    "title": "Charts",
+    "summary": "Read a chart in a model-driven app and see how makers choose the measure, grouping and preview data.",
+    "level": "beginner",
+    "updated": "2026-12-03",
+    "route": "#/learn/dynamics-365-crm/application-components/charts",
+    "recordFile": "topic--dynamics-365-crm--application-components--charts",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "What users see",
+        "id": "what-users-see"
+      },
+      {
+        "level": 2,
+        "text": "What makers configure",
+        "id": "what-makers-configure"
+      },
+      {
+        "level": 2,
+        "text": "Example",
+        "id": "example"
+      },
+      {
+        "level": 3,
+        "text": "Worked settings example",
+        "id": "worked-settings-example"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why does the number change when I switch views?",
+        "id": "why-does-the-number-change-when-i-switch-views"
+      },
+      {
+        "level": 4,
+        "text": "Can a chart replace opening SR-001?",
+        "id": "can-a-chart-replace-opening-sr-001"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

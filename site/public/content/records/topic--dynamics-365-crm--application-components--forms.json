@@ -1,0 +1,273 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-1",
+  "slug": "forms",
+  "order": 7,
+  "type": "chapter",
+  "title": "Forms",
+  "summary": "Recognize all four form types, inspect common properties, and see how roles, order and fallback affect the main form.",
+  "level": "beginner",
+  "updated": "2026-12-03",
+  "route": "#/learn/dynamics-365-crm/application-components/forms",
+  "recordFile": "topic--dynamics-365-crm--application-components--forms",
+  "readingTime": 9,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 3,
+      "text": "Types of forms",
+      "id": "types-of-forms"
+    },
+    {
+      "level": 2,
+      "text": "What makers configure",
+      "id": "what-makers-configure"
+    },
+    {
+      "level": 3,
+      "text": "Inspect forms in the maker portal",
+      "id": "inspect-forms-in-the-maker-portal"
+    },
+    {
+      "level": 3,
+      "text": "Table forms and the New form menu",
+      "id": "table-forms-and-the-new-form-menu"
+    },
+    {
+      "level": 3,
+      "text": "Common form properties",
+      "id": "common-form-properties"
+    },
+    {
+      "level": 3,
+      "text": "Forms included in the app",
+      "id": "forms-included-in-the-app"
+    },
+    {
+      "level": 3,
+      "text": "Form settings: security, order and fallback",
+      "id": "form-settings-security-order-and-fallback"
+    },
+    {
+      "level": 2,
+      "text": "What users see",
+      "id": "what-users-see"
+    },
+    {
+      "level": 3,
+      "text": "Open the same record",
+      "id": "open-the-same-record"
+    },
+    {
+      "level": 3,
+      "text": "Quick Create example",
+      "id": "quick-create-example"
+    },
+    {
+      "level": 3,
+      "text": "Quick View example",
+      "id": "quick-view-example"
+    },
+    {
+      "level": 3,
+      "text": "Card example",
+      "id": "card-example"
+    },
+    {
+      "level": 3,
+      "text": "Worked settings example",
+      "id": "worked-settings-example"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Why does Account show more than four forms?",
+      "id": "why-does-account-show-more-than-four-forms"
+    },
+    {
+      "level": 4,
+      "text": "Should form order be used to prevent access?",
+      "id": "should-form-order-be-used-to-prevent-access"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 1 - Understand CRM and the Platform",
+  "position": 7,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "07 - Application components",
+    "route": "#/learn/dynamics-365-crm/application-components"
+  },
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A form presents one record.</strong> Tabs divide the screen into pages, sections group information, and controls display or let users interact with values. Forms are layouts, not separate copies of the data.</p>\n<h3 id=\"types-of-forms\">Types of forms</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Type</th>\n<th>When to use it</th>\n<th>Where a user sees it</th>\n<th>Image</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Main</strong></td>\n<td>Day-to-day work on a record</td>\n<td>Open a row from a grid or a related link.</td>\n<td><a href=\"#/learn/dynamics-365-crm/application-components/forms#open-the-same-record\">See Main</a></td>\n</tr>\n<tr>\n<td><strong>Quick Create</strong></td>\n<td>Enter just the essentials for a new record</td>\n<td>A small creation panel in supported locations, when enabled and included.</td>\n<td><a href=\"#/learn/dynamics-365-crm/application-components/forms#quick-create-example\">See Quick Create</a></td>\n</tr>\n<tr>\n<td><strong>Quick View</strong></td>\n<td>Read details from a row referenced by a lookup</td>\n<td>A read-only region embedded in a Main form.</td>\n<td><a href=\"#/learn/dynamics-365-crm/application-components/forms#quick-view-example\">See Quick View</a></td>\n</tr>\n<tr>\n<td><strong>Card</strong></td>\n<td>Show a few summary fields in a compact layout</td>\n<td>A supported card display in a view or grid, not a full editor.</td>\n<td><a href=\"#/learn/dynamics-365-crm/application-components/forms#card-example\">See Card</a></td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-makers-configure\">What makers configure</h2>\n<h3 id=\"inspect-forms-in-the-maker-portal\">Inspect forms in the maker portal</h3>\n<p>Open <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a> and verify your environment. Go to <strong>Tables → Account → Forms</strong>, or <strong>Solutions → your solution → Tables → Account → Forms</strong>. Use these screenshots as a reference. Do not select Create, Save or Publish during this inspection.</p>\n<h3 id=\"table-forms-and-the-new-form-menu\">Table forms and the New form menu</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-forms-list.png\" alt=\"Microsoft Learn Account Forms list showing nine named forms and a menu with Main, Quick View, Quick Create and Card.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn maker list. <strong>Add form</strong> is the type menu; <strong>Form type</strong> is the classification of an existing row; <strong>Status</strong> shows whether that form is active. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-card-forms#create-a-card-form\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p><strong>New form</strong> offers <strong>four types</strong>. The screenshot’s list shows <strong>nine existing forms</strong>: three Main, four Quick View, one Quick Create and one Card. Those counts are examples, not a limit. Compare <strong>account card</strong> with <strong>Account Card form</strong> in the image: the <strong>Form type</strong> column, not the name, tells you which is the Card.</p>\n<h3 id=\"common-form-properties\">Common form properties</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-form-designer.png\" alt=\"Microsoft Learn form Properties pane showing the table, display name, description, max width, show image and Events tabs.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn form designer. <strong>Properties</strong> describes the form and layout; <strong>Events</strong> is a separate area for configured behavior. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-and-edit-a-model-driven-form#create-and-configure-a-form\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Open an existing Main form and select the form in the designer before inspecting Properties. Not every property applies to all types or controls.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting</th>\n<th>What it controls</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Display name / Title</strong></td>\n<td>The form’s readable name, including in the form selector.</td>\n</tr>\n<tr>\n<td><strong>Description</strong></td>\n<td>What the form is for; useful when makers compare similar layouts.</td>\n</tr>\n<tr>\n<td><strong>Max width</strong></td>\n<td>How wide the form can grow; check the UI version and preview on different screen sizes.</td>\n</tr>\n<tr>\n<td><strong>Show image</strong></td>\n<td>Whether the table’s primary image appears in the form header, when supported and available.</td>\n</tr>\n<tr>\n<td><strong>Tabs, sections, fields and controls</strong></td>\n<td>Order, grouping, layout and presentation. A control’s visibility or read-only setting is not a Dataverse privilege.</td>\n</tr>\n<tr>\n<td><strong>Events</strong></td>\n<td>Configured behavior tied to supported events. Inspect existing handlers without adding or running new ones.</td>\n</tr>\n</tbody>\n</table></div><p>The published form, not the unsaved designer preview, is what users open.</p>\n<h3 id=\"forms-included-in-the-app\">Forms included in the app</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-manage-forms.png\" alt=\"Microsoft Learn app designer showing a Main form, Account Card form and Account Quick Create listed above Manage forms.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn app designer. <strong>Left:</strong> selected Account form page. <strong>Right:</strong> included forms and <strong>Manage forms</strong>. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-and-edit-a-model-driven-form#control-which-form-is-visible-in-your-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>At <strong>Apps → model-driven app → Edit → table form page</strong>, inspect <strong>Manage forms</strong> or the form inclusion pane in your designer. This example includes <strong>three forms</strong>: a Main, a Card and a Quick Create. It does not give the running app three Main forms. Inclusion chooses the app’s components; it does not grant data access.</p>\n<h3 id=\"form-settings-security-order-and-fallback\">Form settings: security, order and fallback</h3>\n<p>In <strong>Tables → table → Forms</strong>, select a Main form and open <strong>Form settings</strong>. Read these settings together:</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-form-roles.png\" alt=\"Microsoft Learn Form settings showing Security roles, Form order and Fallback forms with Specific security roles selected.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn Form settings. <strong>Left:</strong> the three settings areas. <strong>Right:</strong> Everyone or Specific security roles for a Main form. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/control-access-forms#assign-a-security-role-to-a-form\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting</th>\n<th>The question it answers</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Security roles</strong></td>\n<td>Who is eligible to use this Main form? Quick Create, Quick View and Card do not take per-form role assignments.</td>\n</tr>\n<tr>\n<td><strong>Form order</strong></td>\n<td>Among eligible forms of the applicable type, which takes priority as the default? Order does not grant access. A user’s form selection can be remembered.</td>\n</tr>\n<tr>\n<td><strong>Fallback forms</strong></td>\n<td>Which Main form can be used if no form is assigned to the user’s roles? At least one Main form must remain available as fallback.</td>\n</tr>\n</tbody>\n</table></div><p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-form-fallback.png\" alt=\"Microsoft Learn Fallback forms pane showing which Account Main forms can be used as fallback.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn fallback pane. <strong>Enable/disable</strong> marks fallback eligibility; it does not change record or column permissions. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/control-access-forms#set-the-fallback-form-for-a-table\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<blockquote>\n<p><strong>Example:</strong> Support has a specific Main form; other allowed users can use the general fallback. Test which layout opens as each intended user, then test data access separately. Hiding a field does not protect it.</p>\n</blockquote>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How to reason about which Main form opens\n    accDescr: Check the app's included Main forms and the user's role eligibility, then check form order or a remembered choice. If no form is assigned to the user's roles, check fallback configuration. Dataverse access is separate.\n    APP[\"Included Main forms\"] --&gt; ROLES{\"Form assigned to user's roles?\"}\n    ROLES --&gt;|Yes| ORDER[\"Order or remembered selection\"]\n    ROLES --&gt;|No| FALLBACK[\"Configured fallback\"]\n</pre></div><h2 id=\"what-users-see\">What users see</h2>\n<h3 id=\"open-the-same-record\">Open the same record</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-form.png\" alt=\"Numbered Microsoft Learn Laptop Main form showing tabs, Related menu, command bar, header and body.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn Main form. <strong>1</strong> tabs; <strong>2</strong> Related menu; <strong>3</strong> commands; <strong>4</strong> header; <strong>5</strong> form body. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation#working-with-row-views\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Casey opens <strong>SR-001</strong> from Open Requests and matches its reference. If more than one Main form is available, the form selector can change the layout; the request ID stays the same. A required or locked indicator describes the current UI, not every server validation or permission. Avoid editing even as a test because AutoSave can persist changes.</p>\n<p><strong>Settings to recognize:</strong> The Main form has a name, tabs and sections. In <strong>Support Request</strong>, the Summary section shows Request Title, Customer and State. The Timeline is a separate component on the form.</p>\n<h3 id=\"quick-create-example\">Quick Create example</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-quick-create.png\" alt=\"Microsoft Learn compact Quick Create Account preview with name and contact fields.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn Quick Create. <strong>Top:</strong> essential fields for a new row. <strong>Bottom:</strong> Save and Close or Cancel. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-create-forms\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>When enabled for the table and available to the app, a supported <strong>New</strong> action can show this panel. It is for creating a row without leaving the current work, not switching to another editor for an existing row.</p>\n<p><strong>Settings to recognize:</strong> On <strong>New Request</strong>, include Title and Customer and any other values needed to save a new row. Check the table’s <strong>Allow quick create</strong> option and whether the app includes the Quick Create form. This lesson does not create a request.</p>\n<h3 id=\"quick-view-example\">Quick View example</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-quick-view.png\" alt=\"Microsoft Learn settings prompt for a Quick View control showing Primary Contact and Contact Quick Form.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn configuration. <strong>Lookup</strong> selects the related row source; <strong>Contact</strong> selects the form used to show that row. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms#add-a-quick-view-control-to-a-main-form\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>A populated Primary Contact lookup lets the Account Main form display selected Contact details. Those details are read-only here. To edit them, open the related record, if allowed.</p>\n<p><strong>Settings to recognize:</strong> On the request, use <strong>Customer</strong> as the lookup and choose the <strong>Account Summary</strong> Quick View from the Account table. If the lookup is empty, the Quick View has no account to show.</p>\n<h3 id=\"card-example\">Card example</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-card.png\" alt=\"Compact Microsoft Learn Account card presenting a name, email and phone.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn Card example. <strong>Name and contact details</strong> make a short summary, not a full editor. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/types-forms#card\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Use cards where the control supports them. Microsoft’s documented custom-card setup uses a deprecated Read-only Grid control; do not assume every current grid will render a Card form.</p>\n<p><strong>Settings to recognize:</strong> A <strong>Request Summary</strong> Card only needs the reference, state and next follow-up. Choosing a Card form does not change the view’s row filter, and it does not change the Main form.</p>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p><strong>Form metadata</strong> is the saved form definition: its type, fields, layout and components. Which forms are included, which roles are eligible, and which form has priority or fallback are separate from the values on SR-001.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Where to inspect</th>\n<th>Example setting</th>\n<th>Why it matters</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Form designer → Properties</strong></td>\n<td>Display Name: <strong>Support Request</strong>; Description: “Main form for handling requests”; select a suitable maximum width and preview at different sizes.</td>\n<td>Labels the layout, not the table or record.</td>\n</tr>\n<tr>\n<td><strong>App designer → Manage forms</strong></td>\n<td>Include <strong>Support Request</strong>, <strong>General Request</strong> and <strong>New Request</strong> where supported.</td>\n<td>Decides which forms the app can use; New Request isn’t a second Main form.</td>\n</tr>\n<tr>\n<td><strong>Form settings → Security roles and Form order</strong></td>\n<td>Make Support Request eligible for the support role and put it ahead of General Request.</td>\n<td>Shows the intended layout to an eligible user; order does not grant data access and a remembered selection may matter.</td>\n</tr>\n<tr>\n<td><strong>Form settings → Fallback forms</strong></td>\n<td>Keep General Request as a fallback Main form.</td>\n<td>Gives other permitted users a Main form when no role-specific form applies. Verify as each intended user.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"why-does-account-show-more-than-four-forms\">Why does Account show more than four forms?</h4>\n<p>Four describes types. A table can have several named forms of any supported type.</p>\n<h4 id=\"should-form-order-be-used-to-prevent-access\">Should form order be used to prevent access?</h4>\n<p>No. Order sets priority, not security. Check Main form eligibility and actual Dataverse permissions separately.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/types-forms\" target=\"_blank\" rel=\"noreferrer\">Four form types and examples</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-and-edit-forms#form-properties\" target=\"_blank\" rel=\"noreferrer\">Create or edit forms and see common form properties</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-and-edit-a-model-driven-form#control-which-form-is-visible-in-your-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Select forms to include in a model-driven app</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/control-access-forms\" target=\"_blank\" rel=\"noreferrer\">Security roles, form order and fallback forms</a></li>\n</ul>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "views",
+    "order": 7,
+    "type": "chapter",
+    "title": "Views and grids",
+    "summary": "Recognize Personal, Public and System views, read the running app, and find the view settings in Power Apps.",
+    "level": "beginner",
+    "updated": "2026-12-03",
+    "route": "#/learn/dynamics-365-crm/application-components/views",
+    "recordFile": "topic--dynamics-365-crm--application-components--views",
+    "readingTime": 7,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 3,
+        "text": "Types of views",
+        "id": "types-of-views"
+      },
+      {
+        "level": 3,
+        "text": "System views and their jobs",
+        "id": "system-views-and-their-jobs"
+      },
+      {
+        "level": 2,
+        "text": "What users see",
+        "id": "what-users-see"
+      },
+      {
+        "level": 3,
+        "text": "The view selector in the running app",
+        "id": "the-view-selector-in-the-running-app"
+      },
+      {
+        "level": 3,
+        "text": "Find the request",
+        "id": "find-the-request"
+      },
+      {
+        "level": 2,
+        "text": "What makers configure",
+        "id": "what-makers-configure"
+      },
+      {
+        "level": 3,
+        "text": "Inspect views in the maker portal",
+        "id": "inspect-views-in-the-maker-portal"
+      },
+      {
+        "level": 3,
+        "text": "Table views and the View type column",
+        "id": "table-views-and-the-view-type-column"
+      },
+      {
+        "level": 3,
+        "text": "What opens in the view designer",
+        "id": "what-opens-in-the-view-designer"
+      },
+      {
+        "level": 3,
+        "text": "Worked settings example",
+        "id": "worked-settings-example"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why are some views absent from the running app?",
+        "id": "why-are-some-views-absent-from-the-running-app"
+      },
+      {
+        "level": 4,
+        "text": "Can a view filter secure confidential records?",
+        "id": "can-a-view-filter-secure-confidential-records"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-1",
+    "slug": "related-records",
+    "order": 7,
+    "type": "chapter",
+    "title": "Related records",
+    "summary": "Choose between a lookup, a Quick View, a subgrid and the Related menu.",
+    "level": "beginner",
+    "updated": "2026-12-03",
+    "route": "#/learn/dynamics-365-crm/application-components/related-records",
+    "recordFile": "topic--dynamics-365-crm--application-components--related-records",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "What users see",
+        "id": "what-users-see"
+      },
+      {
+        "level": 2,
+        "text": "What makers configure",
+        "id": "what-makers-configure"
+      },
+      {
+        "level": 2,
+        "text": "Example",
+        "id": "example"
+      },
+      {
+        "level": 3,
+        "text": "Follow the related records",
+        "id": "follow-the-related-records"
+      },
+      {
+        "level": 4,
+        "text": "Worked settings example",
+        "id": "worked-settings-example"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Does a link grant access to the target?",
+        "id": "does-a-link-grant-access-to-the-target"
+      },
+      {
+        "level": 4,
+        "text": "Should I add a second lookup to show a list?",
+        "id": "should-i-add-a-second-lookup-to-show-a-list"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

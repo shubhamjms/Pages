@@ -582,6 +582,11 @@ function courseContentsHeadings(headings: HeadingRecord[]): HeadingRecord[] {
 
 function courseTableOfContents(guide: GuideSummary, currentRoute: string): string {
   const atRoadmap = currentRoute === guide.route;
+  const isChapterOpen = (chapter: ChapterSummary) =>
+    chapter.route === currentRoute || chapter.topics?.some((topic) => topic.route === currentRoute);
+  const headingLinks = (chapter: ChapterSummary) => courseContentsHeadings(chapter.headings).map((heading) =>
+    `<li class="course-toc__level-${heading.level}"><a href="${chapter.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`,
+  ).join("");
   const roadmapTopics = guide.headings.filter((heading) =>
     heading.id !== "roadmap" &&
     !(heading.level === 2 && /^\d+\s*-\s+/.test(heading.text)) &&
@@ -592,14 +597,17 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
       <p class="kicker">Course contents</p>
       <a href="${guide.route}">Roadmap and table of contents</a>
       <ol>${guide.parts.map((part, index) => {
-        const selected = part.chapters.some((chapter) => chapter.route === currentRoute);
+        const selected = part.chapters.some(isChapterOpen);
         return `<li><details${selected || (atRoadmap && index === 0) ? " open" : ""}>
           <summary>${escapeHtml(part.title)}</summary>
-          <ol>${part.chapters.map((chapter) => `<li><details${chapter.route === currentRoute ? " open" : ""}>
+          <ol>${part.chapters.map((chapter) => `<li><details${isChapterOpen(chapter) ? " open" : ""}>
             <summary>${escapeHtml(chapter.title)}</summary>
             <ol>
               <li><a href="${chapter.route}">Open ${escapeHtml(chapter.title)}</a></li>
-              ${courseContentsHeadings(chapter.headings).map((heading) => `<li class="course-toc__level-${heading.level}"><a href="${chapter.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`).join("")}
+              ${(chapter.topics ?? []).map((topic) => topic.route === currentRoute
+                ? `<li><a href="${topic.route}">${escapeHtml(topic.title)}</a><ol>${headingLinks(topic)}</ol></li>`
+                : `<li><a href="${topic.route}">${escapeHtml(topic.title)}</a></li>`).join("")}
+              ${headingLinks(chapter)}
             </ol>
           </details></li>`).join("")}</ol>
         </details></li>`;
@@ -636,10 +644,19 @@ function renderArticleReader(article: ArticleRecord): string {
 }
 
 function chapterNavigation(chapter: ChapterRecord, roadmapCourse = false): string {
+  const overviewLink = chapter.parentChapter
+    ? `<a class="chapter-navigation__${chapter.previous ? "next" : "previous"}" href="${chapter.parentChapter.route}"><span class="metadata">Part overview</span><strong>${escapeHtml(chapter.parentChapter.title)}</strong></a>`
+    : "";
+  const previous = chapter.previous
+    ? `<a class="chapter-navigation__previous" href="${chapter.previous.route}"><span class="metadata"><i data-lucide="arrow-left"></i> Previous</span><strong>${escapeHtml(chapter.previous.title)}</strong></a>`
+    : overviewLink || "<span></span>";
+  const next = chapter.next
+    ? `<a class="chapter-navigation__next" href="${chapter.next.route}"><span class="metadata">Next <i data-lucide="arrow-right"></i></span><strong>${escapeHtml(chapter.next.title)}</strong></a>`
+    : overviewLink || `<a class="chapter-navigation__next" href="#/learn/${chapter.guideSlug}"><span class="metadata">${roadmapCourse ? "Back to roadmap" : "Guide complete"}</span><strong>Return to the contents</strong></a>`;
   return `
     <nav class="chapter-navigation" aria-label="Chapter navigation">
-      ${chapter.previous ? `<a class="chapter-navigation__previous" href="${chapter.previous.route}"><span class="metadata"><i data-lucide="arrow-left"></i> Previous</span><strong>${escapeHtml(chapter.previous.title)}</strong></a>` : `<span></span>`}
-      ${chapter.next ? `<a class="chapter-navigation__next" href="${chapter.next.route}"><span class="metadata">Next <i data-lucide="arrow-right"></i></span><strong>${escapeHtml(chapter.next.title)}</strong></a>` : `<a class="chapter-navigation__next" href="#/learn/${chapter.guideSlug}"><span class="metadata">${roadmapCourse ? "Back to roadmap" : "Guide complete"}</span><strong>Return to the contents</strong></a>`}
+      ${previous}
+      ${next}
     </nav>`;
 }
 
@@ -656,8 +673,8 @@ function renderChapterReader(chapter: ChapterRecord): string {
       <p class="metadata">${roadmapCourse ? `Part ${chapter.position} of ${chapter.chapterCount}` : `${progress}% complete`}</p>
     </section>`;
   return `
-    <div class="view reader-view reader-view--chapter${roadmapCourse ? " reader-view--course" : ""}" id="view-learn-${chapter.guideSlug}-${chapter.slug}" data-reader-path="/learn/${chapter.guideSlug}/${chapter.slug}">
-      ${breadcrumbMarkup([{ label: "Learning", route: "#/learn" }, { label: chapter.guideTitle, route: guideRoute }, { label: chapter.title }])}
+    <div class="view reader-view reader-view--chapter${roadmapCourse ? " reader-view--course" : ""}${chapter.parentChapter ? " reader-view--chapter-topic" : ""}" id="view${chapter.route.slice(1).replaceAll("/", "-")}" data-reader-path="${chapter.route.slice(1)}">
+      ${breadcrumbMarkup([{ label: "Learning", route: "#/learn" }, { label: chapter.guideTitle, route: guideRoute }, ...(chapter.parentChapter ? [{ label: chapter.parentChapter.title, route: chapter.parentChapter.route }] : []), { label: chapter.title }])}
       <header class="reader-header">
         <p class="kicker">${roadmapCourse ? "Part" : "Chapter"} ${chapter.position} of ${chapter.chapterCount} · ${escapeHtml(chapter.partTitle)}</p>
         <h1 tabindex="-1">${escapeHtml(chapter.title)}</h1>
@@ -1409,8 +1426,9 @@ function resolveRoute(route: RouteState): RouteResolution {
       ? { html: renderReaderLoading(article), title: `${article.title} · The Builder's Fieldnotes`, reader: { kind: "article", summary: article } }
       : { html: renderUnavailable("Fieldnote not found", "That article is not part of the published library."), title: "Fieldnote not found" };
   }
-  if (section === "learn" && first && second && !third) {
-    const chapter = findChapter(first, second);
+  if (section === "learn" && first && second && route.segments.length <= 4) {
+    const parent = findChapter(first, second);
+    const chapter = third ? parent?.topics?.find((topic) => topic.slug === third) : parent;
     return chapter
       ? { html: renderReaderLoading(chapter), title: `${chapter.title} · The Builder's Fieldnotes`, reader: { kind: "chapter", summary: chapter } }
       : { html: renderUnavailable("Chapter not found", "That chapter is not part of the published guide."), title: "Chapter not found" };
@@ -2059,11 +2077,16 @@ async function renderRoute(): Promise<void> {
     candidate.route === `#${route.path}` ||
     candidate.parts.some((part) => part.chapters.some((chapter) => chapter.route === `#${route.path}`)),
   );
+  const parentChapter = guide?.parts.flatMap((part) => part.chapters).find((chapter) => chapter.route === `#${route.path}`);
+  const movedDestination = route.anchor ? parentChapter?.sectionRoutes?.[route.anchor] : undefined;
   const legacyDestination = route.anchor ? guide?.anchorRoutes[route.anchor] : undefined;
   const currentDestination = `#${route.path}${route.anchor ? `#${route.anchor}` : ""}`;
-  if (typeof legacyDestination === "string" && legacyDestination !== currentDestination &&
-      (guide?.route === `#${route.path}` || legacyDestination.startsWith(`#${route.path}#`))) {
-    window.history.replaceState(null, "", legacyDestination);
+  const destination = movedDestination ?? (typeof legacyDestination === "string" &&
+    (guide?.route === `#${route.path}` || legacyDestination.startsWith(`#${route.path}#`) ||
+      parentChapter?.topics?.some((topic) => legacyDestination === topic.route || legacyDestination.startsWith(`${topic.route}#`)))
+    ? legacyDestination : undefined);
+  if (typeof destination === "string" && destination !== currentDestination) {
+    window.history.replaceState(null, "", destination);
     return renderRoute();
   }
   if (moveWithinChapter(route)) return;
