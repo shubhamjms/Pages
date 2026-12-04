@@ -90,9 +90,9 @@ callouts:
   - y: 378
     title: A connection instance
     detail: This SharePoint row has settings and a status of its own.
-  - y: 522
-    title: Details
-    detail: Inspect the connection. Switching or deleting it changes setup.
+  - y: 450
+    title: Connection menu
+    detail: Use Details to inspect. Switching accounts or deleting changes setup.
 ```
 
 ### Connection reference in a solution

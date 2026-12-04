@@ -6,6 +6,7 @@ import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import YAML from "yaml";
+import { renderColumnFormats } from "./column-formats.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentRoot = path.join(projectRoot, "content");
@@ -309,6 +310,29 @@ function buildScreenshotCallouts(data, document) {
   };
 }
 
+function buildColumnFormats(data, document) {
+  const id = requireString(data?.id, "column-formats.id", document.sourcePath);
+  assertSlug(id, document.sourcePath);
+  const { svg, title, examples, width, height } = renderColumnFormats(data, document.sourcePath, { requireString, escapeXml });
+  const digest = createHash("sha256").update(svg).digest("hex").slice(0, 12);
+  const directory = path.posix.join(path.posix.dirname(sourceLabel(document.absolutePath).replace(/^content\//, "")), "figures");
+  const relativeFigure = `${directory}/column-formats-${id}-${digest}.svg`;
+  const output = path.join(publicContentRoot, relativeFigure);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, svg);
+  return {
+    id,
+    html: `<figure class="screenshot-callouts column-formats">
+      <img src="./content/${relativeFigure}" alt="${escapeHtml(title)}: illustrated column formats and example values." width="${width}" height="${height}" loading="lazy">
+      <figcaption>Course illustration, not a Power Apps screenshot.
+        <details><summary>Read the examples</summary><ul>${examples.map(({ name, setting, value, note }) =>
+          `<li><strong>${escapeHtml(name)}:</strong> ${escapeHtml(setting)} &rarr; ${escapeHtml(value)}. ${escapeHtml(note)}</li>`).join("")}</ul></details>
+      </figcaption>
+    </figure>`,
+    text: `${title} ${examples.map(({ name, setting, value, note }) => `${name} ${setting} ${value} ${note}`).join(" ")}`,
+  };
+}
+
 function requireMicrosoftLearnUrl(value, field, sourcePath) {
   const source = requireString(value, field, sourcePath);
   let url;
@@ -553,6 +577,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   let hasAppTypeExplorer = false;
   let fieldSettingsHtml = "";
   const calloutText = [];
+  const columnFormatIds = new Set();
 
   markdown.renderer.rules.heading_open = (tokens, index, options, environment, renderer) => {
     const heading = headingQueue.shift();
@@ -611,6 +636,15 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
     }
     if (language === "screenshot-callouts") {
       const figure = buildScreenshotCallouts(YAML.parse(tokens[index].content), document);
+      calloutText.push(figure.text);
+      return figure.html;
+    }
+    if (language === "column-formats") {
+      const figure = buildColumnFormats(YAML.parse(tokens[index].content), document);
+      if (columnFormatIds.has(figure.id)) {
+        throw new Error(`${document.sourcePath}: duplicate column-formats id "${figure.id}".`);
+      }
+      columnFormatIds.add(figure.id);
       calloutText.push(figure.text);
       return figure.html;
     }

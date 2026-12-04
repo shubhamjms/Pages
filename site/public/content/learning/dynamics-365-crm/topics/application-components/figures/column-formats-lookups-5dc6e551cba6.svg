@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="841" viewBox="0 0 1050 841" role="img" aria-labelledby="title description">
+  <title id="title">Lookups and Customer</title>
+  <desc id="description">Lookup. One row from one target table. Example: Customer on SR-001: Contoso Ltd. Our Customer field targets Accounts only. Customer type. One Account or one Contact. Example: Contoso Ltd OR Alex Taylor. The chosen row comes from one of those two tables. Owner. System lookup to User or Team. Example: Owner: Casey. Ownership is not the same as a contact or participant. Regarding. One row from an eligible table. Example: Phone Call regarding SR-001. Identifies what the activity is about. PartyList. System-managed participant lookup. Example: Email To: Alex Taylor, Casey. Can hold several recipients; not a custom Choices column. Custom multi-table lookup. Developer configuration across target tables. Example: One Book or one Video record. One row per value, with several target tables possible.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="841" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">Lookups and Customer</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Lookup</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">One row from one target table</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Customer on SR-001: Contoso Ltd</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Our Customer field targets Accounts only.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Customer type</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">One Account or one Contact</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Contoso Ltd OR Alex Taylor</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">The chosen row comes from one of those two</tspan><tspan x="512" y="96">tables.</tspan></text>
+      </g>
+    <g transform="translate(0 366)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Owner</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">System lookup to User or Team</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Owner: Casey</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Ownership is not the same as a contact or</tspan><tspan x="512" y="96">participant.</tspan></text>
+      </g>
+    <g transform="translate(0 482)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Regarding</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">One row from an eligible table</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Phone Call regarding SR-001</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Identifies what the activity is about.</tspan></text>
+      </g>
+    <g transform="translate(0 598)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">PartyList</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">System-managed participant lookup</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Email To: Alex Taylor, Casey</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Can hold several recipients; not a custom</tspan><tspan x="512" y="96">Choices column.</tspan></text>
+      </g>
+    <g transform="translate(0 714)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Custom multi-table lookup</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Developer configuration across</tspan><tspan x="44" y="71">target tables</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">One Book or one Video record</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">One row per value, with several target tables</tspan><tspan x="512" y="96">possible.</tspan></text>
+      </g>
+  </g>
+</svg>

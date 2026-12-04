@@ -29,7 +29,7 @@ Chart **type** (for example, column or line) changes how the results look. **Sys
 ```screenshot-callouts
 image: ../../images/part07-learn-chart-user.png
 title: Read a drilled-down chart
-caption: Microsoft Learn screenshot from a running model-driven app. The sample drills into Industry IOT within Active Challenges. It uses different data from the course example.
+caption: Microsoft Learn screenshot of Active Challenges drilled into Industry IOT. The red box highlights Home. The numbers next to the colored segments are counts.
 learnSource: https://learn.microsoft.com/en-us/power-apps/user/track-your-progress-with-dashboard-and-charts#drill-down-in-a-chart
 callouts:
   - y: 18
@@ -42,8 +42,8 @@ callouts:
     title: Legend
     detail: Matches each color to a group in the narrowed set of rows.
   - y: 320
-    title: Measure
-    detail: Each label is a group count, not the ID of an individual record.
+    title: Segment counts
+    detail: Each 1 means one matching row in that group.
 ```
 
 ## What makers configure

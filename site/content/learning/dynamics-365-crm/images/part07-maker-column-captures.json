@@ -1,0 +1,80 @@
+[
+  {
+    "file": "part07-maker-column-text.png",
+    "subject": "Single-line Text advanced options",
+    "width": 644, "height": 753, "bytes": 34758,
+    "sha256": "b5b8fe4b26ce0770384bd4cbbe2633fe9946c3f556fcfd5df9b0a6443e357613"
+  },
+  {
+    "file": "part07-maker-column-whole.png",
+    "subject": "Whole number size and range",
+    "width": 644, "height": 753, "bytes": 32613,
+    "sha256": "db0d2e2f8129d5d6bbb2e98456b2ab401feb6deb9fe8ffe01fe1f221c89336a6"
+  },
+  {
+    "file": "part07-maker-column-decimal.png",
+    "subject": "Decimal range and decimal places",
+    "width": 644, "height": 753, "bytes": 28945,
+    "sha256": "b6217fadd12167505f173c11cb18330e9306dfa94fb8ee9939856f02429e48b5"
+  },
+  {
+    "file": "part07-maker-column-currency.png",
+    "subject": "Currency range and precision source",
+    "width": 644, "height": 753, "bytes": 32921,
+    "sha256": "4d5fef4136100ff1e7187be70d2e10cdb5ac9ba3de9e86a39f1fc9e8ddb86a40"
+  },
+  {
+    "file": "part07-maker-column-date.png",
+    "subject": "Date and time format with User local adjustment",
+    "width": 644, "height": 753, "bytes": 28630,
+    "sha256": "0fb954f1ff21a10e13bda57ccac14a953e29fdfdd0139540a963d5f8a4bbeea4"
+  },
+  {
+    "file": "part07-maker-column-date-only.png",
+    "subject": "Date only format with Time zone independent adjustment",
+    "width": 644, "height": 753, "bytes": 28855,
+    "sha256": "1a7fbe9b4d0a553b1b2eea3f7ad9e29e43b112a8bb6b3ba9dfc94d24bc8bb6bc"
+  },
+  {
+    "file": "part07-maker-column-yes-no.png",
+    "subject": "Yes/No options and default",
+    "width": 644, "height": 753, "bytes": 25570,
+    "sha256": "99891ffb813a69309c1919140360e3ab1ffd0ebb871ef034d9eb30621b2b21a1"
+  },
+  {
+    "file": "part07-maker-column-choice.png",
+    "subject": "Choice selection and option source",
+    "width": 644, "height": 753, "bytes": 33655,
+    "sha256": "9df562245aebc1045516a6c329e412435f2b947b7b607ba39061d3eedb9c5989"
+  },
+  {
+    "file": "part07-maker-column-lookup.png",
+    "subject": "Lookup properties with no related table selected",
+    "width": 644, "height": 753, "bytes": 25717,
+    "sha256": "7bd8a8cab9306fc41c777a3f0ab21e207d9cd5dc5fca0bc5986db11612fb7f03"
+  },
+  {
+    "file": "part07-maker-column-customer.png",
+    "subject": "Customer properties with built-in target types",
+    "width": 644, "height": 753, "bytes": 24311,
+    "sha256": "e1ad7ff677b412eefbee6874efd92e041ec99eba29548aad4e3e8e307822ba6a"
+  },
+  {
+    "file": "part07-maker-column-file.png",
+    "subject": "File advanced options and maximum size",
+    "width": 644, "height": 753, "bytes": 34608,
+    "sha256": "bfd3eecacf5689058efdc66fac43deae23d4054df7a82d21f271278983773073"
+  },
+  {
+    "file": "part07-maker-column-image.png",
+    "subject": "Image size, primary image, and full-image storage",
+    "width": 644, "height": 753, "bytes": 28832,
+    "sha256": "1a3275612b50141f20fba4badc47abd481ff67b882316ee8df7fb42c81e1c290"
+  },
+  {
+    "file": "part07-maker-column-formula.png",
+    "subject": "Formula properties with an empty expression",
+    "width": 644, "height": 753, "bytes": 21101,
+    "sha256": "3af8b81a99e216a897a45ce60da4f2c47b01f09b6cb4a7f9bbaef62f22a7594f"
+  }
+]

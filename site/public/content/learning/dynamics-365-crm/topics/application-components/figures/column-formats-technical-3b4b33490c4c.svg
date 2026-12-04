@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1073" viewBox="0 0 1050 1073" role="img" aria-labelledby="title description">
+  <title id="title">System and developer examples</title>
+  <desc id="description">Unique Identifier. System-managed row identifier (GUID). Example: …a12f. Abbreviated row ID, not the readable request reference. Status. System state column. Example: Active. A broad state on a typical custom table. Status Reason. System options tied to Status. Example: In progress. Could be a configured reason under Active. Version Number / Time Stamp. System-managed row version. Example: Version: 105240. Supports change handling. This is not a date/time. Locale. Whole Number / Locale, API only. Example: Locale code in metadata. Not in the normal maker format picker. JSON. Text or Memo on supported non-SQL stores. Example: {&quot;category&quot;:&quot;Wi-Fi&quot;}. API format; not a general maker column option. RichText metadata. Text or Memo format metadata. Example: FormatName: RichText. Developer metadata can differ from older Format labels. Internal Memo formats. Email and InternalExtentData. Example: No maker selection. Listed for internal use, not ordinary column design.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="1073" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">System and developer examples</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Unique Identifier</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">System-managed row identifier</tspan><tspan x="44" y="71">(GUID)</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">…a12f</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Abbreviated row ID, not the readable request</tspan><tspan x="512" y="96">reference.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Status</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">System state column</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Active</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">A broad state on a typical custom table.</tspan></text>
+      </g>
+    <g transform="translate(0 366)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Status Reason</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">System options tied to Status</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">In progress</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Could be a configured reason under Active.</tspan></text>
+      </g>
+    <g transform="translate(0 482)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Version Number / Time Stamp</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">System-managed row version</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Version: 105240</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Supports change handling. This is not a</tspan><tspan x="512" y="96">date/time.</tspan></text>
+      </g>
+    <g transform="translate(0 598)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Locale</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Whole Number / Locale, API only</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Locale code in metadata</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Not in the normal maker format picker.</tspan></text>
+      </g>
+    <g transform="translate(0 714)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">JSON</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Text or Memo on supported non-SQL</tspan><tspan x="44" y="71">stores</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">{&quot;category&quot;:&quot;Wi-Fi&quot;}</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">API format; not a general maker column option.</tspan></text>
+      </g>
+    <g transform="translate(0 830)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">RichText metadata</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Text or Memo format metadata</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">FormatName: RichText</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Developer metadata can differ from older Format</tspan><tspan x="512" y="96">labels.</tspan></text>
+      </g>
+    <g transform="translate(0 946)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Internal Memo formats</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Email and InternalExtentData</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">No maker selection</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Listed for internal use, not ordinary column</tspan><tspan x="512" y="96">design.</tspan></text>
+      </g>
+  </g>
+</svg>

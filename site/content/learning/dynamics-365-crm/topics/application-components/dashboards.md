@@ -30,14 +30,14 @@ callouts:
     title: Dashboard selector
     detail: Switch to another available dashboard, not to another record.
   - y: 43
-    title: Top row
+    title: Charts and timeline
     detail: Charts summarize data on the left and center. Timeline is on the right.
   - y: 282
-    title: Bottom row
+    title: Chart and lists
     detail: A chart is on the left. The two lists have their own view selectors.
   - y: 489
     title: List counts and paging
-    detail: The lists have separate counts. Read the label and view before comparing.
+    detail: The footers show separate row totals. Chart numbers are measure values.
 ```
 
 In the running app, open **Dashboards** if it is available and pick a dashboard. Read the tile labels before comparing numbers. Where supported, use **View Records** to inspect the [chart's source rows](#/learn/dynamics-365-crm/application-components/charts#read-and-drill-down), or open the specific row from a list. A personal default changes what opens for you, not the dashboard for the team.

@@ -200,6 +200,7 @@
   {
     "id": "navigation-user",
     "file": "part07-learn-navigation-user.png",
+    "retiredFromPart07": true,
     "source": "https://learn.microsoft.com/en-us/power-apps/user/navigation#move-between-pages-and-rows",
     "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/nav-expanded2.png",
     "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
@@ -209,6 +210,7 @@
   {
     "id": "navigation-maker",
     "file": "part07-learn-navigation-maker.png",
+    "retiredFromPart07": true,
     "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/app-designer-overview",
     "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/app-designer-layout.png",
     "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
@@ -288,6 +290,33 @@
     "sha256": "49677d0a053f4ac4e318a30ea615b1a3370ab9b76c93fcca553530dafd7ddba4"
   },
   {
+    "id": "column-rich-text",
+    "file": "part07-learn-column-rich-text.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/rich-text-editor-control",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/rich-text-column.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1535, "height": 1935, "bytes": 110770,
+    "sha256": "19269907716497e75d332ef6a96e3c777aba733c23ea9049de91e48e723a3e17"
+  },
+  {
+    "id": "column-autonumber",
+    "file": "part07-learn-column-autonumber.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/autonumber-fields#create-an-autonumber-column",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/create-autonumber-field.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 3313, "height": 1936, "bytes": 483547,
+    "sha256": "773e0a0155480f2616fcfe7ea3936e17801f9d803a87eaef007b0fc7e096e934"
+  },
+  {
+    "id": "column-duration",
+    "file": "part07-learn-column-duration.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal#whole-number",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/whole-number-duration.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 1612, "height": 1050, "bytes": 27081,
+    "sha256": "aa7dcb87b0638668aac1d84edb3d2c82caa23271ef3369c071cd5be1fb476337"
+  },
+  {
     "id": "related-lookup",
     "file": "part07-learn-related-lookup.png",
     "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-lookup",
@@ -349,6 +378,24 @@
     "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
     "width": 399, "height": 302, "bytes": 39436,
     "sha256": "f525491a58b63d280f89f4d4ebaae1875e0900035064dae2d2a854b1b70c1b49"
+  },
+  {
+    "id": "command-runtime",
+    "file": "part07-learn-command-runtime.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/the-power-apps-grid-control",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/power-apps-grid-control-editing.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 3654, "height": 1717, "bytes": 236711,
+    "sha256": "3048de69d1b23203f6e121dea3803d545fe911023e9c95c3d37ee35aa182cd56"
+  },
+  {
+    "id": "command-main-grid",
+    "file": "part07-learn-command-main-grid.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/user/grid-filters#jump-bar",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/jumpbar-filter-on-sorted-column.png",
+    "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Used with permission from Microsoft.",
+    "width": 984, "height": 418, "bytes": 49333,
+    "sha256": "63f73397f7087c2456be77b4458243211f7e05eed5c67beacdbc0c67594c3a5b"
   },
   {
     "id": "command-entry",

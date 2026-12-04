@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="493" viewBox="0 0 1050 493" role="img" aria-labelledby="title description">
+  <title id="title">File and Image</title>
+  <desc id="description">File. File column; maximum file size. Example: wifi-check-notes.pdf. Stores one file for that column on a row. Image. Image column; size and full-image options. Example: Device photo thumbnail. A supported control can show the image on the form. Primary image. Point the table to an Image column. Example: Device photo in the form header. A table setting for presentation, not a new column type.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="493" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">File and Image</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">File</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">File column; maximum file size</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">wifi-check-notes.pdf</tspan></text>
+        <path d="M968 20h15l8 8v17h-23z M982 20v9h9 M974 35h11m-11 5h11" fill="none" stroke="#286484" stroke-width="1.7"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Stores one file for that column on a row.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Image</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Image column; size and full-image</tspan><tspan x="44" y="71">options</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Device photo thumbnail</tspan></text>
+        <rect x="963" y="20" width="32" height="24" rx="3" fill="none" stroke="#286484" stroke-width="1.7"/><path d="M965 41l9-10 5 5 6-8 8 13" fill="none" stroke="#286484" stroke-width="1.7"/><circle cx="975" cy="26" r="2" fill="#286484"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">A supported control can show the image on the</tspan><tspan x="512" y="96">form.</tspan></text>
+      </g>
+    <g transform="translate(0 366)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Primary image</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Point the table to an Image column</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Device photo in the form header</tspan></text>
+        <rect x="963" y="20" width="32" height="24" rx="3" fill="none" stroke="#286484" stroke-width="1.7"/><path d="M965 41l9-10 5 5 6-8 8 13" fill="none" stroke="#286484" stroke-width="1.7"/><circle cx="975" cy="26" r="2" fill="#286484"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">A table setting for presentation, not a new</tspan><tspan x="512" y="96">column type.</tspan></text>
+      </g>
+  </g>
+</svg>
