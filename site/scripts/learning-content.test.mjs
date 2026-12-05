@@ -936,6 +936,94 @@ function assertLabeledLearnScreenshots(html, expected) {
   }
 }
 
+test("Part 08 separates read-only inspection from authorized changes and preserves the eight steps", () => {
+  const chapter = chapters.find(({ slug }) => slug === "solutions-and-customization-foundations");
+  const page = record(chapter);
+  const { html, headings } = page;
+  assert.equal(page.previous?.route, chapters[6].route);
+  assert.equal(page.next?.route, chapters[8].route);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  for (const index of [0, 2, 4, 5]) assert(html.includes(`href="${chapter.route}#${steps[index].id}"`));
+  assert(html.includes("<strong>Read-only walkthrough</strong>") && html.includes("<strong>Approved hands-on practice</strong>"));
+  assert(html.includes("mark creation <strong>Not run</strong>") && html.includes("mark it <strong>Blocked</strong>"));
+  for (const concept of [
+    "Multiple unmanaged solutions share one unmanaged layer",
+    "<strong>Model-driven apps, forms, and site maps can merge</strong>",
+    "<strong>Publish all customizations is environment-wide.</strong>",
+    "Export includes the <strong>published</strong> version",
+    "does not roll back the component changes",
+  ]) assert(html.includes(concept), `Missing distinction: ${concept}`);
+  assert(html.includes(`href="${chapters[8].route}"`));
+  assert.equal(headings.findLast(({ level }) => level === 2).id, "official-references-for-this-part");
+});
+
+test("Part 08 pairs each solution screenshot with labels and preserves the original bytes", () => {
+  const chapter = chapters.find(({ slug }) => slug === "solutions-and-customization-foundations");
+  const { html, headings } = record(chapter);
+  const directory = path.join("learning", guide.slug, "images");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "content", directory, "part08-solution-captures.json"), "utf8"));
+  const expected = [
+    [1, "part08-maker-solution-list.png", ["Unmanaged filter", "Display name and Name", "Version and publisher"]],
+    [3, "part08-maker-publisher.png", ["Display name", "Name", "Prefix", "Choice value prefix", "Name preview"]],
+    [4, "part08-maker-solution-settings.png", ["Display name", "Name", "Publisher", "Version", "Description"]],
+    [5, "part08-learn-selected-tables.png", ["Include table metadata", "Edit objects", "Include all objects"]],
+    [7, "part08-learn-layer-properties.png", ["Updated and All", "Property and value", "Unmanaged layer", "System layer"]],
+  ];
+  assert.deepEqual(manifest.map(({ file }) => file), expected.map(([, file]) => file));
+  assert.equal([...html.matchAll(screenshotCalloutFigures)].length, expected.length);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  for (const [index, [step, file, labels]] of expected.entries()) {
+    const nextSection = html.indexOf("<h2 ", html.indexOf(`id="${steps[step - 1].id}"`) + 1);
+    const section = html.slice(html.indexOf(`id="${steps[step - 1].id}"`), nextSection);
+    const [figure] = [...section.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+    assert(figure, `Missing figure in step ${step}`);
+    assert.match(figure.image, new RegExp(`/${file.replace(/\.png$/, "")}-callouts-[0-9a-f]{12}\\.svg$`));
+    assert(figure.credit.includes(`href="./content/learning/${guide.slug}/images/${file}"`));
+    assert(figure.credit.includes("<summary>Read the labels</summary>"));
+    assert.deepEqual([...figure.credit.matchAll(/<li><strong>([^<]+):<\/strong>/g)].map(([, label]) => label), labels);
+    const capture = manifest[index];
+    const png = fs.readFileSync(path.join(root, "content", directory, file));
+    assert.deepEqual(png, fs.readFileSync(path.join(root, "public", "content", directory, file)));
+    assert.equal(png.length, capture.bytes);
+    assert.equal(createHash("sha256").update(png).digest("hex"), capture.sha256);
+    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+    const [, width, height, embedded] = /<image [^>]+width="(\d+)" height="(\d+)" href="data:image\/png;base64,([^"]+)"\/>/.exec(svg);
+    assert.deepEqual([Number(width), Number(height)], [capture.width, capture.height]);
+    assert.deepEqual(Buffer.from(embedded, "base64"), png);
+    for (const label of labels) assert(svg.includes(`>${label}</text>`), `Missing ${label} on ${file}`);
+    if (capture.origin === "training") {
+      assert(figure.credit.includes("Power Apps training capture."));
+      assert(!figure.credit.includes("CC BY 4.0"));
+    } else {
+      assert.equal(capture.license, "CC BY 4.0");
+      assert(figure.credit.includes(`href="${capture.source}"`) && figure.credit.includes("CC BY 4.0"));
+    }
+  }
+});
+
+test("Part 08 shows a managed column change masked by the active unmanaged layer", () => {
+  const chapter = chapters[7];
+  const { html } = record(chapter);
+  assert(html.includes(`href="${chapter.route}#which-value-takes-effect"`));
+  const layers = html.split('id="step-7-understand-unmanaged-managed-and-layer-behavior"')[1].split('id="step-8-complete-the-solution-foundation-record"')[0];
+  assert(layers.includes('id="which-value-takes-effect"') && layers.includes('id="read-the-layer-inspector"'));
+  assert(layers.includes("part08-layer-stack.svg"));
+  for (const [scenario, maximum] of [
+    ["First managed release only", 100],
+    ["Pending managed upgrade with no unmanaged override", 150],
+    ["Pending managed upgrade with the active unmanaged override", 80],
+  ]) {
+    assert.match(layers, new RegExp(`<td>${scenario}<\\/td>\\s*<td[^>]*><strong>${maximum}<\\/strong><\\/td>`));
+  }
+  assert(layers.includes("<strong>Model-driven apps, forms, and site maps can merge</strong>"));
+  assert(layers.includes("<strong>Updated</strong> lists properties changed in that layer"));
+  assert(layers.includes("<strong>Unmanaged layer</strong>, marked <strong>Active</strong>"));
+  assert.match(layers, /There is no managed layer in that table(?:’|&rsquo;|')s list/);
+  assert(layers.includes("<strong>Do not select Remove active customizations</strong>"));
+});
+
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
   const intro = html.split('<h3 id="types-of-forms">')[0];
