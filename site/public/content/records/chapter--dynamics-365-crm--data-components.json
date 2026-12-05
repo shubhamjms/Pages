@@ -584,12 +584,12 @@
         "order": 7,
         "type": "chapter",
         "title": "Columns",
-        "summary": "See how table column types and properties shape the values users can enter and see.",
+        "summary": "Compare Dataverse column types, formats, min/max limits, and precision beside labeled Power Apps screenshots.",
         "level": "beginner",
-        "updated": "2026-12-03",
+        "updated": "2026-12-05",
         "route": "#/learn/dynamics-365-crm/application-components/columns",
         "recordFile": "topic--dynamics-365-crm--application-components--columns",
-        "readingTime": 3,
+        "readingTime": 25,
         "headings": [
           {
             "level": 2,
@@ -605,6 +605,61 @@
             "level": 2,
             "text": "What makers configure",
             "id": "what-makers-configure"
+          },
+          {
+            "level": 3,
+            "text": "Maker portal property panes",
+            "id": "maker-portal-property-panes"
+          },
+          {
+            "level": 3,
+            "text": "Column types and formats",
+            "id": "column-types-and-formats"
+          },
+          {
+            "level": 4,
+            "text": "Text formats",
+            "id": "text-formats"
+          },
+          {
+            "level": 4,
+            "text": "Autonumber",
+            "id": "autonumber"
+          },
+          {
+            "level": 4,
+            "text": "Numbers and formats",
+            "id": "numbers-and-formats"
+          },
+          {
+            "level": 4,
+            "text": "Date and time",
+            "id": "date-and-time"
+          },
+          {
+            "level": 4,
+            "text": "Yes/No and choices",
+            "id": "yesno-and-choices"
+          },
+          {
+            "level": 4,
+            "text": "Lookups and Customer",
+            "id": "lookups-and-customer"
+          },
+          {
+            "level": 4,
+            "text": "File and Image",
+            "id": "file-and-image"
+          },
+          {
+            "level": 4,
+            "text": "Calculated and generated values",
+            "id": "calculated-and-generated-values"
+          },
+          {
+            "level": 4,
+            "text": "System columns and API formats",
+            "id": "system-columns-and-api-formats"
           },
           {
             "level": 2,
@@ -647,10 +702,10 @@
         "title": "Records and relationships",
         "summary": "Tell a row name from its ID, then understand how lookups and relationships connect records.",
         "level": "beginner",
-        "updated": "2026-12-03",
+        "updated": "2026-12-04",
         "route": "#/learn/dynamics-365-crm/application-components/records-and-relationships",
         "recordFile": "topic--dynamics-365-crm--application-components--records-and-relationships",
-        "readingTime": 3,
+        "readingTime": 4,
         "headings": [
           {
             "level": 2,
@@ -708,7 +763,7 @@
         "title": "Navigation",
         "summary": "Find pages in a running model-driven app and connect them to the maker's navigation tree.",
         "level": "beginner",
-        "updated": "2026-12-03",
+        "updated": "2026-12-04",
         "route": "#/learn/dynamics-365-crm/application-components/navigation",
         "recordFile": "topic--dynamics-365-crm--application-components--navigation",
         "readingTime": 3,

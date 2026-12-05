@@ -53,7 +53,7 @@ Start with **Tables**. Select the corresponding **Open lesson** link to read abo
 | Component | What the lesson answers | Open lesson |
 |---|---|---|
 | **Tables and table types** | Where does data live? What do the table types, metadata and properties control? | [Open Tables](#/learn/dynamics-365-crm/application-components/tables) |
-| **Columns** | What does each column store? How do types, defaults and required settings affect the app? | [Open Columns](#/learn/dynamics-365-crm/application-components/columns) |
+| **Columns** | What does each column store? How do its type, format and behavior change what users see? | [Open Columns](#/learn/dynamics-365-crm/application-components/columns) |
 | **Records and relationships** | How can I identify a row, link it to another row and understand what happens to related records? | [Open Records and relationships](#/learn/dynamics-365-crm/application-components/records-and-relationships) |
 | **Navigation** | Where do I go? How do areas, groups and pages fit together? | [Open Navigation](#/learn/dynamics-365-crm/application-components/navigation) |
 | **Views and grids** | Which rows appear? How do Personal, Public and System views, filters, and defaults work? | [Open Views and grids](#/learn/dynamics-365-crm/application-components/views) |

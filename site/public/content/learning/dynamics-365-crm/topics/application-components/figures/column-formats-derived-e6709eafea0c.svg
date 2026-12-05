@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="725" viewBox="0 0 1050 725" role="img" aria-labelledby="title description">
+  <title id="title">How a column gets its value</title>
+  <desc id="description">Simple. A stored value entered or supplied. Example: Estimated parts: 25.00. This is a behavior, not a numeric format. Formula. Power Fx formula; compatible result type. Example: Estimated total: 45.00. Computes an output from configured inputs. Calculated. Calculated behavior where supported. Example: Days open: 5. An existing calculated column can use supported rules. Rollup. Aggregate related rows with a filter. Example: Open requests on Contoso: 2. Recalculates separately; it can lag behind row changes. Prompt. AI prompt column, where available. Example: Suggested request summary. Generated output needs review. Verify support and limits.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="725" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">How a column gets its value</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Simple</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">A stored value entered or supplied</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Estimated parts: 25.00</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">This is a behavior, not a numeric format.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Formula</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Power Fx formula; compatible result</tspan><tspan x="44" y="71">type</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Estimated total: 45.00</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Computes an output from configured inputs.</tspan></text>
+      </g>
+    <g transform="translate(0 366)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Calculated</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Calculated behavior where supported</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Days open: 5</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">An existing calculated column can use supported</tspan><tspan x="512" y="96">rules.</tspan></text>
+      </g>
+    <g transform="translate(0 482)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Rollup</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Aggregate related rows with a</tspan><tspan x="44" y="71">filter</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Open requests on Contoso: 2</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Recalculates separately; it can lag behind row</tspan><tspan x="512" y="96">changes.</tspan></text>
+      </g>
+    <g transform="translate(0 598)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Prompt</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">AI prompt column, where available</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Suggested request summary</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Generated output needs review. Verify support</tspan><tspan x="512" y="96">and limits.</tspan></text>
+      </g>
+  </g>
+</svg>

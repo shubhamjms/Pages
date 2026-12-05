@@ -75,11 +75,11 @@
     "slug": "solutions-and-customization-foundations",
     "order": 8,
     "title": "08 - Solutions and customization foundations",
-    "summary": "create/reopen the approved publisher and unmanaged project solution, then verify the eight foundation items; retain Blocked status when actual customization access is missing.",
+    "summary": "Read the Power Apps Solutions list, identify the publisher and prefix, and learn when to save, publish, or export.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 9,
+    "updated": "2026-12-05",
+    "readingTime": 15,
     "route": "#/learn/dynamics-365-crm/solutions-and-customization-foundations",
     "recordFile": "chapter--dynamics-365-crm--solutions-and-customization-foundations",
     "headings": [
@@ -124,9 +124,39 @@
         "id": "step-7-understand-unmanaged-managed-and-layer-behavior"
       },
       {
+        "level": 3,
+        "text": "Which value takes effect?",
+        "id": "which-value-takes-effect"
+      },
+      {
+        "level": 3,
+        "text": "Read the layer inspector",
+        "id": "read-the-layer-inspector"
+      },
+      {
         "level": 2,
         "text": "Step 8 - Complete the solution-foundation record",
         "id": "step-8-complete-the-solution-foundation-record"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Does exporting the solution back up SR-001?",
+        "id": "does-exporting-the-solution-back-up-sr-001"
+      },
+      {
+        "level": 4,
+        "text": "Should I use New or Add existing for Account?",
+        "id": "should-i-use-new-or-add-existing-for-account"
+      },
+      {
+        "level": 4,
+        "text": "Will deleting an unmanaged solution undo my form edits?",
+        "id": "will-deleting-an-unmanaged-solution-undo-my-form-edits"
       },
       {
         "level": 2,

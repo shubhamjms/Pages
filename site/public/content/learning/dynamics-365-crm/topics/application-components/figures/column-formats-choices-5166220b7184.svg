@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="493" viewBox="0 0 1050 493" role="img" aria-labelledby="title description">
+  <title id="title">Yes/No and choices</title>
+  <desc id="description">Yes/No. Two options; labels and default. Example: Needs follow-up? Yes. A Boolean answer. A toggle is one possible control. Choice. One option; local or shared choice list. Example: Priority: High. Select one of Low, Normal or High. Choices. Multi-select; local or shared choice list. Example: Wi-Fi, Warranty. Select several options. The options are not records.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="493" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">Yes/No and choices</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Yes/No</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Two options; labels and default</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Needs follow-up? Yes</tspan></text>
+        <rect x="956" y="21" width="38" height="22" rx="11" fill="#286484"/><circle cx="982" cy="32" r="8" fill="#fff"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">A Boolean answer. A toggle is one possible</tspan><tspan x="512" y="96">control.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Choice</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">One option; local or shared choice</tspan><tspan x="44" y="71">list</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Priority: High</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Select one of Low, Normal or High.</tspan></text>
+      </g>
+    <g transform="translate(0 366)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Choices</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Multi-select; local or shared</tspan><tspan x="44" y="71">choice list</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Wi-Fi, Warranty</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Select several options. The options are not</tspan><tspan x="512" y="96">records.</tspan></text>
+      </g>
+  </g>
+</svg>

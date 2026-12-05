@@ -7,10 +7,10 @@
   "title": "Records and relationships",
   "summary": "Tell a row name from its ID, then understand how lookups and relationships connect records.",
   "level": "beginner",
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "route": "#/learn/dynamics-365-crm/application-components/records-and-relationships",
   "recordFile": "topic--dynamics-365-crm--application-components--records-and-relationships",
-  "readingTime": 3,
+  "readingTime": 4,
   "headings": [
     {
       "level": 2,
@@ -66,7 +66,7 @@
     "title": "07 - Application components",
     "route": "#/learn/dynamics-365-crm/application-components"
   },
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A record is one row. A relationship defines how rows can be linked.</strong> The <strong>primary name</strong> helps a person recognize a row. The <strong>row ID</strong> uniquely identifies it in Dataverse. An <strong>alternate key</strong> can define a stable business identifier for appropriate integrations; it is not the primary name and is not the same as a duplicate-detection rule.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Relationship</th>\n<th>How to read it</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>One-to-many</strong></td>\n<td>One parent can be referenced by many rows.</td>\n<td>One account can have many requests.</td>\n</tr>\n<tr>\n<td><strong>Many-to-one</strong></td>\n<td>The same relationship, read from the lookup side.</td>\n<td>Each request’s Customer lookup points to one account in our design.</td>\n</tr>\n<tr>\n<td><strong>Many-to-many</strong></td>\n<td>Several rows can link to several other rows.</td>\n<td>A request can have multiple tags, and the same tag can label different requests.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-users-see\">What users see</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part07-learn-form.png\" alt=\"Microsoft Learn form with the selected Related menu and an embedded record list.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn user form. <strong>2</strong> points to Related, a way to open linked lists. The form caption identifies the current row. A lookup points to a different row. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/user/navigation#working-with-row-views\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<p>Open the existing request and inspect the customer link. A lookup, Quick View, subgrid and Related menu show different aspects of the link. See <a href=\"#/learn/dynamics-365-crm/application-components/related-records\">Related records</a> for those controls. Compare the intended record, not just its name, if multiple names match.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>, open the approved <strong>table → Relationships</strong>. Inspect the lookup under <strong>Columns</strong> and any alternate keys under <strong>Keys</strong>. Confirm target table and direction before interpreting a relationship.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part06-settings-lookup.png\" alt=\"Microsoft Learn many-to-one relationship pane with Current (Many) and Related (One) table fields.\" loading=\"lazy\" /><br />\n<em>Microsoft Learn maker pane. <strong>Current (Many)</strong> is the side that stores the lookup; <strong>Related (One)</strong> is the target. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal\" target=\"_blank\" rel=\"noreferrer\">Source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>.</em></p>\n<ul>\n<li><strong>Identity:</strong> inspect the display name and configured keys separately. An alternate key must be active before relying on it; duplicate detection identifies candidates and is not a universal uniqueness constraint.</li>\n<li><strong>Relationship behavior:</strong> a relationship can affect what happens to related rows on supported operations such as assignment or deletion. Inspect the exact cascading settings; never assume Delete simply removes a link.</li>\n<li><strong>Direct lookups versus informal Connections:</strong> the Dataverse Connections feature can describe looser record associations. It is not an authenticated <a href=\"#/learn/dynamics-365-crm/application-components/connections\">service connection</a>.</li>\n</ul>\n<h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>The Customer lookup on <strong>SR-001</strong> points to <strong>Contoso Ltd</strong>. Another request can reference the same Account row without copying the customer. In the example, SR-001 is the request reference, not the Dataverse row ID. A lookup label is not a permission grant.</p>\n<p><strong>Definition:</strong> inspect the Service Request <strong>Customer</strong> column’s target (<strong>Account</strong>), the relationship name and the delete behavior. <strong>Restrict Delete</strong> on a supported relationship blocks deletion of the parent while dependent rows exist; it does not check whether a request is open. Under <strong>Keys</strong>, check whether a proposed business key such as Request Reference is actually active before relying on it.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Relationship definition and link on a real row\n    accDescr: The metadata defines Customer as a lookup to Account. SR-001 stores a reference to the Contoso Ltd Account row, not a copy of that account.\n    RULE[\"Definition: Customer lookup to Account\"] --&gt; LINK[\"SR-001 points to Contoso Ltd\"]\n</pre></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"do-one-to-many-and-many-to-one-describe-two-separate-links-here\">Do one-to-many and many-to-one describe two separate links here?</h4>\n<p>No. They describe opposite directions of the same relationship.</p>\n<h4 id=\"is-a-multiple-choice-column-a-many-to-many-relationship\">Is a multiple-choice column a many-to-many relationship?</h4>\n<p>No. Choice options are selected values; a many-to-many relationship links separate records.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/entity-metadata\" target=\"_blank\" rel=\"noreferrer\">Dataverse table names, primary name and keys</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Types of relationships in Dataverse</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal\" target=\"_blank\" rel=\"noreferrer\">Many-to-one settings and relationship behavior</a></li>\n<li><a href=\"#/learn/dynamics-365-crm/dataverse-data-modeling#step-5-distinguish-alternate-keys-from-duplicate-detection-rules\">Part 09 - Alternate keys and duplicate detection</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p><strong>A record is one row. A relationship defines how rows can be linked.</strong> The <strong>primary name</strong> helps a person recognize a row. The <strong>row ID</strong> uniquely identifies it in Dataverse. An <strong>alternate key</strong> can define a stable business identifier for appropriate integrations; it is not the primary name and is not the same as a duplicate-detection rule.</p>\n<p>Start with the <a href=\"#/learn/dynamics-365-crm/application-components/records-and-relationships#what-users-see\">lookup picker</a>, then inspect the <a href=\"#/learn/dynamics-365-crm/application-components/records-and-relationships#what-makers-configure\">relationship definition</a>. Use <strong>Read the labels</strong> below each screenshot or expand it to zoom in.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Relationship</th>\n<th>How to read it</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>One-to-many</strong></td>\n<td>One parent can be referenced by many rows.</td>\n<td>One account can have many requests.</td>\n</tr>\n<tr>\n<td><strong>Many-to-one</strong></td>\n<td>The same relationship, read from the lookup side.</td>\n<td>Each request’s Customer lookup points to one account in our design.</td>\n</tr>\n<tr>\n<td><strong>Many-to-many</strong></td>\n<td>Several rows can link to several other rows.</td>\n<td>A request can have multiple tags, and the same tag can label different requests.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"what-users-see\">What users see</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part07-learn-related-lookup-callouts-bc6b7ba759ae.svg\" alt=\"Tell the current row from the lookup with labeled callouts.\" width=\"1381\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot from Contoso School. Algebra 1 is the Course open on the form. The Teacher picker shows a list of candidates, not a second copy of the Course. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-lookup\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part07-learn-related-lookup.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Current record:</strong> Algebra 1 is the readable name of the open Course row.</li><li><strong>Target table:</strong> This lookup offers Teacher records, not other Course records.</li><li><strong>Candidate names:</strong> Names can repeat. Verify the intended row before choosing.</li><li><strong>Search text:</strong> Pa is a search term. The link refers to a record, not that text.</li></ul></details>\n      </figcaption>\n    </figure><p>Open the existing request and inspect the customer link. A lookup, Quick View, subgrid and Related menu show different aspects of the link. See <a href=\"#/learn/dynamics-365-crm/application-components/related-records\">Related records</a> for those controls. Compare the intended record, not just its name, if multiple names match.</p>\n<h2 id=\"what-makers-configure\">What makers configure</h2>\n<p>At <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">make.powerapps.com</a>, open the approved <strong>table → Relationships</strong>. Inspect the lookup under <strong>Columns</strong> and any alternate keys under <strong>Keys</strong>. Confirm target table and direction before interpreting a relationship.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part06-settings-lookup-callouts-d9dfe276173d.svg\" alt=\"Read a many-to-one definition with labeled callouts.\" width=\"2212\" height=\"594\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn maker screenshot. Account is the current table in this separate sample. In our course, Service Request is the current table and Account is the target. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part06-settings-lookup.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Current (Many):</strong> The table that stores the lookup. Several rows can point to one target.</li><li><strong>Related (One):</strong> The target table. Each populated lookup points to one row in it.</li><li><strong>Table picker:</strong> Chooses a table at design time, not an individual record.</li></ul></details>\n      </figcaption>\n    </figure><ul>\n<li><strong>Identity:</strong> inspect the display name and configured keys separately. An alternate key must be active before relying on it; duplicate detection identifies candidates and is not a universal uniqueness constraint.</li>\n<li><strong>Relationship behavior:</strong> a relationship can affect what happens to related rows on supported operations such as assignment or deletion. Inspect the exact cascading settings; never assume Delete simply removes a link.</li>\n<li><strong>Direct lookups versus informal Connections:</strong> the Dataverse Connections feature can describe looser record associations. It is not an authenticated <a href=\"#/learn/dynamics-365-crm/application-components/connections\">service connection</a>.</li>\n</ul>\n<h2 id=\"example\">Example</h2>\n<h3 id=\"worked-settings-example\">Worked settings example</h3>\n<p>The Customer lookups on <strong>SR-001</strong> and <strong>SR-002</strong> both point to the <strong>same Account row</strong>, Contoso Ltd. Each request still has its own identity.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What you see or inspect</th>\n<th>What it means in this example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Primary name</strong></td>\n<td>“Laptop Wi-Fi issue” helps Casey recognize SR-001. A readable name alone does not prove which row it is.</td>\n</tr>\n<tr>\n<td><strong>Request Reference</strong></td>\n<td><strong>SR-001</strong> is the business reference in the lesson, not a row ID. A maker could use a reference column as an alternate key only after verifying that the key exists and is active.</td>\n</tr>\n<tr>\n<td><strong>Dataverse row ID</strong></td>\n<td>The actual unique ID of the Service Request row. SR-002 has a different row ID even though its Customer lookup points to the same Account.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Definition:</strong> inspect the Service Request <strong>Customer</strong> column’s target (<strong>Account</strong>), the relationship name and the delete behavior. <strong>Restrict Delete</strong> on a supported relationship blocks deletion of the parent while dependent rows exist; it does not check whether a request is open. Under <strong>Keys</strong>, check whether a proposed business key such as Request Reference is actually active before relying on it.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  theme: neutral\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Two requests reference one Account\n    accDescr: Each Service Request has its own row ID. Both Customer lookups point to the same Contoso Ltd Account. From a request the relationship is many-to-one; from the Account it is one-to-many.\n    FIRST[\"SR-001: Wi-Fi issue\"] --&gt;|Customer lookup| ACCOUNT[\"Contoso Ltd: one Account row\"]\n    SECOND[\"SR-002: Delivery follow-up\"] --&gt;|Customer lookup| ACCOUNT\n</pre></div><p>As an app user, see <a href=\"#/learn/dynamics-365-crm/application-components/related-records#follow-the-related-records\">Related records</a> for how the same link powers a Quick View and a related list. A lookup does not grant permission to read the target.</p>\n<h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"do-one-to-many-and-many-to-one-describe-two-separate-links-here\">Do one-to-many and many-to-one describe two separate links here?</h4>\n<p>No. They describe opposite directions of the same relationship.</p>\n<h4 id=\"is-a-multiple-choice-column-a-many-to-many-relationship\">Is a multiple-choice column a many-to-many relationship?</h4>\n<p>No. Choice options are selected values; a many-to-many relationship links separate records.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/entity-metadata\" target=\"_blank\" rel=\"noreferrer\">Dataverse table names, primary name and keys</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships\" target=\"_blank\" rel=\"noreferrer\">Types of relationships in Dataverse</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal\" target=\"_blank\" rel=\"noreferrer\">Many-to-one settings and relationship behavior</a></li>\n<li><a href=\"#/learn/dynamics-365-crm/dataverse-data-modeling#step-5-distinguish-alternate-keys-from-duplicate-detection-rules\">Part 09 - Alternate keys and duplicate detection</a></li>\n</ul>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "dynamics-365-crm",
@@ -75,12 +75,12 @@
     "order": 7,
     "type": "chapter",
     "title": "Columns",
-    "summary": "See how table column types and properties shape the values users can enter and see.",
+    "summary": "Compare Dataverse column types, formats, min/max limits, and precision beside labeled Power Apps screenshots.",
     "level": "beginner",
-    "updated": "2026-12-03",
+    "updated": "2026-12-05",
     "route": "#/learn/dynamics-365-crm/application-components/columns",
     "recordFile": "topic--dynamics-365-crm--application-components--columns",
-    "readingTime": 3,
+    "readingTime": 25,
     "headings": [
       {
         "level": 2,
@@ -96,6 +96,61 @@
         "level": 2,
         "text": "What makers configure",
         "id": "what-makers-configure"
+      },
+      {
+        "level": 3,
+        "text": "Maker portal property panes",
+        "id": "maker-portal-property-panes"
+      },
+      {
+        "level": 3,
+        "text": "Column types and formats",
+        "id": "column-types-and-formats"
+      },
+      {
+        "level": 4,
+        "text": "Text formats",
+        "id": "text-formats"
+      },
+      {
+        "level": 4,
+        "text": "Autonumber",
+        "id": "autonumber"
+      },
+      {
+        "level": 4,
+        "text": "Numbers and formats",
+        "id": "numbers-and-formats"
+      },
+      {
+        "level": 4,
+        "text": "Date and time",
+        "id": "date-and-time"
+      },
+      {
+        "level": 4,
+        "text": "Yes/No and choices",
+        "id": "yesno-and-choices"
+      },
+      {
+        "level": 4,
+        "text": "Lookups and Customer",
+        "id": "lookups-and-customer"
+      },
+      {
+        "level": 4,
+        "text": "File and Image",
+        "id": "file-and-image"
+      },
+      {
+        "level": 4,
+        "text": "Calculated and generated values",
+        "id": "calculated-and-generated-values"
+      },
+      {
+        "level": 4,
+        "text": "System columns and API formats",
+        "id": "system-columns-and-api-formats"
       },
       {
         "level": 2,
@@ -138,7 +193,7 @@
     "title": "Navigation",
     "summary": "Find pages in a running model-driven app and connect them to the maker's navigation tree.",
     "level": "beginner",
-    "updated": "2026-12-03",
+    "updated": "2026-12-04",
     "route": "#/learn/dynamics-365-crm/application-components/navigation",
     "recordFile": "topic--dynamics-365-crm--application-components--navigation",
     "readingTime": 3,

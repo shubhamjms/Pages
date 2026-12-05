@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="957" viewBox="0 0 1050 957" role="img" aria-labelledby="title description">
+  <title id="title">Numbers and formats</title>
+  <desc id="description">Whole Number. Format: None. Example: 5. Use for a count, such as devices affected. Duration. Whole Number / Duration. Example: 1 hour. The stored number is 60 minutes. Timezone. Whole Number / Timezone. Example: Pacific Time. Stores a time-zone code, not a timestamp. Language. Whole Number / Language code. Example: English (United States). Stores an LCID. Available choices depend on the environment. Decimal Number. Set precision and a valid range. Example: 12.375. Use for a fixed-precision measurement. Floating Point Number. Set precision and a valid range. Example: 0.01372. An approximate value for suitable measurements. Currency. Currency and precision settings. Example: USD 129.95. A money amount with a transaction currency.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="957" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">Numbers and formats</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Whole Number</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Format: None</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">5</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Use for a count, such as devices affected.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Duration</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Whole Number / Duration</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">1 hour</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">The stored number is 60 minutes.</tspan></text>
+      </g>
+    <g transform="translate(0 366)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Timezone</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Whole Number / Timezone</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Pacific Time</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Stores a time-zone code, not a timestamp.</tspan></text>
+      </g>
+    <g transform="translate(0 482)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Language</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Whole Number / Language code</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">English (United States)</tspan></text>
+        <path d="M985 28l6 6 6-6" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round"/>
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Stores an LCID. Available choices depend on the</tspan><tspan x="512" y="96">environment.</tspan></text>
+      </g>
+    <g transform="translate(0 598)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Decimal Number</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Set precision and a valid range</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">12.375</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Use for a fixed-precision measurement.</tspan></text>
+      </g>
+    <g transform="translate(0 714)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Floating Point Number</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Set precision and a valid range</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">0.01372</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">An approximate value for suitable measurements.</tspan></text>
+      </g>
+    <g transform="translate(0 830)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Currency</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Currency and precision settings</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#f8fbfc" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">USD 129.95</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">A money amount with a transaction currency.</tspan></text>
+      </g>
+  </g>
+</svg>

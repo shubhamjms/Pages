@@ -1,0 +1,51 @@
+[
+  {
+    "file": "part08-maker-solution-list.png",
+    "origin": "training",
+    "context": "Filtered Solutions list showing only the isolated Pages Part 07 Table Examples solution; excludes the environment header and other rows.",
+    "width": 1032,
+    "height": 149,
+    "bytes": 14004,
+    "sha256": "a85ff170ed4d33c9a962f6e2229915b328a6a270d957aa5fcd93bffad1849c18"
+  },
+  {
+    "file": "part08-maker-publisher.png",
+    "origin": "training",
+    "context": "Properties tab of the existing Learning Publisher. The Contact tab was not opened and no changes were saved.",
+    "width": 644,
+    "height": 753,
+    "bytes": 26640,
+    "sha256": "3626f393ce890652accd9ad90c31d7025afc1752ae6fd9a658e019dd36846868"
+  },
+  {
+    "file": "part08-maker-solution-settings.png",
+    "origin": "training",
+    "context": "Existing training solution settings with More options expanded. The pane was closed without updating the solution.",
+    "width": 340,
+    "height": 753,
+    "bytes": 22913,
+    "sha256": "962bc4cbbbd418b4129988409c351c3b2b4927c4c523dce46bfbd73a791c454b"
+  },
+  {
+    "file": "part08-learn-selected-tables.png",
+    "origin": "microsoft-learn",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-solution#use-segmented-tables-in-a-solution",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/create-solution/select-add-existing-options.png",
+    "license": "CC BY 4.0",
+    "width": 3685,
+    "height": 948,
+    "bytes": 162636,
+    "sha256": "157d2f6255dfc5599be6c2c41b349625b40d40485aa7c32b4258dc8b411b1b96"
+  },
+  {
+    "file": "part08-learn-layer-properties.png",
+    "origin": "microsoft-learn",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-layers#view-the-solution-layers-for-a-component",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/solution-layers-change-prop.png",
+    "license": "CC BY 4.0",
+    "width": 3544,
+    "height": 1059,
+    "bytes": 259167,
+    "sha256": "6b7ffee0b87d280eb9fd419e25cf1047aa378c9494e76fdd5fa8ce1525f06f60"
+  }
+]

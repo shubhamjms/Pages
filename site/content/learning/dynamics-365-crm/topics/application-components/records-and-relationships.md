@@ -1,12 +1,14 @@
 ---
 title: Records and relationships
 summary: "Tell a row name from its ID, then understand how lookups and relationships connect records."
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 ## What it is
 
 **A record is one row. A relationship defines how rows can be linked.** The **primary name** helps a person recognize a row. The **row ID** uniquely identifies it in Dataverse. An **alternate key** can define a stable business identifier for appropriate integrations; it is not the primary name and is not the same as a duplicate-detection rule.
+
+Start with the [lookup picker](#/learn/dynamics-365-crm/application-components/records-and-relationships#what-users-see), then inspect the [relationship definition](#/learn/dynamics-365-crm/application-components/records-and-relationships#what-makers-configure). Use **Read the labels** below each screenshot or expand it to zoom in.
 
 | Relationship | How to read it | Example |
 |---|---|---|
@@ -16,8 +18,26 @@ updated: "2026-12-03"
 
 ## What users see
 
-![Microsoft Learn form with the selected Related menu and an embedded record list.](../../images/part07-learn-form.png)\
-*Microsoft Learn user form. **2** points to Related, a way to open linked lists. The form caption identifies the current row. A lookup points to a different row. Used with permission from Microsoft. [Source](https://learn.microsoft.com/en-us/power-apps/user/navigation#working-with-row-views) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+```screenshot-callouts
+image: ../../images/part07-learn-related-lookup.png
+title: Tell the current row from the lookup
+caption: Microsoft Learn screenshot from Contoso School. Algebra 1 is the Course open on the form. The Teacher picker shows a list of candidates, not a second copy of the Course.
+learnSource: https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-lookup
+railSide: right
+callouts:
+  - y: 174
+    title: Current record
+    detail: Algebra 1 is the readable name of the open Course row.
+  - y: 282
+    title: Target table
+    detail: This lookup offers Teacher records, not other Course records.
+  - y: 331
+    title: Candidate names
+    detail: Names can repeat. Verify the intended row before choosing.
+  - y: 504
+    title: Search text
+    detail: Pa is a search term. The link refers to a record, not that text.
+```
 
 Open the existing request and inspect the customer link. A lookup, Quick View, subgrid and Related menu show different aspects of the link. See [Related records](#/learn/dynamics-365-crm/application-components/related-records) for those controls. Compare the intended record, not just its name, if multiple names match.
 
@@ -25,8 +45,22 @@ Open the existing request and inspect the customer link. A lookup, Quick View, s
 
 At [make.powerapps.com](https://make.powerapps.com), open the approved **table → Relationships**. Inspect the lookup under **Columns** and any alternate keys under **Keys**. Confirm target table and direction before interpreting a relationship.
 
-![Microsoft Learn many-to-one relationship pane with Current (Many) and Related (One) table fields.](../../images/part06-settings-lookup.png)\
-*Microsoft Learn maker pane. **Current (Many)** is the side that stores the lookup; **Related (One)** is the target. Used with permission from Microsoft. [Source](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+```screenshot-callouts
+image: ../../images/part06-settings-lookup.png
+title: Read a many-to-one definition
+caption: Microsoft Learn maker screenshot. Account is the current table in this separate sample. In our course, Service Request is the current table and Account is the target.
+learnSource: https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-1n-relationships-portal
+callouts:
+  - y: 281
+    title: Current (Many)
+    detail: The table that stores the lookup. Several rows can point to one target.
+  - y: 340
+    title: Related (One)
+    detail: The target table. Each populated lookup points to one row in it.
+  - y: 412
+    title: Table picker
+    detail: Chooses a table at design time, not an individual record.
+```
 
 - **Identity:** inspect the display name and configured keys separately. An alternate key must be active before relying on it; duplicate detection identifies candidates and is not a universal uniqueness constraint.
 - **Relationship behavior:** a relationship can affect what happens to related rows on supported operations such as assignment or deletion. Inspect the exact cascading settings; never assume Delete simply removes a link.
@@ -36,7 +70,13 @@ At [make.powerapps.com](https://make.powerapps.com), open the approved **table �
 
 ### Worked settings example
 
-The Customer lookup on **SR-001** points to **Contoso Ltd**. Another request can reference the same Account row without copying the customer. In the example, SR-001 is the request reference, not the Dataverse row ID. A lookup label is not a permission grant.
+The Customer lookups on **SR-001** and **SR-002** both point to the **same Account row**, Contoso Ltd. Each request still has its own identity.
+
+| What you see or inspect | What it means in this example |
+|---|---|
+| **Primary name** | “Laptop Wi-Fi issue” helps Casey recognize SR-001. A readable name alone does not prove which row it is. |
+| **Request Reference** | **SR-001** is the business reference in the lesson, not a row ID. A maker could use a reference column as an alternate key only after verifying that the key exists and is active. |
+| **Dataverse row ID** | The actual unique ID of the Service Request row. SR-002 has a different row ID even though its Customer lookup points to the same Account. |
 
 **Definition:** inspect the Service Request **Customer** column's target (**Account**), the relationship name and the delete behavior. **Restrict Delete** on a supported relationship blocks deletion of the parent while dependent rows exist; it does not check whether a request is open. Under **Keys**, check whether a proposed business key such as Request Reference is actually active before relying on it.
 
@@ -47,10 +87,13 @@ config:
   htmlLabels: false
 ---
 flowchart LR
-    accTitle: Relationship definition and link on a real row
-    accDescr: The metadata defines Customer as a lookup to Account. SR-001 stores a reference to the Contoso Ltd Account row, not a copy of that account.
-    RULE["Definition: Customer lookup to Account"] --> LINK["SR-001 points to Contoso Ltd"]
+    accTitle: Two requests reference one Account
+    accDescr: Each Service Request has its own row ID. Both Customer lookups point to the same Contoso Ltd Account. From a request the relationship is many-to-one; from the Account it is one-to-many.
+    FIRST["SR-001: Wi-Fi issue"] -->|Customer lookup| ACCOUNT["Contoso Ltd: one Account row"]
+    SECOND["SR-002: Delivery follow-up"] -->|Customer lookup| ACCOUNT
 ```
+
+As an app user, see [Related records](#/learn/dynamics-365-crm/application-components/related-records#follow-the-related-records) for how the same link powers a Quick View and a related list. A lookup does not grant permission to read the target.
 
 ## Questions and answers
 

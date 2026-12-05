@@ -917,9 +917,10 @@ test("Part 07 Forms and Views show where to recognize their own settings and pre
 const screenshotCalloutFigures = /<figure class="screenshot-callouts">\s*<img src="\.\/content\/(?<image>[^"]+)" alt="(?<alt>[^"]+)"[^>]*>\s*<figcaption>(?<credit>[\s\S]*?)<\/figcaption>\s*<\/figure>/g;
 
 function assertLabeledLearnScreenshots(html, expected) {
-  const figures = [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+  const figures = [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups)
+    .filter(figure => /\/part(?:06|07)-(?:learn|settings)-/.test(figure.image));
   const byAsset = new Map(figures.map(figure => [
-    /part07-learn-(.+)-callouts-[0-9a-f]{12}\.svg$/.exec(figure.image)?.[1], figure,
+    /part(?:06|07)-(?:learn|settings)-(.+)-callouts-[0-9a-f]{12}\.svg$/.exec(figure.image)?.[1], figure,
   ]));
   assert.equal(figures.length, Object.keys(expected).length);
   assert.equal(byAsset.size, figures.length);
@@ -934,6 +935,94 @@ function assertLabeledLearnScreenshots(html, expected) {
     assert(figure.credit.includes('<summary>Read the labels</summary>'));
   }
 }
+
+test("Part 08 separates read-only inspection from authorized changes and preserves the eight steps", () => {
+  const chapter = chapters.find(({ slug }) => slug === "solutions-and-customization-foundations");
+  const page = record(chapter);
+  const { html, headings } = page;
+  assert.equal(page.previous?.route, chapters[6].route);
+  assert.equal(page.next?.route, chapters[8].route);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  for (const index of [0, 2, 4, 5]) assert(html.includes(`href="${chapter.route}#${steps[index].id}"`));
+  assert(html.includes("<strong>Read-only walkthrough</strong>") && html.includes("<strong>Approved hands-on practice</strong>"));
+  assert(html.includes("mark creation <strong>Not run</strong>") && html.includes("mark it <strong>Blocked</strong>"));
+  for (const concept of [
+    "Multiple unmanaged solutions share one unmanaged layer",
+    "<strong>Model-driven apps, forms, and site maps can merge</strong>",
+    "<strong>Publish all customizations is environment-wide.</strong>",
+    "Export includes the <strong>published</strong> version",
+    "does not roll back the component changes",
+  ]) assert(html.includes(concept), `Missing distinction: ${concept}`);
+  assert(html.includes(`href="${chapters[8].route}"`));
+  assert.equal(headings.findLast(({ level }) => level === 2).id, "official-references-for-this-part");
+});
+
+test("Part 08 pairs each solution screenshot with labels and preserves the original bytes", () => {
+  const chapter = chapters.find(({ slug }) => slug === "solutions-and-customization-foundations");
+  const { html, headings } = record(chapter);
+  const directory = path.join("learning", guide.slug, "images");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "content", directory, "part08-solution-captures.json"), "utf8"));
+  const expected = [
+    [1, "part08-maker-solution-list.png", ["Unmanaged filter", "Display name and Name", "Version and publisher"]],
+    [3, "part08-maker-publisher.png", ["Display name", "Name", "Prefix", "Choice value prefix", "Name preview"]],
+    [4, "part08-maker-solution-settings.png", ["Display name", "Name", "Publisher", "Version", "Description"]],
+    [5, "part08-learn-selected-tables.png", ["Include table metadata", "Edit objects", "Include all objects"]],
+    [7, "part08-learn-layer-properties.png", ["Updated and All", "Property and value", "Unmanaged layer", "System layer"]],
+  ];
+  assert.deepEqual(manifest.map(({ file }) => file), expected.map(([, file]) => file));
+  assert.equal([...html.matchAll(screenshotCalloutFigures)].length, expected.length);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  for (const [index, [step, file, labels]] of expected.entries()) {
+    const nextSection = html.indexOf("<h2 ", html.indexOf(`id="${steps[step - 1].id}"`) + 1);
+    const section = html.slice(html.indexOf(`id="${steps[step - 1].id}"`), nextSection);
+    const [figure] = [...section.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+    assert(figure, `Missing figure in step ${step}`);
+    assert.match(figure.image, new RegExp(`/${file.replace(/\.png$/, "")}-callouts-[0-9a-f]{12}\\.svg$`));
+    assert(figure.credit.includes(`href="./content/learning/${guide.slug}/images/${file}"`));
+    assert(figure.credit.includes("<summary>Read the labels</summary>"));
+    assert.deepEqual([...figure.credit.matchAll(/<li><strong>([^<]+):<\/strong>/g)].map(([, label]) => label), labels);
+    const capture = manifest[index];
+    const png = fs.readFileSync(path.join(root, "content", directory, file));
+    assert.deepEqual(png, fs.readFileSync(path.join(root, "public", "content", directory, file)));
+    assert.equal(png.length, capture.bytes);
+    assert.equal(createHash("sha256").update(png).digest("hex"), capture.sha256);
+    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+    const [, width, height, embedded] = /<image [^>]+width="(\d+)" height="(\d+)" href="data:image\/png;base64,([^"]+)"\/>/.exec(svg);
+    assert.deepEqual([Number(width), Number(height)], [capture.width, capture.height]);
+    assert.deepEqual(Buffer.from(embedded, "base64"), png);
+    for (const label of labels) assert(svg.includes(`>${label}</text>`), `Missing ${label} on ${file}`);
+    if (capture.origin === "training") {
+      assert(figure.credit.includes("Power Apps training capture."));
+      assert(!figure.credit.includes("CC BY 4.0"));
+    } else {
+      assert.equal(capture.license, "CC BY 4.0");
+      assert(figure.credit.includes(`href="${capture.source}"`) && figure.credit.includes("CC BY 4.0"));
+    }
+  }
+});
+
+test("Part 08 shows a managed column change masked by the active unmanaged layer", () => {
+  const chapter = chapters[7];
+  const { html } = record(chapter);
+  assert(html.includes(`href="${chapter.route}#which-value-takes-effect"`));
+  const layers = html.split('id="step-7-understand-unmanaged-managed-and-layer-behavior"')[1].split('id="step-8-complete-the-solution-foundation-record"')[0];
+  assert(layers.includes('id="which-value-takes-effect"') && layers.includes('id="read-the-layer-inspector"'));
+  assert(layers.includes("part08-layer-stack.svg"));
+  for (const [scenario, maximum] of [
+    ["First managed release only", 100],
+    ["Pending managed upgrade with no unmanaged override", 150],
+    ["Pending managed upgrade with the active unmanaged override", 80],
+  ]) {
+    assert.match(layers, new RegExp(`<td>${scenario}<\\/td>\\s*<td[^>]*><strong>${maximum}<\\/strong><\\/td>`));
+  }
+  assert(layers.includes("<strong>Model-driven apps, forms, and site maps can merge</strong>"));
+  assert(layers.includes("<strong>Updated</strong> lists properties changed in that layer"));
+  assert(layers.includes("<strong>Unmanaged layer</strong>, marked <strong>Active</strong>"));
+  assert.match(layers, /There is no managed layer in that table(?:’|&rsquo;|')s list/);
+  assert(layers.includes("<strong>Do not select Remove active customizations</strong>"));
+});
 
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
@@ -1036,8 +1125,8 @@ test("Part 07 Commands labels the target, placement and action without changing 
   const topic = chapters[6].topics.find(({ slug }) => slug === "commands");
   const { html, headings } = record(topic);
   assertLabeledLearnScreenshots(html, {
-    form: ["3. Form command bar", "4. Record header", "5. Form body"],
-    list: ["6. Grid command bar", "2. Selected row", "Selection count"],
+    "command-runtime": ["Form command bar", "Record header", "Students subgrid commands", "Selected row"],
+    "command-main-grid": ["Main grid command bar", "Current view", "Record link", "Jump bar"],
     "command-entry": ["Accounts view menu", "Edit command bar"],
     "command-designer": ["Main grid", "Main form", "Subgrid view", "Associated view"],
     "command-action": ["Action type", "Library", "Function name", "Parameters"],
@@ -1061,10 +1150,11 @@ test("Part 07 Commands labels the target, placement and action without changing 
 test("Part 07 Charts labels drill-down and separates the chart definition from the rows it counts", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "charts"));
   assertLabeledLearnScreenshots(html, {
-    "chart-user": ["Source view", "Home and breadcrumb", "Legend", "Measure"],
+    "chart-user": ["Source view", "Home and breadcrumb", "Legend", "Segment counts"],
     "chart-designer": ["Chart name", "View used for preview", "Series and aggregate", "Horizontal category"],
   });
   assert(html.includes('id="read-and-drill-down"') && html.includes('id="chart-designer"'));
+  assert(html.includes("Each 1 means one matching row in that group."));
   assert(html.includes("It is not a permanent chart binding."));
   assert.match(html, /In progress<\/strong><\/td>\s*<td>SR-001[^<]+<\/td>\s*<td>1<\/td>/);
   assert.match(html, /New<\/strong><\/td>\s*<td>SR-002[^<]+<\/td>\s*<td>1<\/td>/);
@@ -1074,7 +1164,7 @@ test("Part 07 Charts labels drill-down and separates the chart definition from t
 test("Part 07 Dashboards labels layout and tile settings and explains the sample count difference", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "dashboards"));
   assertLabeledLearnScreenshots(html, {
-    "dashboard-user": ["Dashboard selector", "Top row", "Bottom row", "List counts and paging"],
+    "dashboard-user": ["Dashboard selector", "Charts and timeline", "Chart and lists", "List counts and paging"],
     "dashboard-layout": ["2-Column overview", "Other overview layouts", "Power BI embedded"],
     "dashboard-designer": ["Record Type", "View", "Chart", "Chart preview"],
   });
@@ -1089,7 +1179,7 @@ test("Part 07 Connections labels record roles, service connections, and solution
   assertLabeledLearnScreenshots(html, {
     "record-connection": ["New Connection form", "Name and As this Role", "Stakeholder", "New Connection Role"],
     "connector-picker": ["New connection", "Connector name", "Start setup"],
-    "service-connection": ["Status column", "A connection instance", "Details"],
+    "service-connection": ["Status column", "A connection instance", "Connection menu"],
     "connection-reference": ["Display name", "Name", "Connector", "Connection"],
   });
   for (const anchor of ["connect-two-records", "connector-and-service-connection", "connection-reference-in-a-solution"]) {
@@ -1098,6 +1188,206 @@ test("Part 07 Connections labels record roles, service connections, and solution
   assert(html.includes("It is not a security role.") && html.includes("without replacing that lookup"));
   assert.match(html, /<strong>Request Data<\/strong> reference → an approved connection for this environment\. Verify the action['’]s effective identity can read the row\./);
   assert(html.includes("the solution does not contain its credentials."));
+});
+
+test("Part 07 uses unnumbered captures on the seven lessons refreshed with clean labels", () => {
+  const numberedSources = /\/part07-learn-(?:form|list|navigation-user|navigation-maker|timeline-filter|timeline-advanced)(?:-callouts-[0-9a-f]{12}\.svg|\.png)"/;
+  for (const slug of ["columns", "records-and-relationships", "navigation", "commands", "charts", "dashboards", "connections"]) {
+    const { html } = record(chapters[6].topics.find(topic => topic.slug === slug));
+    assert.doesNotMatch(html, numberedSources, `${slug} should not use known pre-numbered captures`);
+    const figures = [...html.matchAll(screenshotCalloutFigures)];
+    assert(figures.length > 0, `Missing labeled figures in ${slug}`);
+    for (const { groups: { credit } } of figures) {
+      assert.doesNotMatch(credit, /<strong>\d+[.)]\s/, `${slug} should name callouts instead of numbering them`);
+    }
+  }
+});
+
+test("Part 07 Columns pairs the user field with the Dataverse column definition", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "columns"));
+  assertLabeledLearnScreenshots(html, {
+    "command-runtime": ["Credits field", "Teacher lookup", "Student grid columns"],
+    "column-properties": ["Display name", "Technical name", "Data type", "Required", "Searchable", "Advanced options"],
+    "column-rich-text": ["Data type", "Format", "Behavior"],
+    "column-autonumber": ["Autonumber type", "Minimum digits", "Seed value", "Preview"],
+    "column-duration": ["Typed duration", "Suggested durations"],
+    datetime: ["Date and Time", "Advanced options"],
+    choice: ["Multi Select Choice", "Choice list", "Required"],
+  });
+  assert(html.includes('href="#/learn/dynamics-365-crm/data-components#recognize-column-properties"'));
+  assert(html.includes("not the same as adding the column to a Quick Find view"));
+});
+
+test("Part 07 Columns places unchanged maker portal captures next to the relevant formats", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "columns");
+  const { html, headings } = record(topic);
+  const directory = path.join("learning", guide.slug, "images");
+  const captures = JSON.parse(fs.readFileSync(path.join(root, "content", directory, "part07-maker-column-captures.json"), "utf8"));
+  const expected = {
+    "text-formats": { text: ["Schema name", "Maximum character count", "IME mode", "Enable column security"] },
+    "numbers-and-formats": {
+      whole: ["Size of number", "Minimum value", "Maximum value"],
+      decimal: ["Minimum value", "Maximum value", "Decimal places"],
+      currency: ["Minimum value", "Maximum value", "Precision source"],
+    },
+    "date-and-time": {
+      date: ["Format", "Behavior", "Time zone adjustment"],
+      "date-only": ["Date only format", "Advanced options", "Time zone independent"],
+    },
+    "yesno-and-choices": {
+      "yes-no": ["Yes/No data type", "Labels and values", "Default choice"],
+      choice: ["Choice data type", "Allow multiple selections", "Sync with global choice"],
+    },
+    "lookups-and-customer": {
+      lookup: ["Lookup data type", "Required", "Related table"],
+      customer: ["Customer data type", "Required", "No related table picker"],
+    },
+    "file-and-image": {
+      file: ["File data type", "Maximum file size (KB)", "Column security"],
+      image: ["Primary image", "Maximum image size (KB)", "Can store full images"],
+    },
+    "calculated-and-generated-values": {
+      formula: ["Formula data type", "Formula editor", "Format"],
+    },
+  };
+  const files = Object.values(expected).flatMap(group => Object.keys(group).map(type => `part07-maker-column-${type}.png`));
+  assert.deepEqual(captures.map(({ file }) => file), files);
+  const byFile = new Map(captures.map(capture => [capture.file, capture]));
+  assert(headings.some(({ id }) => id === "maker-portal-property-panes"));
+  assert(html.includes(`href="${topic.route}#maker-portal-property-panes"`));
+  assert(html.includes("No columns were created."));
+  for (const [anchor, group] of Object.entries(expected)) {
+    const section = new RegExp(`<h4 id="${anchor}">[^<]+<\\/h4>([\\s\\S]+?)(?=<h[234]\\b)`).exec(html)?.[1];
+    assert(section, `Missing ${anchor} heading`);
+    const figures = [...section.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups)
+      .filter(({ image }) => /\/part07-maker-column-/.test(image));
+    assert.equal(figures.length, Object.keys(group).length);
+    for (const [[type, labels], figure] of Object.entries(group).map((entry, index) => [entry, figures[index]])) {
+      const file = `part07-maker-column-${type}.png`;
+      const capture = byFile.get(file);
+      assert.match(figure.image, new RegExp(`/part07-maker-column-${type}-callouts-[0-9a-f]{12}\\.svg$`));
+      assert(figure.credit.includes("Power Apps training capture.") && figure.credit.includes("Used with permission from Microsoft."));
+      assert(!figure.credit.includes("Microsoft Learn") && !figure.credit.includes("CC BY 4.0"));
+      assert(figure.credit.includes(`<a href="./content/learning/${guide.slug}/images/${file}"`));
+      assert(figure.credit.includes("<summary>Read the labels</summary>"));
+      assert.deepEqual([...figure.credit.matchAll(/<li><strong>([^<]+):<\/strong>/g)].map(([, label]) => label), labels);
+      const bytes = fs.readFileSync(path.join(root, "content", directory, file));
+      assert.equal(bytes.length, capture.bytes);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), capture.sha256);
+      assert.deepEqual(bytes, fs.readFileSync(path.join(root, "public", "content", directory, file)));
+      const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+      const embeddedImage = /<image [^>]+width="(\d+)" height="(\d+)" href="data:image\/png;base64,([^"]+)"\/>/.exec(svg);
+      assert(embeddedImage, `No source image embedded for ${file}`);
+      const [, width, height, imageData] = embeddedImage;
+      assert.deepEqual([Number(width), Number(height)], [capture.width, capture.height]);
+      assert.deepEqual(Buffer.from(imageData, "base64"), bytes, `${file} must be embedded unchanged`);
+      for (const label of labels) assert(svg.includes(`>${label}</text>`), `Missing ${label} on ${file}`);
+    }
+  }
+  assert.equal([...html.matchAll(screenshotCalloutFigures)].filter(({ groups }) => /\/part07-maker-column-/.test(groups.image)).length, files.length);
+});
+
+test("Part 07 Columns illustrates each format family with readable equivalent examples", () => {
+  const topic = chapters[6].topics.find(({ slug }) => slug === "columns");
+  const { html, headings } = record(topic);
+  const expected = [
+    ["text", "text-formats", ["Text", "Text Area", "Multiline Text", "Multiline Text Area", "Email", "Phone", "URL", "Ticker Symbol", "Rich Text"]],
+    ["autonumber", "autonumber", ["String prefixed number", "Date prefixed number", "Custom"]],
+    ["numbers", "numbers-and-formats", ["Whole Number", "Duration", "Timezone", "Language", "Decimal Number", "Floating Point Number", "Currency"]],
+    ["dates", "date-and-time", ["Date and Time / User local", "Date and Time / Independent", "Date Only behavior", "Date Only / Independent", "Date Only / User local"]],
+    ["choices", "yesno-and-choices", ["Yes/No", "Choice", "Choices"]],
+    ["lookups", "lookups-and-customer", ["Lookup", "Customer type", "Owner", "Regarding", "PartyList", "Custom multi-table lookup"]],
+    ["media", "file-and-image", ["File", "Image", "Primary image"]],
+    ["derived", "calculated-and-generated-values", ["Simple", "Formula", "Calculated", "Rollup", "Prompt"]],
+    ["technical", "system-columns-and-api-formats", ["Unique Identifier", "Status", "Status Reason", "Version Number / Time Stamp", "Locale", "JSON", "RichText metadata", "Internal Memo formats"]],
+  ];
+  assert.equal((html.match(/<figure class="screenshot-callouts column-formats">/g) ?? []).length, expected.length);
+  for (const [id, anchor, labels] of expected) {
+    assert(headings.some(({ id: heading }) => heading === anchor), `Missing ${anchor} heading`);
+    assert(html.includes(`href="${topic.route}#${anchor}"`), `Missing link to ${anchor}`);
+    const section = new RegExp(`<h4 id="${anchor}">[^<]+<\\/h4>([\\s\\S]+?)(?=<h[234]\\b)`).exec(html)?.[1];
+    const figure = /<figure class="screenshot-callouts column-formats">\s*<img src="\.\/content\/([^"]+)"[^>]*>\s*<figcaption>([\s\S]+?)<\/figcaption>/.exec(section ?? "");
+    assert(figure, `Missing ${anchor} illustration`);
+    const [, image, caption] = figure;
+    assert.match(image, new RegExp(`/column-formats-${id}-[0-9a-f]{12}\\.svg$`));
+    assert(caption.includes("Course illustration, not a Power Apps screenshot."));
+    assert(caption.includes("<summary>Read the examples</summary>"));
+    const textExamples = [...caption.matchAll(/<li><strong>([^<]+):<\/strong>([\s\S]+?)<\/li>/g)];
+    assert.deepEqual(textExamples.map(([, name]) => name), labels);
+    assert(textExamples.every(([, , text]) => text.includes(" → ")), `Missing example value in ${anchor}`);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes('Course illustration &#183; not a Power Apps screenshot'));
+    assert.equal((svg.match(/<use href="#arrow"/g) ?? []).length, labels.length);
+    const description = /<desc[^>]*>([^<]+)<\/desc>/.exec(svg)?.[1];
+    for (const label of labels) {
+      assert(description?.includes(`${label}. `), `Missing ${label} in the image description`);
+    }
+  }
+});
+
+test("Part 07 Columns puts verified limits and precision inside every format section", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "columns"));
+  const expected = {
+    "text-formats": ["1–4,000 characters", "1–1,048,576 characters", "default to 100", "default: 150"],
+    autonumber: ["Sequence padding starts at 1 digit", "1–6 characters", "Default starting sequence: 1,000"],
+    "numbers-and-formats": ["Supported minimum", "Supported maximum", "0–100", "1 hour stores 60 minutes", "time-zone code", "locale identifier (LCID)"],
+    "date-and-time": ["1753-01-01 at 00:00", "configurable minimum or maximum date", "User local", "Time zone independent", "Date Only"],
+    "yesno-and-choices": ["One of 2 Boolean values", "0 or 1 option if optional", "0–150 selected options", "does not support a column default"],
+    "lookups-and-customer": ["one target table", "Account or Contact", "Multiple participants", "One related row per populated value"],
+    "file-and-image": ["32,768 KB", "131,072 KB", "10,485,760 KB", "128 MB", "1–30,720 KB", "10,240 KB", "144 × 144 pixels"],
+    "calculated-and-generated-values": ["1,000 characters", "0–10 decimal places", "5 chained calculated columns", "50 per table", "200 per environment", "50,000 related rows", "5 prompt columns per table"],
+    "system-columns-and-api-formats": ["One system-generated GUID per row", "Active and Inactive", "Do not apply a generic min/max"],
+  };
+  const tables = {};
+  const text = markup => sanitizeHtml(markup, { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, " ").trim();
+  for (const [anchor, values] of Object.entries(expected)) {
+    const section = new RegExp(`<h4 id="${anchor}">[^<]+<\\/h4>([\\s\\S]+?)(?=<h[234]\\b)`).exec(html)?.[1];
+    assert(section, `Missing ${anchor} heading`);
+    const visual = section.indexOf('<figure class="screenshot-callouts column-formats">');
+    assert(visual >= 0, `Missing illustration in ${anchor}`);
+    const rangeTables = [...section.slice(0, visual).matchAll(/<table>([\s\S]+?)<\/table>/g)];
+    assert(rangeTables.length > 0, `Place the limits beside the matching type in ${anchor}`);
+    tables[anchor] = rangeTables.map(([, table]) => table);
+    const limits = rangeTables.map(([, table]) => text(table)).join(" ");
+    for (const value of values) assert(limits.includes(value), `Missing "${value}" in the ${anchor} limits`);
+  }
+  const numberRows = new Map([...tables["numbers-and-formats"][0].matchAll(/<tr>([\s\S]+?)<\/tr>/g)]
+    .map(([, row]) => [...row.matchAll(/<td[^>]*>([\s\S]+?)<\/td>/g)].map(([, cell]) => text(cell)))
+    .filter(cells => cells.length > 0).map(([name, ...values]) => [name, values]));
+  for (const [name, minimum, maximum, precision] of [
+    ["Whole Number (Normal)", "-2,147,483,648", "2,147,483,647", "0;"],
+    ["Large integer (BigInt), where supported", "-9,223,372,036,854,775,808", "9,223,372,036,854,775,807", "0;"],
+    ["Decimal Number", "-100,000,000,000", "100,000,000,000", "0–10."],
+    ["Floating Point Number (Float)", "-100,000,000,000", "100,000,000,000", "0–5."],
+    ["Currency", "-922,337,203,685,477", "922,337,203,685,477", "0–4 "],
+  ]) {
+    const row = numberRows.get(name);
+    assert(row, `Missing range for ${name}`);
+    assert.deepEqual(row.slice(0, 2), [minimum, maximum], `Wrong bounds for ${name}`);
+    assert(row[2].startsWith(precision), `Wrong precision for ${name}`);
+  }
+});
+
+test("Part 07 Relationships shows two independent rows pointing to the same Account", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "records-and-relationships"));
+  assertLabeledLearnScreenshots(html, {
+    "related-lookup": ["Current record", "Target table", "Candidate names", "Search text"],
+    lookup: ["Current (Many)", "Related (One)", "Table picker"],
+  });
+  assert(html.includes("both point to the <strong>same Account row</strong>"));
+  assert(html.includes("SR-002 has a different row ID"));
+  assert(html.includes('related-records#follow-the-related-records">Related records</a>'));
+});
+
+test("Part 07 Navigation connects the Pages tree to the grid and record form", () => {
+  const { html } = record(chapters[6].topics.find(({ slug }) => slug === "navigation"));
+  assertLabeledLearnScreenshots(html, {
+    "related-lookup": ["App name", "Navigation toggle", "Recent and Pinned", "Navigation group", "Courses page"],
+    "command-entry": ["Navigation", "Accounts view", "Accounts form", "Move down", "Remove from navigation"],
+  });
+  assert(html.includes("Removes the menu link. It does not delete the Dataverse table."));
+  assert(html.includes('views#find-the-request">Open Requests view</a>'));
+  assert(html.includes('forms#open-the-same-record">Main form</a>'));
 });
 
 test("Part 07 Forms links component, formatting, and subgrid examples from the introduction", () => {
@@ -1181,7 +1471,7 @@ test("Part 07 displays unchanged and credited Microsoft images for the app and m
   const screenshots = [
     ...assets("part07-mslearn-sources.json"),
     ...assets("part06-field-settings-sources.json").filter(({ file }) =>
-      ["part06-learn-column-properties.png", "part06-settings-lookup.png"].includes(file)),
+      ["part06-learn-column-properties.png", "part06-settings-lookup.png", "part06-settings-datetime.png", "part06-settings-choice.png"].includes(file)),
   ];
   const html = chapters[6].topics.map(record).map((page) => page.html).join("\n");
   const previews = [...html.matchAll(/<p>(<img [^\n]*part(?:06|07)-(?:learn|settings)-[^\n]*)<br\s*\/?>\n?<em>([^\n]+?)<\/em>\s*<\/p>/g)]
@@ -1190,15 +1480,17 @@ test("Part 07 displays unchanged and credited Microsoft images for the app and m
     const original = /images\/(part(?:06|07)-(?:learn|settings)-[^"]+\.png)"[^>]*>Original screenshot<\/a>/.exec(credit);
     if (original) previews.push({ file: original[1], svgPath: image, credit });
   }
-  assert.equal(screenshots.length, 48);
-  assert.equal(new Set(previews.map(({ file }) => file)).size, screenshots.length);
+  assert.equal(screenshots.length, 55);
+  assert.deepEqual(new Set(previews.map(({ file }) => file)),
+    new Set(screenshots.filter(screenshot => !screenshot.retiredFromPart07).map(({ file }) => file)));
   for (const screenshot of screenshots) {
     const bytes = fs.readFileSync(path.join(root, "content", directory, screenshot.file));
-    assert.deepEqual(bytes, fs.readFileSync(path.join(root, "public", "content", directory, screenshot.file)));
     assert.equal(bytes.length, screenshot.bytes);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), screenshot.sha256);
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [screenshot.width, screenshot.height]);
     assert.equal(screenshot.license, "CC BY 4.0");
+    if (screenshot.retiredFromPart07) continue;
+    assert.deepEqual(bytes, fs.readFileSync(path.join(root, "public", "content", directory, screenshot.file)));
     const matches = previews.filter(({ file }) => file === screenshot.file);
     assert(matches.length > 0, screenshot.file);
     for (const { image, svgPath, credit } of matches) {

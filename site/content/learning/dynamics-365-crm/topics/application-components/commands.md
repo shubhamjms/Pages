@@ -25,38 +25,44 @@ Jump to the [running app](#/learn/dynamics-365-crm/application-components/comman
 ### Form and grid commands
 
 ```screenshot-callouts
-image: ../../images/part07-learn-form.png
-title: Commands for the open record
-caption: Microsoft Learn screenshot of a Product Main form. The command bar shows actions such as Save, Assign and Deactivate. The original red labels identify the major areas.
-learnSource: https://learn.microsoft.com/en-us/power-apps/user/navigation#working-with-row-views
+image: ../../images/part07-learn-command-runtime.png
+title: Form and subgrid command bars
+caption: Microsoft Learn screenshot from Contoso School. The open record is a Course. The Students subgrid has its own bar, so Deactivate in the two bars does not target the same record.
+learnSource: https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/the-power-apps-grid-control
 railSide: right
 callouts:
-  - y: 69
-    title: 3. Form command bar
-    detail: Actions like Assign usually target the record open on this form.
-  - y: 114
-    title: 4. Record header
-    detail: Check the open record and header information before acting.
-  - y: 406
-    title: 5. Form body
-    detail: A list embedded here can have its own commands and targets.
+  - y: 193
+    title: Form command bar
+    detail: Save, Assign and Deactivate here act on the open Course.
+  - y: 361
+    title: Record header
+    detail: Algebra 1 is the open record. Check its name before acting.
+  - y: 1032
+    title: Students subgrid commands
+    detail: The lower bar acts on Student rows, not on the Course.
+  - y: 1246
+    title: Selected row
+    detail: The checkmark selects Student A for row-specific grid actions.
 ```
 
 ```screenshot-callouts
-image: ../../images/part07-learn-list.png
-title: Commands on a grid
-caption: Microsoft Learn Products grid with one selected row. The same kind of command can have a different target on a grid than on a form.
-learnSource: https://learn.microsoft.com/en-us/power-apps/user/navigation#working-with-list-views
+image: ../../images/part07-learn-command-main-grid.png
+title: Commands on the main grid
+caption: Microsoft Learn screenshot of the My Active Accounts grid. The actions are on the top bar. The red outline at the bottom marks the jump bar, which filters rather than changes records.
+learnSource: https://learn.microsoft.com/en-us/power-apps/user/grid-filters#jump-bar
 callouts:
-  - y: 61
-    title: 6. Grid command bar
-    detail: Some actions use the selection. Others, like New, don't need it.
-  - y: 147
-    title: 2. Selected row
-    detail: A checked box marks which row is selected, here Laptop.
-  - y: 356
-    title: Selection count
-    detail: Check the count. Some actions can change multiple rows at once.
+  - y: 19
+    title: Main grid command bar
+    detail: New needs no selected row. Check the selection for row actions.
+  - y: 69
+    title: Current view
+    detail: My Active Accounts supplies the list, not the selected rows.
+  - y: 155
+    title: Record link
+    detail: Select an Account name to open its form.
+  - y: 395
+    title: Jump bar
+    detail: Narrows the list by letter. It does not change any rows.
 ```
 
 Before any approved write, check the row, selection count, permitted action and expected effect. A hidden or disabled command is not a complete security rule, and a visible command is not permission. Do not try an action just to see an error.
