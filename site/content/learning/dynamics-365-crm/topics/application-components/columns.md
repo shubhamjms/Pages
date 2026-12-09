@@ -763,6 +763,8 @@ callouts:
     detail: Disabled in this draft. The formula result type affects the options.
 ```
 
+For a worked example, see Part 09's [Calculated estimate for one request](#/learn/dynamics-365-crm/dataverse-data-modeling#calculated-estimated-minutes-on-one-request) and [Rollup count across related requests](#/learn/dynamics-365-crm/dataverse-data-modeling#rollup-count-open-requests-on-an-account).
+
 #### System columns and API formats
 
 | Column or format | Limit or supported setting |

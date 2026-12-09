@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="377" viewBox="0 0 1050 377" role="img" aria-labelledby="title description">
+  <title id="title">One request vs. many related requests</title>
+  <desc id="description">Calculated: Service Request. SR-001: 1 device × 30 minutes. Example: Estimated Work Minutes: 30. Calculate from the inputs on SR-001. Rollup: Account. Contoso Ltd: count active related requests. Example: Open Request Count: 2. Count SR-001 and SR-002 after recalculation.</desc>
+  <defs><path id="arrow" d="M0 0h36m-8-7 8 7-8 7" fill="none" stroke="#286484" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></defs>
+  <rect width="1050" height="377" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="46" font-size="29" font-weight="700" fill="#163a50">One request vs. many related requests</text>
+    <text x="24" y="76" font-size="17" fill="#274553">Course illustration &#183; not a Power Apps screenshot</text>
+    <text x="24" y="116" font-size="18" font-weight="700" fill="#163a50">TYPE, FORMAT OR BEHAVIOR</text>
+    <text x="494" y="116" font-size="18" font-weight="700" fill="#163a50">EXAMPLE VALUE OR DISPLAY</text>
+    <g transform="translate(0 134)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Calculated: Service Request</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">SR-001: 1 device × 30 minutes</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Estimated Work Minutes: 30</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Calculate from the inputs on SR-001.</tspan></text>
+      </g>
+    <g transform="translate(0 250)">
+        <rect x="24" width="408" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <text font-size="22" font-weight="700" fill="#163a50"><tspan x="44" y="27">Rollup: Account</tspan></text>
+        <text font-size="18" fill="#274553"><tspan x="44" y="50">Contoso Ltd: count active related</tspan><tspan x="44" y="71">requests</tspan></text>
+        <use href="#arrow" x="445" y="52"/>
+        <rect x="494" width="532" height="104" rx="8" fill="#fff" stroke="#9ebac9"/>
+        <rect x="510" y="10" width="500" height="44" rx="5" fill="#eff5f8" stroke="#9ebac9"/>
+        <text font-size="20" font-weight="700" fill="#174d71"><tspan x="525" y="39">Open Request Count: 2</tspan></text>
+        
+        <text font-size="17" fill="#274553"><tspan x="512" y="76">Count SR-001 and SR-002 after recalculation.</tspan></text>
+      </g>
+  </g>
+</svg>

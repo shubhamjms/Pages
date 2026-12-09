@@ -1024,6 +1024,95 @@ test("Part 08 shows a managed column change masked by the active unmanaged layer
   assert(layers.includes("<strong>Do not select Remove active customizations</strong>"));
 });
 
+test("Part 09 preserves its lesson sequence and links to the model walkthrough", () => {
+  const chapter = chapters[8];
+  const { previous, next, html, headings } = record(chapter);
+  assert.equal(chapter.slug, "dataverse-data-modeling");
+  assert.equal(previous?.route, chapters[7].route);
+  assert.equal(next?.route, chapters[9].route);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-9"], `${chapter.route}#start-here`);
+  for (const id of ["service-request-column-dictionary", "follow-two-requests-to-one-account", steps[4].id, "check-the-five-candidates"]) {
+    assert(headings.some((heading) => heading.id === id));
+    assert(html.includes(`href="${chapter.route}#${id}"`));
+  }
+  assert(html.includes(`href="${chapters[7].route}#step-8-complete-the-solution-foundation-record"`));
+  assert(html.includes(`href="${chapters[9].route}#start-here"`));
+});
+
+test("Part 09 shows the proposed column settings and two lookups to one Account", () => {
+  const { html } = record(chapters[8]);
+  const [dictionary, relationships] = html
+    .split('id="service-request-column-dictionary"')[1]
+    .split('id="follow-two-requests-to-one-account"');
+  assert(dictionary.includes("<strong>proposed Northstar settings</strong>"));
+  assert(dictionary.includes('columns#column-types-and-formats"'));
+  assert.match(dictionary, /<td>Request Title<\/td>\s*<td>Text \(primary name\)<\/td>\s*<td>Yes<\/td>\s*<td>Maximum <strong>100 characters<\/strong>/);
+  assert.match(dictionary, /<td>Customer<\/td>\s*<td>Lookup → Account<\/td>\s*<td>Yes<\/td>/);
+  assert.match(dictionary, /<td>Number of Devices<\/td>[\s\S]*?Minimum <strong>1<\/strong>, maximum <strong>1,000<\/strong>/);
+  assert.match(dictionary, /<td>Follow-up Time<\/td>[\s\S]*?<strong>User Local<\/strong> behavior/);
+
+  const figure = /<img [^>]*src="\.\/content\/(?<image>learning\/[^"]+\/part09-account-request-relationship\.svg)"[^>]*alt="[^"]*same Contoso Ltd Account row\."[^>]*>/.exec(relationships);
+  assert(figure, "Relationship diagram has a descriptive text alternative");
+  assert(relationships.includes("<strong>Read the diagram:</strong>"));
+  assert(relationships.includes("These are two ways of reading the same relationship"));
+  const svg = fs.readFileSync(path.join(root, "public", "content", figure.groups.image), "utf8");
+  assert.equal((svg.match(/>Customer lookup<\/text>/g) ?? []).length, 2);
+  assert.equal((svg.match(/>Contoso Ltd<\/text>/g) ?? []).length, 1);
+  for (const label of ["SR-001", "SR-002", "Same Account row ID"]) assert(svg.includes(`>${label}</text>`));
+});
+
+test("Part 09 distinguishes request identity from pre-import holds and actual results", () => {
+  const { html } = record(chapters[8]);
+  assert(html.includes("<td>Dataverse row ID (primary key)</td>"));
+  assert(html.includes("<td>Primary name (Request Title)</td>"));
+  assert(html.includes("<td>Alternate key on External Request Number</td>"));
+  assert(html.includes("<td>Duplicate-detection rule</td>"));
+  const exercise = html.split('id="check-the-five-candidates"')[1].split('id="step-8-produce-the-eight-item-data-model-evidence-pack"')[0];
+  assert.deepEqual(
+    [...exercise.matchAll(/<tr>\s*<td>([A-E])<\/td>\s*<td><code>(SR-00[1-4])<\/code><\/td>(?:\s*<td>[^<]*<\/td>){3}\s*<td>([^<]+)<\/td>/g)]
+      .map(([, candidate, reference, decision]) => [candidate, reference, decision]),
+    [
+      ["A", "SR-001", "Prepare for import"],
+      ["B", "SR-002", "Prepare for import"],
+      ["C", "SR-003", "Hold: missing required title"],
+      ["D", "SR-004", "Hold: Customer lookup cannot be resolved"],
+      ["E", "SR-001", "Hold: repeated external number in this batch"],
+    ],
+  );
+  assert(exercise.includes("<strong>different request row IDs but the same Customer row ID</strong>"));
+  assert(exercise.includes("two prepared, three held, <strong>import Not run</strong>"));
+});
+
+test("Part 09 demonstrates read-time calculation and a separately refreshed Account rollup", () => {
+  const chapter = chapters[8];
+  const { html, headings } = record(chapter);
+  const columnReference = record(chapters[6].topics.find(({ slug }) => slug === "columns"));
+  const step = html.split('id="step-6-choose-derived-values-and-datetime-behavior-deliberately"')[1]
+    .split('id="step-7-validate-five-candidates-import-the-approved-subset-and-reconcile"')[0];
+  const [intro, calculated, rollup] = step.split(/<h3 id="(?:calculated-estimated-minutes-on-one-request|rollup-count-open-requests-on-an-account)">/);
+  for (const id of ["calculated-estimated-minutes-on-one-request", "rollup-count-open-requests-on-an-account"]) {
+    assert(headings.some((heading) => heading.id === id));
+    for (const page of [html, columnReference.html]) assert(page.includes(`href="${chapter.route}#${id}"`));
+  }
+  assert(intro.includes("Neither output was created in TEST ENV"));
+  assert(intro.includes("When Dataverse retrieves the value; it doesn’t wait for a rollup job."));
+  assert.match(intro, /<summary>Read the examples<\/summary>[\s\S]*?Estimated Work Minutes: 30[\s\S]*?Open Request Count: 2/);
+  const image = /src="\.\/content\/([^"]+\/column-formats-request-calculated-and-rollup-[0-9a-f]{12}\.svg)"/.exec(intro);
+  assert(image);
+  const svg = fs.readFileSync(path.join(root, "public", "content", image[1]), "utf8");
+  for (const value of ["Estimated Work Minutes: 30", "Open Request Count: 2"]) assert(svg.includes(value));
+  assert(calculated.includes("<strong>Condition</strong>") && calculated.includes("<strong>Action</strong>"));
+  assert.match(calculated, /<td>3 devices in a separate test<\/td>\s*<td[^>]*>90<\/td>/);
+  assert.match(calculated, /<td>Device count unknown<\/td>\s*<td[^>]*>Blank<\/td>/);
+  assert(rollup.includes("<strong>Status = Active</strong>") && rollup.includes("<strong>COUNT</strong>"));
+  assert(rollup.includes("After a successful recalculation it should show <strong>1</strong>"));
+  assert(rollup.includes("<strong>12 hours</strong>") && rollup.includes("<strong>one hour</strong>"));
+  assert(rollup.includes("counts a direct <strong>1:N</strong> relationship"));
+});
+
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
   const intro = html.split('<h3 id="types-of-forms">')[0];

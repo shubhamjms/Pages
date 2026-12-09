@@ -75,11 +75,11 @@
     "slug": "dataverse-data-modeling",
     "order": 9,
     "title": "09 - Dataverse data modeling",
-    "summary": "model the approved customer/contact/request/category scenario, verify the selected schema and relationships, and complete the eight-item evidence pack with a reconciled five-candidate sample.",
+    "summary": "design Northstar's Service Request table, follow two requests to one Account, choose column settings and identifiers, and check five sample rows before import.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 12,
+    "updated": "2026-12-07",
+    "readingTime": 19,
     "route": "#/learn/dynamics-365-crm/dataverse-data-modeling",
     "recordFile": "chapter--dynamics-365-crm--dataverse-data-modeling",
     "headings": [
@@ -104,9 +104,19 @@
         "id": "step-3-define-and-verify-the-request-columns"
       },
       {
+        "level": 3,
+        "text": "Service Request column dictionary",
+        "id": "service-request-column-dictionary"
+      },
+      {
         "level": 2,
         "text": "Step 4 - Configure choices and related-record references",
         "id": "step-4-configure-choices-and-related-record-references"
+      },
+      {
+        "level": 3,
+        "text": "Follow two requests to one Account",
+        "id": "follow-two-requests-to-one-account"
       },
       {
         "level": 2,
@@ -119,14 +129,64 @@
         "id": "step-6-choose-derived-values-and-datetime-behavior-deliberately"
       },
       {
+        "level": 3,
+        "text": "Calculated: estimated minutes on one request",
+        "id": "calculated-estimated-minutes-on-one-request"
+      },
+      {
+        "level": 3,
+        "text": "Rollup: count open requests on an Account",
+        "id": "rollup-count-open-requests-on-an-account"
+      },
+      {
+        "level": 4,
+        "text": "When a rollup looks wrong",
+        "id": "when-a-rollup-looks-wrong"
+      },
+      {
+        "level": 3,
+        "text": "Pick the right date and time behavior",
+        "id": "pick-the-right-date-and-time-behavior"
+      },
+      {
         "level": 2,
         "text": "Step 7 - Validate five candidates, import the approved subset, and reconcile",
         "id": "step-7-validate-five-candidates-import-the-approved-subset-and-reconcile"
       },
       {
+        "level": 3,
+        "text": "Check the five candidates",
+        "id": "check-the-five-candidates"
+      },
+      {
+        "level": 3,
+        "text": "Verify the rows after an approved import",
+        "id": "verify-the-rows-after-an-approved-import"
+      },
+      {
         "level": 2,
         "text": "Step 8 - Produce the eight-item data-model evidence pack",
         "id": "step-8-produce-the-eight-item-data-model-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Can two requests have the same title?",
+        "id": "can-two-requests-have-the-same-title"
+      },
+      {
+        "level": 4,
+        "text": "Why does the Customer lookup show a name if it stores a reference?",
+        "id": "why-does-the-customer-lookup-show-a-name-if-it-stores-a-reference"
+      },
+      {
+        "level": 4,
+        "text": "Did Dataverse reject the three held candidates?",
+        "id": "did-dataverse-reject-the-three-held-candidates"
       },
       {
         "level": 2,

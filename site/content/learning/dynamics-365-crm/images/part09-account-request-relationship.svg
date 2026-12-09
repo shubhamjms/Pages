@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-labelledby="title description">
+  <title id="title">Two requests, one Account</title>
+  <desc id="description">In the custom Service Request table, SR-001 Laptop Wi-Fi issue and SR-002 Delivery follow-up each have a Customer lookup. Both lookups point to one row, Contoso Ltd, in the standard Account table. This is a single one-to-many relationship viewed in two directions.</desc>
+  <rect width="900" height="380" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif" fill="#163a50">
+    <text x="25" y="45" font-size="29" font-weight="700">Two requests, one Account</text>
+    <text x="25" y="76" font-size="18">Northstar teaching example &#183; Follow each lookup to its target row</text>
+
+    <rect x="25" y="102" width="328" height="229" rx="10" fill="#e4eff6" stroke="#9ebac9"/>
+    <text x="44" y="132" font-size="21" font-weight="700">Service Request</text>
+    <text x="44" y="157" font-size="16">Custom table &#183; two rows</text>
+    <rect x="44" y="175" width="290" height="59" rx="7" fill="#fff" stroke="#9ebac9"/>
+    <text x="59" y="198" font-size="18" font-weight="700">SR-001</text>
+    <text x="59" y="220" font-size="17">Laptop Wi-Fi issue</text>
+    <rect x="44" y="252" width="290" height="59" rx="7" fill="#fff" stroke="#9ebac9"/>
+    <text x="59" y="275" font-size="18" font-weight="700">SR-002</text>
+    <text x="59" y="297" font-size="17">Delivery follow-up</text>
+
+    <rect x="583" y="128" width="292" height="203" rx="10" fill="#e5f3ee" stroke="#8fb7a7"/>
+    <text x="601" y="158" font-size="21" font-weight="700">Account</text>
+    <text x="601" y="182" font-size="16">Standard table &#183; one matching row</text>
+    <rect x="601" y="194" width="256" height="104" rx="7" fill="#fff" stroke="#8fb7a7"/>
+    <text x="623" y="230" font-size="23" font-weight="700">Contoso Ltd</text>
+    <text x="623" y="264" font-size="17">Same Account row ID</text>
+
+    <g fill="none" stroke="#236486" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M334 204h267m-10-7 10 7-10 7"/>
+      <path d="M334 281h267m-10-7 10 7-10 7"/>
+    </g>
+    <text x="467" y="192" text-anchor="middle" font-size="17" font-weight="700">Customer lookup</text>
+    <text x="467" y="269" text-anchor="middle" font-size="17" font-weight="700">Customer lookup</text>
+    <text x="25" y="359" font-size="16">From a request: one customer. From the Account: many related requests.</text>
+  </g>
+</svg>
