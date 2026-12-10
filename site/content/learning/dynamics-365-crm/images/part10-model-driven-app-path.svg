@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="245" viewBox="0 0 900 245" role="img" aria-labelledby="title description">
+  <title id="title">From a navigation page to a request form</title>
+  <desc id="description">In the Learning Service Requests app, the Requests page opens the Open Requests view. Selecting SR-001 opens the Support Request Main form for that row.</desc>
+  <rect width="900" height="245" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif" fill="#163a50">
+    <text x="24" y="41" font-size="26" font-weight="700">Learning Service Requests</text>
+    <text x="24" y="73" font-size="17">Northstar teaching example &#183; from the app menu to one record</text>
+    <rect x="24" y="97" width="250" height="121" rx="8" fill="#fff" stroke="#9ebac9"/>
+    <rect x="324" y="97" width="250" height="121" rx="8" fill="#fff" stroke="#9ebac9"/>
+    <rect x="624" y="97" width="250" height="121" rx="8" fill="#e5f3ee" stroke="#8fb7a7"/>
+    <text x="42" y="126" font-size="15" font-weight="700">NAVIGATION PAGE</text>
+    <text x="42" y="157" font-size="21" font-weight="700">Requests</text>
+    <text x="42" y="190" font-size="17">Service Request table page</text>
+    <text x="342" y="126" font-size="15" font-weight="700">VIEW</text>
+    <text x="342" y="157" font-size="21" font-weight="700">Open Requests</text>
+    <text x="342" y="190" font-size="17">Filter to active rows</text>
+    <text x="642" y="126" font-size="15" font-weight="700">MAIN FORM</text>
+    <text x="642" y="157" font-size="21" font-weight="700">Support Request</text>
+    <text x="642" y="190" font-size="17">Open the SR-001 row</text>
+    <path d="M283 156h30m-7-7 7 7-7 7m277-7h30m-7-7 7 7-7 7" fill="none" stroke="#236486" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

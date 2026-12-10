@@ -1113,6 +1113,128 @@ test("Part 09 demonstrates read-time calculation and a separately refreshed Acco
   assert(rollup.includes("counts a direct <strong>1:N</strong> relationship"));
 });
 
+test("Part 10 keeps its eight build steps and publishes the scenarios as a child topic", () => {
+  const chapter = chapters[9];
+  assert.equal(chapter.slug, "model-driven-application-configuration");
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), ["scenarios"]);
+  const [topic] = chapter.topics;
+  const page = record(chapter);
+  const scenarioPage = record(topic);
+  assert.equal(page.previous?.route, chapters[8].route);
+  assert.equal(page.next?.route, chapters[10].route);
+  assert.equal(scenarioPage.position, 10);
+  assert.equal(scenarioPage.chapterCount, 28);
+  assert.deepEqual(scenarioPage.parentChapter, { title: chapter.title, route: chapter.route });
+  const steps = page.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-10"], `${chapter.route}#start-here`);
+  assert(page.html.includes(`href="${topic.route}"`));
+  assert(scenarioPage.html.includes(`href="${chapter.route}#start-here"`));
+  const diagram = /<img [^>]*src="\.\/content\/([^"]+\/part10-model-driven-app-path\.svg)"[^>]*alt="[^"]*opens its Support Request Main form\."/.exec(page.html);
+  assert(diagram);
+  const svg = fs.readFileSync(path.join(root, "public", "content", diagram[1]), "utf8");
+  for (const label of ["Requests", "Open Requests", "Support Request"]) assert(svg.includes(`>${label}</text>`));
+  for (const image of [
+    "part10-form-layout-check.svg",
+    "part07-subgrid-settings-example.svg",
+    "part10-view-vs-dashboard-counts.svg",
+    "part10-dashboard-command-check.svg",
+    "part10-runtime-test-loop.svg",
+  ]) {
+    assert(page.html.includes(`/images/${image}"`), image);
+  }
+  assert(page.html.includes("is a published model-driven training app"));
+  assert(page.html.includes("Northstar fixture outcomes and ordinary-user access were <strong>Not run</strong>"));
+});
+
+test("Part 10 labels real maker and published app screenshots without altering the crops", () => {
+  const chapter = chapters[9];
+  const chapterHtml = record(chapter).html;
+  const scenarioHtml = record(chapter.topics[0]).html;
+  const figures = new Map(
+    [...chapterHtml.matchAll(screenshotCalloutFigures), ...scenarioHtml.matchAll(screenshotCalloutFigures)]
+      .filter(({ groups }) => groups.credit.includes("Power Apps training capture"))
+      .map(({ groups }) => [groups.image, groups]),
+  );
+  const imageDir = path.join("learning", guide.slug, "images");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part10-training-captures.json"), "utf8"));
+  assert.equal(figures.size, 7);
+  assert.equal(manifest.length, figures.size);
+  assert.equal(manifest.filter(({ surface }) => surface === "published-app").length, 3);
+  for (const { file, origin, width, height, bytes, sha256 } of manifest) {
+    assert.equal(origin, "training");
+    const [image, figure] = [...figures.entries()].find(([src]) => src.includes(`/${file.replace(".png", "-callouts-")}`)) ?? [];
+    assert(figure, file);
+    assert(!figure.credit.includes("CC BY 4.0"), file);
+    assert(figure.credit.includes(`/images/${file}"`), file);
+    assert(figure.credit.includes("<summary>Read the labels</summary>"), file);
+    const png = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(png, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(png.length, bytes);
+    assert.equal(createHash("sha256").update(png).digest("hex"), sha256);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${png.toString("base64")}"`), file);
+  }
+  assert(scenarioHtml.includes("/part10-runtime-view-picker-callouts-"));
+  assert(!chapterHtml.includes("part10-maker-app-play-preview-real.png"));
+});
+
+test("Part 10 puts real, correctly attributed screenshots inside the selected scenarios", () => {
+  const chapter = chapters[9];
+  const { html, headings } = record(chapter.topics[0]);
+  const scenarioHeadings = headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  const expected = new Map([
+    [1, ["part10-runtime-requests", "Power Apps training capture"]],
+    [2, ["part10-maker-form-inclusion", "Power Apps training capture"]],
+    [3, ["part07-learn-quick-create", "Microsoft Learn source"]],
+    [4, ["part07-learn-quick-view", "Microsoft Learn source"]],
+    [5, ["part10-runtime-view-picker", "Power Apps training capture"]],
+    [6, ["part07-learn-dashboard-designer", "Microsoft Learn source"]],
+    [8, ["part07-learn-timeline", "Microsoft Learn source"]],
+  ]);
+  for (const [index, { id }] of scenarioHeadings.entries()) {
+    const section = html.split(`<h2 id="${id}">`)[1].split("<h2 ")[0];
+    const figures = [...section.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups);
+    const example = expected.get(index + 1);
+    if (!example) {
+      assert.equal(figures.length, 0, id);
+      continue;
+    }
+    const [asset, credit] = example;
+    assert.equal(figures.length, 1, id);
+    assert.match(figures[0].image, new RegExp(`/${asset}-callouts-[0-9a-f]{12}\\.svg$`));
+    assert(figures[0].credit.includes(credit), id);
+    assert(figures[0].credit.includes("<summary>Read the labels</summary>"), id);
+    if (credit === "Microsoft Learn source") assert(figures[0].credit.includes("CC BY 4.0"), id);
+  }
+});
+
+test("Part 10 scenarios pair separate problems with answers, explanations, and checks", () => {
+  const chapter = chapters[9];
+  const topic = chapter.topics.find(({ slug }) => slug === "scenarios");
+  const { html, headings } = record(topic);
+  const scenarios = headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  assert.deepEqual(scenarios.map(({ text }) => Number(text.match(/^Scenario (\d)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const { id } of scenarios) {
+    const start = html.indexOf(`<h2 id="${id}">`);
+    assert.notEqual(start, -1, id);
+    const end = html.indexOf("<h2 ", start + 1);
+    const section = html.slice(start, end === -1 ? undefined : end);
+    for (const label of ["Problem", "Answer", "Why", "Verify"]) {
+      assert(section.includes(`<strong>${label}:</strong>`), `${id}: ${label}`);
+    }
+  }
+  assert(html.includes("expected, not observed in a running Northstar app"));
+  assert(html.includes('/images/part10-scenario-map.svg"'));
+  assert(html.includes("<strong>In progress = 1</strong>, <strong>New = 1</strong>"));
+  assert(html.includes("completed call at <strong>09:15</strong>, request <strong>In progress</strong>, and follow-up <strong>11:00</strong>"));
+  for (const [, route] of [...record(chapter).html.matchAll(/href="([^"]+\/scenarios#[^"]+)"/g), ...html.matchAll(/href="([^"]+\/scenarios#[^"]+)"/g)]) {
+    assert(scenarios.some(({ id }) => route === `${topic.route}#${id}`), route);
+  }
+});
+
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
   const intro = html.split('<h3 id="types-of-forms">')[0];
