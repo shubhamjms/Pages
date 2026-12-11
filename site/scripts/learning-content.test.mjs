@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import matter from "gray-matter";
 import YAML from "yaml";
 import sanitizeHtml from "sanitize-html";
-import { renderAppTypeExplorer, renderFieldSettings, renderScreenshotCallouts } from "./generate-content.mjs";
+import { renderAppTypeExplorer, renderFieldSettings, renderFlowExplorer, renderScreenshotCallouts } from "./generate-content.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generated = fs.readFileSync(path.join(root, "src", "generated", "content-index.ts"), "utf8");
@@ -35,7 +38,7 @@ test("course metadata and each lesson retain the same real, unique heading desti
     assert.deepEqual(chapter.headings, page.headings);
     assert.equal(new Set(page.headings.map((heading) => heading.id)).size, page.headings.length);
     const steps = page.headings.filter((heading) => /^Step [1-8] - /.test(heading.text));
-    if (["types-of-apps", "accounts-and-environments", "what-is-dataverse", "data-components", "application-components"].includes(chapter.slug)) assert.equal(steps.length, 0);
+    if (["types-of-apps", "accounts-and-environments", "what-is-dataverse", "data-components", "application-components", "client-side-customization"].includes(chapter.slug)) assert.equal(steps.length, 0);
     else assert.deepEqual(steps.map((heading) => Number(heading.text.match(/^Step (\d)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
     for (const heading of page.headings) assert(page.html.includes(`id="${heading.id}"`));
   }
@@ -1235,6 +1238,678 @@ test("Part 10 scenarios pair separate problems with answers, explanations, and c
   }
 });
 
+test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
+  const chapter = guide.parts.find(({ key }) => key === "stage-3").chapters[0];
+  assert.equal(chapter.slug, "programming-foundations");
+  assert.equal(chapter.order, 15);
+  const { html, headings } = record(chapter);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-15"], `${chapter.route}#start-here`);
+  assert(html.includes("<strong>No tenant sign-in or live data is needed.</strong>"));
+  for (const id of ["trace-the-decision", "run-the-javascript-checks", "run-the-c-checks", "questions-and-answers"]) {
+    assert(headings.some((heading) => heading.id === id), id);
+  }
+  for (const next of [chapters[15], chapters[16], chapters[19]]) {
+    assert(html.includes(`href="${next.route}#start-here"`), next.slug);
+  }
+  assert.match(html, /<img [^>]+part15-request-routing\.svg"[^>]+alt="The request is validated first/);
+  assert.match(html, /<td>Normal<\/td>\s*<td[^>]*>7\.99<\/td>\s*<td><code>Queue<\/code><\/td>/);
+  assert.match(html, /<td>Normal<\/td>\s*<td[^>]*>8<\/td>\s*<td><code>Review<\/code><\/td>/);
+});
+
+test("Part 15 walks beginners through the same request, routing boundary, and test result", () => {
+  const chapter = chapters[14];
+  const { html, headings } = record(chapter);
+  for (const id of ["read-one-request", "follow-the-eight-hour-case", "read-one-test-before-running-it"]) {
+    assert(headings.some((heading) => heading.id === id && heading.level === 3), id);
+    assert(html.includes(`href="${chapter.route}#${id}"`), id);
+  }
+  const walkthrough = html.split('id="follow-the-eight-hour-case"')[1].split('id="write-the-javascript-function"')[0];
+  assert(walkthrough.includes("<strong>Validate the input.</strong>"));
+  assert(walkthrough.includes("The caller gets <code>Review</code>"));
+  assert(walkthrough.includes("throws an hours error at step 1"));
+  const testWalkthrough = html.split('id="read-one-test-before-running-it"')[1].split('id="run-the-javascript-checks"')[0];
+  assert.match(testWalkthrough, /<td>Expected<\/td>\s*<td>[^<]+<code>Review<\/code>/);
+  assert(testWalkthrough.includes("the actual answer would be <code>Queue</code>"));
+});
+
+test("Part 15's four JavaScript blocks form a runnable local lab", () => {
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "15-programming-foundations.md"), "utf8");
+  const blocks = [...lesson.matchAll(/^```javascript foundations\.test\.cjs\r?\n([\s\S]*?)^```\r?$/gm)];
+  assert.equal(blocks.length, 4);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pages-part15-"));
+  const lab = path.join(directory, "foundations.test.cjs");
+  try {
+    fs.writeFileSync(lab, blocks.map(([, code]) => code).join("\n"));
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap", lab], {
+      cwd: directory, env, encoding: "utf8", timeout: 10000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stdout, /^# pass 3$/m);
+    for (const name of ["Routing and validation", "Awaited local read", "Local JSON contract"]) {
+      assert(result.stdout.includes(name), result.stdout);
+    }
+  } finally {
+    fs.rmSync(lab, { force: true });
+    fs.rmdirSync(directory);
+  }
+});
+
+test("Part 15 connects the form reminder and Create-only plug-in to their Dynamics 365 labs", () => {
+  const chapter = chapters[14];
+  const { html, headings } = record(chapter);
+  for (const id of [
+    "how-this-code-fits-dynamics-365",
+    "javascript-web-resource-show-a-reminder-on-the-form",
+    "c-plug-in-reject-an-invalid-create",
+  ]) {
+    assert(headings.some((heading) => heading.id === id), id);
+  }
+  assert(html.includes(`href="${chapter.route}#how-this-code-fits-dynamics-365"`));
+  for (const [next, anchor] of [
+    [chapters[15].topics.find(({ slug }) => slug === "javascript-form"), "register-the-form-handlers"],
+    [chapters[16], "step-3-understand-pipeline-stages-sparse-target-values-and-images"],
+  ]) {
+    assert(record(next).headings.some(({ id }) => id === anchor), anchor);
+    assert(html.includes(`href="${next.route}#${anchor}"`), anchor);
+  }
+  assert(html.includes("<strong>It does not block saving.</strong>"));
+  assert(html.includes("<strong>does not run on Update</strong>"));
+});
+
+test("Part 15's JavaScript web resource warns and clears on a simulated form", () => {
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "15-programming-foundations.md"), "utf8");
+  const [, code] = lesson.match(/^```javascript request-form-reminder\.js\r?\n([\s\S]*?)^```\r?$/m) ?? [];
+  assert(code, "Missing the web-resource code sample.");
+  const sandbox = {};
+  runInNewContext(code, sandbox, { timeout: 1000 });
+  const { showReminder } = sandbox.Part15RequestForm;
+  const values = { learn_requeststage: 100000002, learn_resolutionsummary: null };
+  const messages = new Map([["other-rule", "Keep this warning"]]);
+  const form = {
+    getAttribute: (name) => Object.hasOwn(values, name) ? { getValue: () => values[name] } : null,
+    ui: {
+      clearFormNotification: (id) => messages.delete(id),
+      setFormNotification: (text, level, id) => Boolean(messages.set(id, { text, level })),
+    },
+  };
+  const context = { getFormContext: () => form };
+  const warning = { text: "Add a resolution summary.", level: "WARNING" };
+  for (const blank of [null, "", " \t "]) {
+    values.learn_resolutionsummary = blank;
+    showReminder(context);
+    assert.deepEqual(messages.get("part15.resolution"), warning);
+    assert.equal(values.learn_resolutionsummary, blank);
+  }
+  values.learn_resolutionsummary = "Replaced the Wi-Fi adapter.";
+  showReminder(context);
+  assert(!messages.has("part15.resolution"));
+  values.learn_requeststage = 100000001;
+  values.learn_resolutionsummary = null;
+  showReminder(context);
+  assert.deepEqual([...messages], [["other-rule", "Keep this warning"]]);
+
+  values.learn_requeststage = 100000002;
+  form.ui.setFormNotification = () => false;
+  assert.throws(() => showReminder(context), /Could not show the resolution reminder/);
+  delete values.learn_resolutionsummary;
+  assert.throws(() => showReminder(context), /Add Request Stage and Resolution Summary/);
+});
+
+test("Part 16 teaches concepts, web resources, namespaces, and form events before the labs", () => {
+  const chapter = chapters[15];
+  assert.equal(chapter.slug, "client-side-customization");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "web-resources", "javascript-web-resources", "form-events", "javascript-form", "javascript-read", "javascript-write",
+  ]);
+  const [topic, libraries, events, form, read, write] = chapter.topics;
+  const page = record(chapter);
+  const upload = record(topic);
+  assert(!page.html.includes('class="language-javascript"'), "Runnable samples should be in the labs");
+  assert(!upload.html.includes('class="language-javascript"'), "Only resource-type examples belong in the resource guide");
+  assert(page.headings.some(({ id }) => id === "understand-reads-and-writes"));
+  const sequence = [chapter, ...chapter.topics, chapters[16]];
+  assert.equal(record(chapter).previous.route, chapters[14].route);
+  for (const [position, item] of sequence.entries()) {
+    if (item !== chapters[16]) assert.equal(record(item).next.route, sequence[position + 1].route);
+    if (position >= 2) assert.equal(record(item).previous.route, sequence[position - 1].route);
+  }
+  assert.equal(upload.previous, null, "The first topic uses the Part overview link");
+  for (const item of chapter.topics) {
+    const topicPage = record(item);
+    assert.equal(topicPage.position, 16);
+    assert.deepEqual(topicPage.parentChapter, { title: chapter.title, route: chapter.route });
+  }
+  assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+  assert(page.html.includes(`href="${topic.route}"`));
+  const eventPage = record(events);
+  assert(upload.html.includes(`href="${libraries.route}"`));
+  assert(record(libraries).html.includes(`href="${events.route}"`));
+  assert(record(form).html.includes(`href="${events.route}"`));
+  const lastSection = eventPage.html.indexOf('<h2 id="continue-to-the-javascript-labs">');
+  assert(lastSection > eventPage.html.indexOf('<h2 id="keep-save-decisions-and-async-work-separate">'));
+  let prevPosition = lastSection;
+  for (const lab of [form, read, write]) {
+    assert(!page.html.includes(`href="${lab.route}"`), lab.slug);
+    assert(!upload.html.includes(`href="${lab.route}"`), lab.slug);
+    const position = eventPage.html.indexOf(`href="${lab.route}"`);
+    assert(position > prevPosition, lab.slug);
+    prevPosition = position;
+  }
+  assert(record(form).html.includes(`href="${topic.route}#upload-a-new-web-resource"`));
+  assert(upload.headings.findIndex(({ id }) => id === "before-choosing-a-type") <
+    upload.headings.findIndex(({ id }) => id === "choose-the-right-file-type"));
+  assert(upload.html.includes("<strong>New → More → Web resource</strong>"));
+  assert(upload.html.includes("<strong>Add existing → More → Web resource</strong>"));
+  for (const ext of [".js", ".htm", ".html", ".css", ".png", ".jpg", ".gif", ".ico", ".svg", ".xml", ".xsl", ".xslt", ".resx"]) {
+    assert(upload.html.includes(`<code>${ext}</code>`), ext);
+  }
+  assert.match(upload.html, /Silverlight \(XAP\).*legacy type/);
+  for (const storedName of ["learn_/styles/requestHelp.css", "learn_/images/request.svg"]) {
+    const relative = storedName.replace("learn_/", "../");
+    assert(upload.html.includes(`<code>${storedName}</code>`));
+    assert(upload.html.includes(`="${relative}"`), relative);
+    assert.equal(new URL(relative, "https://example.invalid/WebResources/learn_/help/requestHelp.html").pathname, `/WebResources/${storedName}`);
+  }
+
+  const imageDir = path.join("learning", guide.slug, "images");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part16-mslearn-sources.json"), "utf8"));
+  assert.deepEqual(manifest.map(({ file }) => file), [
+    "part16-learn-new-web-resource.png", "part16-learn-form-library.png", "part16-learn-execution-context.png",
+  ]);
+  const uploadFigures = [...upload.html.matchAll(screenshotCalloutFigures)];
+  const eventFigures = [...eventPage.html.matchAll(screenshotCalloutFigures)];
+  assert.equal(uploadFigures.length, 2);
+  assert.equal(eventFigures.length, 1, "The Configure Event screenshot belongs on the registration page");
+  const figures = [...uploadFigures, ...eventFigures];
+  for (const [index, { file, source, licenseUrl, sha256, width, height }] of manifest.entries()) {
+    const { image, credit } = figures[index].groups;
+    assert(credit.includes(`/images/${file}"`), file);
+    assert(credit.includes(`href="${source}"`), file);
+    assert(credit.includes(`href="${licenseUrl}"`), file);
+    assert(credit.includes("<summary>Read the labels</summary>"), file);
+    const png = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.equal(createHash("sha256").update(png).digest("hex"), sha256, file);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], file);
+    assert.deepEqual(png, fs.readFileSync(path.join(root, "public", "content", imageDir, file)), file);
+    assert(fs.readFileSync(path.join(root, "public", "content", image), "utf8")
+      .includes(`href="data:image/png;base64,${png.toString("base64")}"`), file);
+  }
+});
+
+test("Part 16 renders an interactive diagram on every page, with named groups and readable outcomes", () => {
+  const chapter = chapters[15];
+  const diagrams = [
+    ["client-side-customization", [["client-layer", 3, "A browser handler alone cannot enforce"]]],
+    ["web-resources", [["resource-path", 4, "look up a translated message by key"]]],
+    ["javascript-web-resources", [["namespace-path", 5, "cannot call the private helper"]]],
+    ["form-events", [
+      ["handler-arguments", 4, "Do not call getFormContext() on PrimaryControl."],
+      ["event-moments", 4, "setValue() by itself does not fire OnChange."],
+    ]],
+    ["javascript-form", [["reminder-path", 3, "no new warning is shown"]]],
+    ["javascript-read", [["read-path", 3, "Contoso Training - draft"]]],
+    ["javascript-write", [["write-path", 4, "No create or update request is sent."]]],
+  ];
+  for (const [slug, expected] of diagrams) {
+    const meta = [chapter, ...chapter.topics].find((item) => item.slug === slug);
+    const { html } = record(meta);
+    const blocks = [...html.matchAll(/<div class="flow-explorer" role="group" aria-labelledby="([^"]+)">([\s\S]*?)<\/div>/g)];
+    assert.equal(blocks.length, expected.length, slug);
+    for (const [index, [id, count, text]] of expected.entries()) {
+      const [, titleId, block] = blocks[index];
+      assert.equal(titleId, `flow-${id}-title`);
+      assert(block.includes(`id="${titleId}"`), id);
+      const cases = [...block.matchAll(/<details class="flow-explorer__case" name="([^"]+)"( open="open")?>\s*<summary>([^<]+)<\/summary>\s*<ol class="flow-explorer__path" role="list" aria-label="Flow steps">([\s\S]+?)<\/ol>\s*<p class="flow-explorer__outcome">([\s\S]+?)<\/p>/g)];
+      assert.equal(cases.length, count, id);
+      for (const [position, [, group, active, , path]] of cases.entries()) {
+        assert.equal(group, `flow-${id}`);
+        assert.equal(Boolean(active), position === 0, id);
+        const nodes = [...path.matchAll(/<li><strong>([^<]+)<\/strong><span>([^<]+)<\/span><\/li>/g)];
+        assert(nodes.length >= 2 && nodes.length <= 4, id);
+      }
+      assert(block.includes(text), text);
+    }
+  }
+});
+
+test("flow explorer validates case structure and renders authored labels as text", () => {
+  const steps = [{ label: "Start", detail: "<source>" }, { label: "Finish", detail: "See the result" }];
+  const data = {
+    id: "fixture",
+    title: "Test & diagram",
+    cases: [{ label: "A", steps, outcome: "first" }, { label: "B", steps, outcome: "second" }],
+  };
+  const { html, text } = renderFlowExplorer(data, "fixture.md");
+  assert(html.includes("Test &amp; diagram"));
+  assert(html.includes("&lt;source&gt;"));
+  assert(text.includes("See the result"));
+  assert.throws(() => renderFlowExplorer({ ...data, cases: [data.cases[0]] }, "fixture.md"), /requires two to five cases/);
+  assert.throws(() => renderFlowExplorer({ ...data, cases: [data.cases[0], data.cases[0]] }, "fixture.md"), /duplicates the case/);
+  assert.throws(() => renderFlowExplorer({ ...data, cases: [{ ...data.cases[0], steps: [] }, data.cases[1]] }, "fixture.md"), /requires two to four steps/);
+});
+
+test("Part 16 routes old step and exercise bookmarks to the relocated content", () => {
+  const chapter = chapters[15];
+  const [, , , form, read, write] = chapter.topics;
+  const destinations = [
+    ["step-1-decide-whether-configuration-can-meet-the-requirement", chapter, "decide-when-client-side-code-fits"],
+    ["step-2-prepare-the-actual-schema-form-solution-and-test-scope", chapter, "check-the-form-and-column-mapping"],
+    ["step-3-understand-context-and-choose-the-right-event", chapter, "choose-an-event-or-command"],
+    ["step-4-write-the-synchronous-nonblocking-reminder", form, "write-the-resolution-reminder"],
+    ["step-5-register-only-the-intended-handlers-and-publish-deliberately", form, "register-the-form-handlers"],
+    ["step-6-add-a-separate-read-only-account-snapshot-command", read, "read-the-account-selected-on-a-request"],
+    ["step-7-wire-the-command-and-test-helper-form-and-identity-boundaries", read, "wire-and-test-the-snapshot-command"],
+    ["step-8-complete-the-eight-item-client-customization-evidence-pack", write, "complete-the-eight-item-evidence-pack"],
+  ];
+  for (const [anchor, page, id] of destinations) {
+    const route = `${page.route}#${id}`;
+    assert.equal(guide.anchorRoutes[anchor], route);
+    assert(record(page).headings.some(heading => heading.id === id), route);
+    if (page !== chapter) assert.equal(chapter.sectionRoutes[anchor], route);
+  }
+  for (const anchor of ["first-javascript-web-resource", "test-the-reminder-in-the-running-app", "if-the-javascript-does-not-run"]) {
+    assert.equal(chapter.sectionRoutes[anchor], `${form.route}#${anchor}`);
+    assert(record(form).headings.some(({ id }) => id === anchor), anchor);
+  }
+});
+
+function part16Example(filename, topic) {
+  const lesson = path.join("topics", "client-side-customization", `${topic}.md`);
+  const source = fs.readFileSync(path.join(root, "content", "learning", guide.slug, lesson), "utf8");
+  const blocks = [...source.matchAll(/^```javascript ([\w.-]+)\r?\n([\s\S]*?)^```\r?$/gm)];
+  const matches = blocks.filter(([, name]) => name === filename);
+  assert.equal(matches.length, 1, filename);
+  return matches[0][2];
+}
+
+test("Part 16 namespace patterns expose the intended form handler and preserve unrelated libraries", () => {
+  const context = { getFormContext: () => ({ data: { entity: { getId: () => "synthetic-row-id" } } }) };
+  const topic = "javascript-web-resources";
+  const global = {};
+  runInNewContext(part16Example("namespace-global.js", topic), global, { timeout: 1000 });
+  assert.equal(global.northstarRequestOnLoad(context), "synthetic-row-id");
+
+  const account = { onLoad: () => "unrelated" };
+  const existingHandler = () => "existing";
+  const window = { NorthstarTraining: { Account: account, ServiceRequest: { beforeSave: existingHandler } } };
+  runInNewContext(part16Example("namespace-object.js", topic), { window }, { timeout: 1000 });
+  assert.equal(window.NorthstarTrainingSimple.onLoad(context), "synthetic-row-id");
+  runInNewContext(part16Example("namespace-shared.js", topic), { window }, { timeout: 1000 });
+  assert.equal(window.NorthstarTraining.ServiceRequest.onLoad(context), "synthetic-row-id");
+  assert.equal(window.NorthstarTraining.ServiceRequest.beforeSave, existingHandler);
+  assert.equal(window.NorthstarTraining.Account, account);
+
+  runInNewContext(part16Example("namespace-iife.js", topic), { window }, { timeout: 1000 });
+  assert.deepEqual(Object.keys(window.NorthstarTraining.ServiceRequest), ["onLoad"]);
+  assert.equal(window.NorthstarTraining.ServiceRequest.onLoad(context), "synthetic-row-id");
+  assert.equal(window.NorthstarTraining.Account, account);
+});
+
+test("Part 16 form-event examples distinguish configured parameters from automatically passed context", () => {
+  const messages = [];
+  const scope = { window: {}, console: { info: (text) => messages.push(text) } };
+  const topic = "form-events";
+  runInNewContext(part16Example("formEventArguments.js", topic), scope, { timeout: 1000 });
+  const diagnostic = scope.window.NorthstarTraining.Diagnostics.onLoad;
+  const context = { getFormContext: () => ({ data: { entity: { getEntityName: () => "account" } } }) };
+  assert.throws(() => diagnostic("Training form", true), /Enable Pass execution context/);
+  diagnostic(context, "Training form", true);
+  diagnostic(context, "Ignored quoted flag", "true");
+  assert.deepEqual(messages, ["Training form: account"]);
+
+  runInNewContext(part16Example("dynamicFormEvent.js", topic), scope, { timeout: 1000 });
+  const register = scope.window.NorthstarTraining.AccountEvents.register;
+  const otherHandler = () => {};
+  const handlers = [otherHandler];
+  const attribute = {
+    addOnChange: (handler) => handlers.push(handler),
+    removeOnChange: (handler) => {
+      const index = handlers.indexOf(handler);
+      if (index >= 0) handlers.splice(index, 1);
+    },
+  };
+  const registeredContext = { getFormContext: () => ({ getAttribute: name => name === "name" ? attribute : null }) };
+  register(registeredContext);
+  register(registeredContext);
+  assert.equal(handlers.length, 2);
+  assert.equal(handlers[0], otherHandler);
+  handlers[1]({ getEventSource: () => ({ getName: () => "name" }) });
+  assert.deepEqual(messages, ["Training form: account", "Changed column: name"]);
+  assert.throws(() => register({ getFormContext: () => ({ getAttribute: () => null }) }), /Add Account Name/);
+});
+
+test("Part 16's OnLoad example runs with one owned notification and needs no form columns", () => {
+  const sandbox = {};
+  runInNewContext(part16Example("clientHello.js", "javascript-form"), sandbox, { timeout: 1000 });
+  const { onLoad } = sandbox.LearningClientHello;
+  const messages = new Map([["other-rule", "Keep this warning"]]);
+  const ui = {
+    clearFormNotification: (id) => messages.delete(id),
+    setFormNotification: (text, level, id) => Boolean(messages.set(id, { text, level })),
+  };
+  const context = { getFormContext: () => ({ ui }) };
+  assert.throws(() => onLoad(), /Enable Pass execution context/);
+  onLoad(context);
+  onLoad(context);
+  assert.deepEqual([...messages], [
+    ["other-rule", "Keep this warning"],
+    ["learning.client.hello", { text: "My JavaScript ran when this form opened.", level: "INFO" }],
+  ]);
+  ui.setFormNotification = () => false;
+  assert.throws(() => onLoad(context), /learning message could not be displayed/);
+});
+
+test("Part 16's form reminder reacts to blank summary or changed stage without writing", () => {
+  const diagnostics = [];
+  const sandbox = { console: { error: (text) => diagnostics.push(text) } };
+  const source = part16Example("requestGuidance.js", "javascript-form");
+  const unconfigured = { ...sandbox };
+  runInNewContext(source, unconfigured, { timeout: 1000 });
+  const resolved = 900000001;
+  runInNewContext(source
+    .replace("REPLACE_REQUEST_STAGE_LOGICAL_NAME", "stage")
+    .replace("REPLACE_RESOLUTION_SUMMARY_LOGICAL_NAME", "summary")
+    .replace("const resolvedValue = null;", `const resolvedValue = ${resolved};`),
+  sandbox, { timeout: 1000 });
+
+  const values = { stage: resolved, summary: null };
+  const messages = new Map([["other-rule", "Keep this warning"]]);
+  const context = {
+    getFormContext: () => ({
+      getAttribute: (name) => Object.hasOwn(values, name) ? { getValue: () => values[name] } : null,
+      ui: {
+        clearFormNotification: (id) => messages.delete(id),
+        setFormNotification: (text, level, id) => Boolean(messages.set(id, { text, level })),
+      },
+    }),
+  };
+  const id = "learning.request.resolution";
+  const { refresh } = sandbox.LearningRequestGuidance;
+  assert.throws(() => refresh(), /execution context as first parameter/);
+  for (const summary of [null, "", " \t "]) {
+    values.summary = summary;
+    refresh(context);
+    assert.equal(messages.get(id)?.level, "WARNING");
+    assert.equal(messages.size, 2);
+    assert.equal(values.summary, summary);
+  }
+  values.summary = "Replaced the Wi-Fi adapter.";
+  refresh(context);
+  assert(!messages.has(id));
+  values.summary = null;
+  refresh(context);
+  assert.equal(messages.get(id)?.level, "WARNING");
+  values.stage = resolved - 1;
+  refresh(context);
+  assert.deepEqual([...messages], [["other-rule", "Keep this warning"]]);
+
+  values.stage = "Resolved";
+  refresh(context);
+  assert.equal(messages.get(id)?.level, "ERROR");
+  assert.match(diagnostics.at(-1), /single Choice value/);
+  delete values.summary;
+  refresh(context);
+  assert.equal(messages.get(id)?.level, "ERROR");
+  assert.match(diagnostics.at(-1), /verify both form columns/);
+  unconfigured.LearningRequestGuidance.refresh({
+    ...context,
+    getFormContext: () => ({ ...context.getFormContext(), getAttribute: () => ({ getValue: () => null }) }),
+  });
+  assert.match(diagnostics.at(-1), /Configure the numeric Resolved option/);
+});
+
+test("Part 16's Account command reads only the original selection and reports denied reads", async () => {
+  const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
+  const reads = [];
+  const dialogs = [];
+  const diagnostics = [];
+  let finishRead;
+  let selected = null;
+  let formAvailable = true;
+  const sandbox = {
+    console: { error: (...args) => diagnostics.push(args) },
+    Xrm: {
+      Navigation: { openAlertDialog: async ({ text }) => { dialogs.push(text); } },
+      WebApi: {
+        retrieveRecord: (...args) => {
+          reads.push(args);
+          return new Promise((resolve) => { finishRead = resolve; });
+        },
+      },
+    },
+  };
+  runInNewContext(part16Example("accountSnapshot.js", "javascript-read").replace("REPLACE_CUSTOMER_LOOKUP_LOGICAL_NAME", "customer"),
+    sandbox, { timeout: 1000 });
+  const { show } = sandbox.LearningAccountSnapshot;
+  const form = {
+    getAttribute: (name) => {
+      assert(formAvailable, "Command must not reread form context after awaiting.");
+      assert.equal(name, "customer");
+      return { getValue: () => selected };
+    },
+  };
+  await show(form);
+  assert.match(dialogs.at(-1), /No customer is selected/);
+  selected = [{ entityType: "contact", id }];
+  await show(form);
+  assert.match(dialogs.at(-1), /supports Account selections only/);
+  assert.equal(reads.length, 0);
+
+  selected = [{ entityType: "account", id: `{${id}}` }];
+  const pending = show(form);
+  assert.deepEqual(reads, [["account", id, "?$select=name"]]);
+  selected = [{ entityType: "account", id: "d430b74c-b42e-4d2c-97c1-68367a7d57ef" }];
+  formAvailable = false;
+  finishRead({ name: "Original Account" });
+  await pending;
+  assert(dialogs.at(-1).includes(id));
+  assert.match(dialogs.at(-1), /Name: Original Account/);
+  assert.equal(reads.length, 1);
+
+  formAvailable = true;
+  sandbox.Xrm.WebApi.retrieveRecord = async () => { throw { errorCode: 403, message: "Unshared details" }; };
+  await show(form);
+  assert.match(dialogs.at(-1), /account read failed/i);
+  assert(!dialogs.at(-1).includes("Unshared details"));
+  assert.deepEqual(diagnostics.at(-1), ["LEARN-ACCOUNT-READ-FAILED", 403]);
+});
+
+test("Part 16 gives read and write scenarios separate linked pages and code blocks", () => {
+  const chapter = chapters[15];
+  const [, , events, , read, write] = chapter.topics;
+  for (const [topic, sibling, apiNames] of [
+    [read, write, ["getValue", "retrieveRecord", "retrieveMultipleRecords"]],
+    [write, read, ["setValue", "createRecord", "updateRecord"]],
+  ]) {
+    const page = record(topic);
+    assert.equal(page.position, 16);
+    assert.deepEqual(page.parentChapter, { title: chapter.title, route: chapter.route });
+    for (const html of [record(events).html, guide.introductionHtml]) {
+      assert(html.includes(`href="${topic.route}"`), topic.slug);
+    }
+    assert(page.html.includes(`href="${sibling.route}"`));
+    const code = /<code class="language-javascript">([\s\S]*?)<\/code>/.exec(page.html)?.[1];
+    assert(code, "Expected runnable JavaScript on the lab page");
+    for (const api of apiNames) assert(code.includes(`.${api}(`), api);
+  }
+});
+
+test("Part 16 Read lab distinguishes form values, saved values, and an incomplete page", async () => {
+  const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
+  const calls = [];
+  const alerts = [];
+  const errors = [];
+  const xrm = {
+    Navigation: { openAlertDialog: async ({ text }) => alerts.push(text) },
+    WebApi: { online: {
+      retrieveRecord: async (...args) => {
+        calls.push(["one", ...args]);
+        return { name: "Contoso Training" };
+      },
+      retrieveMultipleRecords: async (...args) => {
+        calls.push(["page", ...args]);
+        return { entities: [{ name: "Alpine Training" }, { name: "Contoso Training" }, {}], nextLink: "next-page" };
+      },
+    } },
+  };
+  const scope = { Xrm: xrm, console: { error: (...args) => errors.push(args) } };
+  runInNewContext(part16Example("accountReadLab.js", "javascript-read"), scope, { timeout: 1000 });
+  const { showFormName, showSavedName, listActiveAccounts } = scope.LearningAccountReadLab;
+  const form = {
+    data: { entity: { getEntityName: () => "account", getId: () => `{${id}}` } },
+    getAttribute: (name) => {
+      assert.equal(name, "name");
+      return { getValue: () => "Contoso Training - draft" };
+    },
+  };
+  await showFormName(form);
+  assert.equal(alerts.at(-1), "Name on the form: Contoso Training - draft");
+  assert.equal(calls.length, 0);
+  await showSavedName(form);
+  assert.equal(alerts.at(-1), "Saved name for the Account opened when you clicked: Contoso Training");
+  assert.deepEqual(calls, [["one", "account", id, "?$select=name"]]);
+  form.data.entity.getId = () => "";
+  await showSavedName(form);
+  assert.match(alerts.at(-1), /No read was sent/);
+  assert.equal(calls.length, 1);
+  form.getAttribute = () => null;
+  await showFormName(form);
+  assert.match(alerts.at(-1), /not available on this form/);
+  form.getAttribute = () => ({ getValue: () => null });
+  await showFormName(form);
+  assert.equal(alerts.at(-1), "Account Name is blank.");
+
+  await listActiveAccounts();
+  assert.deepEqual(calls.at(-1), [
+    "page", "account", "?$select=name,accountid&$filter=statecode%20eq%200&$orderby=name%20asc,accountid%20asc", 3,
+  ]);
+  assert.equal(calls.length, 2, "The lab must not follow nextLink");
+  assert.equal(alerts.at(-1), "Active Accounts on this page:\nAlpine Training\nContoso Training\n(name unavailable)\nMore results are available; only the first page is shown.");
+  xrm.WebApi.online.retrieveMultipleRecords = async () => ({ entities: [] });
+  await listActiveAccounts();
+  assert.equal(alerts.at(-1), "No readable active Accounts were returned.");
+  xrm.WebApi.online.retrieveMultipleRecords = async () => { throw { errorCode: 2147746611, message: "Private detail" }; };
+  await listActiveAccounts();
+  assert.match(alerts.at(-1), /^Dataverse could not return/);
+  assert(!alerts.at(-1).includes("Private detail"));
+  assert.deepEqual(errors, [["LEARN-ACCOUNT-READ", 2147746611]]);
+});
+
+test("Part 16 Write lab keeps drafts local and sends only a confirmed, scoped create or update", async () => {
+  const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
+  const otherId = "d430b74c-b42e-4d2c-97c1-68367a7d57ef";
+  const table = "learn_handoffpractice";
+  const source = part16Example("handoffWriteLab.js", "javascript-write");
+  const alerts = [];
+  const prompts = [];
+  const writes = [];
+  const errors = [];
+  let confirm = async () => ({ confirmed: false });
+  const xrm = {
+    Navigation: {
+      openAlertDialog: async ({ text }) => alerts.push(text),
+      openConfirmDialog: ({ text }) => { prompts.push(text); return confirm(); },
+    },
+    WebApi: { online: {
+      createRecord: async (target, data) => {
+        writes.push(["create", target, { ...data }]);
+        return { id };
+      },
+      updateRecord: async (target, rowId, data) => {
+        writes.push(["update", target, rowId, { ...data }]);
+        return { id: rowId };
+      },
+    } },
+  };
+  const scope = { Xrm: xrm, console: { error: (...args) => errors.push(args) } };
+  runInNewContext(source, scope, { timeout: 1000 });
+  await scope.LearningHandoffWriteLab.create();
+  assert.match(alerts.at(-1), /Configure the practice table/);
+  assert.equal(prompts.length, 0);
+
+  runInNewContext(source
+    .replace("REPLACE_PRACTICE_TABLE", table)
+    .replace("REPLACE_TITLE_COLUMN", "learn_title")
+    .replace("REPLACE_NOTE_COLUMN", "learn_practicenote"), scope, { timeout: 1000 });
+  const { fillDraft, create, markReviewed } = scope.LearningHandoffWriteLab;
+  let note = null;
+  let rowId = `{${id}}`;
+  let dirty = false;
+  let tableName = table;
+  const form = {
+    data: { entity: { getEntityName: () => tableName, getId: () => rowId, getIsDirty: () => dirty } },
+    getAttribute: (name) => {
+      assert.equal(name, "learn_practicenote");
+      return { getValue: () => note, setValue: (text) => { note = text; } };
+    },
+  };
+  await fillDraft(form);
+  assert.equal(note, "Draft handoff: verify the Wi-Fi adapter replacement.");
+  note = "Existing-synthetic text.";
+  await fillDraft(form);
+  assert.equal(note, "Existing-synthetic text.");
+  assert.equal(writes.length, 0);
+
+  await create();
+  assert.equal(prompts.length, 1);
+  assert.equal(writes.length, 0, "Cancel must not send a request");
+  confirm = async () => { throw { errorCode: 7 }; };
+  await create();
+  assert.match(alerts.at(-1), /No write was sent/);
+  assert.equal(writes.length, 0);
+
+  let answer;
+  confirm = () => new Promise(resolve => { answer = resolve; });
+  const first = create();
+  const promptCount = prompts.length;
+  await create();
+  assert.match(alerts.at(-1), /already in progress/);
+  assert.equal(prompts.length, promptCount);
+  answer({ confirmed: true });
+  await first;
+  assert.deepEqual(writes, [["create", table, {
+    learn_title: "TRAINING - Wi-Fi handoff", learn_practicenote: "Training handoff created for review.",
+  }]]);
+  assert(alerts.at(-1).includes(id));
+
+  confirm = async () => ({ confirmed: true });
+  dirty = true;
+  await markReviewed(form);
+  assert.match(alerts.at(-1), /no unsaved changes/);
+  dirty = false;
+  rowId = "";
+  await markReviewed(form);
+  assert.match(alerts.at(-1), /Nothing was sent/);
+  tableName = "account";
+  await markReviewed(form);
+  assert.match(alerts.at(-1), /Open the Handoff Practice main form/);
+  assert.equal(writes.length, 1);
+
+  tableName = table;
+  rowId = `{${id}}`;
+  confirm = async () => {
+    rowId = otherId;
+    return { confirmed: true };
+  };
+  await markReviewed(form);
+  assert(prompts.at(-1).includes(id));
+  assert.deepEqual(writes.at(-1), ["update", table, id, { learn_practicenote: "Training handoff reviewed." }]);
+  assert.equal(writes.length, 2);
+
+  xrm.WebApi.online.updateRecord = async () => { throw { errorCode: 99, message: "Private detail" }; };
+  await markReviewed(form);
+  assert.match(alerts.at(-1), /write was not confirmed/);
+  assert(!alerts.at(-1).includes("Private detail"));
+  assert.deepEqual(errors, [["LEARN-HANDOFF-CONFIRM", 7], ["LEARN-HANDOFF-WRITE", 99]]);
+});
+
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
   const { html } = record(chapters[6].topics.find(({ slug }) => slug === "forms"));
   const intro = html.split('<h3 id="types-of-forms">')[0];
@@ -1814,15 +2489,25 @@ test("lesson frontmatter uses string dates and keeps all 224 contextual referenc
     const parsed = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", filename), "utf8"));
     assert.equal(typeof parsed.data.updated, "string");
     notes += (parsed.content.match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length;
+    if (chapter.slug === "client-side-customization") {
+      for (const { slug } of chapter.topics.filter(({ slug }) => slug !== "web-resources")) {
+        const topic = matter(fs.readFileSync(path.join(root, "content", "learning", guide.slug, "topics", chapter.slug, `${slug}.md`), "utf8"));
+        assert.equal(typeof topic.data.updated, "string");
+        notes += (topic.content.match(/^\*\*Microsoft Learn:\*\*/gm) ?? []).length;
+      }
+    }
   }
   assert.equal(notes, 224);
 });
 
-test("Previous/Next stays in core order and ends at the course contents", () => {
+test("Previous/Next follows core order, with sequenced Part 16 topics before Part 17", () => {
   chapters.forEach((chapter, position) => {
     const page = record(chapter);
-    assert.equal(page.previous?.route ?? null, chapters[position - 1]?.route ?? null);
-    assert.equal(page.next?.route ?? null, chapters[position + 1]?.route ?? null);
+    const previous = chapters[position - 1];
+    assert.equal(page.previous?.route ?? null,
+      previous?.slug === "client-side-customization" ? previous.topics.at(-1).route : previous?.route ?? null);
+    assert.equal(page.next?.route ?? null,
+      chapter.slug === "client-side-customization" ? chapter.topics[0].route : chapters[position + 1]?.route ?? null);
   });
 });
 

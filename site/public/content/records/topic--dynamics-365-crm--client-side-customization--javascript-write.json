@@ -1,0 +1,163 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "javascript-write",
+  "order": 16,
+  "type": "chapter",
+  "title": "JavaScript write lab: draft, create, and update",
+  "summary": "Compare a form-only edit with two explicit Dataverse save commands, using an isolated practice table and synthetic records.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-write",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-write",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose where the change should go",
+      "id": "choose-where-the-change-should-go"
+    },
+    {
+      "level": 2,
+      "text": "Code for the three write commands",
+      "id": "code-for-the-three-write-commands"
+    },
+    {
+      "level": 3,
+      "text": "Read the write code in plain English",
+      "id": "read-the-write-code-in-plain-english"
+    },
+    {
+      "level": 2,
+      "text": "Wire and verify the write commands",
+      "id": "wire-and-verify-the-write-commands"
+    },
+    {
+      "level": 2,
+      "text": "Complete the eight-item evidence pack",
+      "id": "complete-the-eight-item-evidence-pack"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"choose-where-the-change-should-go\">Choose where the change should go</h2>\n<p>Casey needs to capture a short Wi-Fi handoff on a <strong>separate practice table</strong>. Pick a path to see when a row is saved.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-write-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-write-path-title\">What actually changes?</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-write-path\" open=\"open\">\n        <summary>Fill a draft note</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Check the form</strong><span>Continue only if Practice Note is blank.</span></li><li><strong>setValue()</strong><span>Put the new text in the form.</span></li><li><strong>Unsaved field</strong><span>The draft is visible for review.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> This command sends no save. A later manual save or AutoSave can persist the value.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-write-path\">\n        <summary>Confirm a new handoff</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Prepare the payload</strong><span>Title and Practice Note for a new row.</span></li><li><strong>Confirm</strong><span>Casey approves this Dataverse write.</span></li><li><strong>createRecord()</strong><span>Save a new row and receive its ID.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The row is created without pressing Save on the form.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-write-path\">\n        <summary>Confirm an update to one note</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Capture the saved ID</strong><span>Require an existing row and a clean form.</span></li><li><strong>Confirm</strong><span>Review the target and that only the note is being replaced.</span></li><li><strong>updateRecord()</strong><span>Send the ID and the note, not the other form fields.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> On success, the same saved row has a new note and no title change from this command.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-write-path\">\n        <summary>Cancel the confirmation</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Confirmation opens</strong><span>No Web API call has been sent yet.</span></li><li><strong>Cancel or close</strong><span>The command stops.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> No create or update request is sent.</p>\n      </details>\n    </div><p><strong>Start with local mocks.</strong> Live writes require explicit approval for the environment, table, commands, test rows, security roles, and cleanup. Use a disposable custom <strong>Handoff Practice</strong> table with a primary text <strong>Title</strong> and writable text <strong>Practice Note</strong>, both on its Main form. Verify the actual logical names, required columns, defaults, and any flows or plug-ins. The <code>REPLACE_...</code> strings intentionally stop the code from calling Dataverse until all mappings are set. Never replace them with a shared or production table to try the sample.</p>\n<h2 id=\"code-for-the-three-write-commands\">Code for the three write commands</h2>\n<p>Save this separately as <code>handoffWriteLab.js</code>. The draft helper runs directly from a form command; <code>create</code> and <code>markReviewed</code> use the shared confirmation helper so the server calls always follow the same checks.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">var LearningHandoffWriteLab = (function () {\n  \"use strict\";\n  const table = \"REPLACE_PRACTICE_TABLE\";\n  const titleColumn = \"REPLACE_TITLE_COLUMN\";\n  const noteColumn = \"REPLACE_NOTE_COLUMN\";\n  let writeInProgress = false;\n\n  function show(text) {\n    return Xrm.Navigation.openAlertDialog({ title: \"Handoff write lab\", text });\n  }\n\n  function configured() {\n    return [table, titleColumn, noteColumn].every(name =&gt; /^[a-z][a-z0-9_]*$/.test(name))\n      &amp;&amp; titleColumn !== noteColumn;\n  }\n\n  function isPracticeForm(form) {\n    return form?.data?.entity?.getEntityName?.() === table;\n  }\n\n  function fillDraft(primaryControl) {\n    if (!configured()) return show(\"Configure the practice table and columns first.\");\n    if (!isPracticeForm(primaryControl)) return show(\"Open the Handoff Practice main form.\");\n    const note = primaryControl.getAttribute(noteColumn);\n    if (!note) return show(\"Practice Note is not available on this form.\");\n    const currentText = note.getValue();\n    if (currentText?.trim()) return show(\"The note already has text. Nothing was changed.\");\n    note.setValue(\"Draft handoff: verify the Wi-Fi adapter replacement.\");\n    return show(\"Draft added to the form. This command did not save it.\");\n  }\n\n  function create() {\n    if (!configured()) return show(\"Configure the practice table and columns first.\");\n    const data = {\n      [titleColumn]: \"TRAINING - Wi-Fi handoff\",\n      [noteColumn]: \"Training handoff created for review.\"\n    };\n    return confirmWrite(\"Create a new TRAINING - Wi-Fi handoff row?\",\n      () =&gt; Xrm.WebApi.online.createRecord(table, data));\n  }\n\n  function markReviewed(primaryControl) {\n    if (!configured()) return show(\"Configure the practice table and columns first.\");\n    if (!isPracticeForm(primaryControl)) return show(\"Open the Handoff Practice main form.\");\n    const entity = primaryControl.data.entity;\n    const id = entity.getId()?.replace(/[{}]/g, \"\");\n    const isGuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id ?? \"\");\n    if (!isGuid || entity.getIsDirty()) {\n      return show(\"Open a saved practice row with no unsaved changes. Nothing was sent.\");\n    }\n    const data = { [noteColumn]: \"Training handoff reviewed.\" };\n    return confirmWrite(\"Replace only Practice Note on row \" + id + \"?\",\n      () =&gt; Xrm.WebApi.online.updateRecord(table, id, data));\n  }\n\n  async function confirmWrite(text, send) {\n    if (writeInProgress) return show(\"A practice write is already in progress in this tab.\");\n    writeInProgress = true;\n    try {\n      let answer;\n      try {\n        answer = await Xrm.Navigation.openConfirmDialog({\n          title: \"Confirm the Dataverse write\", text\n        });\n      } catch (error) {\n        console.error(\"LEARN-HANDOFF-CONFIRM\", Number.isInteger(error?.errorCode) ? error.errorCode : \"not supplied\");\n        return show(\"Could not open the confirmation. No write was sent.\");\n      }\n      if (answer?.confirmed !== true) return;\n\n      let saved;\n      try {\n        saved = await send();\n      } catch (error) {\n        console.error(\"LEARN-HANDOFF-WRITE\", Number.isInteger(error?.errorCode) ? error.errorCode : \"not supplied\");\n        return show(\"The write was not confirmed. Check the saved data before retrying.\");\n      }\n      return show(\"Dataverse confirmed the write for row \" + saved.id + \".\");\n    } finally {\n      writeInProgress = false;\n    }\n  }\n\n  return { fillDraft, create, markReviewed };\n})();\n</code></pre>\n<h3 id=\"read-the-write-code-in-plain-english\">Read the write code in plain English</h3>\n<ul>\n<li><strong>Draft:</strong> <code>getValue()</code> checks for existing text first; <code>setValue()</code> fills only a blank note. It does not call <code>fireOnChange</code>, so it does not automatically invoke that event’s handlers. Start on a new unsaved row and discard it after observing the text.</li>\n<li><strong>Create:</strong> <code>data</code> says which values belong on the new row. <code>[titleColumn]</code> and <code>[noteColumn]</code> use the configured logical names as object keys. Add any required values from the actual practice schema before approving a live test. The GUID is assigned on successful create.</li>\n<li><strong>Update:</strong> <code>id</code> says <strong>which saved row</strong> to change; the <code>data</code> object contains only the note. This example replaces that note intentionally. It copies the ID before the confirmation dialog, so a later form change does not retarget the call. It does not refresh, save, or overwrite the open form’s other values. Reopen the row from the grid without saving stale edits.</li>\n<li><strong>Confirmation:</strong> Cancel or close the dialog and no Dataverse call is made. The in-memory flag prevents a second submission from this loaded library while confirmation or the API call is pending. It is not a uniqueness check or cross-tab lock. The dirty-form check is not server-side concurrency control; the sample uses no version check and is only for isolated practice.</li>\n</ul>\n<h2 id=\"wire-and-verify-the-write-commands\">Wire and verify the write commands</h2>\n<p>Upload as a <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource\">Script (JScript) web resource</a> and use only explicit buttons in the approved online practice app. Do not register these commands on OnLoad, OnChange, or OnSave. For a routine user edit, prefer the existing form and its normal Save behavior.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Practice button</th>\n<th>Command location and parameter</th>\n<th>Verify separately</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Fill draft note</td>\n<td>Handoff Practice <strong>Main form</strong>; <code>LearningHandoffWriteLab.fillDraft</code>; pass <code>PrimaryControl</code></td>\n<td>Text appears on a new form; no Web API write occurs. Existing meaningful text is kept. Discard rather than saving.</td>\n</tr>\n<tr>\n<td>Create practice handoff</td>\n<td>Handoff Practice <strong>Main grid</strong>; <code>LearningHandoffWriteLab.create</code>; no parameters</td>\n<td>Cancel sends zero requests. On an approved confirmation, check the returned ID and the new row in the grid. A second confirmed create can make a duplicate; run it once.</td>\n</tr>\n<tr>\n<td>Mark practice handoff reviewed</td>\n<td>Handoff Practice <strong>Main form</strong>; <code>LearningHandoffWriteLab.markReviewed</code>; pass <code>PrimaryControl</code></td>\n<td>An unsaved or dirty form sends zero requests. Confirm on the clean row from the previous test and verify the <strong>same ID</strong>, changed note, and unchanged title.</td>\n</tr>\n</tbody>\n</table></div><p>For Create and Update, Dataverse still checks permissions and server-side validation. A confirmation dialog is not permission, and a local test is not a live save. If the response is lost, inspect the saved rows or reopen the known ID before retrying; <strong>no confirmation does not prove no write</strong>. A success dialog that fails to open does not undo a write either. Record those outcomes separately. No delete, bulk update, automatic retry, or production-ready concurrency design is part of this lab.</p>\n<p><strong>Compare:</strong> <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-read\">JavaScript read lab</a> reads values or saved rows without changing them.</p>\n<p><strong>API references:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue\" target=\"_blank\" rel=\"noreferrer\">Set a form value</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/createrecord\" target=\"_blank\" rel=\"noreferrer\">Create a row</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/updaterecord\" target=\"_blank\" rel=\"noreferrer\">Update a row</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/openconfirmdialog\" target=\"_blank\" rel=\"noreferrer\">Confirm a command</a>.</p>\n<h2 id=\"complete-the-eight-item-evidence-pack\">Complete the eight-item evidence pack</h2>\n<p>Use this checklist after the form, read, and write labs. For any live checks you didn’t run, record <strong>Not run</strong>; if a required approval or dependency is missing, record <strong>Blocked</strong>.</p>\n<ol>\n<li>Approved UX requirements and why configuration/quick views/Power Fx did or did not meet them.</li>\n<li>Environment, solution, app/form scope, exact logical names/types, stored Resolved value, and test personas.</li>\n<li>Reviewed local source/resource versions, namespaces, dependencies, and no credentials.</li>\n<li>OnLoad wiring check and three reminder handler registrations, with library/function/context settings and publish evidence.</li>\n<li>Notification behavior, null/whitespace/repeat cases, and distinction from blocking/table validation.</li>\n<li>Command location and parameter, exact read or write scope, and which actions affect the form versus a saved row.</li>\n<li>Local and live results recorded separately: normal, denied, blank, canceled, and delayed-response checks where applicable. For approved writes, verify the saved ID and intended field values.</li>\n<li>Sanitized diagnostics, known limitations, owner-approved rollback, and Ready or Blocked status.</li>\n</ol>\n<p>Rollback means reviewing/removing or disabling only the relevant registrations/command and restoring the approved resource/form version through the project’s solution process. Do not delete shared resources with active dependencies or alter security/business rules as a shortcut.</p>\n<p>Completion does not mean merely seeing the button or obtaining a green helper test. Without approved environment tests, this remains <strong>locally verified only</strong>, not a deployed/accepted form customization. No actual environment operations have been performed by writing this lesson.</p>\n<p><strong>Expected result:</strong> a reproducible client-customization record with correct scope, supported APIs, meaningful user feedback, and explicit deployment/testing gaps.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Event-handler configuration</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer\" target=\"_blank\" rel=\"noreferrer\">Command actions and publishing</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">Web-resource dependency limitations</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations\" target=\"_blank\" rel=\"noreferrer\">Supported customization boundaries</a>.</p>\n<p><strong>Next part:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here\">Part 17 — Plug-ins and server-side logic</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-read",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript read lab: form and Dataverse",
+    "summary": "Read an unsaved form value, retrieve one saved Account, or show the first page of a Dataverse query without updating a row.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-read",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-read",
+    "readingTime": 7,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose what you are reading",
+        "id": "choose-what-you-are-reading"
+      },
+      {
+        "level": 2,
+        "text": "Code for the three read commands",
+        "id": "code-for-the-three-read-commands"
+      },
+      {
+        "level": 3,
+        "text": "Read the code one choice at a time",
+        "id": "read-the-code-one-choice-at-a-time"
+      },
+      {
+        "level": 2,
+        "text": "Wire and verify the read commands",
+        "id": "wire-and-verify-the-read-commands"
+      },
+      {
+        "level": 2,
+        "text": "Read the Account selected on a request",
+        "id": "read-the-account-selected-on-a-request"
+      },
+      {
+        "level": 2,
+        "text": "Wire and test the snapshot command",
+        "id": "wire-and-test-the-snapshot-command"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plug-ins-and-server-side-logic",
+    "order": 17,
+    "title": "17 - Plug-ins and server-side logic",
+    "summary": "build/test the pure rule and SDK adapter locally; with explicit approval, register the two reviewed steps and verify selected form/import/API operations plus the eight evidence items.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 16,
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic",
+    "recordFile": "chapter--dynamics-365-crm--plug-ins-and-server-side-logic",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Justify the server rule and bound the supported operations",
+        "id": "step-1-justify-the-server-rule-and-bound-the-supported-operations"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare the project, actual mappings, and execution identity",
+        "id": "step-2-prepare-the-project-actual-mappings-and-execution-identity"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Understand pipeline stages, sparse Target values, and images",
+        "id": "step-3-understand-pipeline-stages-sparse-target-values-and-images"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Write the independent validation helper",
+        "id": "step-4-write-the-independent-validation-helper"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Connect the rule to a stateless IPlugin adapter",
+        "id": "step-5-connect-the-rule-to-a-stateless-iplugin-adapter"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Register exact steps, minimal images, and solution components",
+        "id": "step-6-register-exact-steps-minimal-images-and-solution-components"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test the helper, sparse adapter, and actual entry points",
+        "id": "step-7-test-the-helper-sparse-adapter-and-actual-entry-points"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item server-validation evidence pack",
+        "id": "step-8-complete-the-eight-item-server-validation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

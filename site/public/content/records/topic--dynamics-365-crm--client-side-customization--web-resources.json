@@ -1,0 +1,153 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "web-resources",
+  "order": 16,
+  "type": "chapter",
+  "title": "Web resource types and uploads",
+  "summary": "choose a Power Apps web-resource type, upload files in a solution, and connect them to the right model-driven app surface.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/web-resources",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--web-resources",
+  "readingTime": 10,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What is a web resource?",
+      "id": "what-is-a-web-resource"
+    },
+    {
+      "level": 2,
+      "text": "Before choosing a type",
+      "id": "before-choosing-a-type"
+    },
+    {
+      "level": 2,
+      "text": "Choose the right file type",
+      "id": "choose-the-right-file-type"
+    },
+    {
+      "level": 2,
+      "text": "Upload a new web resource",
+      "id": "upload-a-new-web-resource"
+    },
+    {
+      "level": 2,
+      "text": "Connect the resource to the app",
+      "id": "connect-the-resource-to-the-app"
+    },
+    {
+      "level": 3,
+      "text": "JavaScript used by a form or command",
+      "id": "javascript-used-by-a-form-or-command"
+    },
+    {
+      "level": 3,
+      "text": "HTML, CSS, and an image together",
+      "id": "html-css-and-an-image-together"
+    },
+    {
+      "level": 3,
+      "text": "XML, XSL, and translations",
+      "id": "xml-xsl-and-translations"
+    },
+    {
+      "level": 2,
+      "text": "Update, reuse, or remove a resource",
+      "id": "update-reuse-or-remove-a-resource"
+    },
+    {
+      "level": 2,
+      "text": "Questions and answers",
+      "id": "questions-and-answers"
+    },
+    {
+      "level": 4,
+      "text": "Will uploading a .js file show anything by itself?",
+      "id": "will-uploading-a-js-file-show-anything-by-itself"
+    },
+    {
+      "level": 4,
+      "text": "Can a .css file change the standard Dynamics 365 form layout?",
+      "id": "can-a-css-file-change-the-standard-dynamics-365-form-layout"
+    },
+    {
+      "level": 4,
+      "text": "Why not put a secret or customer export in a web resource?",
+      "id": "why-not-put-a-secret-or-customer-export-in-a-web-resource"
+    },
+    {
+      "level": 2,
+      "text": "Official references",
+      "id": "official-references"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"what-is-a-web-resource\">What is a web resource?</h2>\n<p>A <strong>web resource</strong> is a named file stored in Dataverse for use by a model-driven app. Uploading it makes the file available to the platform; it does not make the app run or display it. A JavaScript file needs a caller such as a form event or command. An image needs a component or page that uses it. This is separate from a record attachment, a <a href=\"#/learn/dynamics-365-crm/pcf-components\">PCF control</a>, and a server plug-in.</p>\n<p>After the <a href=\"#/learn/dynamics-365-crm/client-side-customization#start-here\">client-side concepts</a>, use this guide to <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#choose-the-right-file-type\">pick a type</a>, <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource\">upload it</a>, then <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#connect-the-resource-to-the-app\">connect it to the app</a>.</p>\n<h2 id=\"before-choosing-a-type\">Before choosing a type</h2>\n<p>Match the <strong>file</strong>, the maker <strong>Type</strong>, and the <strong>consumer</strong> that actually uses it.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-resource-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-resource-path-title\">Which file and consumer go together?</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-resource-path\" open=\"open\">\n        <summary>React when a form opens</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>File</strong><span>requestForm.js</span></li><li><strong>Maker type</strong><span>Script (JScript)</span></li><li><strong>Consumer</strong><span>Form library plus an OnLoad handler.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Uploading a script makes it available; the handler tells the app when to call it.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resource-path\">\n        <summary>Display a help card</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Files</strong><span>HTML for content; CSS and an image for appearance.</span></li><li><strong>Maker types</strong><span>Webpage, Style Sheet, and the matching image type.</span></li><li><strong>Consumer</strong><span>The form displays HTML; HTML loads the companion files.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> CSS styles the help card, not the standard Dynamics form.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resource-path\">\n        <summary>Provide data for another resource</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Files</strong><span>An XML file and, if needed, an XSL transformation.</span></li><li><strong>Maker types</strong><span>Data (XML) and StyleSheet (XSL).</span></li><li><strong>Consumer</strong><span>A component that reads the XML or applies the transform.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Uploading XML does not create Dataverse rows or run a transformation.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resource-path\">\n        <summary>Show translated messages</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>File</strong><span>A .resx file per language.</span></li><li><strong>Maker type</strong><span>String (RESX) with the right language and LCID.</span></li><li><strong>Consumer</strong><span>A JavaScript library with the matching dependency.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The script can look up a translated message by key.</p>\n      </details>\n    </div><h2 id=\"choose-the-right-file-type\">Choose the right file type</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>File</th>\n<th>Type to choose</th>\n<th>What actually uses it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>.js</code></td>\n<td><strong>Script (JScript)</strong></td>\n<td>A form library and event handler, a supported JavaScript command, or a script tag inside your own HTML resource. <code>JScript</code> is the maker label for JavaScript. Upload compiled <code>.js</code>, not TypeScript <code>.ts</code> or a Node test file.</td>\n</tr>\n<tr>\n<td><code>.htm</code>, <code>.html</code></td>\n<td><strong>Webpage (HTML)</strong></td>\n<td>An HTML web resource component in a form body, or an HTML page opened by <code>Xrm.Navigation.openWebResource</code>. It runs in the browser; no server-side HTML processing.</td>\n</tr>\n<tr>\n<td><code>.css</code></td>\n<td><strong>Style Sheet (CSS)</strong></td>\n<td>A stylesheet linked from your own HTML resource. It does not style the model-driven app shell or standard form controls.</td>\n</tr>\n<tr>\n<td><code>.png</code></td>\n<td><strong>Image (PNG)</strong></td>\n<td>A static image such as a diagram or transparent raster graphic in a form or HTML page.</td>\n</tr>\n<tr>\n<td><code>.jpg</code></td>\n<td><strong>Image (JPG)</strong></td>\n<td>A raster photo or illustration that does not need transparency.</td>\n</tr>\n<tr>\n<td><code>.gif</code></td>\n<td><strong>Image (GIF)</strong></td>\n<td>An image when the existing asset is a GIF; prefer a static, accessible image when motion is unnecessary.</td>\n</tr>\n<tr>\n<td><code>.ico</code></td>\n<td><strong>Image (ICO)</strong></td>\n<td>A Windows icon file for a surface that explicitly accepts it. Check the target’s supported icon format.</td>\n</tr>\n<tr>\n<td><code>.svg</code></td>\n<td><strong>Vector format (SVG)</strong></td>\n<td>A scalable icon, for example a custom table icon. Use reviewed SVG without embedded scripts; don’t treat SVG as equivalent to a passive PNG.</td>\n</tr>\n<tr>\n<td><code>.xml</code></td>\n<td><strong>Data (XML)</strong></td>\n<td>A non-sensitive data file that another resource explicitly reads. Uploading it does not create Dataverse rows or run an import.</td>\n</tr>\n<tr>\n<td><code>.xsl</code>, <code>.xslt</code></td>\n<td><strong>StyleSheet (XSL)</strong></td>\n<td>A transformation file for a consumer that explicitly supports XSLT, not a substitute for CSS. Uploading it does not run a transform.</td>\n</tr>\n<tr>\n<td><code>.resx</code></td>\n<td><strong>String (RESX)</strong></td>\n<td>Localized text keys for a JavaScript resource that declares a dependency on the RESX. Set the language and include the LCID in the Name.</td>\n</tr>\n</tbody>\n</table></div><p>The Dataverse type catalog also lists <strong>Silverlight (XAP)</strong> as a legacy type. Do not use it for new model-driven app work. Check the target designer’s supported types before creating a resource. A renamed file does not change its format: don’t rename <code>.zip</code>, <code>.json</code>, or <code>.ts</code> to <code>.js</code> to get it through the picker.</p>\n<h2 id=\"upload-a-new-web-resource\">Upload a new web resource</h2>\n<p><strong>Read-only walkthrough:</strong> use the screenshot without saving. <strong>Hands-on practice:</strong> confirm your approved environment, unmanaged solution and publisher. Uploading or publishing a resource can affect existing consumers; do not do it in a shared form or app without approval.</p>\n<ol>\n<li>Go to <strong>Power Apps → Solutions</strong>, open the approved unmanaged solution, then select <strong>New → More → Web resource</strong>.</li>\n<li>Select <strong>Upload file</strong> and choose the original file. Check that <strong>Type</strong> matches the extension using the table above. This is the same initial upload workflow for each type.</li>\n<li>Set a readable <strong>Display name</strong> and check the technical <strong>Name</strong>. If the pane supplies <code>learn_</code>, enter <code>/scripts/requestGuidance.js</code> to get <code>learn_/scripts/requestGuidance.js</code>. The slash separates the prefix from the folder; don’t type the prefix twice. <strong>Name</strong> and <strong>Type</strong> cannot be changed after the first save, so check both now. Use consistent casing for related paths.</li>\n<li>Add a short description naming its purpose and consumers. If it is RESX, also set <strong>Language</strong> to match its filename LCID. Keep the editable source in your project outside Dataverse.</li>\n<li><strong>Save</strong>, then <strong>Publish</strong> the selected resource with approval. The stored URL can help you check that a resource is served, but opening a JavaScript URL only shows the file. It does not verify the function runs on any form.</li>\n<li>Configure the consumer and publish anything you changed there: the form, command, or app component. Open that actual form/page in the target app to verify it.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part16-learn-new-web-resource-callouts-12b7a2818d5b.svg\" alt=\"New web resource with labeled callouts.\" width=\"1920\" height=\"1430\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot of the modern New web resource pane. The prefix shown is an example. Publish is a separate action after saving. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part16-learn-new-web-resource.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Upload file:</strong> Choose the original file from your local source folder.</li><li><strong>Display name:</strong> Give it a label that another maker can find.</li><li><strong>Name and publisher prefix:</strong> The stored name includes the prefix. Verify the path before saving.</li><li><strong>Type:</strong> Match the type to the file extension. It cannot change after creation.</li><li><strong>Language for RESX:</strong> Set the language to match the LCID in a RESX filename.</li><li><strong>Save:</strong> Save the definition, then publish the approved resource separately.</li></ul></details>\n      </figcaption>\n    </figure><p>The documented default upload setting is <strong>5 MB</strong>. An environment can configure a different limit; it also affects attachments. Keep learning files small instead of changing that setting. If the picker rejects a file, check the extension, Type, size, and environment configuration before retrying.</p>\n<h2 id=\"connect-the-resource-to-the-app\">Connect the resource to the app</h2>\n<h3 id=\"javascript-used-by-a-form-or-command\">JavaScript used by a form or command</h3>\n<p>Upload <strong>Script (JScript)</strong>. For a form event, add the <code>.js</code> resource under <strong>Form libraries</strong> and name the exposed function in the handler. That is different from <strong>Components → Display</strong>, which is where an HTML or Image resource can be placed in the form body. A main-form command selects its own JavaScript library/action and inputs. Don’t add a write to an OnLoad handler just to check that the upload worked.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part16-learn-form-library-callouts-606d2ae64956.svg\" alt=\"Add the JavaScript library with labeled callouts.\" width=\"3385\" height=\"1602\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot of the Add JavaScript Library dialog on an Account form. The existing libraries are examples; choose your own uploaded resource for Service Request. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part16-learn-form-library.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Form libraries:</strong> Add library opens the selector from this form.</li><li><strong>Search:</strong> Search for the display name of your uploaded script.</li><li><strong>Verify the Name:</strong> Check the publisher prefix and file path before selecting the row.</li><li><strong>New or Add:</strong> Add uses your selected library. New creates a resource you do not already have.</li></ul></details>\n      </figcaption>\n    </figure><h3 id=\"html-css-and-an-image-together\">HTML, CSS, and an image together</h3>\n<p>For a small static help card, upload three <strong>separate</strong> resources. These names assume <code>learn_</code> is the solution prefix; enter only the portion after the existing prefix when the pane supplies it.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Stored Name</th>\n<th>Type</th>\n<th>What to do next</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>learn_/help/requestHelp.html</code></td>\n<td>Webpage (HTML)</td>\n<td>Add this to the Main form body with <strong>Components → Display → HTML web resource</strong>.</td>\n</tr>\n<tr>\n<td><code>learn_/styles/requestHelp.css</code></td>\n<td>Style Sheet (CSS)</td>\n<td>Reference this from the HTML. There is no separate CSS component to insert on the form.</td>\n</tr>\n<tr>\n<td><code>learn_/images/request.svg</code></td>\n<td>Vector format (SVG)</td>\n<td>Use a reviewed static icon. Reference it from HTML, or add a suitable image separately with <strong>Components → Display → Image web resource</strong>.</td>\n</tr>\n</tbody>\n</table></div><p>Save this local <code>requestHelp.html</code>, then upload it as the HTML resource:</p>\n<pre aria-label=\"html code sample\"><code class=\"language-html\">&lt;!doctype html&gt;\n&lt;html lang=\"en\"&gt;\n  &lt;head&gt;\n    &lt;meta charset=\"utf-8\"&gt;\n    &lt;title&gt;Request help&lt;/title&gt;\n    &lt;link rel=\"stylesheet\" href=\"../styles/requestHelp.css\"&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;main class=\"request-help\"&gt;\n      &lt;img src=\"../images/request.svg\" width=\"24\" height=\"24\" alt=\"\"&gt;\n      &lt;h1&gt;Resolution summary&lt;/h1&gt;\n      &lt;p&gt;Before resolving a request, record what changed and how you checked it.&lt;/p&gt;\n    &lt;/main&gt;\n  &lt;/body&gt;\n&lt;/html&gt;\n</code></pre>\n<pre aria-label=\"css code sample\"><code class=\"language-css\">.request-help {\n  border: 1px solid #587387;\n  padding: 1rem;\n  font: 1rem/1.5 system-ui, sans-serif;\n}\n</code></pre>\n<pre aria-label=\"xml code sample\"><code class=\"language-xml\">&lt;svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"&gt;\n  &lt;path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"\n        d=\"M5 4h14v16H5z M8 9h8 M8 14h8\"/&gt;\n&lt;/svg&gt;\n</code></pre>\n<p><code>../</code> goes up from <code>help</code> to the common prefix path before entering <code>styles</code> or <code>images</code>. If the card appears without its styles or icon, compare those <strong>published Names and casing</strong> against the relative links and check the failed URL in browser Developer Tools. The icon is decorative in this example because the heading already explains the content. Provide useful alternative text if an image on its own conveys information. An embedded HTML resource is its own page; don’t assume it shares the parent form library or add CSS to the host app through it.</p>\n<h3 id=\"xml-xsl-and-translations\">XML, XSL, and translations</h3>\n<ul>\n<li><strong>XML data:</strong> upload a small file such as <code>data/helpTopics.xml</code> with Type <strong>Data (XML)</strong>. Test the consuming resource reads the published path and handles missing/malformed data. It’s not a place for customer records, credentials, or private configuration.</li>\n<li><strong>XSL stylesheet:</strong> upload <code>transforms/helpTopics.xsl</code> with Type <strong>StyleSheet (XSL)</strong> only for a reviewed consumer that actually performs the transformation. Test the result in that client; no transform runs just because XML and XSL files sit in the same solution.</li>\n<li><strong>RESX strings:</strong> create matching keys such as <code>ResolutionReminder</code> in reviewable <code>.resx</code> files. Upload <code>strings/Request.1033.resx</code> and, if enabled, <code>strings/Request.1036.resx</code>, with language English (United States) and French (France) respectively. In web-resource dependencies, add both as dependencies of the JavaScript library and publish the affected resources. The code calls <code>Xrm.Utility.getResourceString(\"learn_/strings/Request\", \"ResolutionReminder\")</code> with the <strong>base name</strong>, not <code>.1033.resx</code>. Test language selection and missing keys; the chosen language can be present but lack the key.</li>\n</ul>\n<p>Source references do not automatically add every referenced file as a solution dependency. Include all required resources in the solution; review supported dependencies and publish them explicitly. Dependencies load in parallel and do not establish script initialization order.</p>\n<h2 id=\"update-reuse-or-remove-a-resource\">Update, reuse, or remove a resource</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What you want to do</th>\n<th>Action</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Change the contents while keeping all references</td>\n<td>Open the <strong>existing</strong> resource, upload the new file of the same type, verify its Name, then save and publish. Test consumers because each can pick up the change.</td>\n</tr>\n<tr>\n<td>Bring a resource that already exists in this environment into this solution</td>\n<td>Use <strong>Add existing → More → Web resource</strong> and select the existing component. This includes it; it does not upload a file or create an independent copy.</td>\n</tr>\n<tr>\n<td>Use a different technical name or type</td>\n<td>Create a new resource, change and publish its consumers, verify them, then review dependencies before retiring the old one.</td>\n</tr>\n<tr>\n<td>Undo a bad update</td>\n<td>Restore the reviewed prior file through the solution process and publish the affected components. Disable only your handler if immediate containment is approved. Do not delete a shared library to stop an event.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"questions-and-answers\">Questions and answers</h2>\n<h4 id=\"will-uploading-a-js-file-show-anything-by-itself\">Will uploading a .js file show anything by itself?</h4>\n<p>No. Upload, save, and publish the resource, then tell the form or command which function to call. A file can be available in the library list without being attached to any event.</p>\n<h4 id=\"can-a-css-file-change-the-standard-dynamics-365-form-layout\">Can a .css file change the standard Dynamics 365 form layout?</h4>\n<p>No. Use supported form layout settings or an appropriate component. The CSS example styles only its own HTML page.</p>\n<h4 id=\"why-not-put-a-secret-or-customer-export-in-a-web-resource\">Why not put a secret or customer export in a web resource?</h4>\n<p>The file is delivered to the client under the Dataverse access context. Users with access to it can inspect its contents. A web resource is not a secure configuration store or a substitute for record permissions.</p>\n<h2 id=\"official-references\">Official references</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources\" target=\"_blank\" rel=\"noreferrer\">Create, edit, and attach web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resources\" target=\"_blank\" rel=\"noreferrer\">Web-resource file types, size settings, and references</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/webpage-html-web-resources\" target=\"_blank\" rel=\"noreferrer\">HTML web resources and relative file paths</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/image-web-resources\" target=\"_blank\" rel=\"noreferrer\">Image web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/resx-web-resources\" target=\"_blank\" rel=\"noreferrer\">Localized RESX strings</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resource-dependencies\" target=\"_blank\" rel=\"noreferrer\">Web-resource dependencies</a></li>\n</ul>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources\">JavaScript web resources: libraries and namespaces</a>. Learn how the form locates a function before you register one.</p>\n",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-web-resources",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript web resources: libraries and namespaces",
+    "summary": "See how model-driven apps find a JavaScript handler, compare namespace patterns, and learn how to publish and check a library.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-web-resources",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What actually runs",
+        "id": "what-actually-runs"
+      },
+      {
+        "level": 2,
+        "text": "Namespaces and scope",
+        "id": "namespaces-and-scope"
+      },
+      {
+        "level": 3,
+        "text": "One top-level function",
+        "id": "one-top-level-function"
+      },
+      {
+        "level": 3,
+        "text": "Object literal for one library",
+        "id": "object-literal-for-one-library"
+      },
+      {
+        "level": 3,
+        "text": "Extend a shared namespace across files",
+        "id": "extend-a-shared-namespace-across-files"
+      },
+      {
+        "level": 3,
+        "text": "Private helpers with an IIFE",
+        "id": "private-helpers-with-an-iife"
+      },
+      {
+        "level": 3,
+        "text": "ES modules and TypeScript in a source project",
+        "id": "es-modules-and-typescript-in-a-source-project"
+      },
+      {
+        "level": 2,
+        "text": "Upload, wire, and verify",
+        "id": "upload-wire-and-verify"
+      }
+    ]
+  }
+}

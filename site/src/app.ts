@@ -587,6 +587,10 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
   const headingLinks = (chapter: ChapterSummary) => courseContentsHeadings(chapter.headings).map((heading) =>
     `<li class="course-toc__level-${heading.level}"><a href="${chapter.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`,
   ).join("");
+  const pageLink = (page: ChapterSummary, label: string, showSections: boolean) => {
+    const sections = showSections ? headingLinks(page) : "";
+    return `<li><a href="${page.route}">${escapeHtml(label)}</a>${sections ? `<ol>${sections}</ol>` : ""}</li>`;
+  };
   const roadmapTopics = guide.headings.filter((heading) =>
     heading.id !== "roadmap" &&
     !(heading.level === 2 && /^\d+\s*-\s+/.test(heading.text)) &&
@@ -603,11 +607,10 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
           <ol>${part.chapters.map((chapter) => `<li><details${isChapterOpen(chapter) ? " open" : ""}>
             <summary>${escapeHtml(chapter.title)}</summary>
             <ol>
-              <li><a href="${chapter.route}">Open ${escapeHtml(chapter.title)}</a></li>
-              ${(chapter.topics ?? []).map((topic) => topic.route === currentRoute
-                ? `<li><a href="${topic.route}">${escapeHtml(topic.title)}</a><ol>${headingLinks(topic)}</ol></li>`
-                : `<li><a href="${topic.route}">${escapeHtml(topic.title)}</a></li>`).join("")}
-              ${headingLinks(chapter)}
+              ${pageLink(chapter, chapter.sequenceTopics ? "Part overview" : `Open ${chapter.title}`,
+                Boolean(chapter.sequenceTopics && chapter.route === currentRoute))}
+              ${(chapter.topics ?? []).map((topic) => pageLink(topic, topic.title, topic.route === currentRoute)).join("")}
+              ${chapter.sequenceTopics ? "" : headingLinks(chapter)}
             </ol>
           </details></li>`).join("")}</ol>
         </details></li>`;

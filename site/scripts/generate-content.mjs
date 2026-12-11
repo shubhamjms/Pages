@@ -490,6 +490,51 @@ export function renderAppTypeExplorer(data, sourcePath, copyImage) {
     </div>`;
 }
 
+export function renderFlowExplorer(data, sourcePath) {
+  const field = "flow-explorer";
+  const id = requireString(data?.id, `${field}.id`, sourcePath);
+  assertSlug(id, sourcePath);
+  const title = requireString(data.title, `${field}.title`, sourcePath);
+  if (!Array.isArray(data.cases) || data.cases.length < 2 || data.cases.length > 5) {
+    throw new Error(`${sourcePath}: ${field} requires two to five cases.`);
+  }
+  const labels = new Set();
+  const cases = data.cases.map((item, index) => {
+    const key = `${field}.cases[${index}]`;
+    const label = requireString(item?.label, `${key}.label`, sourcePath);
+    if (labels.has(label)) throw new Error(`${sourcePath}: ${field} duplicates the case "${label}".`);
+    labels.add(label);
+    if (!Array.isArray(item.steps) || item.steps.length < 2 || item.steps.length > 4) {
+      throw new Error(`${sourcePath}: ${key} requires two to four steps.`);
+    }
+    return {
+      label,
+      outcome: requireString(item.outcome, `${key}.outcome`, sourcePath),
+      steps: item.steps.map((step, position) => ({
+        label: requireString(step?.label, `${key}.steps[${position}].label`, sourcePath),
+        detail: requireString(step?.detail, `${key}.steps[${position}].detail`, sourcePath),
+      })),
+    };
+  });
+  const group = `flow-${id}`;
+  return {
+    id,
+    html: `<div class="flow-explorer" role="group" aria-labelledby="${group}-title">
+      <p class="flow-explorer__title" id="${group}-title">${escapeHtml(title)}</p>
+      <p class="flow-explorer__hint">Choose a case to reveal its path.</p>
+      ${cases.map(({ label, steps, outcome }, index) => `<details class="flow-explorer__case" name="${group}"${index === 0 ? ' open="open"' : ""}>
+        <summary>${escapeHtml(label)}</summary>
+        <ol class="flow-explorer__path" role="list" aria-label="Flow steps">${steps.map((step) =>
+          `<li><strong>${escapeHtml(step.label)}</strong><span>${escapeHtml(step.detail)}</span></li>`,
+        ).join("")}</ol>
+        <p class="flow-explorer__outcome"><strong>Result:</strong> ${escapeHtml(outcome)}</p>
+      </details>`).join("")}
+    </div>`,
+    text: [title, ...cases.flatMap(({ label, steps, outcome }) =>
+      [label, ...steps.flatMap((step) => [step.label, step.detail]), outcome])].join(" "),
+  };
+}
+
 function normalizeVideoEmbedUrl(value, sourcePath) {
   let parsed;
   try {
@@ -578,6 +623,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   let fieldSettingsHtml = "";
   const calloutText = [];
   const columnFormatIds = new Set();
+  const flowExplorerIds = new Set();
 
   markdown.renderer.rules.heading_open = (tokens, index, options, environment, renderer) => {
     const heading = headingQueue.shift();
@@ -624,6 +670,15 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
         document.sourcePath,
         (image) => copyLocalImage(document.absolutePath, image),
       );
+    }
+    if (language === "flow-explorer") {
+      const explorer = renderFlowExplorer(YAML.parse(tokens[index].content), document.sourcePath);
+      if (flowExplorerIds.has(explorer.id)) {
+        throw new Error(`${document.sourcePath}: duplicate flow-explorer id "${explorer.id}".`);
+      }
+      flowExplorerIds.add(explorer.id);
+      calloutText.push(explorer.text);
+      return explorer.html;
     }
     if (language === "field-settings") {
       if (fieldSettingsHtml) throw new Error(`${document.sourcePath}: only one field-settings reference is allowed per page.`);
@@ -674,6 +729,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
       input: ["type", "name", "value", "checked", "aria-controls"],
       label: ["for"],
       section: ["hidden"],
+      details: ["name", "open"],
       p: ["aria-live", "aria-atomic"],
     },
     allowedSchemes: ["http", "https", "mailto"],
@@ -916,6 +972,12 @@ function buildGuide(guideSlug) {
     if (new Set(topicSlugs).size !== topicSlugs.length || (topicSlugs.length && presentation !== "roadmap")) {
       throw new Error(`${document.sourcePath}: topics must be unique and belong to a roadmap chapter.`);
     }
+    const sequenceTopics = document.data.sequenceTopics === undefined
+      ? false
+      : requireBoolean(document.data.sequenceTopics, "sequenceTopics", document.sourcePath);
+    if (sequenceTopics && !topicSlugs.length) {
+      throw new Error(`${document.sourcePath}: sequenceTopics requires at least one topic.`);
+    }
     const chapterRoute = `#/learn/${guideSlug}/${chapterSlug}`;
     const part = partDefinitions.find((candidate) => candidate.chapterSlugs.includes(chapterSlug));
     const topics = topicSlugs.map((slug) => {
@@ -981,6 +1043,7 @@ function buildGuide(guideSlug) {
       recordFile,
       headings: rendered.headings,
       ...(topics.length ? { topics: topics.map(({ summary }) => summary) } : {}),
+      ...(sequenceTopics ? { sequenceTopics } : {}),
       ...(Object.keys(sectionRoutes).length ? { sectionRoutes } : {}),
     };
     return { core, rendered, partTitle: part.title, position, legacyRoutes, topics };
@@ -993,6 +1056,8 @@ function buildGuide(guideSlug) {
   }
   const summaries = compiled.map((chapter) => chapter.core);
   compiled.forEach((chapter, position) => {
+    const priorChapter = compiled[position - 1];
+    const nextChapter = summaries[position + 1] ?? null;
     writeRecord(chapter.core.recordFile, {
       ...chapter.core,
       guideTitle: title,
@@ -1002,8 +1067,8 @@ function buildGuide(guideSlug) {
       html: chapter.rendered.html,
       headings: chapter.rendered.headings,
       hasMermaid: chapter.rendered.hasMermaid,
-      previous: summaries[position - 1] ?? null,
-      next: summaries[position + 1] ?? null,
+      previous: priorChapter?.core.sequenceTopics ? priorChapter.topics.at(-1).summary : priorChapter?.core ?? null,
+      next: chapter.core.sequenceTopics ? chapter.topics[0].summary : nextChapter,
     });
     const parentChapter = { title: chapter.core.title, route: chapter.core.route };
     chapter.topics.forEach(({ summary, page }, topicIndex) => {
@@ -1017,7 +1082,7 @@ function buildGuide(guideSlug) {
         html: page.html,
         hasMermaid: page.hasMermaid,
         previous: chapter.topics[topicIndex - 1]?.summary ?? null,
-        next: chapter.topics[topicIndex + 1]?.summary ?? null,
+        next: chapter.topics[topicIndex + 1]?.summary ?? (chapter.core.sequenceTopics ? nextChapter : null),
       });
     });
   });

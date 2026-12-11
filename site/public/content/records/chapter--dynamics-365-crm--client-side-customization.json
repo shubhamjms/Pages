@@ -4,11 +4,11 @@
   "slug": "client-side-customization",
   "order": 16,
   "title": "16 - Client-side customization",
-  "summary": "locally test justified request-form guidance and the read-only Account snapshot; register/publish/test them only with explicit environment approval, then complete the eight evidence items.",
+  "summary": "understand how client-side customization works, learn the web-resource types and upload process, then practice with separate JavaScript labs.",
   "type": "chapter",
   "level": "intermediate",
-  "updated": "2026-12-01",
-  "readingTime": 16,
+  "updated": "2026-12-11",
+  "readingTime": 9,
   "route": "#/learn/dynamics-365-crm/client-side-customization",
   "recordFile": "chapter--dynamics-365-crm--client-side-customization",
   "headings": [
@@ -19,43 +19,28 @@
     },
     {
       "level": 2,
-      "text": "Step 1 - Decide whether configuration can meet the requirement",
-      "id": "step-1-decide-whether-configuration-can-meet-the-requirement"
+      "text": "Decide when client-side code fits",
+      "id": "decide-when-client-side-code-fits"
     },
     {
       "level": 2,
-      "text": "Step 2 - Prepare the actual schema, form, solution, and test scope",
-      "id": "step-2-prepare-the-actual-schema-form-solution-and-test-scope"
+      "text": "Check the form and column mapping",
+      "id": "check-the-form-and-column-mapping"
     },
     {
       "level": 2,
-      "text": "Step 3 - Understand context and choose the right event",
-      "id": "step-3-understand-context-and-choose-the-right-event"
+      "text": "Choose an event or command",
+      "id": "choose-an-event-or-command"
+    },
+    {
+      "level": 3,
+      "text": "What JavaScript can read on a form",
+      "id": "what-javascript-can-read-on-a-form"
     },
     {
       "level": 2,
-      "text": "Step 4 - Write the synchronous, nonblocking reminder",
-      "id": "step-4-write-the-synchronous-nonblocking-reminder"
-    },
-    {
-      "level": 2,
-      "text": "Step 5 - Register only the intended handlers and publish deliberately",
-      "id": "step-5-register-only-the-intended-handlers-and-publish-deliberately"
-    },
-    {
-      "level": 2,
-      "text": "Step 6 - Add a separate, read-only account snapshot command",
-      "id": "step-6-add-a-separate-read-only-account-snapshot-command"
-    },
-    {
-      "level": 2,
-      "text": "Step 7 - Wire the command and test helper, form, and identity boundaries",
-      "id": "step-7-wire-the-command-and-test-helper-form-and-identity-boundaries"
-    },
-    {
-      "level": 2,
-      "text": "Step 8 - Complete the eight-item client-customization evidence pack",
-      "id": "step-8-complete-the-eight-item-client-customization-evidence-pack"
+      "text": "Understand reads and writes",
+      "id": "understand-reads-and-writes"
     },
     {
       "level": 2,
@@ -63,23 +48,377 @@
       "id": "official-references-for-this-part"
     }
   ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "web-resources",
+      "order": 16,
+      "type": "chapter",
+      "title": "Web resource types and uploads",
+      "summary": "choose a Power Apps web-resource type, upload files in a solution, and connect them to the right model-driven app surface.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/web-resources",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--web-resources",
+      "readingTime": 10,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What is a web resource?",
+          "id": "what-is-a-web-resource"
+        },
+        {
+          "level": 2,
+          "text": "Before choosing a type",
+          "id": "before-choosing-a-type"
+        },
+        {
+          "level": 2,
+          "text": "Choose the right file type",
+          "id": "choose-the-right-file-type"
+        },
+        {
+          "level": 2,
+          "text": "Upload a new web resource",
+          "id": "upload-a-new-web-resource"
+        },
+        {
+          "level": 2,
+          "text": "Connect the resource to the app",
+          "id": "connect-the-resource-to-the-app"
+        },
+        {
+          "level": 3,
+          "text": "JavaScript used by a form or command",
+          "id": "javascript-used-by-a-form-or-command"
+        },
+        {
+          "level": 3,
+          "text": "HTML, CSS, and an image together",
+          "id": "html-css-and-an-image-together"
+        },
+        {
+          "level": 3,
+          "text": "XML, XSL, and translations",
+          "id": "xml-xsl-and-translations"
+        },
+        {
+          "level": 2,
+          "text": "Update, reuse, or remove a resource",
+          "id": "update-reuse-or-remove-a-resource"
+        },
+        {
+          "level": 2,
+          "text": "Questions and answers",
+          "id": "questions-and-answers"
+        },
+        {
+          "level": 4,
+          "text": "Will uploading a .js file show anything by itself?",
+          "id": "will-uploading-a-js-file-show-anything-by-itself"
+        },
+        {
+          "level": 4,
+          "text": "Can a .css file change the standard Dynamics 365 form layout?",
+          "id": "can-a-css-file-change-the-standard-dynamics-365-form-layout"
+        },
+        {
+          "level": 4,
+          "text": "Why not put a secret or customer export in a web resource?",
+          "id": "why-not-put-a-secret-or-customer-export-in-a-web-resource"
+        },
+        {
+          "level": 2,
+          "text": "Official references",
+          "id": "official-references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "javascript-web-resources",
+      "order": 16,
+      "type": "chapter",
+      "title": "JavaScript web resources: libraries and namespaces",
+      "summary": "See how model-driven apps find a JavaScript handler, compare namespace patterns, and learn how to publish and check a library.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-web-resources",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What actually runs",
+          "id": "what-actually-runs"
+        },
+        {
+          "level": 2,
+          "text": "Namespaces and scope",
+          "id": "namespaces-and-scope"
+        },
+        {
+          "level": 3,
+          "text": "One top-level function",
+          "id": "one-top-level-function"
+        },
+        {
+          "level": 3,
+          "text": "Object literal for one library",
+          "id": "object-literal-for-one-library"
+        },
+        {
+          "level": 3,
+          "text": "Extend a shared namespace across files",
+          "id": "extend-a-shared-namespace-across-files"
+        },
+        {
+          "level": 3,
+          "text": "Private helpers with an IIFE",
+          "id": "private-helpers-with-an-iife"
+        },
+        {
+          "level": 3,
+          "text": "ES modules and TypeScript in a source project",
+          "id": "es-modules-and-typescript-in-a-source-project"
+        },
+        {
+          "level": 2,
+          "text": "Upload, wire, and verify",
+          "id": "upload-wire-and-verify"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "form-events",
+      "order": 16,
+      "type": "chapter",
+      "title": "Form events and handler registration",
+      "summary": "Choose the correct model-driven form event, register a JavaScript function, and distinguish execution context, form context, and command inputs.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/form-events",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--form-events",
+      "readingTime": 9,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Event, handler, and context",
+          "id": "event-handler-and-context"
+        },
+        {
+          "level": 2,
+          "text": "Register a handler in the form designer",
+          "id": "register-a-handler-in-the-form-designer"
+        },
+        {
+          "level": 2,
+          "text": "Pass the right argument",
+          "id": "pass-the-right-argument"
+        },
+        {
+          "level": 3,
+          "text": "Worked example with extra parameters",
+          "id": "worked-example-with-extra-parameters"
+        },
+        {
+          "level": 3,
+          "text": "Read the context for the current event",
+          "id": "read-the-context-for-the-current-event"
+        },
+        {
+          "level": 2,
+          "text": "Choose the event by what you need",
+          "id": "choose-the-event-by-what-you-need"
+        },
+        {
+          "level": 3,
+          "text": "Adding a handler in code without duplicates",
+          "id": "adding-a-handler-in-code-without-duplicates"
+        },
+        {
+          "level": 2,
+          "text": "Keep save decisions and async work separate",
+          "id": "keep-save-decisions-and-async-work-separate"
+        },
+        {
+          "level": 2,
+          "text": "Continue to the JavaScript labs",
+          "id": "continue-to-the-javascript-labs"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "javascript-form",
+      "order": 16,
+      "type": "chapter",
+      "title": "JavaScript form lab: first handler and reminder",
+      "summary": "Connect a JavaScript web resource to OnLoad and OnChange, then verify the reminder without any record write.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-form",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-form",
+      "readingTime": 8,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Before the lab",
+          "id": "before-the-lab"
+        },
+        {
+          "level": 2,
+          "text": "First JavaScript web resource",
+          "id": "first-javascript-web-resource"
+        },
+        {
+          "level": 2,
+          "text": "Write the resolution reminder",
+          "id": "write-the-resolution-reminder"
+        },
+        {
+          "level": 2,
+          "text": "Register the form handlers",
+          "id": "register-the-form-handlers"
+        },
+        {
+          "level": 3,
+          "text": "Test the reminder in the running app",
+          "id": "test-the-reminder-in-the-running-app"
+        },
+        {
+          "level": 3,
+          "text": "If the JavaScript does not run",
+          "id": "if-the-javascript-does-not-run"
+        },
+        {
+          "level": 2,
+          "text": "Run the reminder locally",
+          "id": "run-the-reminder-locally"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "javascript-read",
+      "order": 16,
+      "type": "chapter",
+      "title": "JavaScript read lab: form and Dataverse",
+      "summary": "Read an unsaved form value, retrieve one saved Account, or show the first page of a Dataverse query without updating a row.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-read",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-read",
+      "readingTime": 7,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Choose what you are reading",
+          "id": "choose-what-you-are-reading"
+        },
+        {
+          "level": 2,
+          "text": "Code for the three read commands",
+          "id": "code-for-the-three-read-commands"
+        },
+        {
+          "level": 3,
+          "text": "Read the code one choice at a time",
+          "id": "read-the-code-one-choice-at-a-time"
+        },
+        {
+          "level": 2,
+          "text": "Wire and verify the read commands",
+          "id": "wire-and-verify-the-read-commands"
+        },
+        {
+          "level": 2,
+          "text": "Read the Account selected on a request",
+          "id": "read-the-account-selected-on-a-request"
+        },
+        {
+          "level": 2,
+          "text": "Wire and test the snapshot command",
+          "id": "wire-and-test-the-snapshot-command"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "javascript-write",
+      "order": 16,
+      "type": "chapter",
+      "title": "JavaScript write lab: draft, create, and update",
+      "summary": "Compare a form-only edit with two explicit Dataverse save commands, using an isolated practice table and synthetic records.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-write",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-write",
+      "readingTime": 6,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Choose where the change should go",
+          "id": "choose-where-the-change-should-go"
+        },
+        {
+          "level": 2,
+          "text": "Code for the three write commands",
+          "id": "code-for-the-three-write-commands"
+        },
+        {
+          "level": 3,
+          "text": "Read the write code in plain English",
+          "id": "read-the-write-code-in-plain-english"
+        },
+        {
+          "level": 2,
+          "text": "Wire and verify the write commands",
+          "id": "wire-and-verify-the-write-commands"
+        },
+        {
+          "level": 2,
+          "text": "Complete the eight-item evidence pack",
+          "id": "complete-the-eight-item-evidence-pack"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
+  "sectionRoutes": {
+    "first-javascript-web-resource": "#/learn/dynamics-365-crm/client-side-customization/javascript-form#first-javascript-web-resource",
+    "step-4-write-the-synchronous-nonblocking-reminder": "#/learn/dynamics-365-crm/client-side-customization/javascript-form#write-the-resolution-reminder",
+    "step-5-register-only-the-intended-handlers-and-publish-deliberately": "#/learn/dynamics-365-crm/client-side-customization/javascript-form#register-the-form-handlers",
+    "test-the-reminder-in-the-running-app": "#/learn/dynamics-365-crm/client-side-customization/javascript-form#test-the-reminder-in-the-running-app",
+    "if-the-javascript-does-not-run": "#/learn/dynamics-365-crm/client-side-customization/javascript-form#if-the-javascript-does-not-run",
+    "step-6-add-a-separate-read-only-account-snapshot-command": "#/learn/dynamics-365-crm/client-side-customization/javascript-read#read-the-account-selected-on-a-request",
+    "step-7-wire-the-command-and-test-helper-form-and-identity-boundaries": "#/learn/dynamics-365-crm/client-side-customization/javascript-read#wire-and-test-the-snapshot-command",
+    "step-8-complete-the-eight-item-client-customization-evidence-pack": "#/learn/dynamics-365-crm/client-side-customization/javascript-write#complete-the-eight-item-evidence-pack"
+  },
   "guideTitle": "Microsoft Dynamics 365",
   "partTitle": "Stage 3 - Develop and Integrate",
   "position": 16,
   "chapterCount": 28,
-  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Supported client-side customization\n    EVENT[\"Form event\"] --&gt; SCRIPT[\"JavaScript\"]\n    SCRIPT --&gt; API[\"Client API\"]\n    API --&gt; FORM[\"Form behavior\"]\n    API --&gt; DATA[\"Dataverse data\"]\n</pre></div><p><strong>Prerequisites:</strong> JavaScript foundations, app configuration, and security concepts.</p>\n<p><strong>Planned topics:</strong></p>\n<ul>\n<li><strong>Form scripting:</strong> JavaScript web resources, execution/form context, events, attributes, controls, and notifications.</li>\n<li><strong>On-demand behavior:</strong> supported navigation and a permission-aware, read-only account snapshot command.</li>\n<li><strong>Safe verification:</strong> configuration before code, explicit errors, asynchronous context limits, local tests, and actual non-admin form tests.</li>\n</ul>\n<h2 id=\"start-here\">Start here</h2>\n<p>Client-side JavaScript customizes the <strong>model-driven app experience where it is registered</strong>. It is not a security boundary or proof that a rule applies through imports, APIs, other forms, or background operations.</p>\n<p>This part has two bounded examples:</p>\n<ul>\n<li>A synchronous reminder when the approved <strong>Request Stage</strong> is Resolved and <strong>Resolution Summary</strong> is blank. It changes no values and does not block saving.</li>\n<li>A separately invoked command that reads only the selected Account’s name and shows an explicitly labeled snapshot. It does not update the request or account.</li>\n</ul>\n<p>Reuse the actual custom Choice/text columns from Part 12; do not substitute the system Status, Status Reason, or a business-process-flow stage. All code/schema names here are teaching examples. Obtain approval before creating resources, registering handlers/commands, publishing, or reading even synthetic environment records. Without that approval, complete local mock tests and mark environment work Blocked.</p>\n<h2 id=\"step-1-decide-whether-configuration-can-meet-the-requirement\">Step 1 - Decide whether configuration can meet the requirement</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Requirement</th>\n<th>First option to investigate</th>\n<th>Boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Show related account information continuously</td>\n<td>Standard form/quick view configuration</td>\n<td>May avoid a script and a custom command entirely</td>\n</tr>\n<tr>\n<td>Show/hide or require a supported field conditionally</td>\n<td>Business rule and form configuration</td>\n<td>Review scope and existing Part 12 behavior</td>\n</tr>\n<tr>\n<td>Show a small, deliberately nonblocking reminder</td>\n<td>Documented form notification, if code is justified</td>\n<td>Not table validation or authorization</td>\n</tr>\n<tr>\n<td>Run a user-selected action</td>\n<td>Standard command, Power Fx, or JavaScript action</td>\n<td>Visibility is not data permission</td>\n</tr>\n<tr>\n<td>Enforce a rule across entry points</td>\n<td>Appropriate table/server mechanism</td>\n<td>Not a browser-only handler</td>\n</tr>\n</tbody>\n</table></div><p>For the learning exercise, agree that the first example is <strong>advisory only</strong>. Existing Part 12 requirements/table validation remain independent; do not disable them to make a demonstration save succeed.</p>\n<p>Justify the second example only when an <strong>on-demand snapshot</strong> is useful and a quick view/standard command does not meet the approved interaction. If configuration suffices, record that decision rather than installing redundant production code. Power Fx is a supported modern-command option within its documented functions/limitations; do not add JavaScript merely because it is available.</p>\n<p>Avoid unsupported access to the host app’s DOM, private/internal APIs, browser storage containing credentials, or copied administrative scripts. Use documented Client APIs, not <code>Xrm.Page</code> in new form scripts.</p>\n<p><strong>Expected result:</strong> two precise learning behaviors, their configuration alternatives, and explicit limits on security, validation, writes, and deployment.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations\" target=\"_blank\" rel=\"noreferrer\">Supported customizations</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick view forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview\" target=\"_blank\" rel=\"noreferrer\">Modern commanding</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx\" target=\"_blank\" rel=\"noreferrer\">Power Fx commands</a>.</p>\n<h2 id=\"step-2-prepare-the-actual-schema-form-solution-and-test-scope\">Step 2 - Prepare the actual schema, form, solution, and test scope</h2>\n<p>Record the approved environment, Part 08 solution/publisher, app, request table, main form, and non-admin test persona. Use a user-owned local source folder and synthetic fixtures.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Dependency</th>\n<th>Inspect and record</th>\n<th>Do not guess</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request Stage</td>\n<td>Actual logical name and single-Choice type</td>\n<td>A display label, system Status, or BPF stage is not the column contract</td>\n</tr>\n<tr>\n<td>Resolved option</td>\n<td>Actual stored numeric Choice value</td>\n<td>Neither <code>\"Resolved\"</code> nor a tutorial’s sample number is the stored value</td>\n</tr>\n<tr>\n<td>Resolution Summary</td>\n<td>Actual logical name and text/multiline type</td>\n<td>A missing attribute is not the same as an empty value</td>\n</tr>\n<tr>\n<td>Customer lookup for the command</td>\n<td>Actual logical name, lookup type, and supported targets</td>\n<td>The column may be custom; do not assume <code>customerid</code> exists</td>\n</tr>\n<tr>\n<td>Account read</td>\n<td>Approved synthetic Account row and Read access</td>\n<td>Being able to see a lookup label does not prove the subsequent read succeeds</td>\n</tr>\n<tr>\n<td>Form/app scope</td>\n<td>All main forms where the handler/command can run</td>\n<td>Quick create, grids, mobile, and offline behavior are not automatically covered</td>\n</tr>\n</tbody>\n</table></div><p>Put required attributes on the intended form and review field access for the test persona. An attribute is the data value exposed on the form; a control is a UI instance displaying it. One attribute can have multiple controls, and another form may not include it at all.</p>\n<p>Use the approved prefix for JavaScript web resources, for example <code>learn_/scripts/requestGuidance.js</code> and <code>learn_/scripts/accountSnapshot.js</code> only if <code>learn</code> is the actual prefix. Record source version, names, dependencies, and a rollback plan. A solution is not an isolated sandbox; publishing can affect other users of the same form.</p>\n<p>The code deliberately contains <code>REPLACE_...</code> logical-name placeholders and a <code>null</code> Resolved mapping. Configure them from verified metadata <strong>before environment registration</strong>. Local mocks may use clearly labeled synthetic names/values; those are not deployable metadata.</p>\n<p><strong>Expected result:</strong> an approved dependency/mapping sheet and test boundary, or a clear Blocked status without guessed names, values, or privileges.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript web resources</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue\" target=\"_blank\" rel=\"noreferrer\">Attribute values and lookup shapes</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context\" target=\"_blank\" rel=\"noreferrer\">Form context</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources\" target=\"_blank\" rel=\"noreferrer\">Create/edit web resources</a>.</p>\n<h2 id=\"step-3-understand-context-and-choose-the-right-event\">Step 3 - Understand context and choose the right event</h2>\n<p>For a <strong>form event</strong>, request the execution context and call <code>executionContext.getFormContext()</code> during that event. A <strong>main-form command</strong> configured with <code>PrimaryControl</code> receives the form context directly; it is not the same parameter contract.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Relevant behavior</th>\n<th>This exercise</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Form OnLoad</td>\n<td>Runs on initial load and after a new row is first saved</td>\n<td>Refresh the synchronous reminder</td>\n</tr>\n<tr>\n<td>Request Stage OnChange</td>\n<td>Usually follows a value change and loss of focus</td>\n<td>Refresh the reminder</td>\n</tr>\n<tr>\n<td>Resolution Summary OnChange</td>\n<td>Reevaluate when the entered text changes</td>\n<td>Clear or show the same owned reminder</td>\n</tr>\n<tr>\n<td>Form OnSave</td>\n<td>Has its own event arguments and save-mode behavior</td>\n<td>Not registered by these examples</td>\n</tr>\n<tr>\n<td>Main-form command</td>\n<td>User explicitly chooses the action</td>\n<td>Snapshot the lookup, then perform a separate asynchronous read</td>\n</tr>\n</tbody>\n</table></div><p><code>setValue</code> does <strong>not</strong> automatically fire OnChange. If other approved code changes a dependent value, explicitly design the refresh or <code>fireOnChange</code> behavior without recursion; the examples here do not call <code>setValue</code>.</p>\n<p>OnChange is synchronous. Do not put an awaited network-dependent decision or a synchronous network request into this reminder. OnLoad/OnSave have documented opt-in asynchronous support with returned-Promise/time-limit requirements; a promise or <code>async</code> keyword alone is not a save-cancellation strategy. <code>preventDefault</code> for OnSave must be called synchronously, and this lab does not introduce save cancellation.</p>\n<p>Do not retain execution/form context and assume it is still valid after an event, an <code>await</code>, or navigation. The command below copies only the selected GUID before starting its read, never uses form context afterward, and labels the result as that original selection’s snapshot rather than current form state.</p>\n<p><strong>Expected result:</strong> an event/parameter map distinguishing synchronous guidance, deliberate commands, asynchronous lifetime, and independent save behavior.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noreferrer\">Execution context and asynchronous cautions</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload\" target=\"_blank\" rel=\"noreferrer\">OnLoad</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange\" target=\"_blank\" rel=\"noreferrer\">OnChange</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave\" target=\"_blank\" rel=\"noreferrer\">OnSave</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue\" target=\"_blank\" rel=\"noreferrer\">setValue</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions\" target=\"_blank\" rel=\"noreferrer\">Command parameters</a>.</p>\n<h2 id=\"step-4-write-the-synchronous-nonblocking-reminder\">Step 4 - Write the synchronous, nonblocking reminder</h2>\n<p>Create the local source for the request-guidance web resource. Replace the three configuration values only with the approved mappings. Keep the namespace distinct from existing libraries.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">var LearningRequestGuidance = (function () {\n  \"use strict\";\n  const stageColumn = \"REPLACE_REQUEST_STAGE_LOGICAL_NAME\";\n  const summaryColumn = \"REPLACE_RESOLUTION_SUMMARY_LOGICAL_NAME\";\n  const resolvedValue = null;\n  const notificationId = \"learning.request.resolution\";\n\n  function needsSummary(stage, summary, resolved) {\n    if (!Number.isInteger(resolved)) {\n      throw new TypeError(\"Configure the numeric Resolved option.\");\n    }\n    if (stage !== null &amp;&amp; !Number.isInteger(stage)) {\n      throw new TypeError(\"Request Stage must be a single Choice value.\");\n    }\n    if (summary !== null &amp;&amp; typeof summary !== \"string\") {\n      throw new TypeError(\"Resolution Summary must be text.\");\n    }\n    return stage === resolved &amp;&amp; (summary === null || summary.trim() === \"\");\n  }\n\n  function notify(form, text, level) {\n    if (level === \"ERROR\") console.error(\"LEARN-GUIDANCE: \" + text);\n    if (!form.ui.setFormNotification(text, level, notificationId)) {\n      throw new Error(\"The learning form notification could not be displayed.\");\n    }\n  }\n\n  function refresh(executionContext) {\n    if (!executionContext ||\n        typeof executionContext.getFormContext !== \"function\") {\n      throw new Error(\"Register refresh with execution context as first parameter.\");\n    }\n    const form = executionContext.getFormContext();\n    const stage = form.getAttribute(stageColumn);\n    const summary = form.getAttribute(summaryColumn);\n    if (!stage || !summary) {\n      notify(form, \"Learning guidance setup is incomplete: verify both form columns.\", \"ERROR\");\n      return;\n    }\n    const stageValue = stage.getValue();\n    const summaryValue = summary.getValue();\n    let missing;\n    try {\n      missing = needsSummary(stageValue, summaryValue, resolvedValue);\n    } catch (error) {\n      if (!(error instanceof TypeError)) throw error;\n      notify(form, error.message, \"ERROR\");\n      return;\n    }\n    form.ui.clearFormNotification(notificationId);\n    if (missing) {\n      notify(form, \"Add a resolution summary before completing this request. This is a reminder, not save validation.\", \"WARNING\");\n    }\n  }\n\n  return { needsSummary, refresh };\n})();\n</code></pre>\n<p>The small helper is independently testable. It treats null, empty, and whitespace-only summary text as blank, but only shows the reminder for the actual Resolved option. An unset stage clears this reminder; existing required-field/business validation still applies separately.</p>\n<p>The handler uses one stable notification ID, clears only its own previous message, and reports missing dependencies or invalid configuration explicitly. Repeated refreshes must not accumulate messages or alter other scripts’ notifications.</p>\n<p><code>formContext.ui.setFormNotification</code> is form-level feedback. It is <strong>not</strong> the control-level <code>setNotification</code> method, which can block form saving. Do not substitute the latter and accidentally create a hidden/unfixable validation error. This handler neither sets required levels nor saves, changes values, calls data APIs, or cancels an event.</p>\n<p><strong>Expected result:</strong> an explainable, locally tested reminder whose configuration errors are visible and whose valid behavior is strictly advisory.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification\" target=\"_blank\" rel=\"noreferrer\">Form notifications</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/clearformnotification\" target=\"_blank\" rel=\"noreferrer\">Clear a form notification</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/controls/setnotification\" target=\"_blank\" rel=\"noreferrer\">Control notification/save-blocking distinction</a>.</p>\n<h2 id=\"step-5-register-only-the-intended-handlers-and-publish-deliberately\">Step 5 - Register only the intended handlers and publish deliberately</h2>\n<p>Perform these actions only in the approved learning environment:</p>\n<ol>\n<li>In the project solution, create or update the JavaScript web resource from the reviewed local source; verify its actual name, type, content, and dependencies.</li>\n<li>Save/publish that resource with approval, then add it to the intended request main form’s libraries.</li>\n<li>Configure the following enabled handlers with the function name <strong>without parentheses</strong>:</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Registration</th>\n<th>Function</th>\n<th>Required argument</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Form OnLoad</td>\n<td><code>LearningRequestGuidance.refresh</code></td>\n<td>Pass execution context as first parameter</td>\n</tr>\n<tr>\n<td>Actual Request Stage column OnChange</td>\n<td><code>LearningRequestGuidance.refresh</code></td>\n<td>Pass execution context as first parameter</td>\n</tr>\n<tr>\n<td>Actual Resolution Summary column OnChange</td>\n<td><code>LearningRequestGuidance.refresh</code></td>\n<td>Pass execution context as first parameter</td>\n</tr>\n</tbody>\n</table></div><ol>\n<li>Do not register this function on OnSave, grid events, or quick-create forms merely by copying the main-form configuration.</li>\n<li>Use these designer registrations once; do not also add the same handlers dynamically on every load. Review ordering/dependencies against existing business rules and scripts.</li>\n<li>Save/publish the intended form and any changed app components. Open the correct app/form as the non-admin test persona and verify the loaded library/version, parameters, and actual behavior.</li>\n</ol>\n<p>Saving a local file, uploading a library, associating it with a form, and publishing are different steps. If an expected handler does not run, inspect scope, enabled state, exact function/library names, load/version, and context setting before adding duplicate registrations or broad privileges.</p>\n<p><strong>Expected result:</strong> three documented registrations in the approved form, with verified runtime invocation or an explicit unperformed/Blocked record.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Configure form event handlers</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript resources</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids\" target=\"_blank\" rel=\"noreferrer\">Form events</a>.</p>\n<h2 id=\"step-6-add-a-separate-read-only-account-snapshot-command\">Step 6 - Add a separate, read-only account snapshot command</h2>\n<p>Create the second local library with the actual customer-lookup logical name. This bounded command supports <strong>Account only</strong>; a Contact selection needs a separately designed table/column contract, not an Account query with the wrong GUID.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">var LearningAccountSnapshot = (function () {\n  \"use strict\";\n  const customerColumn = \"REPLACE_CUSTOMER_LOOKUP_LOGICAL_NAME\";\n\n  function dialog(text) {\n    return Xrm.Navigation.openAlertDialog({\n      title: \"Learning account read\",\n      text: text\n    }).catch(function (error) {\n      console.error(\"LEARN-ACCOUNT-DIALOG-FAILED\");\n      throw error;\n    });\n  }\n\n  function blocked(text, code) {\n    console.error(code);\n    return dialog(text);\n  }\n\n  async function readAccount(accountId) {\n    let account;\n    try {\n      account = await Xrm.WebApi.retrieveRecord(\"account\", accountId, \"?$select=name\");\n    } catch (error) {\n      const code = error &amp;&amp; Number.isInteger(error.errorCode)\n        ? error.errorCode : \"not supplied\";\n      console.error(\"LEARN-ACCOUNT-READ-FAILED\", code);\n      return dialog(\"The account read failed. Access may be denied, the row may be unavailable, or a request error may have occurred. No data was changed; ask the learning owner to review the error code.\");\n    }\n    if (!account || typeof account.name !== \"string\" || account.name.trim() === \"\") {\n      return blocked(\"The response did not contain a readable account name. No data was changed.\", \"LEARN-ACCOUNT-NAME-UNAVAILABLE\");\n    }\n    return dialog(\"Account selected when the command started:\\n\" + accountId +\n      \"\\nName: \" + account.name +\n      \"\\nRead-only snapshot. Changing the form does not retarget this request.\");\n  }\n\n  function show(primaryControl) {\n    if (!primaryControl || typeof primaryControl.getAttribute !== \"function\") {\n      return blocked(\"Configure this main-form command with PrimaryControl.\", \"LEARN-ACCOUNT-CONTEXT-MISSING\");\n    }\n    const attribute = primaryControl.getAttribute(customerColumn);\n    if (!attribute) {\n      return blocked(\"The configured customer lookup is missing from this form.\", \"LEARN-ACCOUNT-COLUMN-MISSING\");\n    }\n    const values = attribute.getValue();\n    if (values === null || (Array.isArray(values) &amp;&amp; values.length === 0)) {\n      return dialog(\"No customer is selected. Select an approved synthetic Account first. No data was read.\");\n    }\n    if (!Array.isArray(values) || values.length !== 1 || !values[0]) {\n      return blocked(\"The lookup is not a supported single-record selection.\", \"LEARN-ACCOUNT-LOOKUP-INVALID\");\n    }\n    const selected = values[0];\n    if (selected.entityType !== \"account\") {\n      return dialog(\"This learning command supports Account selections only. No data was read.\");\n    }\n    if (typeof selected.id !== \"string\") {\n      return blocked(\"The selection has no usable record identifier.\", \"LEARN-ACCOUNT-ID-INVALID\");\n    }\n    const id = selected.id.startsWith(\"{\") &amp;&amp; selected.id.endsWith(\"}\")\n      ? selected.id.slice(1, -1) : selected.id;\n    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {\n      return blocked(\"The selection identifier is not a GUID.\", \"LEARN-ACCOUNT-ID-INVALID\");\n    }\n    return readAccount(id);\n  }\n\n  return { show };\n})();\n</code></pre>\n<p><code>retrieveRecord</code> takes the table <strong>logical name</strong>, actual row GUID, and query options. The minimal <code>$select=name</code> avoids retrieving unrelated columns. It uses the supported client identity/data-access surface; there are no embedded credentials or attempts to bypass row/column permissions.</p>\n<p>The command snapshots the selected Account’s GUID synchronously and passes only that string to a separate asynchronous function. It never uses retained form context after the read and never writes an old result into a newly selected customer/form. A slow response is explicitly a snapshot for the original GUID, not a live panel or a claim that the current selection is unchanged. Test that interaction and label; a live-updating panel needs a separate lifecycle/cancellation design.</p>\n<p>The read’s failure boundary reports a sanitized platform error code, not customer payloads/tokens/raw exception messages. Do not assume every rejected request is access denied or that an error code is an HTTP status. Dialog failures are logged and rethrown, not reported as successful reads.</p>\n<p><code>Xrm.WebApi.updateRecord</code> performs a server write; <code>attribute.setValue</code> changes a form value. Neither appears in these examples. An update lab would require separate authorization, payload, dirty-form/stale-data handling, save/automation impact, and success/failure verification. Do not add a write or automatic retry to make this read exercise look useful.</p>\n<p><strong>Expected result:</strong> a permission-aware read-only command with explicit missing/unsupported/failed outcomes and no retained form context, fabricated name, or data changes.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrieverecord\" target=\"_blank\" rel=\"noreferrer\">retrieveRecord and select</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/openalertdialog\" target=\"_blank\" rel=\"noreferrer\">Alert dialog</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue\" target=\"_blank\" rel=\"noreferrer\">Lookup values</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noreferrer\">Context lifetime</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/updaterecord\" target=\"_blank\" rel=\"noreferrer\">updateRecord/write boundary</a>.</p>\n<h2 id=\"step-7-wire-the-command-and-test-helper-form-and-identity-boundaries\">Step 7 - Wire the command and test helper, form, and identity boundaries</h2>\n<p>After local tests and explicit publishing/read approval, add the second web resource to the approved solution. In the app designer, edit the request table’s <strong>Main form</strong> command bar:</p>\n<ol>\n<li>Create a clearly labeled action, for example <strong>Show account snapshot</strong>, with an accessible tooltip explaining that it is read-only/on-demand.</li>\n<li>Choose the supported JavaScript action, select the second library, and use <code>LearningAccountSnapshot.show</code> without parentheses.</li>\n<li>Pass <strong>PrimaryControl</strong> as the form-context parameter, not a form-event execution context or a grid selection.</li>\n<li>Save/publish the command and affected app components; test that app and main-form location as the non-admin persona.</li>\n<li>Verify behavior on every applicable main form. Do not assume an app-scoped command exists in all apps or that hiding it grants/revokes data access.</li>\n</ol>\n<p>Use the project’s existing test convention. Local mocks can verify function behavior and API calls, but cannot prove actual Dataverse access, loaded resources, or designer wiring. With Node.js, a local test fixture can evaluate each library with a mocked <code>Xrm</code> and form surface; do not paste a mocked <code>Xrm</code> object into a real app.</p>\n<p>For a first local helper test, save the Step 4 source as <code>requestGuidance.js</code>. Beside it, create <code>requestGuidance.test.cjs</code> with the following code and run <code>node --test requestGuidance.test.cjs</code> from that folder. It needs no tenant connection or extra test package.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">const fs = require(\"node:fs\");\nconst vm = require(\"node:vm\");\nconst assert = require(\"node:assert/strict\");\nconst { test } = require(\"node:test\");\nconst scope = vm.createContext({});\nvm.runInContext(fs.readFileSync(\"requestGuidance.js\", \"utf8\"), scope);\n\ntest(\"resolution reminder helper\", () =&gt; {\n  const resolved = 900000001;\n  const needs = scope.LearningRequestGuidance.needsSummary;\n  assert.equal(needs(resolved, null, resolved), true);\n  assert.equal(needs(resolved, \" \", resolved), true);\n  assert.equal(needs(resolved, \"Synthetic issue explained\", resolved), false);\n  assert.equal(needs(null, null, resolved), false);\n  assert.throws(() =&gt; needs(resolved, null, null), /numeric Resolved/);\n  assert.throws(() =&gt; needs(\"Resolved\", null, resolved), /single Choice/);\n  assert.throws(() =&gt; needs(resolved, 42, resolved), /must be text/);\n});\n</code></pre>\n<p>Expect <strong>one passing test with seven checks</strong>. <code>900000001</code> is only this helper test’s synthetic option number; do not copy it into the environment mapping. This test passes explicit arguments to the pure helper, so it does not prove that the configured <code>refresh</code> handler works. Extend tests with form/API mocks for the following matrix, then run the separately approved real-form tests.</p>\n<p>At minimum, test these cases:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Case</th>\n<th>Expected evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Non-Resolved or unset stage</td>\n<td>No owned resolution reminder; other messages remain</td>\n</tr>\n<tr>\n<td>Resolved with null, empty, or whitespace-only summary</td>\n<td>One warning, no value changes</td>\n</tr>\n<tr>\n<td>Resolved with meaningful summary, or stage changed back</td>\n<td>Owned warning clears</td>\n</tr>\n<tr>\n<td>Missing columns, unconfigured Choice mapping, wrong value shape</td>\n<td>Visible setup error; no silent no-op</td>\n</tr>\n<tr>\n<td>Repeated form load/change</td>\n<td>No duplicate handlers/messages or unexpected writes</td>\n</tr>\n<tr>\n<td>Blank customer</td>\n<td>Explanatory dialog; zero read calls</td>\n</tr>\n<tr>\n<td>Unsupported Contact selection or malformed GUID</td>\n<td>No Account read; explicit explanation</td>\n</tr>\n<tr>\n<td>Approved readable Account</td>\n<td>One call for exact GUID with <code>?$select=name</code>; labeled name snapshot</td>\n</tr>\n<tr>\n<td>Denied/deleted/unavailable row or network/API failure</td>\n<td>Failure feedback and sanitized code; no invented success</td>\n</tr>\n<tr>\n<td>Missing/unreadable account name</td>\n<td>Explicit unavailable-name feedback</td>\n</tr>\n<tr>\n<td>Selection changes A to B while A’s read is pending</td>\n<td>A’s result is labeled A; no access to the later form context or overwrite</td>\n</tr>\n<tr>\n<td>Dialog rejects</td>\n<td>Explicit diagnostic/rejected operation, not a completed-read success label</td>\n</tr>\n</tbody>\n</table></div><p>Also test the wrong/missing command parameter and a main form without the lookup. A restricted persona may be unable to select a denied account at all; use an approved fixture/access test arrangement, never temporarily grant broad rights to manufacture a pass.</p>\n<p>For the reminder, distinguish its advisory behavior from existing business rules/control notifications/server validation when observing save results. Inspect manual save/autosave and form refresh only with approval; this lab does not install an OnSave handler or itself bypass/block the platform save.</p>\n<p>Use browser breakpoints to verify the event parameter, mapped values, handler invocation count, exact read options, and failure path. Inspect only permitted synthetic data and sanitize diagnostic records. Online main-form results do not certify quick-create, grids, offline, mobile, or cross-entry-point validation; mark unsupported/unperformed targets explicitly.</p>\n<p><strong>Expected result:</strong> separate local, designer/runtime, and non-admin access evidence with normal, negative, repeat, and delayed-response cases.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer\" target=\"_blank\" rel=\"noreferrer\">Command designer and JavaScript actions</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions\" target=\"_blank\" rel=\"noreferrer\">Main-form command parameters</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/debug-javascript-webresources\" target=\"_blank\" rel=\"noreferrer\">Debug JavaScript resources</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Dataverse security</a>.</p>\n<h2 id=\"step-8-complete-the-eight-item-client-customization-evidence-pack\">Step 8 - Complete the eight-item client-customization evidence pack</h2>\n<ol>\n<li>Approved UX requirements and why configuration/quick views/Power Fx did or did not meet them.</li>\n<li>Environment, solution, app/form scope, exact logical names/types, stored Resolved value, and test personas.</li>\n<li>Reviewed local source/resource versions, namespaces, dependencies, and no credentials.</li>\n<li>Three handler registrations, library/function/context settings, no duplicate/dynamic additions, and publish evidence.</li>\n<li>Notification behavior, null/whitespace/repeat cases, and distinction from blocking/table validation.</li>\n<li>Command definition, Main form/PrimaryControl wiring, exact read/selection contract, and context-lifetime explanation.</li>\n<li>Local results plus actual form/access/failure/delayed-response results, with unperformed targets marked honestly.</li>\n<li>Sanitized diagnostics, known limitations, owner-approved rollback, and Ready or Blocked status.</li>\n</ol>\n<p>Rollback means reviewing/removing or disabling only the relevant registrations/command and restoring the approved resource/form version through the project’s solution process. Do not delete shared resources with active dependencies or alter security/business rules as a shortcut.</p>\n<p>Completion does not mean merely seeing the button or obtaining a green helper test. Without approved environment tests, this remains <strong>locally verified only</strong>, not a deployed/accepted form customization. No actual environment operations have been performed by writing this lesson.</p>\n<p><strong>Expected result:</strong> a reproducible client-customization record with correct scope, supported APIs, meaningful user feedback, and explicit deployment/testing gaps.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Event-handler configuration</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer\" target=\"_blank\" rel=\"noreferrer\">Command actions and publishing</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">Web-resource dependency limitations</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations\" target=\"_blank\" rel=\"noreferrer\">Supported customization boundaries</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations\" target=\"_blank\" rel=\"noreferrer\">Supported customization boundaries</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick view forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview\" target=\"_blank\" rel=\"noreferrer\">Modern commanding overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx\" target=\"_blank\" rel=\"noreferrer\">Power Fx commands</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources\" target=\"_blank\" rel=\"noreferrer\">Create/edit web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context\" target=\"_blank\" rel=\"noreferrer\">Form context</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noreferrer\">Execution context and asynchronous lifetime</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue\" target=\"_blank\" rel=\"noreferrer\">Attribute values and lookup shapes</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue\" target=\"_blank\" rel=\"noreferrer\">Attribute setValue and event behavior</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload\" target=\"_blank\" rel=\"noreferrer\">Form OnLoad</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange\" target=\"_blank\" rel=\"noreferrer\">Column OnChange</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave\" target=\"_blank\" rel=\"noreferrer\">Form OnSave and asynchronous requirements</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification\" target=\"_blank\" rel=\"noreferrer\">Form notifications</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/clearformnotification\" target=\"_blank\" rel=\"noreferrer\">Clearing owned form notifications</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/controls/setnotification\" target=\"_blank\" rel=\"noreferrer\">Control notifications and save blocking</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Configure form event handlers</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids\" target=\"_blank\" rel=\"noreferrer\">Events in forms and grids</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions\" target=\"_blank\" rel=\"noreferrer\">Command parameters and PrimaryControl</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer\" target=\"_blank\" rel=\"noreferrer\">Command designer/JavaScript actions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrieverecord\" target=\"_blank\" rel=\"noreferrer\">retrieveRecord, query options, and failures</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/updaterecord\" target=\"_blank\" rel=\"noreferrer\">updateRecord/write boundary</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/openalertdialog\" target=\"_blank\" rel=\"noreferrer\">Alert dialogs</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/debug-javascript-webresources\" target=\"_blank\" rel=\"noreferrer\">Debugging JavaScript web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Dataverse security</a></li>\n</ul>\n<p><strong>Practice goal:</strong> locally test justified request-form guidance and the read-only Account snapshot; register/publish/test them only with explicit environment approval, then complete the eight evidence items.</p>\n<p><strong>Readiness check:</strong> verify actual mappings, event/command parameters, notification ownership, non-admin access, failure feedback, and delayed-response behavior. No unsupported host DOM access, retained asynchronous form context, client-only security claims, or unapproved data writes. Keep local-only results separate from runtime acceptance.</p>\n",
-  "hasMermaid": true,
+  "html": "<p><strong>Prerequisites:</strong> JavaScript foundations, app configuration, and security concepts.</p>\n<h2 id=\"start-here\">Start here</h2>\n<p>Client-side JavaScript runs in the browser on the form or command where it is configured. Compare it with server-side logic before choosing what to build.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-client-layer-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-client-layer-title\">Where should the logic run?</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-client-layer\" open=\"open\">\n        <summary>Show a hint while editing</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Form event</strong><span>Casey changes Request Stage.</span></li><li><strong>JavaScript handler</strong><span>Read the current form values.</span></li><li><strong>Client API</strong><span>Show or clear a reminder.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The person editing gets feedback; this reminder does not block the save.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-client-layer\">\n        <summary>Read a saved record on demand</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Command</strong><span>Casey selects Show Account.</span></li><li><strong>JavaScript handler</strong><span>Copy the selected Account ID.</span></li><li><strong>Dataverse</strong><span>Return the permitted saved value.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The user sees the result. No row is changed.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-client-layer\">\n        <summary>Enforce a rule beyond the form</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Write request</strong><span>A form or API sends a change.</span></li><li><strong>Dataverse step</strong><span>A matching synchronous plug-in checks the rule.</span></li><li><strong>Server response</strong><span>Reject an invalid operation or let it continue.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A browser handler alone cannot enforce the rule for an API write.</p>\n      </details>\n    </div><p>For server-side requirements, see the <a href=\"#/learn/dynamics-365-crm/programming-foundations#how-this-code-fits-dynamics-365\">C# plug-in comparison</a>. The hands-on labs come after the reference pages.</p>\n<h2 id=\"decide-when-client-side-code-fits\">Decide when client-side code fits</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Requirement</th>\n<th>First option to investigate</th>\n<th>Boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Show related account information continuously</td>\n<td>Standard form/quick view configuration</td>\n<td>May avoid a script and a custom command entirely</td>\n</tr>\n<tr>\n<td>Show/hide or require a supported field conditionally</td>\n<td>Business rule and form configuration</td>\n<td>Review scope and existing Part 12 behavior</td>\n</tr>\n<tr>\n<td>Show a small, deliberately nonblocking reminder</td>\n<td>Documented form notification, if code is justified</td>\n<td>Not table validation or authorization</td>\n</tr>\n<tr>\n<td>Run a user-selected action</td>\n<td>Standard command, Power Fx, or JavaScript action</td>\n<td>Visibility is not data permission</td>\n</tr>\n<tr>\n<td>Enforce a rule across entry points</td>\n<td>Appropriate table/server mechanism</td>\n<td>Not a browser-only handler</td>\n</tr>\n</tbody>\n</table></div><p>For example, a reminder to add a Resolution Summary can be <strong>advisory only</strong>: it helps the person editing the request and does not block Save. The <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation#start-here\">Part 12 rules</a> and any server validation remain independent.</p>\n<p>If showing the current Account name on the form is enough, start with a Quick View. A button that fetches a fresh Account name on demand might justify JavaScript when the built-in options do not fit. Power Fx is also an option for supported modern commands.</p>\n<p>Avoid unsupported access to the host app’s DOM, private/internal APIs, browser storage containing credentials, or copied administrative scripts. Use documented Client APIs, not <code>Xrm.Page</code> in new form scripts.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations\" target=\"_blank\" rel=\"noreferrer\">Supported customizations</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick view forms</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview\" target=\"_blank\" rel=\"noreferrer\">Modern commanding</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx\" target=\"_blank\" rel=\"noreferrer\">Power Fx commands</a>.</p>\n<h2 id=\"check-the-form-and-column-mapping\">Check the form and column mapping</h2>\n<p>Record the approved environment, Part 08 solution/publisher, app, request table, main form, and non-admin test persona. Use a user-owned local source folder and synthetic fixtures.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Dependency</th>\n<th>Inspect and record</th>\n<th>Do not guess</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request Stage</td>\n<td>Actual logical name and single-Choice type</td>\n<td>A display label, system Status, or BPF stage is not the column contract</td>\n</tr>\n<tr>\n<td>Resolved option</td>\n<td>Actual stored numeric Choice value</td>\n<td>Neither <code>\"Resolved\"</code> nor a tutorial’s sample number is the stored value</td>\n</tr>\n<tr>\n<td>Resolution Summary</td>\n<td>Actual logical name and text/multiline type</td>\n<td>A missing attribute is not the same as an empty value</td>\n</tr>\n<tr>\n<td>Customer lookup for the command</td>\n<td>Actual logical name, lookup type, and supported targets</td>\n<td>The column may be custom; do not assume <code>customerid</code> exists</td>\n</tr>\n<tr>\n<td>Account read</td>\n<td>Approved synthetic Account row and Read access</td>\n<td>Being able to see a lookup label does not prove the subsequent read succeeds</td>\n</tr>\n<tr>\n<td>Form/app scope</td>\n<td>All main forms where the handler/command can run</td>\n<td>Quick create, grids, mobile, and offline behavior are not automatically covered</td>\n</tr>\n</tbody>\n</table></div><p>An <strong>attribute</strong> is the data value exposed on the form; a <strong>control</strong> is an element that displays it. One attribute can have more than one control. A different form may not expose it at all. Verify what the intended user’s form actually exposes.</p>\n<p>Use the approved prefix for JavaScript web resources, for example <code>learn_/scripts/requestGuidance.js</code> and <code>learn_/scripts/accountSnapshot.js</code> only if <code>learn</code> is the actual prefix. Record source version, names, dependencies, and a rollback plan. A solution is not an isolated sandbox; publishing can affect other users of the same form.</p>\n<p>There are three names to keep separate: <strong><code>requestGuidance.js</code></strong> is the local source file; <strong><code>learn_/scripts/requestGuidance.js</code></strong> is the example published resource name; <strong><code>LearningRequestGuidance.refresh</code></strong> is the function the form event calls. The user-friendly display name can be <strong>Learning - Request guidance</strong> without changing any of those names.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript web resources</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue\" target=\"_blank\" rel=\"noreferrer\">Attribute values and lookup shapes</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context\" target=\"_blank\" rel=\"noreferrer\">Form context</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources\" target=\"_blank\" rel=\"noreferrer\">Create/edit web resources</a>.</p>\n<h2 id=\"choose-an-event-or-command\">Choose an event or command</h2>\n<p>For a <strong>form event</strong>, request the execution context and call <code>executionContext.getFormContext()</code> during that event. A <strong>main-form command</strong> configured with <code>PrimaryControl</code> receives the form context directly; it is not the same parameter contract.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Relevant behavior</th>\n<th>When to use it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Form OnLoad</td>\n<td>Runs on initial load and after a new row is first saved</td>\n<td>Refresh a reminder based on the values already on the form</td>\n</tr>\n<tr>\n<td>Column OnChange</td>\n<td>Usually follows a value change and loss of focus</td>\n<td>Reevaluate a reminder when Request Stage or Resolution Summary changes</td>\n</tr>\n<tr>\n<td>Form OnSave</td>\n<td>Has its own event arguments and save-mode behavior</td>\n<td>Use only for a requirement that calls for save-time behavior; not for general form setup</td>\n</tr>\n<tr>\n<td>Main-form command</td>\n<td>User explicitly chooses the action</td>\n<td>Snapshot the lookup, then perform a separate asynchronous read</td>\n</tr>\n</tbody>\n</table></div><p><code>setValue</code> does <strong>not</strong> automatically fire OnChange. If code changes a dependent value, decide how to refresh the dependent behavior rather than assuming an event ran.</p>\n<h3 id=\"what-javascript-can-read-on-a-form\">What JavaScript can read on a form</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What you need</th>\n<th>API or value</th>\n<th>How to think about it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>The form that fired the event</td>\n<td><code>executionContext.getFormContext()</code></td>\n<td>The form the platform handed you for this event, not a global <code>Xrm.Page</code>.</td>\n</tr>\n<tr>\n<td>A column and its value</td>\n<td><code>form.getAttribute(logicalName)</code> then <code>attribute.getValue()</code></td>\n<td>A missing attribute means the form cannot supply it. A present attribute with a <code>null</code> value means the field is empty. Handle those cases separately.</td>\n</tr>\n<tr>\n<td>The control that displays the column</td>\n<td><code>form.getControl(controlName)</code></td>\n<td>The UI, not the stored value. A column can be shown by more than one control.</td>\n</tr>\n<tr>\n<td>The stored single Choice option</td>\n<td><code>stage.getValue()</code></td>\n<td>Compare the numeric value verified in the solution, not the display label <code>Resolved</code>. A multi-select Choices column returns an array instead.</td>\n</tr>\n<tr>\n<td>The selected lookup record</td>\n<td><code>lookup.getValue()</code></td>\n<td>Even a single-record lookup uses an array when populated. Check whether it is blank, then inspect the selected item’s <code>id</code>, <code>entityType</code>, and <code>name</code>.</td>\n</tr>\n<tr>\n<td>A form-wide message</td>\n<td><code>form.ui.setFormNotification(...)</code></td>\n<td>Display a hint, then clear it by its ID. This doesn’t change the record or enforce a server rule.</td>\n</tr>\n</tbody>\n</table></div><p>OnChange is synchronous. Keep a field-change reminder independent of network calls. OnLoad/OnSave have opt-in async support with specific requirements for returned Promises and time limits. An <code>async</code> keyword alone cannot cancel a save, and OnSave <code>preventDefault</code> must be called synchronously.</p>\n<p>Do not assume execution/form context is still valid after an event, an <code>await</code>, or navigation. For a command that reads the selected Account, copy the selected record ID before starting the read, then label the response for that original selection.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noreferrer\">Execution context and asynchronous cautions</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload\" target=\"_blank\" rel=\"noreferrer\">OnLoad</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange\" target=\"_blank\" rel=\"noreferrer\">OnChange</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave\" target=\"_blank\" rel=\"noreferrer\">OnSave</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue\" target=\"_blank\" rel=\"noreferrer\">setValue</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions\" target=\"_blank\" rel=\"noreferrer\">Command parameters</a>.</p>\n<h2 id=\"understand-reads-and-writes\">Understand reads and writes</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the user wants</th>\n<th>Where the code gets or puts the value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Read what I just typed</td>\n<td><code>getValue()</code> reads the form, even before a save.</td>\n</tr>\n<tr>\n<td>Read what Dataverse has saved</td>\n<td><code>retrieveRecord()</code> gets one saved row; <code>retrieveMultipleRecords()</code> queries saved rows.</td>\n</tr>\n<tr>\n<td>Fill a value for me to review</td>\n<td><code>setValue()</code> edits the form, not the server. A later manual save or AutoSave can persist the value.</td>\n</tr>\n<tr>\n<td>Create or update a saved row now</td>\n<td><code>createRecord()</code> and <code>updateRecord()</code> send writes directly to Dataverse. They don’t wait for the form’s Save button or submit its other pending edits.</td>\n</tr>\n</tbody>\n</table></div><p>Supported client APIs run with the signed-in user’s access. Button visibility is not permission; it doesn’t grant read or write access. In a learning environment, use approved synthetic rows, test as the intended non-admin user, and get explicit approval before registering, publishing, reading, or writing.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations\" target=\"_blank\" rel=\"noreferrer\">Supported customization boundaries</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-quick-view-forms\" target=\"_blank\" rel=\"noreferrer\">Quick view forms</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview\" target=\"_blank\" rel=\"noreferrer\">Modern commanding overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx\" target=\"_blank\" rel=\"noreferrer\">Power Fx commands</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources\" target=\"_blank\" rel=\"noreferrer\">Create/edit web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resources\" target=\"_blank\" rel=\"noreferrer\">Web-resource types and addressing</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resource-dependencies\" target=\"_blank\" rel=\"noreferrer\">Web-resource and column dependencies</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context\" target=\"_blank\" rel=\"noreferrer\">Form context</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noreferrer\">Execution context and asynchronous lifetime</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue\" target=\"_blank\" rel=\"noreferrer\">Attribute values and lookup shapes</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setvalue\" target=\"_blank\" rel=\"noreferrer\">Attribute setValue and event behavior</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload\" target=\"_blank\" rel=\"noreferrer\">Form OnLoad</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange\" target=\"_blank\" rel=\"noreferrer\">Column OnChange</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave\" target=\"_blank\" rel=\"noreferrer\">Form OnSave and asynchronous requirements</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification\" target=\"_blank\" rel=\"noreferrer\">Form notifications</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/clearformnotification\" target=\"_blank\" rel=\"noreferrer\">Clearing owned form notifications</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/controls/setnotification\" target=\"_blank\" rel=\"noreferrer\">Control notifications and save blocking</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Configure form event handlers</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids\" target=\"_blank\" rel=\"noreferrer\">Events in forms and grids</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions\" target=\"_blank\" rel=\"noreferrer\">Command parameters and PrimaryControl</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer\" target=\"_blank\" rel=\"noreferrer\">Command designer/JavaScript actions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrieverecord\" target=\"_blank\" rel=\"noreferrer\">retrieveRecord, query options, and failures</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/updaterecord\" target=\"_blank\" rel=\"noreferrer\">updateRecord/write boundary</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/openalertdialog\" target=\"_blank\" rel=\"noreferrer\">Alert dialogs</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/debug-javascript-webresources\" target=\"_blank\" rel=\"noreferrer\">Debugging JavaScript web resources</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Dataverse security</a></li>\n</ul>\n<p><strong>Next in Part 16:</strong> <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources\">Web resource types and uploads</a>. Learn which file type to choose and how to connect it before opening the labs.</p>\n",
+  "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
     "slug": "programming-foundations",
     "order": 15,
     "title": "15 - Programming foundations",
-    "summary": "complete the selected language's local decision, type/debugging, asynchronous, HTTP/JSON, and test exercises, then assemble the eight evidence items.",
+    "summary": "learn JavaScript and C# with a local service-request lab, then see how a Dynamics 365 form script and a Dataverse plug-in apply the same business rule.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 15,
+    "updated": "2026-12-11",
+    "readingTime": 25,
     "route": "#/learn/dynamics-365-crm/programming-foundations",
     "recordFile": "chapter--dynamics-365-crm--programming-foundations",
     "headings": [
@@ -95,6 +434,26 @@
       },
       {
         "level": 2,
+        "text": "How this code fits Dynamics 365",
+        "id": "how-this-code-fits-dynamics-365"
+      },
+      {
+        "level": 3,
+        "text": "JavaScript web resource: show a reminder on the form",
+        "id": "javascript-web-resource-show-a-reminder-on-the-form"
+      },
+      {
+        "level": 3,
+        "text": "C# plug-in: reject an invalid create",
+        "id": "c-plug-in-reject-an-invalid-create"
+      },
+      {
+        "level": 3,
+        "text": "Predict what happens in the app and through the API",
+        "id": "predict-what-happens-in-the-app-and-through-the-api"
+      },
+      {
+        "level": 2,
         "text": "Step 2 - Prepare a safe local workspace and record the tools",
         "id": "step-2-prepare-a-safe-local-workspace-and-record-the-tools"
       },
@@ -104,9 +463,34 @@
         "id": "step-3-recognize-values-types-objects-and-collections"
       },
       {
+        "level": 3,
+        "text": "Read one request",
+        "id": "read-one-request"
+      },
+      {
         "level": 2,
         "text": "Step 4 - Build one small function with explicit validation",
         "id": "step-4-build-one-small-function-with-explicit-validation"
+      },
+      {
+        "level": 3,
+        "text": "Trace the decision",
+        "id": "trace-the-decision"
+      },
+      {
+        "level": 3,
+        "text": "Follow the eight-hour case",
+        "id": "follow-the-eight-hour-case"
+      },
+      {
+        "level": 3,
+        "text": "Write the JavaScript function",
+        "id": "write-the-javascript-function"
+      },
+      {
+        "level": 3,
+        "text": "Write the C# method",
+        "id": "write-the-c-method"
       },
       {
         "level": 2,
@@ -129,6 +513,46 @@
         "id": "step-8-run-the-checks-and-complete-the-eight-item-evidence-pack"
       },
       {
+        "level": 3,
+        "text": "Read one test before running it",
+        "id": "read-one-test-before-running-it"
+      },
+      {
+        "level": 3,
+        "text": "Run the JavaScript checks",
+        "id": "run-the-javascript-checks"
+      },
+      {
+        "level": 3,
+        "text": "Run the C# checks",
+        "id": "run-the-c-checks"
+      },
+      {
+        "level": 3,
+        "text": "Record the result",
+        "id": "record-the-result"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why is a High-priority request with negative hours an error?",
+        "id": "why-is-a-high-priority-request-with-negative-hours-an-error"
+      },
+      {
+        "level": 4,
+        "text": "Why isn't the TypeScript interface enough?",
+        "id": "why-isnt-the-typescript-interface-enough"
+      },
+      {
+        "level": 4,
+        "text": "Where should I go next?",
+        "id": "where-should-i-go-next"
+      },
+      {
         "level": 2,
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
@@ -138,66 +562,86 @@
   "next": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "plug-ins-and-server-side-logic",
-    "order": 17,
-    "title": "17 - Plug-ins and server-side logic",
-    "summary": "build/test the pure rule and SDK adapter locally; with explicit approval, register the two reviewed steps and verify selected form/import/API operations plus the eight evidence items.",
+    "slug": "web-resources",
+    "order": 16,
     "type": "chapter",
+    "title": "Web resource types and uploads",
+    "summary": "choose a Power Apps web-resource type, upload files in a solution, and connect them to the right model-driven app surface.",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 16,
-    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic",
-    "recordFile": "chapter--dynamics-365-crm--plug-ins-and-server-side-logic",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/web-resources",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--web-resources",
+    "readingTime": 10,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "What is a web resource?",
+        "id": "what-is-a-web-resource"
       },
       {
         "level": 2,
-        "text": "Step 1 - Justify the server rule and bound the supported operations",
-        "id": "step-1-justify-the-server-rule-and-bound-the-supported-operations"
+        "text": "Before choosing a type",
+        "id": "before-choosing-a-type"
       },
       {
         "level": 2,
-        "text": "Step 2 - Prepare the project, actual mappings, and execution identity",
-        "id": "step-2-prepare-the-project-actual-mappings-and-execution-identity"
+        "text": "Choose the right file type",
+        "id": "choose-the-right-file-type"
       },
       {
         "level": 2,
-        "text": "Step 3 - Understand pipeline stages, sparse Target values, and images",
-        "id": "step-3-understand-pipeline-stages-sparse-target-values-and-images"
+        "text": "Upload a new web resource",
+        "id": "upload-a-new-web-resource"
       },
       {
         "level": 2,
-        "text": "Step 4 - Write the independent validation helper",
-        "id": "step-4-write-the-independent-validation-helper"
+        "text": "Connect the resource to the app",
+        "id": "connect-the-resource-to-the-app"
+      },
+      {
+        "level": 3,
+        "text": "JavaScript used by a form or command",
+        "id": "javascript-used-by-a-form-or-command"
+      },
+      {
+        "level": 3,
+        "text": "HTML, CSS, and an image together",
+        "id": "html-css-and-an-image-together"
+      },
+      {
+        "level": 3,
+        "text": "XML, XSL, and translations",
+        "id": "xml-xsl-and-translations"
       },
       {
         "level": 2,
-        "text": "Step 5 - Connect the rule to a stateless IPlugin adapter",
-        "id": "step-5-connect-the-rule-to-a-stateless-iplugin-adapter"
+        "text": "Update, reuse, or remove a resource",
+        "id": "update-reuse-or-remove-a-resource"
       },
       {
         "level": 2,
-        "text": "Step 6 - Register exact steps, minimal images, and solution components",
-        "id": "step-6-register-exact-steps-minimal-images-and-solution-components"
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Will uploading a .js file show anything by itself?",
+        "id": "will-uploading-a-js-file-show-anything-by-itself"
+      },
+      {
+        "level": 4,
+        "text": "Can a .css file change the standard Dynamics 365 form layout?",
+        "id": "can-a-css-file-change-the-standard-dynamics-365-form-layout"
+      },
+      {
+        "level": 4,
+        "text": "Why not put a secret or customer export in a web resource?",
+        "id": "why-not-put-a-secret-or-customer-export-in-a-web-resource"
       },
       {
         "level": 2,
-        "text": "Step 7 - Test the helper, sparse adapter, and actual entry points",
-        "id": "step-7-test-the-helper-sparse-adapter-and-actual-entry-points"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Complete the eight-item server-validation evidence pack",
-        "id": "step-8-complete-the-eight-item-server-validation-evidence-pack"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Official references",
+        "id": "official-references"
       }
     ]
   }

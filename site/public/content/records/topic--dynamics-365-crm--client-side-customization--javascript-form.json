@@ -1,0 +1,168 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "javascript-form",
+  "order": 16,
+  "type": "chapter",
+  "title": "JavaScript form lab: first handler and reminder",
+  "summary": "Connect a JavaScript web resource to OnLoad and OnChange, then verify the reminder without any record write.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-form",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-form",
+  "readingTime": 8,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Before the lab",
+      "id": "before-the-lab"
+    },
+    {
+      "level": 2,
+      "text": "First JavaScript web resource",
+      "id": "first-javascript-web-resource"
+    },
+    {
+      "level": 2,
+      "text": "Write the resolution reminder",
+      "id": "write-the-resolution-reminder"
+    },
+    {
+      "level": 2,
+      "text": "Register the form handlers",
+      "id": "register-the-form-handlers"
+    },
+    {
+      "level": 3,
+      "text": "Test the reminder in the running app",
+      "id": "test-the-reminder-in-the-running-app"
+    },
+    {
+      "level": 3,
+      "text": "If the JavaScript does not run",
+      "id": "if-the-javascript-does-not-run"
+    },
+    {
+      "level": 2,
+      "text": "Run the reminder locally",
+      "id": "run-the-reminder-locally"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"before-the-lab\">Before the lab</h2>\n<p>Start here after the <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources\">namespace guide</a> and <a href=\"#/learn/dynamics-365-crm/client-side-customization/form-events\">Form events and handler registration</a>. Read and test the code locally first. Upload, register, publish and open an approved practice form only with the appropriate environment approval.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-reminder-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-reminder-path-title\">Predict the notification before running the lab</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-reminder-path\" open=\"open\">\n        <summary>Open the form with the first handler</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Form opens</strong><span>OnLoad calls LearningClientHello.onLoad.</span></li><li><strong>Handler</strong><span>Get the form and show its INFO notification.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The message proves the wiring worked. No custom columns are needed.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-reminder-path\">\n        <summary>Choose Resolved with a blank summary</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Stage changes</strong><span>OnChange calls refresh.</span></li><li><strong>Check both fields</strong><span>Resolved plus blank summary requires a reminder.</span></li><li><strong>Form UI</strong><span>Show one owned warning.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The warning guides Casey. The handler neither saves nor blocks Save.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-reminder-path\">\n        <summary>Type a summary and leave the field</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Summary changes</strong><span>Its OnChange calls the same refresh function.</span></li><li><strong>Clear your warning</strong><span>Recheck the two current values.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The summary is no longer blank, so no new warning is shown.</p>\n      </details>\n    </div><h2 id=\"first-javascript-web-resource\">First JavaScript web resource</h2>\n<p>Start with one question: <strong>did my function actually run when the form opened?</strong> Save this as a plain <code>clientHello.js</code> file. It uses no lookup, custom schema, or Web API call.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">var LearningClientHello = {\n  onLoad: function (executionContext) {\n    if (!executionContext || typeof executionContext.getFormContext !== \"function\") {\n      throw new Error(\"Enable Pass execution context as first parameter.\");\n    }\n    const form = executionContext.getFormContext();\n    const id = \"learning.client.hello\";\n    form.ui.clearFormNotification(id);\n    const shown = form.ui.setFormNotification(\n      \"My JavaScript ran when this form opened.\", \"INFO\", id);\n    if (!shown) throw new Error(\"The learning message could not be displayed.\");\n  }\n};\n</code></pre>\n<p>Read it in order: <strong><code>LearningClientHello</code></strong> groups the functions under a recognizable name. <strong><code>onLoad</code></strong> is the function the designer will call. <strong><code>executionContext</code></strong> is what the form passes in, and the two <strong><code>form.ui</code></strong> calls replace this script’s message without touching other notifications.</p>\n<p>On an approved practice Main form, <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource\">upload and publish it as Script (JScript)</a>. Use <strong>Form libraries → Add library</strong>. On the form’s <strong>Events</strong> tab, set <strong>OnLoad</strong> to <code>LearningClientHello.onLoad</code>, enable it, and check <strong>Pass execution context as first parameter</strong>. Save and publish the form, then open it from the actual app. Expect the info message. Reload: it should still appear only once. Remove the practice handler and republish the form before moving on; this message is a wiring check, not part of the final app.</p>\n<h2 id=\"write-the-resolution-reminder\">Write the resolution reminder</h2>\n<p>Create <code>requestGuidance.js</code> for the next web resource. Reuse the actual custom <strong>Request Stage</strong> Choice and <strong>Resolution Summary</strong> text column from Part 12, not system Status, Status Reason, or a business process flow stage. Replace the three configuration values only with approved logical names and the verified numeric Resolved option. Keep the namespace distinct from existing libraries.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">var LearningRequestGuidance = (function () {\n  \"use strict\";\n  const stageColumn = \"REPLACE_REQUEST_STAGE_LOGICAL_NAME\";\n  const summaryColumn = \"REPLACE_RESOLUTION_SUMMARY_LOGICAL_NAME\";\n  const resolvedValue = null;\n  const notificationId = \"learning.request.resolution\";\n\n  function needsSummary(stage, summary, resolved) {\n    if (!Number.isInteger(resolved)) {\n      throw new TypeError(\"Configure the numeric Resolved option.\");\n    }\n    if (stage !== null &amp;&amp; !Number.isInteger(stage)) {\n      throw new TypeError(\"Request Stage must be a single Choice value.\");\n    }\n    if (summary !== null &amp;&amp; typeof summary !== \"string\") {\n      throw new TypeError(\"Resolution Summary must be text.\");\n    }\n    return stage === resolved &amp;&amp; (summary === null || summary.trim() === \"\");\n  }\n\n  function notify(form, text, level) {\n    if (level === \"ERROR\") console.error(\"LEARN-GUIDANCE: \" + text);\n    if (!form.ui.setFormNotification(text, level, notificationId)) {\n      throw new Error(\"The learning form notification could not be displayed.\");\n    }\n  }\n\n  function refresh(executionContext) {\n    if (!executionContext ||\n        typeof executionContext.getFormContext !== \"function\") {\n      throw new Error(\"Register refresh with execution context as first parameter.\");\n    }\n    const form = executionContext.getFormContext();\n    form.ui.clearFormNotification(notificationId);\n    const stage = form.getAttribute(stageColumn);\n    const summary = form.getAttribute(summaryColumn);\n    if (!stage || !summary) {\n      notify(form, \"Learning guidance setup is incomplete: verify both form columns.\", \"ERROR\");\n      return;\n    }\n    const stageValue = stage.getValue();\n    const summaryValue = summary.getValue();\n    let missing;\n    try {\n      missing = needsSummary(stageValue, summaryValue, resolvedValue);\n    } catch (error) {\n      if (!(error instanceof TypeError)) throw error;\n      notify(form, error.message, \"ERROR\");\n      return;\n    }\n    if (missing) {\n      notify(form, \"Add a resolution summary before completing this request. This is a reminder, not save validation.\", \"WARNING\");\n    }\n  }\n\n  return { needsSummary, refresh };\n})();\n</code></pre>\n<p>The small helper is independently testable. It treats null, empty, and whitespace-only summary text as blank, but only shows the reminder for the actual Resolved option. An unset stage clears this reminder; existing required-field/business validation still applies separately.</p>\n<p><strong>Follow one edit:</strong> selecting Resolved triggers the stage’s OnChange. <code>refresh</code> reads both fields and gives them to <code>needsSummary</code>. The helper returns <code>true</code> if the selected stage matches the verified Resolved number <strong>and</strong> the trimmed summary is empty. If the user types a summary and leaves the field, its OnChange runs the same logic again. The previous message is cleared; the helper now returns <code>false</code>, so no new warning is displayed.</p>\n<p>The handler uses one stable notification ID, clears only its own previous message, and reports missing dependencies or invalid configuration explicitly. Repeated refreshes must not accumulate messages or alter other scripts’ notifications.</p>\n<p><code>formContext.ui.setFormNotification</code> is form-level feedback. It is <strong>not</strong> the control-level <code>setNotification</code> method, which can block form saving. Do not substitute the latter and accidentally create a hidden/unfixable validation error. This handler neither sets required levels nor saves, changes values, calls data APIs, or cancels an event.</p>\n<p><strong>Expected result:</strong> an explainable, locally tested reminder whose configuration errors are visible and whose valid behavior is strictly advisory.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification\" target=\"_blank\" rel=\"noreferrer\">Form notifications</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/clearformnotification\" target=\"_blank\" rel=\"noreferrer\">Clear a form notification</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/controls/setnotification\" target=\"_blank\" rel=\"noreferrer\">Control notification/save-blocking distinction</a>.</p>\n<h2 id=\"register-the-form-handlers\">Register the form handlers</h2>\n<p>Perform these actions only in the approved learning environment:</p>\n<ol>\n<li>\n<p>In the project solution, create or update the JavaScript web resource from the reviewed local source; verify its actual name, type, content, and dependencies.</p>\n</li>\n<li>\n<p>Save/publish that resource with approval. In the solution, open <strong>Tables → Service Request → Forms</strong>, choose the intended <strong>Main</strong> form, then open <strong>Form libraries → Add library</strong>. Search for the uploaded resource, verify the full Name, select its row, and select <strong>Add</strong>. Use the <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#javascript-used-by-a-form-or-command\">library screenshot in the web-resource guide</a> to locate these controls.</p>\n</li>\n<li>\n<p>For OnLoad, select the form and open the <strong>Events</strong> tab; for each OnChange, select that column on the form and open its <strong>Events</strong> tab. Add an enabled handler, select the library, and enter the function name <strong>without parentheses</strong>:</p>\n</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Registration</th>\n<th>Function</th>\n<th>Required argument</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Form OnLoad</td>\n<td><code>LearningRequestGuidance.refresh</code></td>\n<td>Pass execution context as first parameter</td>\n</tr>\n<tr>\n<td>Actual Request Stage column OnChange</td>\n<td><code>LearningRequestGuidance.refresh</code></td>\n<td>Pass execution context as first parameter</td>\n</tr>\n<tr>\n<td>Actual Resolution Summary column OnChange</td>\n<td><code>LearningRequestGuidance.refresh</code></td>\n<td>Pass execution context as first parameter</td>\n</tr>\n</tbody>\n</table></div><ol>\n<li>Do not register this function on OnSave, grid events, or quick-create forms merely by copying the main-form configuration.</li>\n<li>Use these designer registrations once; do not also add the same handlers dynamically on every load. Review ordering/dependencies against existing business rules and scripts.</li>\n<li>Save/publish the intended form and any changed app components. Open the correct app/form as the non-admin test persona and verify the loaded library/version, parameters, and actual behavior.</li>\n</ol>\n<p>Saving a local file, uploading a library, associating it with a form, and publishing are different steps. If an expected handler does not run, inspect scope, enabled state, exact function/library names, load/version, and context setting before adding duplicate registrations or broad privileges.</p>\n<h3 id=\"test-the-reminder-in-the-running-app\">Test the reminder in the running app</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Try this on the approved test form</th>\n<th>Expect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Open a Resolved practice row with a blank summary, if such an approved fixture exists.</td>\n<td>OnLoad shows the warning. A fixture is not required if you can reproduce using unsaved edits.</td>\n</tr>\n<tr>\n<td>Set the stage to Resolved with the summary empty, then leave the changed control.</td>\n<td>One warning. Neither form value is changed by the code.</td>\n</tr>\n<tr>\n<td>Type <code>Replaced the Wi-Fi adapter.</code> and leave the summary control.</td>\n<td>The warning clears without saving the record.</td>\n</tr>\n<tr>\n<td>Remove the test text while still Resolved, then change the stage back.</td>\n<td>The warning reappears when the text is removed and clears when the stage is no longer Resolved.</td>\n</tr>\n</tbody>\n</table></div><p>Use a <strong>new, unsaved request</strong> for the field-change checks. Do not select Save; if prompted on leaving, discard the changes. On an existing row, AutoSave or leaving the form can persist edits. Use that row only for read-only OnLoad inspection unless a write test is separately approved. A mock test does not prove that the selected app is using this Main form.</p>\n<h3 id=\"if-the-javascript-does-not-run\">If the JavaScript does not run</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>Check first</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>The library is missing from <strong>Add library</strong>.</td>\n<td>Verify environment, solution, resource type <strong>Script (JScript)</strong> and publication. Reopen the selector after creating a new resource.</td>\n</tr>\n<tr>\n<td>Form says the web resource method does not exist.</td>\n<td>Compare the selected library and the exact, case-sensitive <code>LearningRequestGuidance.refresh</code> name; don’t include <code>()</code>. Open browser Developer Tools and check for an earlier JavaScript syntax error.</td>\n</tr>\n<tr>\n<td><code>getFormContext</code> cannot be called.</td>\n<td>Confirm <strong>Pass execution context as first parameter</strong> on that specific handler. A command passes <code>PrimaryControl</code>; it is not the same input.</td>\n</tr>\n<tr>\n<td>OnLoad works, but changing a field does nothing.</td>\n<td>Inspect the field’s OnChange handler, enabled state, and whether focus actually left the control. If another script used <code>setValue</code>, that call alone did not trigger OnChange.</td>\n</tr>\n<tr>\n<td>Resolved is selected, but no warning appears.</td>\n<td>Set a breakpoint on <code>refresh</code>, inspect <code>stage.getValue()</code> and <code>summary.getValue()</code>, and compare the number with the actual Resolved option. Confirm the two attributes are available on this form.</td>\n</tr>\n<tr>\n<td>Old content or duplicate warnings appear.</td>\n<td>Confirm the resource and form were both published and open the intended app/form again. Check for multiple registrations and other libraries before changing caching or access settings.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Expected result:</strong> three documented registrations in the approved form, with verified runtime invocation or an explicit unperformed/Blocked record.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Configure form event handlers</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript resources</a>; <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids\" target=\"_blank\" rel=\"noreferrer\">Form events</a>.</p>\n<h2 id=\"run-the-reminder-locally\">Run the reminder locally</h2>\n<p>Save the reminder source above as <code>requestGuidance.js</code>. Beside it, create <code>requestGuidance.test.cjs</code> with the following code and run <code>node --test requestGuidance.test.cjs</code> from that folder. It needs no tenant connection or extra test package.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">const fs = require(\"node:fs\");\nconst vm = require(\"node:vm\");\nconst assert = require(\"node:assert/strict\");\nconst { test } = require(\"node:test\");\nconst scope = vm.createContext({});\nvm.runInContext(fs.readFileSync(\"requestGuidance.js\", \"utf8\"), scope);\n\ntest(\"resolution reminder helper\", () =&gt; {\n  const resolved = 900000001;\n  const needs = scope.LearningRequestGuidance.needsSummary;\n  assert.equal(needs(resolved, null, resolved), true);\n  assert.equal(needs(resolved, \" \", resolved), true);\n  assert.equal(needs(resolved, \"Synthetic issue explained\", resolved), false);\n  assert.equal(needs(null, null, resolved), false);\n  assert.throws(() =&gt; needs(resolved, null, null), /numeric Resolved/);\n  assert.throws(() =&gt; needs(\"Resolved\", null, resolved), /single Choice/);\n  assert.throws(() =&gt; needs(resolved, 42, resolved), /must be text/);\n});\n</code></pre>\n<p>Expect <strong>one passing test with seven checks</strong>. <code>900000001</code> is only this helper test’s synthetic option number; do not copy it into the environment mapping. This test passes explicit arguments to the pure helper, so it does not prove that the configured <code>refresh</code> handler works. Extend tests with a simulated form for the cases below. Run the separate live form checks only with approval.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Case</th>\n<th>Expected evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Non-Resolved or unset stage</td>\n<td>No owned resolution reminder; other messages remain</td>\n</tr>\n<tr>\n<td>Resolved with null, empty, or whitespace-only summary</td>\n<td>One warning, no value changes</td>\n</tr>\n<tr>\n<td>Resolved with meaningful summary, or stage changed back</td>\n<td>Owned warning clears</td>\n</tr>\n<tr>\n<td>Missing columns, unconfigured Choice mapping, wrong value shape</td>\n<td>Visible setup error; no silent no-op</td>\n</tr>\n<tr>\n<td>Repeated form load/change</td>\n<td>No duplicate handlers/messages or unexpected writes</td>\n</tr>\n</tbody>\n</table></div><p>For the reminder, distinguish its advisory behavior from existing business rules/control notifications/server validation when observing save results. Inspect manual save/autosave and form refresh only with approval; this lab does not install an OnSave handler or itself bypass/block the platform save.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-read\">JavaScript read lab</a>. Learn how a command reads a form value or makes a separate Dataverse request.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "form-events",
+    "order": 16,
+    "type": "chapter",
+    "title": "Form events and handler registration",
+    "summary": "Choose the correct model-driven form event, register a JavaScript function, and distinguish execution context, form context, and command inputs.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/form-events",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--form-events",
+    "readingTime": 9,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Event, handler, and context",
+        "id": "event-handler-and-context"
+      },
+      {
+        "level": 2,
+        "text": "Register a handler in the form designer",
+        "id": "register-a-handler-in-the-form-designer"
+      },
+      {
+        "level": 2,
+        "text": "Pass the right argument",
+        "id": "pass-the-right-argument"
+      },
+      {
+        "level": 3,
+        "text": "Worked example with extra parameters",
+        "id": "worked-example-with-extra-parameters"
+      },
+      {
+        "level": 3,
+        "text": "Read the context for the current event",
+        "id": "read-the-context-for-the-current-event"
+      },
+      {
+        "level": 2,
+        "text": "Choose the event by what you need",
+        "id": "choose-the-event-by-what-you-need"
+      },
+      {
+        "level": 3,
+        "text": "Adding a handler in code without duplicates",
+        "id": "adding-a-handler-in-code-without-duplicates"
+      },
+      {
+        "level": 2,
+        "text": "Keep save decisions and async work separate",
+        "id": "keep-save-decisions-and-async-work-separate"
+      },
+      {
+        "level": 2,
+        "text": "Continue to the JavaScript labs",
+        "id": "continue-to-the-javascript-labs"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-read",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript read lab: form and Dataverse",
+    "summary": "Read an unsaved form value, retrieve one saved Account, or show the first page of a Dataverse query without updating a row.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-read",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-read",
+    "readingTime": 7,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose what you are reading",
+        "id": "choose-what-you-are-reading"
+      },
+      {
+        "level": 2,
+        "text": "Code for the three read commands",
+        "id": "code-for-the-three-read-commands"
+      },
+      {
+        "level": 3,
+        "text": "Read the code one choice at a time",
+        "id": "read-the-code-one-choice-at-a-time"
+      },
+      {
+        "level": 2,
+        "text": "Wire and verify the read commands",
+        "id": "wire-and-verify-the-read-commands"
+      },
+      {
+        "level": 2,
+        "text": "Read the Account selected on a request",
+        "id": "read-the-account-selected-on-a-request"
+      },
+      {
+        "level": 2,
+        "text": "Wire and test the snapshot command",
+        "id": "wire-and-test-the-snapshot-command"
+      }
+    ]
+  }
+}

@@ -72,66 +72,41 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "client-side-customization",
+    "slug": "javascript-write",
     "order": 16,
-    "title": "16 - Client-side customization",
-    "summary": "locally test justified request-form guidance and the read-only Account snapshot; register/publish/test them only with explicit environment approval, then complete the eight evidence items.",
     "type": "chapter",
+    "title": "JavaScript write lab: draft, create, and update",
+    "summary": "Compare a form-only edit with two explicit Dataverse save commands, using an isolated practice table and synthetic records.",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 16,
-    "route": "#/learn/dynamics-365-crm/client-side-customization",
-    "recordFile": "chapter--dynamics-365-crm--client-side-customization",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-write",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-write",
+    "readingTime": 6,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "Choose where the change should go",
+        "id": "choose-where-the-change-should-go"
       },
       {
         "level": 2,
-        "text": "Step 1 - Decide whether configuration can meet the requirement",
-        "id": "step-1-decide-whether-configuration-can-meet-the-requirement"
+        "text": "Code for the three write commands",
+        "id": "code-for-the-three-write-commands"
+      },
+      {
+        "level": 3,
+        "text": "Read the write code in plain English",
+        "id": "read-the-write-code-in-plain-english"
       },
       {
         "level": 2,
-        "text": "Step 2 - Prepare the actual schema, form, solution, and test scope",
-        "id": "step-2-prepare-the-actual-schema-form-solution-and-test-scope"
+        "text": "Wire and verify the write commands",
+        "id": "wire-and-verify-the-write-commands"
       },
       {
         "level": 2,
-        "text": "Step 3 - Understand context and choose the right event",
-        "id": "step-3-understand-context-and-choose-the-right-event"
-      },
-      {
-        "level": 2,
-        "text": "Step 4 - Write the synchronous, nonblocking reminder",
-        "id": "step-4-write-the-synchronous-nonblocking-reminder"
-      },
-      {
-        "level": 2,
-        "text": "Step 5 - Register only the intended handlers and publish deliberately",
-        "id": "step-5-register-only-the-intended-handlers-and-publish-deliberately"
-      },
-      {
-        "level": 2,
-        "text": "Step 6 - Add a separate, read-only account snapshot command",
-        "id": "step-6-add-a-separate-read-only-account-snapshot-command"
-      },
-      {
-        "level": 2,
-        "text": "Step 7 - Wire the command and test helper, form, and identity boundaries",
-        "id": "step-7-wire-the-command-and-test-helper-form-and-identity-boundaries"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Complete the eight-item client-customization evidence pack",
-        "id": "step-8-complete-the-eight-item-client-customization-evidence-pack"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Complete the eight-item evidence pack",
+        "id": "complete-the-eight-item-evidence-pack"
       }
     ]
   },

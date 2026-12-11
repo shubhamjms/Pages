@@ -1930,6 +1930,68 @@ p { text-wrap: pretty; }
 .reader-prose .app-type-explorer__note { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted-ink); }
 .reader-prose .app-type-explorer__status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+.reader-prose .flow-explorer {
+  margin: 1.5rem 0 2rem;
+  padding: clamp(0.75rem, 2.2vw, 1.5rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #f5fafb;
+  font: 0.9rem/1.5 var(--interface);
+}
+
+.reader-prose .flow-explorer__title { margin: 0; color: var(--ink); font-size: 1.12rem; font-weight: 700; }
+.reader-prose .flow-explorer__hint { margin: 0.25rem 0 0.8rem; color: var(--muted-ink); font-size: 0.84rem; }
+.flow-explorer__case { margin: 0.4rem 0 0; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; }
+.flow-explorer__case[open] { border-color: var(--sky); }
+.flow-explorer__case > summary { padding: 0.6rem 0.8rem; color: var(--ink); font-weight: 600; cursor: pointer; }
+.flow-explorer__case[open] > summary { border-bottom: 1px solid var(--line); background: #e8f4fa; }
+.flow-explorer__case > summary:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+.reader-prose ol.flow-explorer__path {
+  display: flex;
+  gap: 1.35rem;
+  margin: 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-prose .flow-explorer__path > li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #f4f8fa;
+  overflow-wrap: anywhere;
+}
+
+.flow-explorer__path li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.2rem);
+  left: calc(100% + 0.43rem);
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--sky);
+  border-bottom: 2px solid var(--sky);
+  transform: rotate(-45deg);
+}
+
+.flow-explorer__path strong, .flow-explorer__path span { display: block; }
+.flow-explorer__path span { margin-top: 0.2rem; color: var(--muted-ink); }
+.reader-prose .flow-explorer__outcome { margin: 0 0.9rem 0.9rem; }
+
+@media (max-width: 48rem) {
+  .reader-prose ol.flow-explorer__path { flex-direction: column; }
+  .flow-explorer__path li:not(:last-child)::after {
+    top: calc(100% + 0.35rem);
+    left: calc(50% - 0.2rem);
+    transform: rotate(45deg);
+  }
+}
+
 @media (max-width: 40rem) {
   .app-type-explorer__choices { grid-template-columns: 1fr; }
 }

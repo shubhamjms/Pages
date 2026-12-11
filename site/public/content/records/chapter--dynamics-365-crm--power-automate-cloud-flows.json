@@ -141,11 +141,11 @@
     "slug": "programming-foundations",
     "order": 15,
     "title": "15 - Programming foundations",
-    "summary": "complete the selected language's local decision, type/debugging, asynchronous, HTTP/JSON, and test exercises, then assemble the eight evidence items.",
+    "summary": "learn JavaScript and C# with a local service-request lab, then see how a Dynamics 365 form script and a Dataverse plug-in apply the same business rule.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 15,
+    "updated": "2026-12-11",
+    "readingTime": 25,
     "route": "#/learn/dynamics-365-crm/programming-foundations",
     "recordFile": "chapter--dynamics-365-crm--programming-foundations",
     "headings": [
@@ -161,6 +161,26 @@
       },
       {
         "level": 2,
+        "text": "How this code fits Dynamics 365",
+        "id": "how-this-code-fits-dynamics-365"
+      },
+      {
+        "level": 3,
+        "text": "JavaScript web resource: show a reminder on the form",
+        "id": "javascript-web-resource-show-a-reminder-on-the-form"
+      },
+      {
+        "level": 3,
+        "text": "C# plug-in: reject an invalid create",
+        "id": "c-plug-in-reject-an-invalid-create"
+      },
+      {
+        "level": 3,
+        "text": "Predict what happens in the app and through the API",
+        "id": "predict-what-happens-in-the-app-and-through-the-api"
+      },
+      {
+        "level": 2,
         "text": "Step 2 - Prepare a safe local workspace and record the tools",
         "id": "step-2-prepare-a-safe-local-workspace-and-record-the-tools"
       },
@@ -170,9 +190,34 @@
         "id": "step-3-recognize-values-types-objects-and-collections"
       },
       {
+        "level": 3,
+        "text": "Read one request",
+        "id": "read-one-request"
+      },
+      {
         "level": 2,
         "text": "Step 4 - Build one small function with explicit validation",
         "id": "step-4-build-one-small-function-with-explicit-validation"
+      },
+      {
+        "level": 3,
+        "text": "Trace the decision",
+        "id": "trace-the-decision"
+      },
+      {
+        "level": 3,
+        "text": "Follow the eight-hour case",
+        "id": "follow-the-eight-hour-case"
+      },
+      {
+        "level": 3,
+        "text": "Write the JavaScript function",
+        "id": "write-the-javascript-function"
+      },
+      {
+        "level": 3,
+        "text": "Write the C# method",
+        "id": "write-the-c-method"
       },
       {
         "level": 2,
@@ -193,6 +238,46 @@
         "level": 2,
         "text": "Step 8 - Run the checks and complete the eight-item evidence pack",
         "id": "step-8-run-the-checks-and-complete-the-eight-item-evidence-pack"
+      },
+      {
+        "level": 3,
+        "text": "Read one test before running it",
+        "id": "read-one-test-before-running-it"
+      },
+      {
+        "level": 3,
+        "text": "Run the JavaScript checks",
+        "id": "run-the-javascript-checks"
+      },
+      {
+        "level": 3,
+        "text": "Run the C# checks",
+        "id": "run-the-c-checks"
+      },
+      {
+        "level": 3,
+        "text": "Record the result",
+        "id": "record-the-result"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why is a High-priority request with negative hours an error?",
+        "id": "why-is-a-high-priority-request-with-negative-hours-an-error"
+      },
+      {
+        "level": 4,
+        "text": "Why isn't the TypeScript interface enough?",
+        "id": "why-isnt-the-typescript-interface-enough"
+      },
+      {
+        "level": 4,
+        "text": "Where should I go next?",
+        "id": "where-should-i-go-next"
       },
       {
         "level": 2,
