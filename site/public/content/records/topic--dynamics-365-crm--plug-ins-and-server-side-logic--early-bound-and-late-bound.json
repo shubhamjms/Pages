@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "early-bound-and-late-bound",
+  "order": 17,
+  "type": "chapter",
+  "title": "Early-bound and late-bound C#",
+  "summary": "Compare generated properties with Entity attribute keys, and learn what both styles still need to check in a plug-in.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--early-bound-and-late-bound",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Two ways to work with the same row",
+      "id": "two-ways-to-work-with-the-same-row"
+    },
+    {
+      "level": 2,
+      "text": "Compare the C# snippets",
+      "id": "compare-the-c-snippets"
+    },
+    {
+      "level": 2,
+      "text": "Generate an early-bound model",
+      "id": "generate-an-early-bound-model"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"two-ways-to-work-with-the-same-row\">Two ways to work with the same row</h2>\n<p><strong>Early-bound</strong> code uses classes generated from Dataverse metadata, such as <code>Account</code>. <strong>Late-bound</strong> code uses the generic <code>Entity</code> class and looks up columns by their logical names. These are C# coding styles, not pipeline stages or sync/async settings.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-binding-styles-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-binding-styles-title\">Read Account Name two ways</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-binding-styles-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-binding-styles-case-1\">Late-bound</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>SDK Entity</strong><span>Check the logical table name and whether the name key is present.</span></li><li><strong>Read by key</strong><span>GetAttributeValue of string for name.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> No generated model needed. A misspelled attribute key can still compile.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-binding-styles-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-binding-styles-case-2\">Early-bound</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Generate from metadata</strong><span>Compile the Account class with your project.</span></li><li><strong>Convert the incoming row</strong><span>Use ToEntity of Account after checking its table.</span></li><li><strong>Read by property</strong><span>Use Account.Name on the typed row.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> IntelliSense and compile-time property/type checks. No extra columns are loaded.</p>\n      </section>\n    </div><h2 id=\"compare-the-c-snippets\">Compare the C# snippets</h2>\n<p>These are equivalent <strong>read-only excerpts</strong>, not two complete plug-ins. Both read the standard Account table and handle a sparse Update Target. The first plug-in in this part uses the late-bound style.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Concern</th>\n<th>Late-bound</th>\n<th>Early-bound</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Table and column names</td>\n<td><code>LogicalName</code> values and attribute keys</td>\n<td>Generated types and properties</td>\n</tr>\n<tr>\n<td>Compile-time checks</td>\n<td>C# checks the requested generic type but cannot validate the Dataverse string key</td>\n<td>C# checks that the generated property exists and that its value type matches</td>\n</tr>\n<tr>\n<td>Tooling</td>\n<td>SDK reference; no code generator</td>\n<td>Generate and refresh the class library model when metadata changes</td>\n</tr>\n<tr>\n<td>Missing or null columns</td>\n<td>Check the attribute keys</td>\n<td>Still check presence when it matters; a typed property alone does not tell you if the key was supplied</td>\n</tr>\n</tbody>\n</table></div><p><strong>Late-bound</strong> with <code>Microsoft.Xrm.Sdk</code>:</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">static string ReadNameLateBound(Entity target)\n{\n    if (target.LogicalName != \"account\" || !target.Contains(\"name\"))\n        return null;\n\n    return target.GetAttributeValue&lt;string&gt;(\"name\");\n}\n</code></pre>\n<p><strong>Early-bound</strong> with the generated <code>Account</code> class in scope:</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">static string ReadNameEarlyBound(Entity target)\n{\n    if (target.LogicalName != \"account\" || !target.Contains(\"name\"))\n        return null;\n\n    Account typed = target.ToEntity&lt;Account&gt;();\n    return typed.Name;\n}\n</code></pre>\n<p>Both excerpts return <code>null</code> when the selected name is unavailable. If your rule needs to distinguish an omitted key from explicit <code>null</code>, carry that presence result separately instead of collapsing both cases. <code>ToEntity&lt;Account&gt;()</code> is a conversion of values already in memory, not a server retrieval. For a PreOperation change, explicitly write the value back to the original <code>Target</code> rather than assuming a converted instance is the registered input object.</p>\n<h2 id=\"generate-an-early-bound-model\">Generate an early-bound model</h2>\n<ol>\n<li>Install the approved Power Platform CLI and authenticate or select the <strong>approved learning environment</strong>. Use <code>pac auth list</code> to check the active profile before reading metadata.</li>\n<li>Generate only the tables you need into your project. For this Account-only example, from PowerShell in the project folder:</li>\n</ol>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">pac modelbuilder build --entitynamesfilter \"account\" --namespace \"Northstar.Plugins.Model\" --outdirectory \".\\Model\"\n</code></pre>\n<ol>\n<li>Include the generated source in the plug-in class library, build, and import <code>Northstar.Plugins.Model</code> in code that uses <code>Account</code>. Inspect the names your generator produced rather than hand-editing generated classes.</li>\n<li>For repeatable team builds, keep a reviewed settings template and regenerate when the approved schema changes. The model describes metadata, not record permissions, images, or which columns a particular request supplies.</li>\n</ol>\n<p><strong>Choose late-bound</strong> for the small first plug-in or metadata-driven code. <strong>Choose early-bound</strong> when typed fields and discoverability help a larger project. Both styles can appear in the same plug-in: read <code>Target</code> from the SDK <code>Entity</code> boundary, then convert the part of the code that benefits from a typed model.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration\">Use the Plug-in Registration Tool</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/early-bound-programming\" target=\"_blank\" rel=\"noreferrer\">Early-bound and late-bound programming</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/generate-early-bound-classes\" target=\"_blank\" rel=\"noreferrer\">Generate early-bound classes</a>, and <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/modelbuilder\" target=\"_blank\" rel=\"noreferrer\">pac modelbuilder reference</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-constructors",
+    "order": 17,
+    "type": "chapter",
+    "title": "Plug-in constructors",
+    "summary": "Distinguish constructor configuration from Execute inputs and understand parameterless, unsecure, and secure configuration signatures.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-constructors",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Constructor versus Execute",
+        "id": "constructor-versus-execute"
+      },
+      {
+        "level": 2,
+        "text": "Choose a constructor signature",
+        "id": "choose-a-constructor-signature"
+      },
+      {
+        "level": 2,
+        "text": "Suggested configuration-only example",
+        "id": "suggested-configuration-only-example"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-registration",
+    "order": 17,
+    "type": "chapter",
+    "title": "Use the Plug-in Registration Tool",
+    "summary": "Connect to the approved Dataverse environment, register the assembly and its Create step, and add an image for a separate Update example.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-registration",
+    "readingTime": 7,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What gets registered?",
+        "id": "what-gets-registered"
+      },
+      {
+        "level": 2,
+        "text": "Connect to the approved environment",
+        "id": "connect-to-the-approved-environment"
+      },
+      {
+        "level": 2,
+        "text": "Register the assembly",
+        "id": "register-the-assembly"
+      },
+      {
+        "level": 2,
+        "text": "Register the Create step",
+        "id": "register-the-create-step"
+      },
+      {
+        "level": 2,
+        "text": "Add a pre-image for the advanced Update step",
+        "id": "add-a-pre-image-for-the-advanced-update-step"
+      },
+      {
+        "level": 2,
+        "text": "Include it in the solution and verify",
+        "id": "include-it-in-the-solution-and-verify"
+      }
+    ]
+  }
+}

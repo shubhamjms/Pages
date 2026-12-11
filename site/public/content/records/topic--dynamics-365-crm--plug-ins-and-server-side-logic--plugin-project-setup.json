@@ -1,0 +1,178 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "plugin-project-setup",
+  "order": 17,
+  "type": "chapter",
+  "title": "Set up a plug-in project",
+  "summary": "Create the Visual Studio solution and class library, choose a supported target and SDK package, sign the assembly, and locate the Release output.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-project-setup",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Know which solution you are setting up",
+      "id": "know-which-solution-you-are-setting-up"
+    },
+    {
+      "level": 2,
+      "text": "Step 1: Create the local class library",
+      "id": "step-1-create-the-local-class-library"
+    },
+    {
+      "level": 2,
+      "text": "Step 2: Add the SDK reference",
+      "id": "step-2-add-the-sdk-reference"
+    },
+    {
+      "level": 2,
+      "text": "Step 3: Sign and build the right output",
+      "id": "step-3-sign-and-build-the-right-output"
+    },
+    {
+      "level": 2,
+      "text": "Step 4: Keep versions separate",
+      "id": "step-4-keep-versions-separate"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"know-which-solution-you-are-setting-up\">Know which solution you are setting up</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-project-containers-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-project-containers-title\">Two solutions serve different purposes</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-project-containers-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-project-containers-case-1\">Visual Studio solution</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Northstar.Plugins.sln</strong><span>Organizes the local source and test projects.</span></li><li><strong>C# plug-in project</strong><span>Compiles the plug-in into a Release DLL.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The solution file is a development container. You do not upload it to Dataverse.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-project-containers-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-project-containers-case-2\">Dataverse solution</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Unmanaged development solution</strong><span>Use the approved publisher and practice environment.</span></li><li><strong>Solution components</strong><span>Include the registered assembly or package plus the required steps and dependencies.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The Dataverse solution transports the customization. It does not compile C#.</p>\n      </section>\n    </div><h2 id=\"step-1-create-the-local-class-library\">Step 1: Create the local class library</h2>\n<ol>\n<li>Install the approved Visual Studio version with the <strong>.NET desktop development</strong> workload and <strong>.NET Framework 4.8 targeting pack</strong>. Create a <strong>Class Library (.NET Framework)</strong>, for example <code>Northstar.Plugins</code>, in a local solution. Do not select the similarly named modern .NET Class Library or Console App template.</li>\n<li>Select <strong>.NET Framework 4.8</strong> and verify the project target (<code>net48</code> in an SDK-style project or <code>v4.8</code> in a classic project). Microsoft currently documents <strong>.NET Framework 4.6.2 through 4.8</strong> for Dataverse plug-ins and recommends 4.8 for new projects. A modern .NET SDK can drive some builds, but <code>net9.0</code> or <code>net10.0</code> is not a supported plug-in assembly target under that guidance.</li>\n<li>Keep test code separate from the deployable project. Prefer a local project with fake inputs for practice. If you start with <code>pac plugin init</code> or the Power Platform Tools template, inspect the generated target, signing, and output type before following the relevant registration workflow.</li>\n</ol>\n<h2 id=\"step-2-add-the-sdk-reference\">Step 2: Add the SDK reference</h2>\n<p>In <strong>Manage NuGet Packages</strong> for the plug-in project, install <strong>Microsoft.CrmSdk.CoreAssemblies</strong> from an approved source. This supplies types such as <code>IPlugin</code>, <code>Entity</code>, and <code>IPluginExecutionContext</code> through <code>Microsoft.Xrm.Sdk</code>. For reproducibility, pin an approved version; <code>9.0.2.60</code> is the example used to check the first sample, <strong>not</strong> a claim that it is the latest.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Check</th>\n<th>What to record</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Package version</td>\n<td>The exact reviewed version restored by the project.</td>\n</tr>\n<tr>\n<td>Target framework</td>\n<td><code>.NET Framework 4.8</code> for this walkthrough, checked against current platform guidance.</td>\n</tr>\n<tr>\n<td>Runtime references</td>\n<td>SDK assemblies are supplied by the Dataverse sandbox. Do not attempt to register <code>Microsoft.Xrm.Sdk.dll</code> itself.</td>\n</tr>\n<tr>\n<td>Additional dependencies</td>\n<td>The first sample has no extra dependencies. For other required DLLs, use the supported dependent-assembly plug-in package workflow; do not merge SDK assemblies into your code.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"step-3-sign-and-build-the-right-output\">Step 3: Sign and build the right output</h2>\n<ol>\n<li>For the <strong>standalone DLL</strong> walkthrough, open the project’s <strong>Signing</strong> settings, enable <strong>Sign the assembly</strong>, and use the team’s approved strong-name key or create a permitted learning key. Keep private keys out of a public source repository. Strong-name signing identifies the assembly; it is not Dataverse authorization.</li>\n<li>Select <strong>Release</strong>, build, and confirm the output is <strong>your</strong> <code>Northstar.Plugins.dll</code>. Look under <code>bin\\Release</code> in a classic project or <code>bin\\Release\\net48</code> in a typical SDK-style project. Check the actual build output instead of assuming the path.</li>\n<li>If your project is designed for <strong>plug-in packages</strong>, use its <code>.nupkg</code> and platform package workflow instead of registering a loose DLL. Microsoft’s dependent-assembly workflow does not require strong-name signing; do not mix the two procedures.</li>\n</ol>\n<h2 id=\"step-4-keep-versions-separate\">Step 4: Keep versions separate</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Version</th>\n<th>Example</th>\n<th>What it controls</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse solution version</td>\n<td><code>1.0.0.0</code></td>\n<td>The release of the solution delivered between environments.</td>\n</tr>\n<tr>\n<td>Assembly version</td>\n<td><code>1.0.0.0</code> in the project or assembly metadata</td>\n<td>Part of the compiled assembly identity; review changes before updating a registered assembly.</td>\n</tr>\n<tr>\n<td>SDK NuGet version</td>\n<td><code>9.0.2.60</code></td>\n<td>The SDK reference resolved by your build. It does not determine the target framework.</td>\n</tr>\n</tbody>\n</table></div><p>For managed solution updates, Microsoft documents that a <strong>build or revision</strong> change can update the existing assembly in place. A <strong>major or minor</strong> assembly-version change can introduce a different assembly identity; steps can remain on the old assembly until explicitly remapped. Review the release plan and exact step associations rather than changing version numbers just to force an upload.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin\">Write your first plug-in</a>. Build and test locally first; nothing on this setup page registers an assembly.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in\" target=\"_blank\" rel=\"noreferrer\">Project and signing walkthrough</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions\" target=\"_blank\" rel=\"noreferrer\">supported frameworks</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package\" target=\"_blank\" rel=\"noreferrer\">build and packaging</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#assembly-versioning\" target=\"_blank\" rel=\"noreferrer\">assembly versioning</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview\" target=\"_blank\" rel=\"noreferrer\">Dataverse solutions</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "entity-images",
+    "order": 17,
+    "type": "chapter",
+    "title": "Pre Image and Post Image",
+    "summary": "See when each image exists, how the message and registered stage affect availability, and how to read multiple snapshots by alias.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--entity-images",
+    "readingTime": 10,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Timeline: where the images come from",
+        "id": "timeline-where-the-images-come-from"
+      },
+      {
+        "level": 2,
+        "text": "Target vs Pre Image vs Post Image",
+        "id": "target-vs-pre-image-vs-post-image"
+      },
+      {
+        "level": 2,
+        "text": "Image availability by stage",
+        "id": "image-availability-by-stage"
+      },
+      {
+        "level": 2,
+        "text": "Compare images by event",
+        "id": "compare-images-by-event"
+      },
+      {
+        "level": 3,
+        "text": "Create",
+        "id": "create"
+      },
+      {
+        "level": 3,
+        "text": "Update",
+        "id": "update"
+      },
+      {
+        "level": 3,
+        "text": "Delete",
+        "id": "delete"
+      },
+      {
+        "level": 3,
+        "text": "Create, Update, and Delete at a glance",
+        "id": "create-update-and-delete-at-a-glance"
+      },
+      {
+        "level": 3,
+        "text": "Other messages",
+        "id": "other-messages"
+      },
+      {
+        "level": 2,
+        "text": "Worked example: three fields and one filtering attribute",
+        "id": "worked-example-three-fields-and-one-filtering-attribute"
+      },
+      {
+        "level": 3,
+        "text": "What each source contains",
+        "id": "what-each-source-contains"
+      },
+      {
+        "level": 2,
+        "text": "Multiple images and aliases",
+        "id": "multiple-images-and-aliases"
+      },
+      {
+        "level": 2,
+        "text": "Define and read a Pre Image in C",
+        "id": "define-and-read-a-pre-image-in-c"
+      },
+      {
+        "level": 3,
+        "text": "Define the image in PRT",
+        "id": "define-the-image-in-prt"
+      },
+      {
+        "level": 3,
+        "text": "Read the previous column in Execute",
+        "id": "read-the-previous-column-in-execute"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "write-your-first-plugin",
+    "order": 17,
+    "type": "chapter",
+    "title": "Write your first plug-in",
+    "summary": "Build a small IPlugin class that trims a service-request title during PreOperation Create without a second write.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--write-your-first-plugin",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scenario: Trim the title before the first save",
+        "id": "scenario-trim-the-title-before-the-first-save"
+      },
+      {
+        "level": 2,
+        "text": "Step 1: Prepare a class library",
+        "id": "step-1-prepare-a-class-library"
+      },
+      {
+        "level": 2,
+        "text": "Step 2: Write the sample",
+        "id": "step-2-write-the-sample"
+      },
+      {
+        "level": 2,
+        "text": "Step 3: Build and verify",
+        "id": "step-3-build-and-verify"
+      }
+    ]
+  }
+}

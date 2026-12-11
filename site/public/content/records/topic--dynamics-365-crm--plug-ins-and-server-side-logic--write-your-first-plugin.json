@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "write-your-first-plugin",
+  "order": 17,
+  "type": "chapter",
+  "title": "Write your first plug-in",
+  "summary": "Build a small IPlugin class that trims a service-request title during PreOperation Create without a second write.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--write-your-first-plugin",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Scenario: Trim the title before the first save",
+      "id": "scenario-trim-the-title-before-the-first-save"
+    },
+    {
+      "level": 2,
+      "text": "Step 1: Prepare a class library",
+      "id": "step-1-prepare-a-class-library"
+    },
+    {
+      "level": 2,
+      "text": "Step 2: Write the sample",
+      "id": "step-2-write-the-sample"
+    },
+    {
+      "level": 2,
+      "text": "Step 3: Build and verify",
+      "id": "step-3-build-and-verify"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"scenario-trim-the-title-before-the-first-save\">Scenario: Trim the title before the first save</h2>\n<p>Casey submits <code> Wi-Fi fails after sign-in </code>. The new Service Request should store <code>Wi-Fi fails after sign-in</code>. The lesson uses a verified custom practice table and its primary text column. It does not change standard Case behavior or replace the platform’s required-field checks.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-first-plugin-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-first-plugin-path-title\">Follow the submitted title</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-first-plugin-path-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-first-plugin-path-case-1\">Title has outside spaces</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Create message</strong><span>Dataverse supplies Target.</span></li><li><strong>PreOperation</strong><span>Trim the text and change the original Target.</span></li><li><strong>Main operation</strong><span>Dataverse creates the row with the revised title.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> One Create operation. The plug-in sends no separate Update.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-first-plugin-path-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-first-plugin-path-case-2\">Title does not need trimming</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Read the title</strong><span>The supplied text is already clean.</span></li><li><strong>Return</strong><span>Leave Target unchanged.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Dataverse continues with its normal behavior.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-first-plugin-path-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-first-plugin-path-case-3\">Title is missing or whitespace-only</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Inspect Target</strong><span>There is no usable title to normalize.</span></li><li><strong>Return</strong><span>Do not invent a value.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Dataverse and the existing rules decide what happens to missing or invalid titles.</p>\n      </section>\n    </div><h2 id=\"step-1-prepare-a-class-library\">Step 1: Prepare a class library</h2>\n<p>Follow <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup\">Set up a plug-in project</a> to create the Visual Studio solution and class library, choose <strong>.NET Framework 4.8</strong>, reference <strong>Microsoft.CrmSdk.CoreAssemblies</strong>, and sign the standalone assembly.</p>\n<p>Verify the practice table’s logical name and the primary text column’s logical name. Replace only the placeholders below. For a standalone DLL, use the project’s approved strong-name signing configuration. If the project produces a plug-in package for dependent assemblies, use that package workflow instead.</p>\n<h2 id=\"step-2-write-the-sample\">Step 2: Write the sample</h2>\n<p>Save this class as <code>NormalizeRequestTitle.cs</code>. The <code>Execute</code> method gets the context from Dataverse, checks the registration, and passes the incoming row to the small helper. The helper edits the <strong>same</strong> <code>Target</code> object.</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System;\nusing Microsoft.Xrm.Sdk;\n\nnamespace Northstar.Plugins\n{\n    public sealed class NormalizeRequestTitle : IPlugin\n    {\n        private static readonly string TableName = \"REPLACE_TABLE_LOGICAL_NAME\";\n        private static readonly string TitleColumn = \"REPLACE_TITLE_LOGICAL_NAME\";\n\n        public void Execute(IServiceProvider serviceProvider)\n        {\n            var context = serviceProvider.GetService(typeof(IPluginExecutionContext))\n                as IPluginExecutionContext;\n            if (context == null)\n                throw new InvalidPluginExecutionException(\"Plug-in execution context is missing.\");\n\n            if (TableName.StartsWith(\"REPLACE_\", StringComparison.Ordinal) ||\n                TitleColumn.StartsWith(\"REPLACE_\", StringComparison.Ordinal))\n                throw new InvalidPluginExecutionException(\"Configure the practice table and title column.\");\n\n            if (context.MessageName != \"Create\" || context.Stage != 20 || context.Mode != 0 ||\n                context.PrimaryEntityName != TableName)\n                throw new InvalidPluginExecutionException(\"Expected synchronous PreOperation Create on the practice table.\");\n\n            if (!context.InputParameters.TryGetValue(\"Target\", out var value) ||\n                !(value is Entity target) || target.LogicalName != TableName)\n                throw new InvalidPluginExecutionException(\"Expected the practice row in Target.\");\n\n            WriteTrimmedTitle(target, TitleColumn);\n        }\n\n        internal static void WriteTrimmedTitle(Entity target, string column)\n        {\n            if (!target.Attributes.TryGetValue(column, out var value) || value == null)\n                return;\n            if (!(value is string original))\n                throw new InvalidPluginExecutionException(\"The configured title must be a text column.\");\n\n            string trimmed = original.Trim();\n            if (trimmed.Length &gt; 0 &amp;&amp; trimmed != original)\n                target[column] = trimmed;\n        }\n    }\n}\n</code></pre>\n<p><strong>Read it in order:</strong> <code>IPlugin</code> makes this a plug-in class → <code>Execute</code> runs once per matching invocation → <code>InputParameters[\"Target\"]</code> identifies the incoming row → the helper edits only the submitted title. The instance holds no per-request state; context and row stay in local variables. There is no service call, image, or OnSave script in this example.</p>\n<p>To understand each part, see <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity\">what is inside Target</a>, <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services\">why Execute receives a service provider</a>, and <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors\">how Dataverse constructs the class</a>. This sample uses an implicit parameterless constructor because it has no step configuration.</p>\n<h2 id=\"step-3-build-and-verify\">Step 3: Build and verify</h2>\n<ol>\n<li>Build the <strong>Release</strong> configuration of the class library. Identify its output DLL, not a copy of <code>Microsoft.Xrm.Sdk.dll</code>. Compiling proves the code builds, not that any event calls it.</li>\n<li>Check the helper locally using an <code>Entity</code> with a synthetic title: <code>\"  Wi-Fi fails after sign-in  \"</code> becomes <code>\"Wi-Fi fails after sign-in\"</code>. A clean title stays clean; a missing or blank value isn’t invented; a non-text value is rejected as a bad mapping.</li>\n<li>After separate environment approval, follow the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration#register-the-create-step\">PRT guide</a>: <strong>Create → practice Service Request → PreOperation → Synchronous</strong>. No filtering attributes or image are needed for this sample.</li>\n<li>Create only an approved synthetic request and reopen it to check the stored title. Record the row ID and compare the requested and stored title. An existing row’s Update does not call this Create-only step.</li>\n</ol>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity\">The Target entity</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in\" target=\"_blank\" rel=\"noreferrer\">Write a plug-in</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions\" target=\"_blank\" rel=\"noreferrer\">supported framework targets</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package\" target=\"_blank\" rel=\"noreferrer\">build, signing, and package requirements</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-project-setup",
+    "order": 17,
+    "type": "chapter",
+    "title": "Set up a plug-in project",
+    "summary": "Create the Visual Studio solution and class library, choose a supported target and SDK package, sign the assembly, and locate the Release output.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-project-setup",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Know which solution you are setting up",
+        "id": "know-which-solution-you-are-setting-up"
+      },
+      {
+        "level": 2,
+        "text": "Step 1: Create the local class library",
+        "id": "step-1-create-the-local-class-library"
+      },
+      {
+        "level": 2,
+        "text": "Step 2: Add the SDK reference",
+        "id": "step-2-add-the-sdk-reference"
+      },
+      {
+        "level": 2,
+        "text": "Step 3: Sign and build the right output",
+        "id": "step-3-sign-and-build-the-right-output"
+      },
+      {
+        "level": 2,
+        "text": "Step 4: Keep versions separate",
+        "id": "step-4-keep-versions-separate"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "target-entity",
+    "order": 17,
+    "type": "chapter",
+    "title": "The Target entity",
+    "summary": "Identify the incoming Target, understand its SDK properties and values, and handle missing or explicitly cleared columns.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--target-entity",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What Target contains",
+        "id": "what-target-contains"
+      },
+      {
+        "level": 2,
+        "text": "Read the Entity properties",
+        "id": "read-the-entity-properties"
+      },
+      {
+        "level": 2,
+        "text": "Omitted, null, and supplied are different",
+        "id": "omitted-null-and-supplied-are-different"
+      }
+    ]
+  }
+}

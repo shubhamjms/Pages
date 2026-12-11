@@ -1,0 +1,143 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "entity-images",
+  "order": 17,
+  "type": "chapter",
+  "title": "Pre Image and Post Image",
+  "summary": "See when each image exists, how the message and registered stage affect availability, and how to read multiple snapshots by alias.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--entity-images",
+  "readingTime": 10,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Timeline: where the images come from",
+      "id": "timeline-where-the-images-come-from"
+    },
+    {
+      "level": 2,
+      "text": "Target vs Pre Image vs Post Image",
+      "id": "target-vs-pre-image-vs-post-image"
+    },
+    {
+      "level": 2,
+      "text": "Image availability by stage",
+      "id": "image-availability-by-stage"
+    },
+    {
+      "level": 2,
+      "text": "Compare images by event",
+      "id": "compare-images-by-event"
+    },
+    {
+      "level": 3,
+      "text": "Create",
+      "id": "create"
+    },
+    {
+      "level": 3,
+      "text": "Update",
+      "id": "update"
+    },
+    {
+      "level": 3,
+      "text": "Delete",
+      "id": "delete"
+    },
+    {
+      "level": 3,
+      "text": "Create, Update, and Delete at a glance",
+      "id": "create-update-and-delete-at-a-glance"
+    },
+    {
+      "level": 3,
+      "text": "Other messages",
+      "id": "other-messages"
+    },
+    {
+      "level": 2,
+      "text": "Worked example: three fields and one filtering attribute",
+      "id": "worked-example-three-fields-and-one-filtering-attribute"
+    },
+    {
+      "level": 3,
+      "text": "What each source contains",
+      "id": "what-each-source-contains"
+    },
+    {
+      "level": 2,
+      "text": "Multiple images and aliases",
+      "id": "multiple-images-and-aliases"
+    },
+    {
+      "level": 2,
+      "text": "Define and read a Pre Image in C",
+      "id": "define-and-read-a-pre-image-in-c"
+    },
+    {
+      "level": 3,
+      "text": "Define the image in PRT",
+      "id": "define-the-image-in-prt"
+    },
+    {
+      "level": 3,
+      "text": "Read the previous column in Execute",
+      "id": "read-the-previous-column-in-execute"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"timeline-where-the-images-come-from\">Timeline: where the images come from</h2>\n<p>An <strong>entity image</strong> is a snapshot of selected columns supplied to a specific plug-in <strong>step</strong>. It is not a screenshot, the incoming request, or a fresh database read. It is available only when the message and stage support it <strong>and</strong> you register it on that step.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Dataverse pipeline stages in one row\n    accDescr: Read from left to right. PreValidation and PreOperation come before MainOperation. Synchronous PostOperation comes before commit. Asynchronous PostOperation runs later.\n    P10[\"10 PreValidation\"] --&gt; P20[\"20 PreOperation\"]\n    P20 --&gt; P30[\"30 MainOperation&lt;br/&gt;Platform-managed\"]\n    P30 --&gt; P40[\"40 PostOperation (sync)\"]\n    P40 --&gt; COMMIT[\"Commit\"]\n    COMMIT -. \"later\" .-&gt; ASYNC[\"40 PostOperation (async)\"]\n    classDef platformManaged fill:#f1f3f5,stroke:#64748b,stroke-width:2px,stroke-dasharray:6 4,color:#334155;\n    class P30 platformManaged\n</pre></div><p><strong>Pre Image</strong> = values from <strong>before</strong> stage 30. A supported step can receive it before or after stage 30. <strong>Post Image</strong> = values from <strong>after</strong> stage 30, available only to supported PostOperation steps.</p>\n<p>In synchronous PostOperation, the <strong>Post Image is not proof of commit</strong>. The operation could still roll back. An asynchronous step reads the registered snapshot from the original operation, not the latest row.</p>\n<h2 id=\"target-vs-pre-image-vs-post-image\">Target vs Pre Image vs Post Image</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What to check</th>\n<th>Target</th>\n<th>Pre Image</th>\n<th>Post Image</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>What it contains on Update</td>\n<td>The row identity and fields supplied in the request, including explicit clears. Earlier handlers can modify the working <code>Target</code>.</td>\n<td>Selected column values <strong>before</strong> the core operation.</td>\n<td>Selected column values <strong>after</strong> the core operation.</td>\n</tr>\n<tr>\n<td>Where to read it</td>\n<td><code>context.InputParameters[\"Target\"]</code></td>\n<td><code>context.PreEntityImages[\"Before\"]</code></td>\n<td><code>context.PostEntityImages[\"After\"]</code></td>\n</tr>\n<tr>\n<td>When to use it</td>\n<td>You only need the submitted values, or want to change a submitted field in PreOperation before Dataverse writes it.</td>\n<td>You need an old value, want to check whether a submitted value actually changed, or need an existing value that the request omitted.</td>\n<td>You need the resulting value after Dataverse processes the operation, such as a selected value set by a default or an earlier PreOperation handler.</td>\n</tr>\n<tr>\n<td>When to register an image</td>\n<td>No image is needed to read a field already in <code>Target</code> if its submitted value is all you need.</td>\n<td>Register it on the supported step if your rule depends on an earlier value. Select only the columns needed.</td>\n<td>Register it on a supported PostOperation step if your logic depends on the after-values. Register <strong>both</strong> if you need a before-and-after comparison there.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"image-availability-by-stage\">Image availability by stage</h2>\n<p><strong>Yes</strong> means the message and table support that image at the stage and you registered it on that step. Images contain only selected columns; they are not supplied automatically.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Stage</th>\n<th>Number</th>\n<th>Transaction timing</th>\n<th>Pre Image</th>\n<th>Post Image</th>\n<th>Notes</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>PreValidation</td>\n<td>10</td>\n<td>Usually outside the initial transaction. A nested request can already be in one.</td>\n<td><strong>Yes, for supported existing-row operations</strong></td>\n<td><em>No</em></td>\n<td>Microsoft’s <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-update-plug-in#add-an-image\" target=\"_blank\" rel=\"noreferrer\">Update tutorial</a> registers a Pre Image on a PreValidation step. Check <code>IsInTransaction</code> for the actual invocation.</td>\n</tr>\n<tr>\n<td>PreOperation</td>\n<td>20</td>\n<td>Inside the transaction, before the core operation</td>\n<td><strong>Yes, where supported</strong></td>\n<td><em>No</em></td>\n<td>Read previous values from the Pre Image. To change submitted fields for the original write, edit <code>Target</code> here.</td>\n</tr>\n<tr>\n<td>MainOperation</td>\n<td>30</td>\n<td>Inside the transaction; Dataverse performs the core operation</td>\n<td>Not a standard step</td>\n<td>Not a standard step</td>\n<td>Developers cannot select this stage when registering a standard Create, Update, or Delete step.</td>\n</tr>\n<tr>\n<td>PostOperation (sync)</td>\n<td>40</td>\n<td><strong>Inside</strong> the transaction, after the core operation and <strong>before commit</strong></td>\n<td><strong>Yes, where supported</strong></td>\n<td><strong>Yes, where supported</strong></td>\n<td>Use registered snapshots to compare before and after. The original write can still roll back.</td>\n</tr>\n<tr>\n<td>PostOperation (async)</td>\n<td>40</td>\n<td>Outside the original transaction, after the original commit</td>\n<td><strong>Yes, where supported</strong></td>\n<td><strong>Yes, where supported</strong></td>\n<td>The later job receives registered snapshots; it does not fetch the latest row.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"compare-images-by-event\">Compare images by event</h2>\n<p>Read the stage row left to right. The <strong>Pre Image</strong> box above the row connects to the arrow <strong>before</strong> stage 30; the <strong>Post Image</strong> box below the row connects to the arrow <strong>after</strong> stage 30. Images are supplied only on supported steps where they are registered. A gray image box means the image is unavailable for that event. The gray <strong>MainOperation</strong> box is platform-managed.</p>\n<h3 id=\"create\">Create</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part17-image-timing-create.svg\" alt=\"Create image timing: Pre Image above the before-stage arrow is unavailable. Post Image below the after-stage arrow can be supplied to a registered PostOperation step.\" loading=\"lazy\" /></p>\n<p>There is no Pre Image. Use <code>Target</code> for the submitted values. Register a <strong>Post Image</strong> on a supported PostOperation step if you need selected values of the created row.</p>\n<h3 id=\"update\">Update</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part17-image-timing-update.svg\" alt=\"Update example: no image registered at PreValidation, Pre Image at PreOperation, and both Pre Image above and Post Image below MainOperation supplied to the two PostOperation steps when registered.\" loading=\"lazy\" /></p>\n<p>This example registers <strong>no image at PreValidation</strong>, a <strong>Pre Image at PreOperation</strong>, and <strong>both a Pre Image and a Post Image on each PostOperation step</strong> (sync and async). Compare <code>Before</code> and <code>After</code> by alias; <code>Target</code> is the submitted patch, not either snapshot.</p>\n<p>These are <strong>example registrations</strong>, not automatic behavior. Microsoft’s <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-update-plug-in#add-an-image\" target=\"_blank\" rel=\"noreferrer\">Update tutorial</a> shows a supported PreValidation step with a registered Pre Image. A PreOperation step receives a Pre Image only if the message supports it and you’ve registered it.</p>\n<h3 id=\"delete\">Delete</h3>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part17-image-timing-delete.svg\" alt=\"Delete image timing: Pre Image above the before-stage arrow can supply selected previous values. Post Image below the after-stage arrow is unavailable because the row was deleted.\" loading=\"lazy\" /></p>\n<p>There is no Post Image. Use the <code>EntityReference</code> in <code>Target</code> for the row ID and a registered <strong>Pre Image</strong> for selected values of the deleted row.</p>\n<h3 id=\"create-update-and-delete-at-a-glance\">Create, Update, and Delete at a glance</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Operation</th>\n<th>Stage</th>\n<th>Stage no.</th>\n<th>Transaction scope</th>\n<th>Pre Image</th>\n<th>Post Image</th>\n<th>Notes</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Create</td>\n<td>PreValidation</td>\n<td>10</td>\n<td>Usually outside the initial transaction</td>\n<td><em>No</em></td>\n<td><em>No</em></td>\n<td>No previous row exists.</td>\n</tr>\n<tr>\n<td>Create</td>\n<td>PreOperation</td>\n<td>20</td>\n<td>Inside, before the core write</td>\n<td><em>No</em></td>\n<td><em>No</em></td>\n<td><code>Target</code> carries the submitted values.</td>\n</tr>\n<tr>\n<td>Create</td>\n<td>PostOperation (sync)</td>\n<td>40</td>\n<td>Inside, before commit</td>\n<td><em>No</em></td>\n<td><strong>Yes</strong></td>\n<td>Selected values from the new row; the write is not yet committed.</td>\n</tr>\n<tr>\n<td>Create</td>\n<td>PostOperation (async)</td>\n<td>40</td>\n<td>Outside, after the original commit</td>\n<td><em>No</em></td>\n<td><strong>Yes</strong></td>\n<td>The registered snapshot describes the original Create.</td>\n</tr>\n<tr>\n<td>Update</td>\n<td>PreValidation</td>\n<td>10</td>\n<td>Usually outside the initial transaction</td>\n<td><strong>Yes</strong></td>\n<td><em>No</em></td>\n<td>A supported step can receive selected previous values.</td>\n</tr>\n<tr>\n<td>Update</td>\n<td>PreOperation</td>\n<td>20</td>\n<td>Inside, before the core write</td>\n<td><strong>Yes</strong></td>\n<td><em>No</em></td>\n<td>Pre Image holds old values; <code>Target</code> includes fields submitted in the request, not necessarily changed fields.</td>\n</tr>\n<tr>\n<td>Update</td>\n<td>PostOperation (sync)</td>\n<td>40</td>\n<td>Inside, before commit</td>\n<td><strong>Yes</strong></td>\n<td><strong>Yes</strong></td>\n<td>Compare previous and updated values without assuming commit.</td>\n</tr>\n<tr>\n<td>Update</td>\n<td>PostOperation (async)</td>\n<td>40</td>\n<td>Outside, after the original commit</td>\n<td><strong>Yes</strong></td>\n<td><strong>Yes</strong></td>\n<td>Both snapshots can describe the original Update, not later edits.</td>\n</tr>\n<tr>\n<td>Delete</td>\n<td>PreValidation</td>\n<td>10</td>\n<td>Usually outside the initial transaction</td>\n<td><strong>Yes</strong></td>\n<td><em>No</em></td>\n<td>A supported step can receive selected previous values.</td>\n</tr>\n<tr>\n<td>Delete</td>\n<td>PreOperation</td>\n<td>20</td>\n<td>Inside, before the core write</td>\n<td><strong>Yes</strong></td>\n<td><em>No</em></td>\n<td>The Pre Image can preserve values before deletion.</td>\n</tr>\n<tr>\n<td>Delete</td>\n<td>PostOperation (sync)</td>\n<td>40</td>\n<td>Inside, before commit</td>\n<td><strong>Yes</strong></td>\n<td><em>No</em></td>\n<td>The row has been deleted by the core operation; there is no Post Image.</td>\n</tr>\n<tr>\n<td>Delete</td>\n<td>PostOperation (async)</td>\n<td>40</td>\n<td>Outside, after the original commit</td>\n<td><strong>Yes</strong></td>\n<td><em>No</em></td>\n<td>The registered Pre Image is still the earlier snapshot.</td>\n</tr>\n</tbody>\n</table></div><h3 id=\"other-messages\">Other messages</h3>\n<p>Other supported messages can name a different request parameter. Use the actual registered message rather than assuming every one uses <code>Target</code>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Documented message</th>\n<th>Request property the image can represent</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>Create</code>, <code>Update</code>, <code>Delete</code>, <code>Assign</code>, <code>Route</code></td>\n<td><code>Target</code></td>\n</tr>\n<tr>\n<td><code>Merge</code></td>\n<td><code>Target</code> for the parent row, or <code>SubordinateId</code> for the merged row</td>\n</tr>\n<tr>\n<td><code>DeliverIncoming</code>, <code>DeliverPromote</code></td>\n<td><code>EmailId</code></td>\n</tr>\n<tr>\n<td><code>Send</code></td>\n<td><code>FaxId</code>, <code>EmailId</code>, or <code>TemplateId</code>, as applicable</td>\n</tr>\n<tr>\n<td><code>SetState</code></td>\n<td><code>EntityMoniker</code></td>\n</tr>\n</tbody>\n</table></div><p>These are documented single-operation image messages. The table/message combination and stage still have to support the requested image type; check the registration options. For a step explicitly registered on supported <code>CreateMultiple</code> or <code>UpdateMultiple</code> messages, use <code>IPluginExecutionContext4</code>. Its <code>PreEntityImagesCollection</code> and <code>PostEntityImagesCollection</code> arrays align with the entities in <code>Targets</code>. That is different from registering two aliases on one single-row step.</p>\n<h2 id=\"worked-example-three-fields-and-one-filtering-attribute\">Worked example: three fields and one filtering attribute</h2>\n<p>Casey sends an Update with <strong>Request Title</strong>, <strong>Priority</strong>, and <strong>Resolution Summary</strong>. The step filters on <strong>Priority only</strong>.</p>\n<p><strong>The step runs because Priority is in the request. <code>Target</code> still carries all three submitted fields.</strong> Filtering attributes decide <strong>whether the step runs</strong>; they do not trim the payload or select image columns.</p>\n<h3 id=\"what-each-source-contains\">What each source contains</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>Target (submitted)</th>\n<th>Pre Image <code>Before</code></th>\n<th>Post Image <code>After</code></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request Title</td>\n<td><code>Wi-Fi drops after sign-in</code></td>\n<td>Not selected</td>\n<td><code>Wi-Fi drops after sign-in</code></td>\n</tr>\n<tr>\n<td>Priority</td>\n<td><code>High</code></td>\n<td><code>Normal</code></td>\n<td><code>High</code></td>\n</tr>\n<tr>\n<td>Resolution Summary</td>\n<td><code>null</code> (explicit clear)</td>\n<td><code>Adapter replaced.</code></td>\n<td>Selected, but cleared; the key may be absent.</td>\n</tr>\n<tr>\n<td>Follow-up Time</td>\n<td>Not submitted</td>\n<td><code>Day 5, 11:00</code></td>\n<td>Not selected</td>\n</tr>\n</tbody>\n</table></div><p>This example assumes the Update is allowed, no other step alters these values, and the supported <strong>Update → PostOperation (sync)</strong> step registers the columns shown for <code>Before</code> and <code>After</code> independently.</p>\n<ul>\n<li><strong>Want the submitted title or priority?</strong> Read <code>Target</code>. You do not need a Pre Image for those new values.</li>\n<li><strong>Want to know whether Priority actually changed?</strong> Compare submitted <code>High</code> with previous <code>Normal</code> in <code>Before</code>. Submitting <code>High</code> again can still trigger the step, even when the previous value is already <code>High</code>.</li>\n<li><strong>Want Follow-up Time, which wasn’t submitted?</strong> Read <code>Before</code> for the old value. If your rule needs the resulting value, select that column in <code>After</code> on a supported PostOperation step.</li>\n<li><strong>Want the effective Resolution Summary before the write?</strong> <code>Target</code> contains the key with <code>null</code>, so the clear wins. Use the old value from <code>Before</code> only when <code>Target</code> omits the key.</li>\n<li><strong>What if only Request Title and Resolution Summary are submitted?</strong> This Priority-filtered step does not run. Its images are not delivered to this handler for that request.</li>\n</ul>\n<p><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/include-filtering-attributes-plugin-registration\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn: Filtering attributes match submitted columns, not necessarily changed values</a>.</p>\n<h2 id=\"multiple-images-and-aliases\">Multiple images and aliases</h2>\n<p>Configure each image <strong>under the step that needs it</strong>. Give each snapshot within its collection a distinct alias. For example, on a PostOperation Update you could register <strong>Before</strong> with Request Stage and Resolution Summary and <strong>After</strong> for those same columns. If a distinct set of previous values is genuinely needed, it can have a separate alias such as <code>BeforeRouting</code>; do not register overlapping snapshots unnecessarily.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>PRT field</th>\n<th>Worked setting</th>\n<th>Why it matters</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Image type</td>\n<td>Pre Image or Post Image</td>\n<td>Selects which point in the operation to snapshot.</td>\n</tr>\n<tr>\n<td>Name</td>\n<td><code>Previous resolution fields</code></td>\n<td>A readable description in the tool.</td>\n</tr>\n<tr>\n<td>Entity Alias</td>\n<td><code>Before</code></td>\n<td>The key passed to <code>PreEntityImages</code>, not the display name.</td>\n</tr>\n<tr>\n<td>Message property and Parameters</td>\n<td><code>Target</code> for Update; select only the needed columns</td>\n<td>Identifies the row source and the snapshot’s column projection.</td>\n</tr>\n</tbody>\n</table></div><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">if (!context.PreEntityImages.TryGetValue(\"Before\", out Entity before))\n    throw new InvalidPluginExecutionException(\"Register the Before pre-image for this Update step.\");\n\nif (!context.PostEntityImages.TryGetValue(\"After\", out Entity after))\n    throw new InvalidPluginExecutionException(\"Register the After post-image for this PostOperation step.\");\n</code></pre>\n<p>This excerpt requires an <strong>Update PostOperation</strong> step configured with both aliases. A PreOperation validator should only require its Pre Image. An absent key in an image can mean the column was excluded or its value was null; verify the selected parameters in PRT. For effective values on Update, a key present on <code>Target</code> wins, <strong>including explicit null</strong>. An omitted key can fall back to the verified pre-image.</p>\n<h2 id=\"define-and-read-a-pre-image-in-c\">Define and read a Pre Image in C#</h2>\n<p><strong>Example:</strong> The saved Resolution Summary is <code>Adapter replaced.</code> and the incoming Update changes it to <code>Adapter and cable replaced.</code>. Read the old value from the Pre Image, not from <code>Target</code>.</p>\n<h3 id=\"define-the-image-in-prt\">Define the image in PRT</h3>\n<ol>\n<li>On the approved Service Request table, select the plug-in’s <strong>Update → PreOperation → Synchronous</strong> step. Right-click that step and choose <strong>Register New Image</strong>.</li>\n<li>Enter the settings below. Use the actual table and column from your environment; <code>learn_resolutionsummary</code> is an example logical name.</li>\n<li>Register the image and confirm it appears under that <strong>Update</strong> step.</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>PRT field</th>\n<th>Setting for this example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Image Type</td>\n<td><strong>Pre Image</strong></td>\n</tr>\n<tr>\n<td>Name</td>\n<td><code>Previous resolution summary</code> (the label in PRT)</td>\n</tr>\n<tr>\n<td>Entity Alias</td>\n<td><code>Before</code> (the key used in C#)</td>\n</tr>\n<tr>\n<td>Message Property, if shown</td>\n<td><code>Target</code></td>\n</tr>\n<tr>\n<td>Parameters</td>\n<td>Select <strong>Resolution Summary</strong> only; verify its logical name. Do not select all columns.</td>\n</tr>\n</tbody>\n</table></div><p>A Post Image is not needed to read the old value. For the full deployment workflow, see <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration#add-a-pre-image-for-the-advanced-update-step\">Add a pre-image in the PRT guide</a>.</p>\n<h3 id=\"read-the-previous-column-in-execute\">Read the previous column in Execute</h3>\n<p>Put this excerpt in the registered Update plug-in’s <code>Execute</code> method after obtaining the <code>IPluginExecutionContext</code> as <code>context</code>. Use <code>Microsoft.Xrm.Sdk</code> for the SDK types.</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">const string summaryColumn = \"learn_resolutionsummary\"; // Use the verified logical name.\n\nif (!context.PreEntityImages.TryGetValue(\"Before\", out Entity before))\n{\n    throw new InvalidPluginExecutionException(\n        \"Register the Pre Image with alias Before on this Update step.\");\n}\n\nstring previousSummary = before.GetAttributeValue&lt;string&gt;(summaryColumn);\n</code></pre>\n<p><code>TryGetValue</code> finds the snapshot named by the <strong>alias</strong> <code>Before</code>, not the PRT display name. <code>GetAttributeValue&lt;string&gt;</code> then reads the previous text from that snapshot. In this example <code>previousSummary</code> is <code>Adapter replaced.</code>. If the image exists but the attribute is absent, the string read returns <code>null</code>. Verify that the column is selected in <strong>Parameters</strong> before interpreting <code>null</code> as an empty previous value. A missing <strong>image</strong> is a setup error, not an empty column.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup\">Set up a plug-in project</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#define-entity-images\" target=\"_blank\" rel=\"noreferrer\">Image support and registration</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework#event-execution-pipeline\" target=\"_blank\" rel=\"noreferrer\">pipeline stages and transactions</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context\" target=\"_blank\" rel=\"noreferrer\">execution context</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plugin-multiple-operation#entity-images\" target=\"_blank\" rel=\"noreferrer\">images for multiple-row messages</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-project-setup",
+    "order": 17,
+    "type": "chapter",
+    "title": "Set up a plug-in project",
+    "summary": "Create the Visual Studio solution and class library, choose a supported target and SDK package, sign the assembly, and locate the Release output.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-project-setup",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Know which solution you are setting up",
+        "id": "know-which-solution-you-are-setting-up"
+      },
+      {
+        "level": 2,
+        "text": "Step 1: Create the local class library",
+        "id": "step-1-create-the-local-class-library"
+      },
+      {
+        "level": 2,
+        "text": "Step 2: Add the SDK reference",
+        "id": "step-2-add-the-sdk-reference"
+      },
+      {
+        "level": 2,
+        "text": "Step 3: Sign and build the right output",
+        "id": "step-3-sign-and-build-the-right-output"
+      },
+      {
+        "level": 2,
+        "text": "Step 4: Keep versions separate",
+        "id": "step-4-keep-versions-separate"
+      }
+    ]
+  }
+}

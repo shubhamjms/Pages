@@ -1,0 +1,555 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "javascript-custom-action",
+  "order": 16,
+  "type": "chapter",
+  "title": "JavaScript action lab: Resolve Request",
+  "summary": "Call an existing row-bound Dataverse action from a Main-form button and distinguish cancellation, resolution, repeat handling, and uncertain results.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-custom-action",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Scenario: Resolve one saved service request",
+      "id": "scenario-resolve-one-saved-service-request"
+    },
+    {
+      "level": 2,
+      "text": "Step 1: Map the published action",
+      "id": "step-1-map-the-published-action"
+    },
+    {
+      "level": 2,
+      "text": "Step 2: Write the suggested solution",
+      "id": "step-2-write-the-suggested-solution"
+    },
+    {
+      "level": 2,
+      "text": "Step 3: Wire the command and verify the outcomes",
+      "id": "step-3-wire-the-command-and-verify-the-outcomes"
+    },
+    {
+      "level": 2,
+      "text": "Check the call locally",
+      "id": "check-the-call-locally"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"scenario-resolve-one-saved-service-request\">Scenario: Resolve one saved service request</h2>\n<p>Casey has saved a meaningful <strong>Resolution Summary</strong> and uses a <strong>Resolve request</strong> button. Instead of setting Request Stage with <code>updateRecord()</code>, the button invokes the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract\">Part 18 Resolve Request action</a>. The <strong>server</strong> decides whether the caller is allowed to perform the transition, whether the version is current, and whether the same request was already resolved.</p>\n<p>This lab calls a <strong>Custom API defined as an Action</strong>, not a classic Custom Process Action, a read-only Function, or the built-in Case resolution operation. It does not move the Business Process Flow. Practice with the local mock before Part 18. A live call is <strong>Blocked</strong> until the correct action is deployed, the metadata mapping is verified, and writes to synthetic requests are approved.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-resolve-action-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-resolve-action-path-title\">Trace the Resolve request button</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-resolve-action-path\" open=\"open\">\n        <summary>Confirm a valid saved request</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Read the saved request</strong><span>Copy the row ID and retrieve the summary with its version.</span></li><li><strong>Confirm</strong><span>Verify the synthetic summary and the target before sending it.</span></li><li><strong>Execute the action</strong><span>The server checks rights and the required transition.</span></li><li><strong>Read the result</strong><span>Matching RequestId and Outcome Resolved.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Verify the saved stage and summary by reopening the same row.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resolve-action-path\">\n        <summary>Cancel the confirmation</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Snapshot was read</strong><span>The action has not been called yet.</span></li><li><strong>Cancel</strong><span>Stop before execute.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A read occurred but no Resolve Request action was sent.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resolve-action-path\">\n        <summary>Row is already resolved with the same summary</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Confirm the same request</strong><span>Send the verified action inputs.</span></li><li><strong>Server repeat branch</strong><span>Recheck access and compare the stored summary.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> AlreadyResolved means the server did not need a second update.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resolve-action-path\">\n        <summary>The version is stale or access is denied</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Server refuses the request</strong><span>The client must not bypass access or send a corrective update.</span></li><li><strong>Report the failed call</strong><span>Reload the row and investigate before deciding what to do next.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> No automatic retry or refresh-and-resubmit.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-resolve-action-path\">\n        <summary>No usable outcome comes back</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Request may have reached the server</strong><span>A lost response or unexpected body does not prove rollback.</span></li><li><strong>Inspect the saved row</strong><span>Do not claim success or send the action again blindly.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Treat the result as unconfirmed until the stored state can be checked.</p>\n      </details>\n    </div><h2 id=\"step-1-map-the-published-action\">Step 1: Map the published action</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Contract item</th>\n<th>What the client supplies</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Operation</td>\n<td>Actual action <strong>unique name</strong> from Part 18, such as <code>learn_ResolveRequest</code> in a mock. <code>operationType: 0</code> tells the Client API this is an Action.</td>\n</tr>\n<tr>\n<td>Row binding</td>\n<td><code>boundParameter: \"entity\"</code> with the actual <code>mscrm.&lt;table logical name&gt;</code> type. <code>entity</code> is the Client API binding input; the server’s SDK receives the implicit <code>Target</code>. Do not send an extra <code>Target</code> body property.</td>\n</tr>\n<tr>\n<td><code>ResolutionSummary</code></td>\n<td>Required <code>Edm.String</code> from the saved snapshot, trimmed for review. A dirty form must be saved or discarded by the learner first, not by this command.</td>\n</tr>\n<tr>\n<td><code>ExpectedRowVersion</code></td>\n<td>Required <code>Edm.String</code> from the <strong>same snapshot</strong>. This client follows Part 18’s <code>W/\"digits\"</code> contract; it passes only the observed digits without numeric conversion. Verify equivalence with the approved SDK token before live use. If no compatible token is returned, stop before invoking.</td>\n</tr>\n<tr>\n<td>Response</td>\n<td><code>RequestId</code> matching the requested row and <code>Outcome</code> equal to <code>Resolved</code> or <code>AlreadyResolved</code>. Missing JSON or an unfamiliar result is not success.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"step-2-write-the-suggested-solution\">Step 2: Write the suggested solution</h2>\n<p>Save this as <code>requestAction.js</code>. Verify the table, action name, and summary column before approving a live run. The only public function is <code>NorthstarTraining.RequestAction.resolve</code>. The private request constructor carries the values; its prototype tells <code>Xrm.WebApi.online.execute</code> how to bind and serialize them.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTraining = window.NorthstarTraining || {};\nwindow.NorthstarTraining.RequestAction = (function () {\n  \"use strict\";\n  const table = \"REPLACE_REQUEST_TABLE\";\n  const operation = \"REPLACE_RESOLVE_ACTION\";\n  const summaryColumn = \"REPLACE_SUMMARY_COLUMN\";\n  let pending = false;\n\n  function guid(value) {\n    const normalized = typeof value === \"string\" ? value.replace(/^\\{|\\}$/g, \"\").toLowerCase() : \"\";\n    return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(normalized) ? normalized : \"\";\n  }\n\n  function show(text) {\n    return Xrm.Navigation.openAlertDialog({ title: \"Resolve request\", text });\n  }\n\n  function diagnostic(code, error) {\n    console.error(code, Number.isInteger(error?.errorCode) ? error.errorCode : \"not supplied\");\n  }\n\n  function ResolveRequest(id, summary, version) {\n    this.entity = { entityType: table, id };\n    this.ResolutionSummary = summary;\n    this.ExpectedRowVersion = version;\n  }\n\n  ResolveRequest.prototype.getMetadata = function () {\n    return {\n      boundParameter: \"entity\",\n      operationName: operation,\n      operationType: 0,\n      parameterTypes: {\n        entity: { typeName: \"mscrm.\" + table, structuralProperty: 5 },\n        ResolutionSummary: { typeName: \"Edm.String\", structuralProperty: 1 },\n        ExpectedRowVersion: { typeName: \"Edm.String\", structuralProperty: 1 }\n      }\n    };\n  };\n\n  async function resolve(primaryControl) {\n    if (!/^[a-z][a-z0-9_]*$/.test(table) || !/^[a-z][a-z0-9_]*$/.test(summaryColumn) ||\n        !/^[a-z][a-z0-9]*_[a-zA-Z0-9_]+$/.test(operation)) {\n      return show(\"Configure the approved table, action, and summary column first.\");\n    }\n    if (pending) return show(\"A Resolve request call is already pending in this library.\");\n\n    const entity = primaryControl?.data?.entity;\n    if (entity?.getEntityName?.() !== table) return show(\"Open the approved Service Request main form.\");\n    const id = guid(entity.getId());\n    if (!id || entity.getIsDirty()) return show(\"Open a saved request without unsaved changes. Nothing was sent.\");\n\n    pending = true;\n    try {\n      let snapshot;\n      try {\n        snapshot = await Xrm.WebApi.online.retrieveRecord(table, id, \"?$select=\" + summaryColumn);\n      } catch (error) {\n        diagnostic(\"NORTHSTAR-RESOLVE-READ\", error);\n        return show(\"The saved request could not be read. The action was not sent.\");\n      }\n      const savedSummary = snapshot?.[summaryColumn];\n      const summary = typeof savedSummary === \"string\" ? savedSummary.trim() : \"\";\n      const etag = snapshot?.[\"@odata.etag\"];\n      const version = typeof etag === \"string\" ? /^W\\/\"([0-9]+)\"$/.exec(etag)?.[1] : undefined;\n      if (!summary || !version) {\n        return show(\"The saved summary or compatible version is missing. The action was not sent.\");\n      }\n\n      let answer;\n      try {\n        answer = await Xrm.Navigation.openConfirmDialog({\n          title: \"Confirm the Resolve Request action\",\n          text: \"Resolve the request \" + id + \" using this saved summary?\\n\\n\" + summary\n        });\n      } catch (error) {\n        diagnostic(\"NORTHSTAR-RESOLVE-CONFIRM\", error);\n        return show(\"The confirmation could not be opened. The action was not sent.\");\n      }\n      if (answer?.confirmed !== true) return;\n\n      let result;\n      try {\n        const response = await Xrm.WebApi.online.execute(new ResolveRequest(id, summary, version));\n        if (!response.ok) {\n          console.error(\"NORTHSTAR-RESOLVE-RESPONSE\", response.status);\n          return show(\"The action was not confirmed. Inspect the saved request before retrying.\");\n        }\n        result = await response.json();\n      } catch (error) {\n        diagnostic(\"NORTHSTAR-RESOLVE-EXECUTE\", error);\n        return show(\"The action was not confirmed. Inspect the saved request before retrying.\");\n      }\n\n      if (guid(result?.RequestId) !== id ||\n          (result?.Outcome !== \"Resolved\" &amp;&amp; result?.Outcome !== \"AlreadyResolved\")) {\n        return show(\"The action returned an unexpected result. Verify the saved request before retrying.\");\n      }\n      return show(result.Outcome === \"Resolved\"\n        ? \"Resolved. Reopen this request to verify its saved stage and summary.\"\n        : \"Already resolved with the same summary. No second update was needed.\");\n    } finally {\n      pending = false;\n    }\n  }\n\n  return { resolve };\n})();\n</code></pre>\n<p>The command captures the ID before its first <code>await</code> and does not reuse form context afterward. Confirm shows the saved summary associated with the version being sent. The in-memory flag stops simultaneous submissions from this loaded library; it is not a cross-tab lock. The plug-in must still enforce access, allowed stages, summary limits, and concurrency. The command does not refresh, save, or change the form after the response. A success dialog that fails to open does not undo a server write.</p>\n<h2 id=\"step-3-wire-the-command-and-verify-the-outcomes\">Step 3: Wire the command and verify the outcomes</h2>\n<ol>\n<li>Run the local mock first. For an approved live run, <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource\">upload and publish</a> <code>requestAction.js</code> as <strong>Script (JScript)</strong> in the learning solution.</li>\n<li>In the app designer, edit the <strong>Service Request Main form</strong> command bar. Add <strong>Resolve request → Run JavaScript</strong>, select the library, use <code>NorthstarTraining.RequestAction.resolve</code> without <code>()</code>, and pass <code>PrimaryControl</code> first. Do not register this as OnSave, OnChange, or a BPF handler.</li>\n<li>On an approved synthetic <strong>In Progress</strong> request, cancel once and verify no action was sent. Confirm once and compare <code>RequestId</code>, <code>Outcome</code>, and the saved fields by reopening the row without submitting stale form values.</li>\n<li>Test the same summary on an already resolved row, a denied request, and a stale version with separate fixtures or mocks. Verify failure and uncertain response paths do not issue another action. Never synthesize a fresh version and silently retry a conflicting business decision.</li>\n</ol>\n<h2 id=\"check-the-call-locally\">Check the call locally</h2>\n<p>Keep the unconfigured <code>requestAction.js</code>. Save this beside it as <code>requestAction.test.cjs</code> and run <code>node --test requestAction.test.cjs</code>. The fake client captures the actual bound request and never contacts Dataverse.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">const assert = require(\"node:assert/strict\");\nconst fs = require(\"node:fs\");\nconst path = require(\"node:path\");\nconst { test } = require(\"node:test\");\nconst vm = require(\"node:vm\");\n\ntest(\"Cancel sends no action; Confirm sends the bound request and observed version\", async () =&gt; {\n  const id = \"e72be0d4-39ad-4764-b9f9-5dc182cff331\";\n  const calls = [];\n  const dialogs = [];\n  let confirmed = false;\n  const scope = { window: {}, Xrm: {\n    Navigation: {\n      openConfirmDialog: async () =&gt; ({ confirmed }),\n      openAlertDialog: async ({ text }) =&gt; dialogs.push(text)\n    },\n    WebApi: { online: {\n      retrieveRecord: async () =&gt; ({ learn_resolutionsummary: \" Adapter replaced. \", \"@odata.etag\": 'W/\"919823\"' }),\n      execute: async request =&gt; {\n        calls.push(request);\n        return { ok: true, json: async () =&gt; ({ RequestId: id, Outcome: \"Resolved\" }) };\n      }\n    } }\n  } };\n  const source = fs.readFileSync(path.join(__dirname, \"requestAction.js\"), \"utf8\")\n    .replace(\"REPLACE_REQUEST_TABLE\", \"learn_servicerequest\")\n    .replace(\"REPLACE_RESOLVE_ACTION\", \"learn_ResolveRequest\")\n    .replace(\"REPLACE_SUMMARY_COLUMN\", \"learn_resolutionsummary\");\n  vm.runInNewContext(source, scope);\n  const form = { data: { entity: {\n    getEntityName: () =&gt; \"learn_servicerequest\",\n    getId: () =&gt; `{${id}}`,\n    getIsDirty: () =&gt; false\n  } } };\n  const { resolve } = scope.window.NorthstarTraining.RequestAction;\n  await resolve(form);\n  assert.equal(calls.length, 0);\n\n  confirmed = true;\n  await resolve(form);\n  assert.equal(calls.length, 1);\n  assert.deepEqual({ ...calls[0].entity }, { entityType: \"learn_servicerequest\", id });\n  assert.equal(calls[0].ResolutionSummary, \"Adapter replaced.\");\n  assert.equal(calls[0].ExpectedRowVersion, \"919823\");\n  assert.equal(calls[0].getMetadata().boundParameter, \"entity\");\n  assert.equal(calls[0].getMetadata().operationName, \"learn_ResolveRequest\");\n  assert.match(dialogs.at(-1), /^Resolved\\./);\n});\n</code></pre>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute\" target=\"_blank\" rel=\"noreferrer\">Execute an action with the Client API</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions\" target=\"_blank\" rel=\"noreferrer\">bound actions and metadata</a>, and <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#start-here\">the Part 18 server contract</a>.</p>\n<p><strong>Next part:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here\">Part 17 — Plug-ins and server-side logic</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-bpf",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript BPF lab: routes and stage movement",
+    "summary": "Compare Standard and Specialist routes, then use an OnPreStageChange handler to enforce one form-level check before leaving Specialist Review.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-bpf",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-bpf",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scenario: Route and review a service request",
+        "id": "scenario-route-and-review-a-service-request"
+      },
+      {
+        "level": 2,
+        "text": "Step 1: Verify the BPF and field",
+        "id": "step-1-verify-the-bpf-and-field"
+      },
+      {
+        "level": 2,
+        "text": "Step 2: Write the suggested solution",
+        "id": "step-2-write-the-suggested-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 3: Register and verify both routes",
+        "id": "step-3-register-and-verify-both-routes"
+      },
+      {
+        "level": 2,
+        "text": "Check the stage guard locally",
+        "id": "check-the-stage-guard-locally"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plug-ins-and-server-side-logic",
+    "order": 17,
+    "title": "17 - Plug-ins and server-side logic",
+    "summary": "See what Dataverse plug-ins do, trace the pipeline, transactions and images, then write and register a first C# plug-in.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "readingTime": 6,
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic",
+    "recordFile": "chapter--dynamics-365-crm--plug-ins-and-server-side-logic",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Pipeline stages",
+        "id": "pipeline-stages"
+      },
+      {
+        "level": 2,
+        "text": "What is a transaction?",
+        "id": "what-is-a-transaction"
+      },
+      {
+        "level": 2,
+        "text": "Target and images",
+        "id": "target-and-images"
+      },
+      {
+        "level": 2,
+        "text": "Continue to the plug-in guides",
+        "id": "continue-to-the-plug-in-guides"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "entity-images",
+        "order": 17,
+        "type": "chapter",
+        "title": "Pre Image and Post Image",
+        "summary": "See when each image exists, how the message and registered stage affect availability, and how to read multiple snapshots by alias.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--entity-images",
+        "readingTime": 10,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Timeline: where the images come from",
+            "id": "timeline-where-the-images-come-from"
+          },
+          {
+            "level": 2,
+            "text": "Target vs Pre Image vs Post Image",
+            "id": "target-vs-pre-image-vs-post-image"
+          },
+          {
+            "level": 2,
+            "text": "Image availability by stage",
+            "id": "image-availability-by-stage"
+          },
+          {
+            "level": 2,
+            "text": "Compare images by event",
+            "id": "compare-images-by-event"
+          },
+          {
+            "level": 3,
+            "text": "Create",
+            "id": "create"
+          },
+          {
+            "level": 3,
+            "text": "Update",
+            "id": "update"
+          },
+          {
+            "level": 3,
+            "text": "Delete",
+            "id": "delete"
+          },
+          {
+            "level": 3,
+            "text": "Create, Update, and Delete at a glance",
+            "id": "create-update-and-delete-at-a-glance"
+          },
+          {
+            "level": 3,
+            "text": "Other messages",
+            "id": "other-messages"
+          },
+          {
+            "level": 2,
+            "text": "Worked example: three fields and one filtering attribute",
+            "id": "worked-example-three-fields-and-one-filtering-attribute"
+          },
+          {
+            "level": 3,
+            "text": "What each source contains",
+            "id": "what-each-source-contains"
+          },
+          {
+            "level": 2,
+            "text": "Multiple images and aliases",
+            "id": "multiple-images-and-aliases"
+          },
+          {
+            "level": 2,
+            "text": "Define and read a Pre Image in C",
+            "id": "define-and-read-a-pre-image-in-c"
+          },
+          {
+            "level": 3,
+            "text": "Define the image in PRT",
+            "id": "define-the-image-in-prt"
+          },
+          {
+            "level": 3,
+            "text": "Read the previous column in Execute",
+            "id": "read-the-previous-column-in-execute"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "plugin-project-setup",
+        "order": 17,
+        "type": "chapter",
+        "title": "Set up a plug-in project",
+        "summary": "Create the Visual Studio solution and class library, choose a supported target and SDK package, sign the assembly, and locate the Release output.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-project-setup",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Know which solution you are setting up",
+            "id": "know-which-solution-you-are-setting-up"
+          },
+          {
+            "level": 2,
+            "text": "Step 1: Create the local class library",
+            "id": "step-1-create-the-local-class-library"
+          },
+          {
+            "level": 2,
+            "text": "Step 2: Add the SDK reference",
+            "id": "step-2-add-the-sdk-reference"
+          },
+          {
+            "level": 2,
+            "text": "Step 3: Sign and build the right output",
+            "id": "step-3-sign-and-build-the-right-output"
+          },
+          {
+            "level": 2,
+            "text": "Step 4: Keep versions separate",
+            "id": "step-4-keep-versions-separate"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "write-your-first-plugin",
+        "order": 17,
+        "type": "chapter",
+        "title": "Write your first plug-in",
+        "summary": "Build a small IPlugin class that trims a service-request title during PreOperation Create without a second write.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--write-your-first-plugin",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Scenario: Trim the title before the first save",
+            "id": "scenario-trim-the-title-before-the-first-save"
+          },
+          {
+            "level": 2,
+            "text": "Step 1: Prepare a class library",
+            "id": "step-1-prepare-a-class-library"
+          },
+          {
+            "level": 2,
+            "text": "Step 2: Write the sample",
+            "id": "step-2-write-the-sample"
+          },
+          {
+            "level": 2,
+            "text": "Step 3: Build and verify",
+            "id": "step-3-build-and-verify"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "target-entity",
+        "order": 17,
+        "type": "chapter",
+        "title": "The Target entity",
+        "summary": "Identify the incoming Target, understand its SDK properties and values, and handle missing or explicitly cleared columns.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--target-entity",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What Target contains",
+            "id": "what-target-contains"
+          },
+          {
+            "level": 2,
+            "text": "Read the Entity properties",
+            "id": "read-the-entity-properties"
+          },
+          {
+            "level": 2,
+            "text": "Omitted, null, and supplied are different",
+            "id": "omitted-null-and-supplied-are-different"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "plugin-services",
+        "order": 17,
+        "type": "chapter",
+        "title": "Get plug-in services",
+        "summary": "See what Dataverse passes to Execute, how to get each SDK service, and which user the organization service runs as.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-services",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What Dataverse passes to Execute",
+            "id": "what-dataverse-passes-to-execute"
+          },
+          {
+            "level": 2,
+            "text": "How to get each service in C",
+            "id": "how-to-get-each-service-in-c"
+          },
+          {
+            "level": 2,
+            "text": "Which identity does the service use?",
+            "id": "which-identity-does-the-service-use"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "plugin-constructors",
+        "order": 17,
+        "type": "chapter",
+        "title": "Plug-in constructors",
+        "summary": "Distinguish constructor configuration from Execute inputs and understand parameterless, unsecure, and secure configuration signatures.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-constructors",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Constructor versus Execute",
+            "id": "constructor-versus-execute"
+          },
+          {
+            "level": 2,
+            "text": "Choose a constructor signature",
+            "id": "choose-a-constructor-signature"
+          },
+          {
+            "level": 2,
+            "text": "Suggested configuration-only example",
+            "id": "suggested-configuration-only-example"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "early-bound-and-late-bound",
+        "order": 17,
+        "type": "chapter",
+        "title": "Early-bound and late-bound C#",
+        "summary": "Compare generated properties with Entity attribute keys, and learn what both styles still need to check in a plug-in.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--early-bound-and-late-bound",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Two ways to work with the same row",
+            "id": "two-ways-to-work-with-the-same-row"
+          },
+          {
+            "level": 2,
+            "text": "Compare the C# snippets",
+            "id": "compare-the-c-snippets"
+          },
+          {
+            "level": 2,
+            "text": "Generate an early-bound model",
+            "id": "generate-an-early-bound-model"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "plugin-registration",
+        "order": 17,
+        "type": "chapter",
+        "title": "Use the Plug-in Registration Tool",
+        "summary": "Connect to the approved Dataverse environment, register the assembly and its Create step, and add an image for a separate Update example.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-registration",
+        "readingTime": 7,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What gets registered?",
+            "id": "what-gets-registered"
+          },
+          {
+            "level": 2,
+            "text": "Connect to the approved environment",
+            "id": "connect-to-the-approved-environment"
+          },
+          {
+            "level": 2,
+            "text": "Register the assembly",
+            "id": "register-the-assembly"
+          },
+          {
+            "level": 2,
+            "text": "Register the Create step",
+            "id": "register-the-create-step"
+          },
+          {
+            "level": 2,
+            "text": "Add a pre-image for the advanced Update step",
+            "id": "add-a-pre-image-for-the-advanced-update-step"
+          },
+          {
+            "level": 2,
+            "text": "Include it in the solution and verify",
+            "id": "include-it-in-the-solution-and-verify"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "resolution-lab",
+        "order": 17,
+        "type": "chapter",
+        "title": "Advanced plug-in lab: validate a resolution",
+        "summary": "Merge sparse Target and pre-image values on Create and Update, then verify registration and server behavior.",
+        "level": "intermediate",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab",
+        "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--resolution-lab",
+        "readingTime": 16,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Start here",
+            "id": "start-here"
+          },
+          {
+            "level": 2,
+            "text": "Step 1 - Justify the server rule and bound the supported operations",
+            "id": "step-1-justify-the-server-rule-and-bound-the-supported-operations"
+          },
+          {
+            "level": 2,
+            "text": "Step 2 - Prepare the project, actual mappings, and execution identity",
+            "id": "step-2-prepare-the-project-actual-mappings-and-execution-identity"
+          },
+          {
+            "level": 2,
+            "text": "Step 3 - Understand pipeline stages, sparse Target values, and images",
+            "id": "step-3-understand-pipeline-stages-sparse-target-values-and-images"
+          },
+          {
+            "level": 2,
+            "text": "Step 4 - Write the independent validation helper",
+            "id": "step-4-write-the-independent-validation-helper"
+          },
+          {
+            "level": 2,
+            "text": "Step 5 - Connect the rule to a stateless IPlugin adapter",
+            "id": "step-5-connect-the-rule-to-a-stateless-iplugin-adapter"
+          },
+          {
+            "level": 2,
+            "text": "Step 6 - Register exact steps, minimal images, and solution components",
+            "id": "step-6-register-exact-steps-minimal-images-and-solution-components"
+          },
+          {
+            "level": 2,
+            "text": "Step 7 - Test the helper, sparse adapter, and actual entry points",
+            "id": "step-7-test-the-helper-sparse-adapter-and-actual-entry-points"
+          },
+          {
+            "level": 2,
+            "text": "Step 8 - Complete the eight-item server-validation evidence pack",
+            "id": "step-8-complete-the-eight-item-server-validation-evidence-pack"
+          },
+          {
+            "level": 2,
+            "text": "Official references for this part",
+            "id": "official-references-for-this-part"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true,
+    "sectionRoutes": {
+      "step-1-justify-the-server-rule-and-bound-the-supported-operations": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-1-justify-the-server-rule-and-bound-the-supported-operations",
+      "step-2-prepare-the-project-actual-mappings-and-execution-identity": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-2-prepare-the-project-actual-mappings-and-execution-identity",
+      "step-3-understand-pipeline-stages-sparse-target-values-and-images": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-3-understand-pipeline-stages-sparse-target-values-and-images",
+      "step-4-write-the-independent-validation-helper": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-4-write-the-independent-validation-helper",
+      "step-5-connect-the-rule-to-a-stateless-iplugin-adapter": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-5-connect-the-rule-to-a-stateless-iplugin-adapter",
+      "step-6-register-exact-steps-minimal-images-and-solution-components": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-6-register-exact-steps-minimal-images-and-solution-components",
+      "step-7-test-the-helper-sparse-adapter-and-actual-entry-points": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-7-test-the-helper-sparse-adapter-and-actual-entry-points",
+      "step-8-complete-the-eight-item-server-validation-evidence-pack": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-8-complete-the-eight-item-server-validation-evidence-pack"
+    }
+  }
+}

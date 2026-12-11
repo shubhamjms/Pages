@@ -285,6 +285,9 @@ function buildScreenshotCallouts(data, document) {
     throw new Error(`${document.sourcePath}: ${field}.image must be a content-relative PNG path.`);
   }
   const caption = requireString(data.caption, `${field}.caption`, document.sourcePath);
+  const labelsExpanded = data.labelsExpanded === undefined
+    ? false
+    : requireBoolean(data.labelsExpanded, `${field}.labelsExpanded`, document.sourcePath);
   const learnSource = data.learnSource === undefined
     ? ""
     : requireMicrosoftLearnUrl(data.learnSource, `${field}.learnSource`, document.sourcePath);
@@ -296,6 +299,7 @@ function buildScreenshotCallouts(data, document) {
   fs.writeFileSync(path.join(publicContentRoot, relativeFigure), figure.svg);
   const source = `./content/${relativeFigure.replaceAll("\\", "/")}`;
   const text = figure.callouts.map(({ title, detail }) => `${title}: ${detail}`).join(" ");
+  const labels = `<ul>${figure.callouts.map(({ title, detail }) => `<li><strong>${escapeHtml(title)}:</strong> ${escapeHtml(detail)}</li>`).join("")}</ul>`;
   const credit = learnSource
     ? ` <a href="${escapeHtml(learnSource)}" target="_blank" rel="noopener noreferrer">Microsoft Learn source</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.`
     : "";
@@ -303,7 +307,7 @@ function buildScreenshotCallouts(data, document) {
     html: `<figure class="screenshot-callouts">
       <img src="${escapeHtml(source)}" alt="${escapeHtml(figure.label)} with labeled callouts." width="${figure.width}" height="${figure.height}" loading="lazy">
       <figcaption>${escapeHtml(caption)} Used with permission from Microsoft.${credit} <a href="${escapeHtml(original)}" target="_blank" rel="noopener noreferrer">Original screenshot</a>
-        <details><summary>Read the labels</summary><ul>${figure.callouts.map(({ title, detail }) => `<li><strong>${escapeHtml(title)}:</strong> ${escapeHtml(detail)}</li>`).join("")}</ul></details>
+        ${labelsExpanded ? labels : `<details><summary>Read the labels</summary>${labels}</details>`}
       </figcaption>
     </figure>`,
     text: `${figure.label} ${text} ${caption}`,
@@ -495,6 +499,7 @@ export function renderFlowExplorer(data, sourcePath) {
   const id = requireString(data?.id, `${field}.id`, sourcePath);
   assertSlug(id, sourcePath);
   const title = requireString(data.title, `${field}.title`, sourcePath);
+  const expanded = data.expanded === undefined ? false : requireBoolean(data.expanded, `${field}.expanded`, sourcePath);
   if (!Array.isArray(data.cases) || data.cases.length < 2 || data.cases.length > 5) {
     throw new Error(`${sourcePath}: ${field} requires two to five cases.`);
   }
@@ -517,18 +522,29 @@ export function renderFlowExplorer(data, sourcePath) {
     };
   });
   const group = `flow-${id}`;
+  const paths = cases.map(({ label, steps, outcome }, index) => {
+    const body = `<ol class="flow-explorer__path" role="list" aria-label="Flow steps">${steps.map((step) =>
+      `<li><strong>${escapeHtml(step.label)}</strong><span>${escapeHtml(step.detail)}</span></li>`,
+    ).join("")}</ol>
+        <p class="flow-explorer__outcome"><strong>Result:</strong> ${escapeHtml(outcome)}</p>`;
+    if (expanded) {
+      const labelId = `${group}-case-${index + 1}`;
+      return `<section class="flow-explorer__case flow-explorer__case--expanded" aria-labelledby="${labelId}">
+        <p class="flow-explorer__case-label" id="${labelId}">${escapeHtml(label)}</p>
+        ${body}
+      </section>`;
+    }
+    return `<details class="flow-explorer__case" name="${group}"${index === 0 ? ' open="open"' : ""}>
+        <summary>${escapeHtml(label)}</summary>
+        ${body}
+      </details>`;
+  });
   return {
     id,
     html: `<div class="flow-explorer" role="group" aria-labelledby="${group}-title">
       <p class="flow-explorer__title" id="${group}-title">${escapeHtml(title)}</p>
-      <p class="flow-explorer__hint">Choose a case to reveal its path.</p>
-      ${cases.map(({ label, steps, outcome }, index) => `<details class="flow-explorer__case" name="${group}"${index === 0 ? ' open="open"' : ""}>
-        <summary>${escapeHtml(label)}</summary>
-        <ol class="flow-explorer__path" role="list" aria-label="Flow steps">${steps.map((step) =>
-          `<li><strong>${escapeHtml(step.label)}</strong><span>${escapeHtml(step.detail)}</span></li>`,
-        ).join("")}</ol>
-        <p class="flow-explorer__outcome"><strong>Result:</strong> ${escapeHtml(outcome)}</p>
-      </details>`).join("")}
+      ${expanded ? "" : '<p class="flow-explorer__hint">Choose a case to reveal its path.</p>'}
+      ${paths.join("")}
     </div>`,
     text: [title, ...cases.flatMap(({ label, steps, outcome }) =>
       [label, ...steps.flatMap((step) => [step.label, step.detail]), outcome])].join(" "),

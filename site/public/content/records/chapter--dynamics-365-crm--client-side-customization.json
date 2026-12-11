@@ -203,7 +203,7 @@
       "updated": "2026-12-11",
       "route": "#/learn/dynamics-365-crm/client-side-customization/form-events",
       "recordFile": "topic--dynamics-365-crm--client-side-customization--form-events",
-      "readingTime": 9,
+      "readingTime": 10,
       "headings": [
         {
           "level": 2,
@@ -366,7 +366,7 @@
       "updated": "2026-12-11",
       "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-write",
       "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-write",
-      "readingTime": 7,
+      "readingTime": 8,
       "headings": [
         {
           "level": 2,
@@ -397,6 +397,88 @@
           "level": 2,
           "text": "Complete the eight-item evidence pack",
           "id": "complete-the-eight-item-evidence-pack"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "javascript-bpf",
+      "order": 16,
+      "type": "chapter",
+      "title": "JavaScript BPF lab: routes and stage movement",
+      "summary": "Compare Standard and Specialist routes, then use an OnPreStageChange handler to enforce one form-level check before leaving Specialist Review.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-bpf",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-bpf",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Scenario: Route and review a service request",
+          "id": "scenario-route-and-review-a-service-request"
+        },
+        {
+          "level": 2,
+          "text": "Step 1: Verify the BPF and field",
+          "id": "step-1-verify-the-bpf-and-field"
+        },
+        {
+          "level": 2,
+          "text": "Step 2: Write the suggested solution",
+          "id": "step-2-write-the-suggested-solution"
+        },
+        {
+          "level": 2,
+          "text": "Step 3: Register and verify both routes",
+          "id": "step-3-register-and-verify-both-routes"
+        },
+        {
+          "level": 2,
+          "text": "Check the stage guard locally",
+          "id": "check-the-stage-guard-locally"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-crm",
+      "partKey": "stage-3",
+      "slug": "javascript-custom-action",
+      "order": 16,
+      "type": "chapter",
+      "title": "JavaScript action lab: Resolve Request",
+      "summary": "Call an existing row-bound Dataverse action from a Main-form button and distinguish cancellation, resolution, repeat handling, and uncertain results.",
+      "level": "intermediate",
+      "updated": "2026-12-11",
+      "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action",
+      "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-custom-action",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Scenario: Resolve one saved service request",
+          "id": "scenario-resolve-one-saved-service-request"
+        },
+        {
+          "level": 2,
+          "text": "Step 1: Map the published action",
+          "id": "step-1-map-the-published-action"
+        },
+        {
+          "level": 2,
+          "text": "Step 2: Write the suggested solution",
+          "id": "step-2-write-the-suggested-solution"
+        },
+        {
+          "level": 2,
+          "text": "Step 3: Wire the command and verify the outcomes",
+          "id": "step-3-wire-the-command-and-verify-the-outcomes"
+        },
+        {
+          "level": 2,
+          "text": "Check the call locally",
+          "id": "check-the-call-locally"
         }
       ]
     }
