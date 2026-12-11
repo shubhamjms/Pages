@@ -1,0 +1,213 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "javascript-web-resources",
+  "order": 16,
+  "type": "chapter",
+  "title": "JavaScript web resources: libraries and namespaces",
+  "summary": "See how model-driven apps find a JavaScript handler, compare namespace patterns, and learn how to publish and check a library.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-web-resources",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What actually runs",
+      "id": "what-actually-runs"
+    },
+    {
+      "level": 2,
+      "text": "Namespaces and scope",
+      "id": "namespaces-and-scope"
+    },
+    {
+      "level": 3,
+      "text": "One top-level function",
+      "id": "one-top-level-function"
+    },
+    {
+      "level": 3,
+      "text": "Object literal for one library",
+      "id": "object-literal-for-one-library"
+    },
+    {
+      "level": 3,
+      "text": "Extend a shared namespace across files",
+      "id": "extend-a-shared-namespace-across-files"
+    },
+    {
+      "level": 3,
+      "text": "Private helpers with an IIFE",
+      "id": "private-helpers-with-an-iife"
+    },
+    {
+      "level": 3,
+      "text": "ES modules and TypeScript in a source project",
+      "id": "es-modules-and-typescript-in-a-source-project"
+    },
+    {
+      "level": 2,
+      "text": "Upload, wire, and verify",
+      "id": "upload-wire-and-verify"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"what-actually-runs\">What actually runs</h2>\n<p>The <code>.js</code> file is the <strong>library</strong>. The <strong>function</strong> is the code the app calls. A <strong>registration</strong> tells the app which event or command calls that function. Uploading or adding the file does not register a handler. When the browser loads a library it does run statements at the top level, so keep that code limited to definitions and setup, not reads, writes, dialogs, or save operations.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Name</th>\n<th>Example</th>\n<th>Where you use it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Local file</td>\n<td><code>requestForm.js</code></td>\n<td>In your source project.</td>\n</tr>\n<tr>\n<td>Published web-resource name</td>\n<td><code>learn_/scripts/requestForm.js</code></td>\n<td>In the solution and the form’s library picker. <code>learn_</code> is an example publisher prefix.</td>\n</tr>\n<tr>\n<td>Display name</td>\n<td><code>Training - Request form</code></td>\n<td>A readable label in the maker portal.</td>\n</tr>\n<tr>\n<td>Exported handler name</td>\n<td><code>NorthstarTraining.ServiceRequest.onLoad</code></td>\n<td>In the form event’s <strong>Function</strong> box. Case matters; no <code>window.</code> prefix or <code>()</code> is needed.</td>\n</tr>\n<tr>\n<td>Column logical name</td>\n<td><code>learn_requeststage</code></td>\n<td>Inside <code>formContext.getAttribute(...)</code>, after verifying the actual schema. It is not the display label or function name.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"namespaces-and-scope\">Namespaces and scope</h2>\n<p>A namespace groups related functions under a recognizable name. The library picker selects a file; that file still needs to expose a function the designer can find.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-namespace-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-namespace-path-title\">Follow the function name from file to form</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-namespace-path\" open=\"open\">\n        <summary>Global function</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Script</strong><span>Define northstarRequestOnLoad.</span></li><li><strong>Function field</strong><span>Enter northstarRequestOnLoad.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Simple for a tiny sample; a duplicate global name can overwrite it.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-namespace-path\">\n        <summary>One library owns an object</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Script</strong><span>Assign the NorthstarTrainingSimple object.</span></li><li><strong>Function field</strong><span>Enter NorthstarTrainingSimple.onLoad.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Assigning the whole object again replaces its previous methods.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-namespace-path\">\n        <summary>Multiple files share one namespace</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Reuse the parent</strong><span>Keep NorthstarTraining if it already exists.</span></li><li><strong>Add a method</strong><span>Set only ServiceRequest.onLoad.</span></li><li><strong>Function field</strong><span>Enter NorthstarTraining.ServiceRequest.onLoad.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The Account module stays intact. The same method still needs one owner.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-namespace-path\">\n        <summary>Keep helpers private with an IIFE</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Inside the IIFE</strong><span>Keep readFormId private.</span></li><li><strong>Public interface</strong><span>Return only onLoad.</span></li><li><strong>Function field</strong><span>Enter NorthstarTraining.ServiceRequest.onLoad.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The form can call onLoad but cannot call the private helper.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-namespace-path\">\n        <summary>Bundle ES modules or TypeScript</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Source project</strong><span>Organize with imports and exports.</span></li><li><strong>Browser build</strong><span>Emit a classic .js bundle exposing a window entry point.</span></li><li><strong>Function field</strong><span>Enter the matching public name.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A source export alone does not make the handler visible to the form designer.</p>\n      </details>\n    </div><p>The snippets below are <strong>alternatives</strong>, not four files to install together. Each reads the form’s row ID to illustrate scope; none shows a notification, makes a server call, or saves data.</p>\n<h3 id=\"one-top-level-function\">One top-level function</h3>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">function northstarRequestOnLoad(executionContext) {\n  return executionContext.getFormContext().data.entity.getId();\n}\n</code></pre>\n<p>In a classic browser script, the function is available by name. Register <code>northstarRequestOnLoad</code>. This is easy for a tiny example, but two scripts that define the same global function can overwrite one another. A generic name such as <code>onLoad</code> is easy to collide with.</p>\n<h3 id=\"object-literal-for-one-library\">Object literal for one library</h3>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTrainingSimple = {\n  onLoad(executionContext) {\n    return executionContext.getFormContext().data.entity.getId();\n  }\n};\n</code></pre>\n<p>Register <code>NorthstarTrainingSimple.onLoad</code>. One file owns this object. If a second file assigns the whole object again, it replaces the previous object rather than adding a method.</p>\n<h3 id=\"extend-a-shared-namespace-across-files\">Extend a shared namespace across files</h3>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTraining = window.NorthstarTraining || {};\nwindow.NorthstarTraining.ServiceRequest = window.NorthstarTraining.ServiceRequest || {};\n\nwindow.NorthstarTraining.ServiceRequest.onLoad = function (executionContext) {\n  return executionContext.getFormContext().data.entity.getId();\n};\n</code></pre>\n<p>Register <code>NorthstarTraining.ServiceRequest.onLoad</code>. <code>existing || {}</code> creates the object only if it is not already set, so loading this file does not remove another file’s <code>NorthstarTraining.Account</code> or other methods on <code>ServiceRequest</code>. Two files assigning the <strong>same method</strong> still conflict. Give each function one owner.</p>\n<h3 id=\"private-helpers-with-an-iife\">Private helpers with an IIFE</h3>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTraining = window.NorthstarTraining || {};\n\nwindow.NorthstarTraining.ServiceRequest = (function () {\n  \"use strict\";\n\n  function readFormId(executionContext) {\n    return executionContext.getFormContext().data.entity.getId();\n  }\n\n  function onLoad(executionContext) {\n    return readFormId(executionContext);\n  }\n\n  return { onLoad };\n})();\n</code></pre>\n<p>An <strong>immediately invoked function expression</strong> (IIFE) runs once when the file loads and returns the functions you want to expose. The designer calls <code>NorthstarTraining.ServiceRequest.onLoad</code>; <code>readFormId</code> stays private inside the file. <strong>Recommended for a small form library with helpers.</strong> This file owns the entire <code>ServiceRequest</code> object, so it preserves <code>Account</code> but would replace an earlier <code>ServiceRequest</code> object. That’s different from extending it in the previous example.</p>\n<h3 id=\"es-modules-and-typescript-in-a-source-project\">ES modules and TypeScript in a source project</h3>\n<p>Use <code>import</code>/<code>export</code> to organize a larger project, or TypeScript to check types. A module’s named <code>export</code> does not automatically make it a function the form designer can find. Build a browser-compatible <strong>classic <code>.js</code> bundle</strong> for the web resource and expose the entry point deliberately. For example, the <em>source entry file</em> can do this before bundling:</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">import { onLoad } from \"./requestForm.js\";\n\nwindow.NorthstarTraining = window.NorthstarTraining || {};\nwindow.NorthstarTraining.ServiceRequest = { onLoad };\n</code></pre>\n<p>Upload the emitted file, not raw <code>.ts</code>, a Node/CommonJS sample with <code>require</code>, or an unbundled file that expects a module loader. Test the <strong>built</strong> handler name. A top-level <code>let</code> or <code>const</code> is not a property on <code>window</code>; an explicit assignment makes the browser entry point clear.</p>\n<h2 id=\"upload-wire-and-verify\">Upload, wire, and verify</h2>\n<ol>\n<li>Keep the approved source in version control. From your <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource\">unmanaged solution</a>, upload the built or authored <code>.js</code> as <strong>Script (JScript)</strong>. Save and publish the resource with approval.</li>\n<li>Add the published library to the intended Main form, then configure the <a href=\"#/learn/dynamics-365-crm/client-side-customization/form-events#register-a-handler-in-the-form-designer\">actual event and function</a>. Publish the form as a separate step. A main-form command selects its own library and inputs.</li>\n<li>If one file needs another, record the dependencies. Published web-resource dependencies can load resources together, but <strong>do not guarantee initialization order</strong>. For functions that must initialize in order, use a single bundle or another explicit initialization design.</li>\n<li>If the file exists but the function is not found, verify the intended form, the published library, exact dotted name, and first script error in browser Developer Tools. Opening the resource URL proves the file is served, not that the intended handler is registered.</li>\n</ol>\n<p>Use only documented Client APIs. Do not copy secrets into browser code or use the host form’s DOM, deprecated <code>Xrm.Page</code>, or assumptions about another window or embedded frame.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources\" target=\"_blank\" rel=\"noreferrer\">JavaScript web resources</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resource-dependencies\" target=\"_blank\" rel=\"noreferrer\">web-resource dependencies</a>, and <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules\" target=\"_blank\" rel=\"noreferrer\">JavaScript modules (MDN)</a>.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/client-side-customization/form-events\">Form events and handler registration</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "web-resources",
+    "order": 16,
+    "type": "chapter",
+    "title": "Web resource types and uploads",
+    "summary": "choose a Power Apps web-resource type, upload files in a solution, and connect them to the right model-driven app surface.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/web-resources",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--web-resources",
+    "readingTime": 10,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is a web resource?",
+        "id": "what-is-a-web-resource"
+      },
+      {
+        "level": 2,
+        "text": "Before choosing a type",
+        "id": "before-choosing-a-type"
+      },
+      {
+        "level": 2,
+        "text": "Choose the right file type",
+        "id": "choose-the-right-file-type"
+      },
+      {
+        "level": 2,
+        "text": "Upload a new web resource",
+        "id": "upload-a-new-web-resource"
+      },
+      {
+        "level": 2,
+        "text": "Connect the resource to the app",
+        "id": "connect-the-resource-to-the-app"
+      },
+      {
+        "level": 3,
+        "text": "JavaScript used by a form or command",
+        "id": "javascript-used-by-a-form-or-command"
+      },
+      {
+        "level": 3,
+        "text": "HTML, CSS, and an image together",
+        "id": "html-css-and-an-image-together"
+      },
+      {
+        "level": 3,
+        "text": "XML, XSL, and translations",
+        "id": "xml-xsl-and-translations"
+      },
+      {
+        "level": 2,
+        "text": "Update, reuse, or remove a resource",
+        "id": "update-reuse-or-remove-a-resource"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Will uploading a .js file show anything by itself?",
+        "id": "will-uploading-a-js-file-show-anything-by-itself"
+      },
+      {
+        "level": 4,
+        "text": "Can a .css file change the standard Dynamics 365 form layout?",
+        "id": "can-a-css-file-change-the-standard-dynamics-365-form-layout"
+      },
+      {
+        "level": 4,
+        "text": "Why not put a secret or customer export in a web resource?",
+        "id": "why-not-put-a-secret-or-customer-export-in-a-web-resource"
+      },
+      {
+        "level": 2,
+        "text": "Official references",
+        "id": "official-references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "form-events",
+    "order": 16,
+    "type": "chapter",
+    "title": "Form events and handler registration",
+    "summary": "Choose the correct model-driven form event, register a JavaScript function, and distinguish execution context, form context, and command inputs.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/form-events",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--form-events",
+    "readingTime": 9,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Event, handler, and context",
+        "id": "event-handler-and-context"
+      },
+      {
+        "level": 2,
+        "text": "Register a handler in the form designer",
+        "id": "register-a-handler-in-the-form-designer"
+      },
+      {
+        "level": 2,
+        "text": "Pass the right argument",
+        "id": "pass-the-right-argument"
+      },
+      {
+        "level": 3,
+        "text": "Worked example with extra parameters",
+        "id": "worked-example-with-extra-parameters"
+      },
+      {
+        "level": 3,
+        "text": "Read the context for the current event",
+        "id": "read-the-context-for-the-current-event"
+      },
+      {
+        "level": 2,
+        "text": "Choose the event by what you need",
+        "id": "choose-the-event-by-what-you-need"
+      },
+      {
+        "level": 3,
+        "text": "Adding a handler in code without duplicates",
+        "id": "adding-a-handler-in-code-without-duplicates"
+      },
+      {
+        "level": 2,
+        "text": "Keep save decisions and async work separate",
+        "id": "keep-save-decisions-and-async-work-separate"
+      },
+      {
+        "level": 2,
+        "text": "Continue to the JavaScript labs",
+        "id": "continue-to-the-javascript-labs"
+      }
+    ]
+  }
+}

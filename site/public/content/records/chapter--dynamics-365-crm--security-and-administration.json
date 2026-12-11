@@ -75,11 +75,11 @@
     "slug": "model-driven-application-configuration",
     "order": 10,
     "title": "10 - Model-driven application configuration",
-    "summary": "configure the approved service-request app and complete the eight-item record, including actual normal/negative user tests and clearly pending access work.",
+    "summary": "build Northstar's model-driven app from its Dataverse tables, configure navigation, forms, views and related records, then practice with worked scenarios.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 9,
+    "updated": "2026-12-11",
+    "readingTime": 17,
     "route": "#/learn/dynamics-365-crm/model-driven-application-configuration",
     "recordFile": "chapter--dynamics-365-crm--model-driven-application-configuration",
     "headings": [
@@ -99,9 +99,19 @@
         "id": "step-2-create-the-app-inside-the-project-solution"
       },
       {
+        "level": 3,
+        "text": "From the solution to the app designer",
+        "id": "from-the-solution-to-the-app-designer"
+      },
+      {
         "level": 2,
         "text": "Step 3 - Design a clear main request form",
         "id": "step-3-design-a-clear-main-request-form"
+      },
+      {
+        "level": 3,
+        "text": "Which Main form is included?",
+        "id": "which-main-form-is-included"
       },
       {
         "level": 2,
@@ -124,14 +134,112 @@
         "id": "step-7-save-publish-and-test-the-actual-app-experience"
       },
       {
+        "level": 3,
+        "text": "What the published training app shows",
+        "id": "what-the-published-training-app-shows"
+      },
+      {
+        "level": 3,
+        "text": "Test your Northstar build",
+        "id": "test-your-northstar-build"
+      },
+      {
         "level": 2,
         "text": "Step 8 - Complete the eight-item app-configuration record",
         "id": "step-8-complete-the-eight-item-app-configuration-record"
       },
       {
         "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Is a view a page?",
+        "id": "is-a-view-a-page"
+      },
+      {
+        "level": 4,
+        "text": "Why can a form exist but not open in this app?",
+        "id": "why-can-a-form-exist-but-not-open-in-this-app"
+      },
+      {
+        "level": 4,
+        "text": "Do I need a dashboard before the app is useful?",
+        "id": "do-i-need-a-dashboard-before-the-app-is-useful"
+      },
+      {
+        "level": 2,
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "scenarios",
+        "order": 10,
+        "type": "chapter",
+        "title": "Model-driven app scenarios",
+        "summary": "Eight Northstar problems with worked answers, configuration choices, and runtime verification steps.",
+        "level": "beginner",
+        "updated": "2026-12-11",
+        "route": "#/learn/dynamics-365-crm/model-driven-application-configuration/scenarios",
+        "recordFile": "topic--dynamics-365-crm--model-driven-application-configuration--scenarios",
+        "readingTime": 11,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Start with the Northstar fixtures",
+            "id": "start-with-the-northstar-fixtures"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 1 - Find a request without adding another page",
+            "id": "scenario-1-find-a-request-without-adding-another-page"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 2 - The old Main form still opens",
+            "id": "scenario-2-the-old-main-form-still-opens"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 3 - Capture quickly without losing required data",
+            "id": "scenario-3-capture-quickly-without-losing-required-data"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 4 - Show the Account and its related requests",
+            "id": "scenario-4-show-the-account-and-its-related-requests"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 5 - Explain why the views return different rows",
+            "id": "scenario-5-explain-why-the-views-return-different-rows"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 6 - Explain two in the chart and one in the dashboard list",
+            "id": "scenario-6-explain-two-in-the-chart-and-one-in-the-dashboard-list"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 7 - The maker can open it but Casey cannot",
+            "id": "scenario-7-the-maker-can-open-it-but-casey-cannot"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 8 - A completed call is not a resolved request",
+            "id": "scenario-8-a-completed-call-is-not-a-resolved-request"
+          },
+          {
+            "level": 2,
+            "text": "Record what you verified",
+            "id": "record-what-you-verified"
+          }
+        ]
       }
     ]
   },

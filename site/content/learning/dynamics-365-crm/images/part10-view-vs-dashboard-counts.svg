@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" role="img" aria-labelledby="title description">
+  <title id="title">View results and dashboard counts</title>
+  <desc id="description">For the Northstar fixtures, Open Requests returns SR-001 and SR-002. My Active Requests returns SR-001 for Casey. Follow-ups Due returns SR-001 because SR-002 has a blank follow-up. Dashboard tiles can show 2 and 1 at the same time because they use different source views.</desc>
+  <rect width="980" height="360" rx="14" fill="#eff5f8"/>
+  <g font-family="Arial, sans-serif" fill="#163a50">
+    <text x="24" y="42" font-size="27" font-weight="700">View results and dashboard counts</text>
+    <text x="24" y="72" font-size="17">Practical checks for Steps 5 and 6</text>
+
+    <rect x="24" y="96" width="440" height="238" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <text x="44" y="126" font-size="18" font-weight="700">View outcomes (with both rows readable)</text>
+    <rect x="44" y="142" width="400" height="56" rx="7" fill="#f8fbfc" stroke="#9ebac9"/>
+    <text x="58" y="165" font-size="16" font-weight="700">Open Requests</text>
+    <text x="58" y="186" font-size="16">SR-001, SR-002 (2 rows)</text>
+    <rect x="44" y="206" width="400" height="56" rx="7" fill="#f8fbfc" stroke="#9ebac9"/>
+    <text x="58" y="229" font-size="16" font-weight="700">My Active Requests (Casey)</text>
+    <text x="58" y="250" font-size="16">SR-001 only (1 row)</text>
+    <rect x="44" y="270" width="400" height="56" rx="7" fill="#f8fbfc" stroke="#9ebac9"/>
+    <text x="58" y="293" font-size="16" font-weight="700">Follow-ups Due at Day 5 11:00</text>
+    <text x="58" y="314" font-size="16">SR-001 only (1 row)</text>
+
+    <rect x="496" y="96" width="460" height="238" rx="10" fill="#fff" stroke="#9ebac9"/>
+    <text x="516" y="126" font-size="18" font-weight="700">Support Overview dashboard</text>
+    <rect x="516" y="142" width="200" height="150" rx="8" fill="#f8fbfc" stroke="#9ebac9"/>
+    <text x="531" y="166" font-size="15" font-weight="700">Chart tile</text>
+    <text x="531" y="188" font-size="15">Source: Open Requests</text>
+    <text x="531" y="210" font-size="15">Group: Status Reason</text>
+    <text x="531" y="238" font-size="15">In progress = 1</text>
+    <text x="531" y="258" font-size="15">New = 1</text>
+    <text x="531" y="278" font-size="15">Total shown: 2</text>
+    <rect x="736" y="142" width="200" height="150" rx="8" fill="#f8fbfc" stroke="#9ebac9"/>
+    <text x="751" y="166" font-size="15" font-weight="700">List tile</text>
+    <text x="751" y="188" font-size="15">Source: Follow-ups Due</text>
+    <text x="751" y="210" font-size="15">Rows: SR-001 only</text>
+    <text x="751" y="238" font-size="15">Total shown: 1</text>
+    <text x="516" y="318" font-size="15">Different totals are expected when tiles use different views.</text>
+  </g>
+</svg>

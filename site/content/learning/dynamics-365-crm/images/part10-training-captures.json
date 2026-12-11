@@ -1,0 +1,72 @@
+[
+  {
+    "file": "part10-maker-model-driven-entry.png",
+    "origin": "training",
+    "surface": "maker",
+    "context": "Solution Apps commands and New > App > Model-driven app menu.",
+    "width": 555,
+    "height": 296,
+    "bytes": 24077,
+    "sha256": "7f9c40b9a29cbb1735d9bfb1bf943a78398c3f49043bbfd082ed7a2d02b4c79b"
+  },
+  {
+    "file": "part10-maker-designer-navigation.png",
+    "origin": "training",
+    "surface": "maker",
+    "context": "App designer Pages pane after the training table page was added.",
+    "width": 494,
+    "height": 545,
+    "bytes": 24200,
+    "sha256": "6df931dd5c5fc74b9592bf7bce420406615e37682c8358fd5ce056bf8851939f"
+  },
+  {
+    "file": "part10-maker-form-inclusion.png",
+    "origin": "training",
+    "surface": "maker",
+    "context": "App designer form pane showing Information as an included Main form.",
+    "width": 471,
+    "height": 425,
+    "bytes": 14786,
+    "sha256": "f9075809185d498bf096fe1cdaa40d49f92a248b87aaaa9412f2ee5248bda156"
+  },
+  {
+    "file": "part10-maker-designer-commands.png",
+    "origin": "training",
+    "surface": "maker",
+    "context": "App designer Save, Save and Publish, and Play controls, cropped to the command icons.",
+    "width": 309,
+    "height": 65,
+    "bytes": 1670,
+    "sha256": "b04a90f28be51347bce63ad4bffe30a210f94ea51b6425baa31104bdfbf18287"
+  },
+  {
+    "file": "part10-runtime-requests.png",
+    "origin": "training",
+    "surface": "published-app",
+    "context": "Published table page and active view showing zero rows to the signed-in maker.",
+    "width": 1575,
+    "height": 1046,
+    "bytes": 77316,
+    "sha256": "c1259e5496d678c3d401459a8798a7f0555380aa2bbcb6fbfb34e26811247eec"
+  },
+  {
+    "file": "part10-runtime-main-form.png",
+    "origin": "training",
+    "surface": "published-app",
+    "context": "Unsaved new-record Main form with the required Request Title. The Owner field is outside the crop.",
+    "width": 1185,
+    "height": 396,
+    "bytes": 21052,
+    "sha256": "1817f2d7c2761cdf1155b911bb1b51acbfefd900f16457cb13356b4cd2eb42d0"
+  },
+  {
+    "file": "part10-runtime-view-picker.png",
+    "origin": "training",
+    "surface": "published-app",
+    "context": "Open view selector in the published app, with Active and Inactive options.",
+    "width": 615,
+    "height": 338,
+    "bytes": 27135,
+    "sha256": "0a5b53adeaf1bc4f5a353056a3f8690fa9e2f0fe514f615e6e55e13f905e2316"
+  }
+]

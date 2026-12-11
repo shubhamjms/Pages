@@ -1,0 +1,38 @@
+[
+  {
+    "file": "part16-learn-new-web-resource.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/new-web-resource-form.png",
+    "copyright": "Microsoft",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "repositoryLicense": "https://github.com/MicrosoftDocs/powerapps-docs/blob/main/LICENSE",
+    "width": 1270,
+    "height": 1430,
+    "sha256": "f74f6215f5582755d3a977f0171fada9d7b7dc8068e683ea904b60ca2a7e4293"
+  },
+  {
+    "file": "part16-learn-form-library.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/add-library-formevent-handler.png",
+    "copyright": "Microsoft",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "repositoryLicense": "https://github.com/MicrosoftDocs/powerapps-docs/blob/main/LICENSE",
+    "width": 2735,
+    "height": 1602,
+    "sha256": "9ca7126e5a404f69120eefbaa27a41616f08168a0ce15418c3c347f1a6f6e947"
+  },
+  {
+    "file": "part16-learn-execution-context.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/media/pass-execution-context-as-first-parameter.png",
+    "copyright": "Microsoft",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "repositoryLicense": "https://github.com/MicrosoftDocs/powerapps-docs/blob/main/LICENSE",
+    "width": 469,
+    "height": 582,
+    "sha256": "c6dfa88675958fe382aa3c03501cdc2415dfd3d3a838a83efe1ba7810efaa6e4"
+  }
+]

@@ -670,13 +670,14 @@ flowchart TD
 
 **Prerequisites:** JavaScript foundations, app configuration, and security concepts.
 
-**Planned topics:**
+**Topics:**
 
-- **Form scripting:** JavaScript web resources, execution/form context, events, attributes, controls, and notifications.
-- **On-demand behavior:** supported navigation and a permission-aware, read-only account snapshot command.
-- **Safe verification:** configuration before code, explicit errors, asynchronous context limits, local tests, and actual non-admin form tests.
+1. **Client-side concepts:** Learn when JavaScript fits, how contexts and events work, and how form edits differ from Dataverse writes.
+2. **[Web-resource types and uploads](#/learn/dynamics-365-crm/client-side-customization/web-resources):** Choose a file type, upload it in a solution, and connect it to the app.
+3. **JavaScript reference:** Learn [libraries and namespace patterns](#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources), then [form events, registration, and context](#/learn/dynamics-365-crm/client-side-customization/form-events).
+4. **JavaScript labs:** Start with [OnLoad and OnChange](#/learn/dynamics-365-crm/client-side-customization/javascript-form), then [read form values and saved rows](#/learn/dynamics-365-crm/client-side-customization/javascript-read), and finish with [draft edits, create, and update](#/learn/dynamics-365-crm/client-side-customization/javascript-write).
 
-**Lesson:** [Open Part 16 - Client-side customization](#/learn/dynamics-365-crm/client-side-customization). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Start Part 16 - Client-side customization](#/learn/dynamics-365-crm/client-side-customization#start-here).
 
 ### 17 - Plug-ins and server-side logic
 

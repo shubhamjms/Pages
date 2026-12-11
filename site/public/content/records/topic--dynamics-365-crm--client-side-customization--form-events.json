@@ -1,0 +1,178 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "form-events",
+  "order": 16,
+  "type": "chapter",
+  "title": "Form events and handler registration",
+  "summary": "Choose the correct model-driven form event, register a JavaScript function, and distinguish execution context, form context, and command inputs.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/form-events",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--form-events",
+  "readingTime": 9,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Event, handler, and context",
+      "id": "event-handler-and-context"
+    },
+    {
+      "level": 2,
+      "text": "Register a handler in the form designer",
+      "id": "register-a-handler-in-the-form-designer"
+    },
+    {
+      "level": 2,
+      "text": "Pass the right argument",
+      "id": "pass-the-right-argument"
+    },
+    {
+      "level": 3,
+      "text": "Worked example with extra parameters",
+      "id": "worked-example-with-extra-parameters"
+    },
+    {
+      "level": 3,
+      "text": "Read the context for the current event",
+      "id": "read-the-context-for-the-current-event"
+    },
+    {
+      "level": 2,
+      "text": "Choose the event by what you need",
+      "id": "choose-the-event-by-what-you-need"
+    },
+    {
+      "level": 3,
+      "text": "Adding a handler in code without duplicates",
+      "id": "adding-a-handler-in-code-without-duplicates"
+    },
+    {
+      "level": 2,
+      "text": "Keep save decisions and async work separate",
+      "id": "keep-save-decisions-and-async-work-separate"
+    },
+    {
+      "level": 2,
+      "text": "Continue to the JavaScript labs",
+      "id": "continue-to-the-javascript-labs"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"event-handler-and-context\">Event, handler, and context</h2>\n<p><strong>Event</strong> is what happened (for example, Request Stage changed). <strong>Handler</strong> is the function the app calls in response. <strong>Execution context</strong> describes that occurrence. <strong>Form context</strong> is the object the function uses to work with the current form. Start with the <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources\">JavaScript library and namespace guide</a> if the dotted function name is new to you.</p>\n<h2 id=\"register-a-handler-in-the-form-designer\">Register a handler in the form designer</h2>\n<ol>\n<li>In the approved solution, open <strong>Tables → your table → Forms</strong>, then choose the specific <strong>Main</strong> form used by the app. A different Main form or Quick Create form does not inherit this registration.</li>\n<li>Use <strong>Form libraries → Add library</strong> to select the published JavaScript web resource. Verify the library’s stored Name, not just its display name. Reopen the picker if a newly published file is not listed.</li>\n<li>For <strong>On Load</strong> or <strong>On Save</strong>, select the form and open its <strong>Events</strong> tab. For <strong>On Change</strong>, select the field and open that field’s <strong>Events</strong> tab. Expand the intended event and choose <strong>Event Handler</strong>. Labels may vary with the designer version.</li>\n<li>Choose the <strong>Library</strong>, enter the exact <strong>Function</strong> (for example, <code>NorthstarTraining.Diagnostics.onLoad</code>), leave <strong>Enabled</strong> checked, and check <strong>Pass execution context as first parameter</strong> when the function expects it. Leave extra parameters empty unless the function requires them. Use <strong>Done</strong>.</li>\n<li><strong>Save and publish</strong> the approved form. Open the published app using the intended form and user, and reproduce the trigger. For text OnChange, change the text and leave the field. For OnSave, use only an approved synthetic test row and verify actual outcomes for the relevant save modes.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part16-learn-execution-context-callouts-49afdbf6ae2f.svg\" alt=\"Read the event settings with labeled callouts.\" width=\"989\" height=\"807\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot of Configure Event. It shows On Save for illustration. Use On Load for the diagnostic example and select your own library. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part16-learn-execution-context.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <details><summary>Read the labels</summary><ul><li><strong>Event Type:</strong> Choose the trigger. On Load is not On Save.</li><li><strong>Library:</strong> Select the published script containing your handler.</li><li><strong>Function:</strong> Enter the exact dotted name. Do not add parentheses.</li><li><strong>Enabled:</strong> A disabled handler stays registered but does not run.</li><li><strong>Execution context:</strong> Check this if the first input is the event context.</li><li><strong>Extra parameters:</strong> These follow the execution context when it is included.</li></ul></details>\n      </figcaption>\n    </figure><p>If more than one handler is registered for the event, the displayed order is the order in which the handlers are invoked. Keep the order deliberate. The event pipeline supports up to 50 handlers for a single event; that is a limit, not a goal.</p>\n<h2 id=\"pass-the-right-argument\">Pass the right argument</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-handler-arguments-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-handler-arguments-title\">What lands in the function's first parameter?</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-handler-arguments\" open=\"open\">\n        <summary>Form handler with the checkbox checked</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Event fires</strong><span>The app invokes the registered handler.</span></li><li><strong>First argument</strong><span>executionContext</span></li><li><strong>Open the form context</strong><span>executionContext.getFormContext()</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Extra configured arguments come after the execution context.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-handler-arguments\">\n        <summary>Form handler with the checkbox cleared</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Event fires</strong><span>The app invokes the registered handler.</span></li><li><strong>First argument</strong><span>First configured value, or undefined if none.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> No execution context is injected. A function expecting it will fail its context check.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-handler-arguments\">\n        <summary>OnChange registered in JavaScript</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Register a reference</strong><span>attribute.addOnChange(handler)</span></li><li><strong>Column changes</strong><span>The app supplies executionContext automatically.</span></li><li><strong>Read the context</strong><span>Use getFormContext() or getEventSource().</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> There is no maker checkbox for this registration.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-handler-arguments\">\n        <summary>Main-form command with PrimaryControl</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Click the command</strong><span>The command passes PrimaryControl.</span></li><li><strong>First argument</strong><span>Form context directly.</span></li><li><strong>Read a column</strong><span>primaryControl.getAttribute(...)</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Do not call getFormContext() on PrimaryControl.</p>\n      </details>\n    </div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>How the function is called</th>\n<th>What it receives</th>\n<th>What to do in the function</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Designer form event, checkbox <strong>selected</strong></td>\n<td><code>executionContext</code> first, then any configured values in order</td>\n<td>Call <code>executionContext.getFormContext()</code>.</td>\n</tr>\n<tr>\n<td>Designer form event, checkbox <strong>cleared</strong></td>\n<td>No execution context; any configured values start at argument one</td>\n<td>Only use this for a function designed to work without event context.</td>\n</tr>\n<tr>\n<td>Registered in code, such as <code>attribute.addOnChange(handler)</code></td>\n<td>Platform supplies <code>executionContext</code> automatically</td>\n<td>Pass a function <strong>reference</strong>, not <code>handler()</code>. There is no checkbox or designer parameter list for this registration.</td>\n</tr>\n<tr>\n<td>Main-form command configured with <code>PrimaryControl</code></td>\n<td>Form context directly</td>\n<td>Use <code>primaryControl.getAttribute(...)</code>. Do not call <code>primaryControl.getFormContext()</code>.</td>\n</tr>\n<tr>\n<td>Grid command with <code>SelectedControl</code> (classic ribbon)</td>\n<td>Grid context directly</td>\n<td>Use grid APIs; selected IDs are a different input. Don’t expect a form, or reuse a form handler unchanged. Check the actual command designer’s available parameters.</td>\n</tr>\n</tbody>\n</table></div><p>The parameter’s name in JavaScript does not change what the platform passes. Naming a variable <code>executionContext</code> does not supply it; and a C# plug-in’s execution context is unrelated to the browser’s form context.</p>\n<h3 id=\"worked-example-with-extra-parameters\">Worked example with extra parameters</h3>\n<p>For an approved practice <strong>OnLoad</strong> handler, select <strong>Pass execution context as first parameter</strong> and enter <code>\"Training form\", true</code> in the additional parameters box. The order is <strong>context, label, Boolean</strong>, not label first. Omit additional parameters on handlers that do not need them, such as the first form lab.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTraining = window.NorthstarTraining || {};\nwindow.NorthstarTraining.Diagnostics = {\n  onLoad(executionContext, label, verbose) {\n    if (typeof executionContext?.getFormContext !== \"function\") {\n      throw new Error(\"Enable Pass execution context as first parameter.\");\n    }\n\n    const form = executionContext.getFormContext();\n    const table = form.data.entity.getEntityName();\n    if (verbose === true) console.info(label + \": \" + table);\n  }\n};\n</code></pre>\n<p>With the checkbox cleared and the same extra parameters, <code>\"Training form\"</code> lands in the first position and the guard reports the configuration error. <code>\"true\"</code> (quoted text) is not the Boolean <code>true</code>. This diagnostic logs only the chosen label and table name; it never reads or saves a record.</p>\n<h3 id=\"read-the-context-for-the-current-event\">Read the context for the current event</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Method</th>\n<th>When it helps</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>getFormContext()</code></td>\n<td>Access the form’s columns or controls. In grid events the context can represent a grid item rather than a Main form.</td>\n</tr>\n<tr>\n<td><code>getEventSource()</code></td>\n<td>Find what fired the event. In column <strong>OnChange</strong>, this is the changed attribute, so <code>source.getName()</code> gives its logical name. In <strong>OnLoad</strong>, the source is the form’s <code>ui</code> object, not a column. It is not a browser DOM element.</td>\n</tr>\n<tr>\n<td><code>getEventArgs()</code></td>\n<td>Get event-specific data. OnSave can give <code>getSaveMode()</code> and <code>preventDefault()</code>; OnChange has no equivalent save arguments. PostSave has <code>getIsSaveSuccess()</code> to distinguish success from a server error.</td>\n</tr>\n<tr>\n<td><code>getDepth()</code>, <code>setSharedVariable()</code>, <code>getSharedVariable()</code></td>\n<td>Inspect handler order or share a small value between handlers in that event pipeline. Don’t treat these values as permanent state or as the plug-in pipeline’s depth.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"choose-the-event-by-what-you-need\">Choose the event by what you need</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-event-moments-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-event-moments-title\">Which event matches the moment?</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-event-moments\" open=\"open\">\n        <summary>Open the form</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Form opens</strong><span>OnLoad runs.</span></li><li><strong>Check current values</strong><span>Initialize the reminder.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> OnLoad can also run after the first save of a new row.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-event-moments\">\n        <summary>Change a field</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Value changes</strong><span>For text, usually wait until focus leaves the field.</span></li><li><strong>OnChange</strong><span>Recheck the reminder synchronously.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> setValue() by itself does not fire OnChange.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-event-moments\">\n        <summary>Attempt a save</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Save requested</strong><span>OnSave runs before the operation.</span></li><li><strong>Read save arguments</strong><span>Check the mode or apply approved validation.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> An OnSave attempt is not evidence that Dataverse saved the row.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-event-moments\">\n        <summary>Receive the save result</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Save completes</strong><span>PostSave runs on success or server error.</span></li><li><strong>Check the result</strong><span>getIsSaveSuccess()</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Report the actual result. It is too late to cancel the original operation.</p>\n      </details>\n    </div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Event or source</th>\n<th>When it happens</th>\n<th>Typical use and boundary</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Form <code>OnLoad</code></strong></td>\n<td>Initial form load and after the first save of a new row</td>\n<td>Set up form guidance. It can run more than once; not every control is ready at this point.</td>\n</tr>\n<tr>\n<td><strong>Form <code>Loaded</code></strong></td>\n<td>After the form finishes loading; register with <code>formContext.ui.addLoaded</code></td>\n<td>Defer nonessential work until the form has loaded. This is not a data refresh notification.</td>\n</tr>\n<tr>\n<td><strong>Form data <code>OnLoad</code></strong></td>\n<td>Initial data load, explicit refresh, or when data is refreshed after a save; <code>formContext.data.addOnLoad</code></td>\n<td>Re-evaluate behavior after data changes on reload. It is not the same as the designer’s form OnLoad. Use <code>getDataLoadState()</code> where needed.</td>\n</tr>\n<tr>\n<td><strong>Column <code>OnChange</code></strong></td>\n<td>Usually after a changed value loses focus; some Yes/No presentations fire immediately. It can also fire on changed values received during refresh, or through <code>fireOnChange()</code></td>\n<td>Update a local reminder. <code>setValue()</code> alone does <strong>not</strong> dispatch OnChange. Avoid firing it again from the same handler without a guard.</td>\n</tr>\n<tr>\n<td><strong>Form <code>OnSave</code></strong></td>\n<td>Before a form save attempt, including AutoSave or navigation with pending changes where applicable</td>\n<td>Inspect <code>getSaveMode()</code>; for example, <code>1</code> means Save and <code>70</code> means AutoSave. It does not mean a server write succeeded. Don’t use it as an API or import validator.</td>\n</tr>\n<tr>\n<td><strong>Form <code>PostSave</code></strong></td>\n<td>After a save completes with success or server error; register with <code>formContext.data.entity.addOnPostSave</code> in Unified Interface</td>\n<td>Check <code>getIsSaveSuccess()</code> before showing a success message. Too late to prevent the original save. Some scheduling tables use <code>Book</code> instead of normal form save behavior; see the linked event docs.</td>\n</tr>\n<tr>\n<td><strong>Tab <code>TabStateChange</code></strong></td>\n<td>Tab is expanded or collapsed</td>\n<td>Run work only for that tab, for instance when expanding it. It’s not a column edit.</td>\n</tr>\n<tr>\n<td><strong>Lookup <code>PreSearch</code></strong></td>\n<td>Before the lookup searches; register on the control with <code>addPreSearch</code></td>\n<td>Apply an approved lookup filter. A lookup filter is not authorization. If a column has multiple controls, consider each relevant control.</td>\n</tr>\n<tr>\n<td><strong>IFRAME <code>OnReadyStateComplete</code></strong></td>\n<td>IFRAME content finishes loading</td>\n<td>Use the supported IFRAME lifecycle. It is not the form’s OnLoad.</td>\n</tr>\n</tbody>\n</table></div><p>Other surfaces have their own events and contracts: <strong>subgrid OnLoad</strong>, <strong>grid OnRecordSelect / OnChange / OnSave</strong> where supported by the grid, <strong>lookup OnLookupTagClick</strong>, <strong>control OnOutputChange</strong>, <strong>knowledge-base search</strong> events, and <strong>business process flow</strong> stage/status/selection events. For example, updating a custom Request Stage Choice does not change the business process flow stage. Use the <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events\" target=\"_blank\" rel=\"noreferrer\">Client API event catalog</a> for the applicable surface instead of attaching everything to form OnLoad.</p>\n<h3 id=\"adding-a-handler-in-code-without-duplicates\">Adding a handler in code without duplicates</h3>\n<p>Prefer the designer for a known Main form field. Use the API when the surface requires it, or when the registration must be conditional. The following example shares a stable function reference and removes only its own previous registration before adding it. Configure the <code>register</code> function once on form OnLoad and pass execution context. For this example the <strong>Account Name (<code>name</code>)</strong> column must be on the form.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTraining = window.NorthstarTraining || {};\nwindow.NorthstarTraining.AccountEvents = (function () {\n  function onNameChange(executionContext) {\n    const source = executionContext.getEventSource();\n    console.info(\"Changed column: \" + source.getName());\n  }\n\n  function register(executionContext) {\n    const form = executionContext.getFormContext();\n    const name = form.getAttribute(\"name\");\n    if (!name) throw new Error(\"Add Account Name to this practice form.\");\n    name.removeOnChange(onNameChange);\n    name.addOnChange(onNameChange);\n  }\n\n  return { register };\n})();\n</code></pre>\n<p>The platform passes context to <code>onNameChange</code> automatically. Do not also configure the same OnChange handler in the designer. A new anonymous wrapper on every load would not be the same reference for <code>removeOnChange</code>. Use documented <code>add...</code>/<code>remove...</code> method pairs on the correct object.</p>\n<h2 id=\"keep-save-decisions-and-async-work-separate\">Keep save decisions and async work separate</h2>\n<ul>\n<li><strong>OnChange is synchronous.</strong> Don’t await a network-dependent UI decision or make synchronous network calls there. Offer an explicit command for an on-demand read instead.</li>\n<li><strong>Async OnLoad and OnSave are opt-in per app.</strong> In the model-driven app designer, check <strong>Settings → Features</strong> for the corresponding async handler setting. With it enabled, return one Promise per handler; use <code>Promise.all</code> to combine related work when needed. The default wait limit is <strong>10 seconds per returned Promise</strong>. An <code>async</code> keyword alone is not the whole configuration.</li>\n<li><strong>Cancellation is separate.</strong> In an OnSave handler, call <code>getEventArgs().preventDefault()</code> synchronously when the requirement calls for it. It prevents the save, not the execution of the other handlers. Where supported, <code>preventDefaultOnError()</code> cancels the save on script failure, Promise rejection, or timeout; a rejected Promise alone is not a reliable cancellation strategy. <code>disableAsyncTimeout()</code> is an OnSave exception for deliberate longer waits and must run before any await or async calls. Do not use any of these in the advisory reminder.</li>\n<li><strong>Context has a lifetime.</strong> Copy the primitive values or IDs you need before starting async work; don’t assume that a retained form, control, or execution context still refers to the same screen when work completes.</li>\n</ul>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy\" target=\"_blank\" rel=\"noreferrer\">Configure handlers</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/events-forms-grids\" target=\"_blank\" rel=\"noreferrer\">event pipeline and programmatic registration</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noreferrer\">execution context</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload\" target=\"_blank\" rel=\"noreferrer\">OnLoad</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave\" target=\"_blank\" rel=\"noreferrer\">OnSave</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/postsave\" target=\"_blank\" rel=\"noreferrer\">PostSave</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions\" target=\"_blank\" rel=\"noreferrer\">classic ribbon parameters</a>.</p>\n<h2 id=\"continue-to-the-javascript-labs\">Continue to the JavaScript labs</h2>\n<ol>\n<li><a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-form\">Form lab: OnLoad and OnChange</a>. Start with one message, then wire a resolution reminder.</li>\n<li><a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-read\">Read lab: form and Dataverse</a>. Read what was typed, what was saved, and what the user can see in a query.</li>\n<li><a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-write\">Write lab: draft, create, and update</a>. Compare editing a form with writing to the server.</li>\n</ol>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-web-resources",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript web resources: libraries and namespaces",
+    "summary": "See how model-driven apps find a JavaScript handler, compare namespace patterns, and learn how to publish and check a library.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-web-resources",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What actually runs",
+        "id": "what-actually-runs"
+      },
+      {
+        "level": 2,
+        "text": "Namespaces and scope",
+        "id": "namespaces-and-scope"
+      },
+      {
+        "level": 3,
+        "text": "One top-level function",
+        "id": "one-top-level-function"
+      },
+      {
+        "level": 3,
+        "text": "Object literal for one library",
+        "id": "object-literal-for-one-library"
+      },
+      {
+        "level": 3,
+        "text": "Extend a shared namespace across files",
+        "id": "extend-a-shared-namespace-across-files"
+      },
+      {
+        "level": 3,
+        "text": "Private helpers with an IIFE",
+        "id": "private-helpers-with-an-iife"
+      },
+      {
+        "level": 3,
+        "text": "ES modules and TypeScript in a source project",
+        "id": "es-modules-and-typescript-in-a-source-project"
+      },
+      {
+        "level": 2,
+        "text": "Upload, wire, and verify",
+        "id": "upload-wire-and-verify"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-form",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript form lab: first handler and reminder",
+    "summary": "Connect a JavaScript web resource to OnLoad and OnChange, then verify the reminder without any record write.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-form",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-form",
+    "readingTime": 8,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Before the lab",
+        "id": "before-the-lab"
+      },
+      {
+        "level": 2,
+        "text": "First JavaScript web resource",
+        "id": "first-javascript-web-resource"
+      },
+      {
+        "level": 2,
+        "text": "Write the resolution reminder",
+        "id": "write-the-resolution-reminder"
+      },
+      {
+        "level": 2,
+        "text": "Register the form handlers",
+        "id": "register-the-form-handlers"
+      },
+      {
+        "level": 3,
+        "text": "Test the reminder in the running app",
+        "id": "test-the-reminder-in-the-running-app"
+      },
+      {
+        "level": 3,
+        "text": "If the JavaScript does not run",
+        "id": "if-the-javascript-does-not-run"
+      },
+      {
+        "level": 2,
+        "text": "Run the reminder locally",
+        "id": "run-the-reminder-locally"
+      }
+    ]
+  }
+}
