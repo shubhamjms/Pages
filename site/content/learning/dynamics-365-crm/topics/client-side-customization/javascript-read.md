@@ -6,7 +6,9 @@ updated: "2026-12-11"
 
 ## Choose what you are reading
 
-Casey edits **Contoso Training** without saving. Pick a command to see where its answer comes from.
+**Scenario:** The saved Account Name is **Contoso Training**. Casey changes the name to **Contoso Training - draft** without saving. One command should show the draft, another should show the saved name, and a grid command should list only the first page of active Accounts.
+
+**Step 1: choose the source before writing code.** Open a path below and predict the result.
 
 ```flow-explorer
 id: read-path
@@ -15,31 +17,39 @@ cases:
   - label: Read the form draft
     steps:
       - { label: Current form, detail: Casey types Contoso Training - draft. }
-      - { label: getValue(), detail: Read the Name attribute without contacting Dataverse. }
+      - { label: AccountRead.showFormName, detail: Use getValue() without contacting Dataverse. }
       - { label: Display, detail: Contoso Training - draft }
     outcome: The edited value is visible even though nothing was saved.
   - label: Read one saved Account
     steps:
       - { label: Copy the saved ID, detail: Identify the record open when Casey clicked. }
-      - { label: retrieveRecord(), detail: Ask Dataverse for its saved name. }
+      - { label: AccountRead.showSavedName, detail: Use retrieveRecord() for the saved name. }
       - { label: Display, detail: Contoso Training }
     outcome: An unsaved edit does not change what Dataverse returns.
   - label: Read a page of active Accounts
     steps:
       - { label: Prepare a query, detail: Filter to active Accounts and sort by name and ID. }
-      - { label: retrieveMultipleRecords(), detail: Read up to three permitted rows. }
+      - { label: AccountRead.listActiveAccounts, detail: Use retrieveMultipleRecords() with page size three. }
       - { label: Check nextLink, detail: Indicate whether there is another page. }
     outcome: This is only the first page, not all Accounts or a related-record list.
+  - label: The saved read fails
+    steps:
+      - { label: Dataverse call rejects, detail: The row may be unavailable or access may be denied. }
+      - { label: Report a failed read, detail: Show a useful message without printing the raw server error. }
+    outcome: A failed request is not an empty list or a successful read.
 ```
 
-Use the standard form, a view, or a Quick View if it already answers the user's question. These commands are separate, on-demand practice examples. They do not save or change rows. If you haven't wired an event handler before, start with the [JavaScript form lab](#/learn/dynamics-365-crm/client-side-customization/javascript-form).
+The diagrams use the short module names; the maker registers the full names under `NorthstarTraining`. Use the standard form, a view, or a Quick View if it already answers the user's question. These practice commands never save or change rows. If you haven't wired a handler before, start with the [JavaScript form lab](#/learn/dynamics-365-crm/client-side-customization/javascript-form).
 
 ## Code for the three read commands
 
-Save this as `accountReadLab.js`. The examples use the standard Account table (`account`) and Account Name column (`name`). Local tests use fictional data. Only point the commands at an approved training environment with synthetic Accounts.
+**Step 2: build the three commands.** Save the suggested solution as `accountReadLab.js`. The standard table is `account` and Account Name is `name`. The IIFE exposes only the three actions under `NorthstarTraining.AccountRead`; helpers such as `show` and `readFailed` stay private.
+
+The code reads the name from the form for the first command. For the second, it takes the row ID from the form, then asks Dataverse for just `name`. The third command doesn't need a form or row selection; it queries the grid's table directly.
 
 ```javascript accountReadLab.js
-var LearningAccountReadLab = (function () {
+window.NorthstarTraining = window.NorthstarTraining || {};
+window.NorthstarTraining.AccountRead = (function () {
   "use strict";
 
   function show(text) {
@@ -105,24 +115,91 @@ var LearningAccountReadLab = (function () {
 2. **One saved row:** `getId` supplies the ID; `?$select=name` asks for the name rather than all columns. `await` waits for the server result. The function copies the ID before waiting and never uses the form again after the read.
 3. **A list:** `$filter` limits this example to the standard Account **Active** status (`statecode eq 0`); `$orderby` sorts by name and uses ID to break ties. `%20` encodes a space. The third argument `3` is the maximum **per page**; `nextLink` means the list is not complete. This command deliberately does not follow it. See [Part 19](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration) for a complete paged read.
 
+### Try the two names locally
+
+**Step 3: prove the difference before publishing.** Save this beside `accountReadLab.js` as `accountReadLab.test.cjs`. Run `node --test accountReadLab.test.cjs`. The fake form and fake server deliberately return different names.
+
+```javascript accountReadLab.test.cjs
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { test } = require("node:test");
+const vm = require("node:vm");
+
+test("form name and saved name come from different sources", async () => {
+  const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
+  const messages = [];
+  const reads = [];
+  const scope = {
+    window: {},
+    Xrm: {
+      Navigation: { openAlertDialog: async ({ text }) => messages.push(text) },
+      WebApi: { online: {
+        retrieveRecord: async (...args) => {
+          reads.push(args);
+          return { name: "Contoso Training" };
+        }
+      } }
+    }
+  };
+  const form = {
+    data: { entity: { getEntityName: () => "account", getId: () => `{${id}}` } },
+    getAttribute: () => ({ getValue: () => "Contoso Training - draft" })
+  };
+  const source = fs.readFileSync(path.join(__dirname, "accountReadLab.js"), "utf8");
+  vm.runInNewContext(source, scope);
+  const read = scope.window.NorthstarTraining.AccountRead;
+
+  await read.showFormName(form);
+  assert.equal(messages.at(-1), "Name on the form: Contoso Training - draft");
+  assert.equal(reads.length, 0);
+
+  await read.showSavedName(form);
+  assert.equal(messages.at(-1), "Saved name for the Account opened when you clicked: Contoso Training");
+  assert.deepEqual(reads, [["account", id, "?$select=name"]]);
+});
+```
+
+Expect one passing test. Only upload the `.js` library, not the `.cjs` test.
+
 ## Wire and verify the read commands
 
-Follow the [upload steps](#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource). Use **Script (JScript)** and publish only the approved components. In the approved online app, choose the library on each command and enter the name without `()`.
+**Step 4: wire inputs to the right surface.** After local checks, [upload](#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource) as **Script (JScript)** in the approved learning solution. In the app designer, edit the Account command bar for the surface in the table. Select **Run JavaScript**, choose this library, and enter the dotted function name without `()`. Add `PrimaryControl` only to the Main form commands; the grid query has no parameters. Save and publish only approved components.
 
 | Practice command | Command location and parameter | Expected check |
 |---|---|---|
-| Show form name | Account **Main form**; `LearningAccountReadLab.showFormName`; pass `PrimaryControl` | A changed, unsaved name appears; no Web API call. |
-| Show saved name | Account **Main form**; `LearningAccountReadLab.showSavedName`; pass `PrimaryControl` | Reads the last saved name by ID. With an unsaved new record, no read is sent. |
-| List active Accounts | Account **Main grid**; `LearningAccountReadLab.listActiveAccounts`; no parameters | Shows at most three rows from the first page, including a message if more are available. Does not use selected rows. |
+| Show form name | Account **Main form**; `NorthstarTraining.AccountRead.showFormName`; pass `PrimaryControl` | A changed, unsaved name appears; no Web API call. |
+| Show saved name | Account **Main form**; `NorthstarTraining.AccountRead.showSavedName`; pass `PrimaryControl` | Reads the last saved name by ID. With an unsaved new record, no read is sent. |
+| List active Accounts | Account **Main grid**; `NorthstarTraining.AccountRead.listActiveAccounts`; no parameters | Shows at most three rows from the first page, including a message if more are available. Does not use selected rows. |
 
-Use a mock or a dedicated approved test row for the unsaved rename. In a live lab, only make that edit if you have verified it will not be auto-saved; otherwise keep the comparison in the mock. Also check a failed or denied read: it should report a failure, **not an empty list**. An empty successful query means no visible matches to that user, not proof the table has no data. The command uses the signed-in user's permissions and does not change them.
+**Step 5: verify the results.** For the grid command, simulate a page with `nextLink`, then an empty page and a rejected query. The first is incomplete, the second is a successful query with no visible matches, and the third is a failure. They should not all show the same message.
+
+For the live comparison, only change a dedicated synthetic row if you have verified it will not be auto-saved; otherwise keep the draft test local. Run the active-Accounts query only where the practice user can read synthetic Accounts only. An empty successful query means no visible matches to that user, not proof that the table is empty.
 
 ## Read the Account selected on a request
 
-In this follow-up scenario, Casey is on the **Service Request** form, not the Account form. The command reads the lookup first, then retrieves the selected Account's name. Create the separate `accountSnapshot.js` library using the actual customer-lookup logical name. This command supports **Account only**; do not query Account with a Contact ID.
+**Follow-up scenario:** Casey is on the **Service Request** form. Read the selected Customer lookup, confirm it is an Account, copy its ID, then retrieve its saved name. If Casey moves from Account A to B while the call is pending, label the result for A. Save this as `accountSnapshot.js`, verify the customer-lookup logical name, and keep it separate from the commands on the Account form.
+
+```flow-explorer
+id: snapshot-path
+title: Which Account does the response belong to?
+cases:
+  - label: Start a read for Account A, then select B
+    steps:
+      - { label: Click Show account snapshot, detail: Copy Account A's ID from the lookup. }
+      - { label: Read is pending, detail: Casey selects Account B on the form. }
+      - { label: Show the result, detail: Label the snapshot for Account A. Do not reread the form. }
+    outcome: The request still belongs to Account A; nothing is written back to the form.
+  - label: Select a Contact instead
+    steps:
+      - { label: Check entityType, detail: This selection is a Contact rather than an Account. }
+      - { label: Stop before the read, detail: Explain that the command supports Accounts only. }
+    outcome: No Account query uses a Contact ID.
+```
 
 ```javascript accountSnapshot.js
-var LearningAccountSnapshot = (function () {
+window.NorthstarTraining = window.NorthstarTraining || {};
+window.NorthstarTraining.AccountSnapshot = (function () {
   "use strict";
   const customerColumn = "REPLACE_CUSTOMER_LOOKUP_LOGICAL_NAME";
 
@@ -212,7 +289,7 @@ The read's failure boundary reports a sanitized platform error code, not custome
 After local tests and explicit publishing/read approval, add `accountSnapshot.js` to the approved solution. In the app designer, edit the request table's **Main form** command bar:
 
 1. Create a clearly labeled action, for example **Show account snapshot**, with an accessible tooltip explaining that it is read-only/on-demand.
-2. Choose the supported JavaScript action, select that library, and use `LearningAccountSnapshot.show` without parentheses.
+2. Choose the supported JavaScript action, select that library, and use `NorthstarTraining.AccountSnapshot.show` without parentheses. If replacing a previous lab version, edit the existing command instead of adding a duplicate.
 3. Pass **PrimaryControl** as the form-context parameter, not a form-event execution context or a grid selection.
 4. Save/publish the command and affected app components; test that app and main-form location as the non-admin persona.
 5. Verify behavior on every applicable main form. Do not assume an app-scoped command exists in all apps or that hiding it grants/revokes data access.

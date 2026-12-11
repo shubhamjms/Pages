@@ -6,7 +6,9 @@ updated: "2026-12-11"
 
 ## Choose where the change should go
 
-Casey needs to capture a short Wi-Fi handoff on a **separate practice table**. Pick a path to see when a row is saved.
+**Scenario:** Casey needs a training handoff for a Wi-Fi repair. Fill a note for review, create one practice row, then mark that same row reviewed. These are separate actions on a **practice table**, not on Account or Service Request.
+
+**Step 1: choose where to put the change.** Open a path below and decide whether it changes the form or a saved row.
 
 ```flow-explorer
 id: write-path
@@ -15,36 +17,44 @@ cases:
   - label: Fill a draft note
     steps:
       - { label: Check the form, detail: Continue only if Practice Note is blank. }
-      - { label: setValue(), detail: Put the new text in the form. }
+      - { label: HandoffWrite.fillDraft, detail: Use setValue() to put the new text in the form. }
       - { label: Unsaved field, detail: The draft is visible for review. }
     outcome: This command sends no save. A later manual save or AutoSave can persist the value.
   - label: Confirm a new handoff
     steps:
       - { label: Prepare the payload, detail: Title and Practice Note for a new row. }
       - { label: Confirm, detail: Casey approves this Dataverse write. }
-      - { label: createRecord(), detail: Save a new row and receive its ID. }
+      - { label: HandoffWrite.create, detail: Use createRecord() to save a new row and receive its ID. }
     outcome: The row is created without pressing Save on the form.
   - label: Confirm an update to one note
     steps:
       - { label: Capture the saved ID, detail: Require an existing row and a clean form. }
       - { label: Confirm, detail: Review the target and that only the note is being replaced. }
-      - { label: updateRecord(), detail: "Send the ID and the note, not the other form fields." }
+      - { label: HandoffWrite.markReviewed, detail: "Use updateRecord() with the ID and the note, not the other form fields." }
     outcome: On success, the same saved row has a new note and no title change from this command.
   - label: Cancel the confirmation
     steps:
       - { label: Confirmation opens, detail: No Web API call has been sent yet. }
       - { label: Cancel or close, detail: The command stops. }
     outcome: No create or update request is sent.
+  - label: Try to update a form with pending edits
+    steps:
+      - { label: Check the form, detail: getIsDirty() reports unsaved changes. }
+      - { label: Stop before confirmation, detail: Ask the learner to reopen a saved practice row with no unsaved changes. }
+    outcome: No update is sent for an unsaved or dirty form.
 ```
 
-**Start with local mocks.** Live writes require explicit approval for the environment, table, commands, test rows, security roles, and cleanup. Use a disposable custom **Handoff Practice** table with a primary text **Title** and writable text **Practice Note**, both on its Main form. Verify the actual logical names, required columns, defaults, and any flows or plug-ins. The `REPLACE_...` strings intentionally stop the code from calling Dataverse until all mappings are set. Never replace them with a shared or production table to try the sample.
+**Start with local mocks.** Live writes require explicit approval for the environment, table, commands, test rows, security roles, and cleanup. Use a disposable custom **Handoff Practice** table with a primary text **Title** and writable text **Practice Note**, both on its Main form. Verify the logical names, required columns, defaults, and any flows or plug-ins. The `REPLACE_...` placeholders stop the example before it calls Dataverse. Do not configure the sample against a shared or production table.
 
 ## Code for the three write commands
 
-Save this separately as `handoffWriteLab.js`. The draft helper runs directly from a form command; `create` and `markReviewed` use the shared confirmation helper so the server calls always follow the same checks.
+**Step 2: build the three actions.** Save the suggested solution as `handoffWriteLab.js`. One module, `NorthstarTraining.HandoffWrite`, exposes `fillDraft`, `create`, and `markReviewed`. A private `confirmWrite` helper keeps the same confirmation and error-handling rules for both server writes.
+
+Replace `table`, `titleColumn`, and `noteColumn` with the verified logical names before any approved live run. For example, a local mock can use `learn_handoffpractice`, `learn_title`, and `learn_practicenote`; those names are examples, not a claim about your environment.
 
 ```javascript handoffWriteLab.js
-var LearningHandoffWriteLab = (function () {
+window.NorthstarTraining = window.NorthstarTraining || {};
+window.NorthstarTraining.HandoffWrite = (function () {
   "use strict";
   const table = "REPLACE_PRACTICE_TABLE";
   const titleColumn = "REPLACE_TITLE_COLUMN";
@@ -138,15 +148,72 @@ var LearningHandoffWriteLab = (function () {
 - **Update:** `id` says **which saved row** to change; the `data` object contains only the note. This example replaces that note intentionally. It copies the ID before the confirmation dialog, so a later form change does not retarget the call. It does not refresh, save, or overwrite the open form's other values. Reopen the row from the grid without saving stale edits.
 - **Confirmation:** Cancel or close the dialog and no Dataverse call is made. The in-memory flag prevents a second submission from this loaded library while confirmation or the API call is pending. It is not a uniqueness check or cross-tab lock. The dirty-form check is not server-side concurrency control; the sample uses no version check and is only for isolated practice.
 
+### Prove that Cancel sends no write
+
+**Step 3: run a local confirmation test.** Keep a copy of the unconfigured `handoffWriteLab.js` and save this test beside it as `handoffWriteLab.test.cjs`. Run `node --test handoffWriteLab.test.cjs`. The test replaces the placeholders in memory and records calls instead of making them.
+
+```javascript handoffWriteLab.test.cjs
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { test } = require("node:test");
+const vm = require("node:vm");
+
+test("Cancel makes no write; Confirm sends the exact create payload", async () => {
+  const writes = [];
+  let confirmed = false;
+  const scope = {
+    window: {},
+    Xrm: {
+      Navigation: {
+        openConfirmDialog: async () => ({ confirmed }),
+        openAlertDialog: async () => {}
+      },
+      WebApi: { online: {
+        createRecord: async (table, data) => {
+          writes.push([table, { ...data }]);
+          return { id: "e72be0d4-39ad-4764-b9f9-5dc182cff331" };
+        }
+      } }
+    }
+  };
+  const source = fs.readFileSync(path.join(__dirname, "handoffWriteLab.js"), "utf8");
+  const configured = source
+    .replace("REPLACE_PRACTICE_TABLE", "learn_handoffpractice")
+    .replace("REPLACE_TITLE_COLUMN", "learn_title")
+    .replace("REPLACE_NOTE_COLUMN", "learn_practicenote");
+  vm.runInNewContext(configured, scope);
+  const { create } = scope.window.NorthstarTraining.HandoffWrite;
+
+  await create();
+  assert.equal(writes.length, 0);
+
+  confirmed = true;
+  await create();
+  assert.deepEqual(writes, [["learn_handoffpractice", {
+    learn_title: "TRAINING - Wi-Fi handoff",
+    learn_practicenote: "Training handoff created for review."
+  }]]);
+});
+```
+
+Expect one passing test and no saved rows: the test never connects to Dataverse. Only upload the `.js` library, not the `.cjs` test.
+
 ## Wire and verify the write commands
 
-Upload as a [Script (JScript) web resource](#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource) and use only explicit buttons in the approved online practice app. Do not register these commands on OnLoad, OnChange, or OnSave. For a routine user edit, prefer the existing form and its normal Save behavior.
+**Step 4: wire explicit buttons.** With approval, [upload](#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource) the file as **Script (JScript)**. In each command's **Run JavaScript** action, select the library and enter its full dotted function name without `()`. If updating the lab, edit existing actions rather than registering duplicates. Never register these write commands on OnLoad, OnChange, or OnSave. Use the standard form Save for a routine user edit.
 
 | Practice button | Command location and parameter | Verify separately |
 |---|---|---|
-| Fill draft note | Handoff Practice **Main form**; `LearningHandoffWriteLab.fillDraft`; pass `PrimaryControl` | Text appears on a new form; no Web API write occurs. Existing meaningful text is kept. Discard rather than saving. |
-| Create practice handoff | Handoff Practice **Main grid**; `LearningHandoffWriteLab.create`; no parameters | Cancel sends zero requests. On an approved confirmation, check the returned ID and the new row in the grid. A second confirmed create can make a duplicate; run it once. |
-| Mark practice handoff reviewed | Handoff Practice **Main form**; `LearningHandoffWriteLab.markReviewed`; pass `PrimaryControl` | An unsaved or dirty form sends zero requests. Confirm on the clean row from the previous test and verify the **same ID**, changed note, and unchanged title. |
+| Fill draft note | Handoff Practice **Main form**; `NorthstarTraining.HandoffWrite.fillDraft`; pass `PrimaryControl` | Changes the form value only. Keeps an existing note. |
+| Create practice handoff | Handoff Practice **Main grid**; `NorthstarTraining.HandoffWrite.create`; no parameters | Cancel sends zero requests. Confirming can create a new row. |
+| Mark practice handoff reviewed | Handoff Practice **Main form**; `NorthstarTraining.HandoffWrite.markReviewed`; pass `PrimaryControl` | An unsaved or dirty form sends zero requests. A confirmed update targets one existing row. |
+
+**Step 5: verify in this order.** Do these checks with mocks first. After separate live-write approval, verify the same outcomes on the practice table:
+
+1. **Draft:** open a new unsaved row and fill the note. Verify the text, confirm the command didn't send a Web API write, then discard the form. Try it again with a note already entered and verify that the text is preserved.
+2. **Create:** cancel once and check that no row is added. Then confirm once, record the returned ID, and identify the new **TRAINING - Wi-Fi handoff** row in the grid. A second confirmed create can make a duplicate.
+3. **Update:** first simulate a dirty form and check that no request is sent. Then reopen the clean row with the ID from step 2 and confirm the update. Reopen it again without saving stale form edits. Verify the **same ID**, unchanged title, and **Training handoff reviewed.** in Practice Note.
 
 For Create and Update, Dataverse still checks permissions and server-side validation. A confirmation dialog is not permission, and a local test is not a live save. If the response is lost, inspect the saved rows or reopen the known ID before retrying; **no confirmation does not prove no write**. A success dialog that fails to open does not undo a write either. Record those outcomes separately. No delete, bulk update, automatic retry, or production-ready concurrency design is part of this lab.
 

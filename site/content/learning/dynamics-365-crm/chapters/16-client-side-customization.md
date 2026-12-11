@@ -96,7 +96,7 @@ An **attribute** is the data value exposed on the form; a **control** is an elem
 
 Use the approved prefix for JavaScript web resources, for example `learn_/scripts/requestGuidance.js` and `learn_/scripts/accountSnapshot.js` only if `learn` is the actual prefix. Record source version, names, dependencies, and a rollback plan. A solution is not an isolated sandbox; publishing can affect other users of the same form.
 
-There are three names to keep separate: **`requestGuidance.js`** is the local source file; **`learn_/scripts/requestGuidance.js`** is the example published resource name; **`LearningRequestGuidance.refresh`** is the function the form event calls. The user-friendly display name can be **Learning - Request guidance** without changing any of those names.
+There are three names to keep separate: **`requestGuidance.js`** is the local source file; **`learn_/scripts/requestGuidance.js`** is the example published resource name; **`NorthstarTraining.RequestGuidance.refresh`** is the function the form event calls. The user-friendly display name can be **Learning - Request guidance** without changing any of those names.
 
 **Microsoft Learn:** [JavaScript web resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources); [Attribute values and lookup shapes](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/getvalue); [Form context](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context); [Create/edit web resources](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources).
 

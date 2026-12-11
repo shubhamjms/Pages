@@ -537,7 +537,7 @@
         "updated": "2026-12-11",
         "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-read",
         "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-read",
-        "readingTime": 7,
+        "readingTime": 9,
         "headings": [
           {
             "level": 2,
@@ -553,6 +553,11 @@
             "level": 3,
             "text": "Read the code one choice at a time",
             "id": "read-the-code-one-choice-at-a-time"
+          },
+          {
+            "level": 3,
+            "text": "Try the two names locally",
+            "id": "try-the-two-names-locally"
           },
           {
             "level": 2,
@@ -583,7 +588,7 @@
         "updated": "2026-12-11",
         "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-write",
         "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-write",
-        "readingTime": 6,
+        "readingTime": 7,
         "headings": [
           {
             "level": 2,
@@ -599,6 +604,11 @@
             "level": 3,
             "text": "Read the write code in plain English",
             "id": "read-the-write-code-in-plain-english"
+          },
+          {
+            "level": 3,
+            "text": "Prove that Cancel sends no write",
+            "id": "prove-that-cancel-sends-no-write"
           },
           {
             "level": 2,

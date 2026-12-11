@@ -1453,9 +1453,12 @@ test("Part 16 renders an interactive diagram on every page, with named groups an
       ["handler-arguments", 4, "Do not call getFormContext() on PrimaryControl."],
       ["event-moments", 4, "setValue() by itself does not fire OnChange."],
     ]],
-    ["javascript-form", [["reminder-path", 3, "no new warning is shown"]]],
-    ["javascript-read", [["read-path", 3, "Contoso Training - draft"]]],
-    ["javascript-write", [["write-path", 4, "No create or update request is sent."]]],
+    ["javascript-form", [["reminder-path", 4, "A setup error is not a resolution warning."]]],
+    ["javascript-read", [
+      ["read-path", 4, "Contoso Training - draft"],
+      ["snapshot-path", 2, "The request still belongs to Account A"],
+    ]],
+    ["javascript-write", [["write-path", 5, "No update is sent for an unsaved or dirty form."]]],
   ];
   for (const [slug, expected] of diagrams) {
     const meta = [chapter, ...chapter.topics].find((item) => item.slug === slug);
@@ -1586,9 +1589,9 @@ test("Part 16 form-event examples distinguish configured parameters from automat
 });
 
 test("Part 16's OnLoad example runs with one owned notification and needs no form columns", () => {
-  const sandbox = {};
+  const sandbox = { window: {} };
   runInNewContext(part16Example("clientHello.js", "javascript-form"), sandbox, { timeout: 1000 });
-  const { onLoad } = sandbox.LearningClientHello;
+  const { onLoad } = sandbox.window.NorthstarTraining.FormHello;
   const messages = new Map([["other-rule", "Keep this warning"]]);
   const ui = {
     clearFormNotification: (id) => messages.delete(id),
@@ -1608,9 +1611,9 @@ test("Part 16's OnLoad example runs with one owned notification and needs no for
 
 test("Part 16's form reminder reacts to blank summary or changed stage without writing", () => {
   const diagnostics = [];
-  const sandbox = { console: { error: (text) => diagnostics.push(text) } };
+  const sandbox = { window: {}, console: { error: (text) => diagnostics.push(text) } };
   const source = part16Example("requestGuidance.js", "javascript-form");
-  const unconfigured = { ...sandbox };
+  const unconfigured = { ...sandbox, window: {} };
   runInNewContext(source, unconfigured, { timeout: 1000 });
   const resolved = 900000001;
   runInNewContext(source
@@ -1631,7 +1634,7 @@ test("Part 16's form reminder reacts to blank summary or changed stage without w
     }),
   };
   const id = "learning.request.resolution";
-  const { refresh } = sandbox.LearningRequestGuidance;
+  const { refresh } = sandbox.window.NorthstarTraining.RequestGuidance;
   assert.throws(() => refresh(), /execution context as first parameter/);
   for (const summary of [null, "", " \t "]) {
     values.summary = summary;
@@ -1658,7 +1661,7 @@ test("Part 16's form reminder reacts to blank summary or changed stage without w
   refresh(context);
   assert.equal(messages.get(id)?.level, "ERROR");
   assert.match(diagnostics.at(-1), /verify both form columns/);
-  unconfigured.LearningRequestGuidance.refresh({
+  unconfigured.window.NorthstarTraining.RequestGuidance.refresh({
     ...context,
     getFormContext: () => ({ ...context.getFormContext(), getAttribute: () => ({ getValue: () => null }) }),
   });
@@ -1674,6 +1677,7 @@ test("Part 16's Account command reads only the original selection and reports de
   let selected = null;
   let formAvailable = true;
   const sandbox = {
+    window: {},
     console: { error: (...args) => diagnostics.push(args) },
     Xrm: {
       Navigation: { openAlertDialog: async ({ text }) => { dialogs.push(text); } },
@@ -1687,7 +1691,7 @@ test("Part 16's Account command reads only the original selection and reports de
   };
   runInNewContext(part16Example("accountSnapshot.js", "javascript-read").replace("REPLACE_CUSTOMER_LOOKUP_LOGICAL_NAME", "customer"),
     sandbox, { timeout: 1000 });
-  const { show } = sandbox.LearningAccountSnapshot;
+  const { show } = sandbox.window.NorthstarTraining.AccountSnapshot;
   const form = {
     getAttribute: (name) => {
       assert(formAvailable, "Command must not reread form context after awaiting.");
@@ -1759,9 +1763,9 @@ test("Part 16 Read lab distinguishes form values, saved values, and an incomplet
       },
     } },
   };
-  const scope = { Xrm: xrm, console: { error: (...args) => errors.push(args) } };
+  const scope = { window: {}, Xrm: xrm, console: { error: (...args) => errors.push(args) } };
   runInNewContext(part16Example("accountReadLab.js", "javascript-read"), scope, { timeout: 1000 });
-  const { showFormName, showSavedName, listActiveAccounts } = scope.LearningAccountReadLab;
+  const { showFormName, showSavedName, listActiveAccounts } = scope.window.NorthstarTraining.AccountRead;
   const form = {
     data: { entity: { getEntityName: () => "account", getId: () => `{${id}}` } },
     getAttribute: (name) => {
@@ -1828,9 +1832,9 @@ test("Part 16 Write lab keeps drafts local and sends only a confirmed, scoped cr
       },
     } },
   };
-  const scope = { Xrm: xrm, console: { error: (...args) => errors.push(args) } };
+  const scope = { window: {}, Xrm: xrm, console: { error: (...args) => errors.push(args) } };
   runInNewContext(source, scope, { timeout: 1000 });
-  await scope.LearningHandoffWriteLab.create();
+  await scope.window.NorthstarTraining.HandoffWrite.create();
   assert.match(alerts.at(-1), /Configure the practice table/);
   assert.equal(prompts.length, 0);
 
@@ -1838,7 +1842,7 @@ test("Part 16 Write lab keeps drafts local and sends only a confirmed, scoped cr
     .replace("REPLACE_PRACTICE_TABLE", table)
     .replace("REPLACE_TITLE_COLUMN", "learn_title")
     .replace("REPLACE_NOTE_COLUMN", "learn_practicenote"), scope, { timeout: 1000 });
-  const { fillDraft, create, markReviewed } = scope.LearningHandoffWriteLab;
+  const { fillDraft, create, markReviewed } = scope.window.NorthstarTraining.HandoffWrite;
   let note = null;
   let rowId = `{${id}}`;
   let dirty = false;
@@ -1908,6 +1912,62 @@ test("Part 16 Write lab keeps drafts local and sends only a confirmed, scoped cr
   assert.match(alerts.at(-1), /write was not confirmed/);
   assert(!alerts.at(-1).includes("Private detail"));
   assert.deepEqual(errors, [["LEARN-HANDOFF-CONFIRM", 7], ["LEARN-HANDOFF-WRITE", 99]]);
+});
+
+test("Part 16 lab libraries coexist and expose exactly the handlers named in the maker instructions", () => {
+  const scenarios = [
+    ["javascript-form", "clientHello.js", "FormHello", ["onLoad"]],
+    ["javascript-form", "requestGuidance.js", "RequestGuidance", ["refresh"]],
+    ["javascript-read", "accountReadLab.js", "AccountRead", ["showFormName", "showSavedName", "listActiveAccounts"]],
+    ["javascript-read", "accountSnapshot.js", "AccountSnapshot", ["show"]],
+    ["javascript-write", "handoffWriteLab.js", "HandoffWrite", ["fillDraft", "create", "markReviewed"]],
+  ];
+  const seededModule = { onLoad: () => {} };
+  const namespace = { Diagnostics: seededModule };
+  const scope = { window: { NorthstarTraining: namespace } };
+  for (const [topic, file] of scenarios) {
+    runInNewContext(part16Example(file, topic), scope, { timeout: 1000 });
+  }
+  assert.equal(scope.window.NorthstarTraining, namespace);
+  assert.equal(namespace.Diagnostics, seededModule);
+  assert.deepEqual(Object.keys(namespace), ["Diagnostics", ...scenarios.map(([, , module]) => module)]);
+  for (const [topic, , module, handlers] of scenarios) {
+    const { html } = record(chapters[15].topics.find(({ slug }) => slug === topic));
+    assert.deepEqual(Object.keys(namespace[module]), handlers, module);
+    for (const handler of handlers) {
+      assert.equal(typeof namespace[module][handler], "function");
+      assert(html.includes(`<code>NorthstarTraining.${module}.${handler}</code>`), `${module}.${handler}`);
+    }
+  }
+});
+
+test("Part 16 runs all three standalone mock tests exactly as written in the labs", () => {
+  const sources = [
+    ["javascript-form", "requestGuidance"],
+    ["javascript-read", "accountReadLab"],
+    ["javascript-write", "handoffWriteLab"],
+  ];
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pages-part16-"));
+  const files = sources.flatMap(([, name]) => [`${name}.js`, `${name}.test.cjs`]);
+  const scripts = files.filter((file) => file.endsWith(".test.cjs"));
+  try {
+    for (const [topic, name] of sources) {
+      for (const file of [`${name}.js`, `${name}.test.cjs`]) {
+        fs.writeFileSync(path.join(directory, file), part16Example(file, topic));
+      }
+    }
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...scripts], {
+      cwd: directory, env, encoding: "utf8", timeout: 10000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stdout, /^# pass 3$/m);
+  } finally {
+    for (const file of files) fs.rmSync(path.join(directory, file), { force: true });
+    fs.rmdirSync(directory);
+  }
 });
 
 test("Part 07 Forms teaches the record walkthrough and labels maker and user screenshots", () => {
