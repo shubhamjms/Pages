@@ -13,6 +13,7 @@ Use the [Part 13 branch setup](#/learn/dynamics-365-crm/business-process-flows#s
 ```flow-explorer
 id: bpf-stage-cases
 title: Predict what Next Stage and Previous Stage will do
+expanded: true
 cases:
   - label: Standard route from Assessment
     steps:

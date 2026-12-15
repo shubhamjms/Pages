@@ -8,11 +8,12 @@ updated: "2026-12-11"
 
 **Scenario:** Casey needs a training handoff for a Wi-Fi repair. Fill a note for review, create one practice row, then mark that same row reviewed. These are separate actions on a **practice table**, not on Account or Service Request.
 
-**Step 1: choose where to put the change.** Open a path below and decide whether it changes the form or a saved row.
+**Step 1: choose where to put the change.** Compare the paths below and decide which ones change the form and which ones write to Dataverse.
 
 ```flow-explorer
 id: write-path
 title: What actually changes?
+expanded: true
 cases:
   - label: Fill a draft note
     steps:

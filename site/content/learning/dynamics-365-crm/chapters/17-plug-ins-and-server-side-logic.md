@@ -3,9 +3,9 @@ title: 17 - Plug-ins and server-side logic
 summary: See what Dataverse plug-ins do, trace the pipeline, transactions and images, then write and register a first C# plug-in.
 type: chapter
 level: intermediate
-updated: "2026-12-11"
+updated: "2026-12-15"
 draft: false
-topics: [entity-images, plugin-project-setup, write-your-first-plugin, target-entity, plugin-services, plugin-constructors, early-bound-and-late-bound, plugin-registration, resolution-lab]
+topics: [entity-images, plugin-project-setup, write-your-first-plugin, target-entity, plugin-services, plugin-constructors, early-bound-and-late-bound, plugin-registration, resolution-lab, plugin-scenarios]
 sequenceTopics: true
 movedAnchors:
   step-1-justify-the-server-rule-and-bound-the-supported-operations: "resolution-lab#step-1-justify-the-server-rule-and-bound-the-supported-operations"
@@ -165,6 +165,7 @@ The [Pre Image and Post Image guide](#/learn/dynamics-365-crm/plug-ins-and-serve
 7. [Early-bound and late-bound C#](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound). Compare attribute keys with generated properties.
 8. [Use the Plug-in Registration Tool](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration). Load the assembly, register the step, and add an image where needed.
 9. [Advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab). Validate effective values for Create and Update.
+10. [Plug-in scenarios: choose the right stage](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios). Answer realistic questions, explain your stage choice, and test your understanding with a multi-stage case.
 
 ## Official references for this part
 

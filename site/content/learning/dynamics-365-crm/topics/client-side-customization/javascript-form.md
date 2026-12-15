@@ -15,6 +15,7 @@ All three labs use `NorthstarTraining.<Module>.<Handler>`. `clientHello.js` owns
 ```flow-explorer
 id: reminder-path
 title: Predict the notification before running the lab
+expanded: true
 cases:
   - label: Open the form with the first handler
     steps:

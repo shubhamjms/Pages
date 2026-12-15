@@ -700,7 +700,7 @@ flowchart TD
 
 1. **Server foundations:** trace the pipeline and transaction boundary, then compare [Pre Images and Post Images by event](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images).
 2. **Project and C#:** [set up the project](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup), [write a first plug-in](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin), then examine [Target](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity), [services](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services), [constructors](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors), and [early-bound and late-bound](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound) code.
-3. **Registration and practice:** load the assembly and set up steps in the [Plug-in Registration Tool](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration), then run the [advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab).
+3. **Registration and practice:** load the assembly and set up steps in the [Plug-in Registration Tool](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration), then try the [advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab) and the [stage-choice scenarios](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios).
 
 **Lesson:** [Start Part 17 - Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).
 

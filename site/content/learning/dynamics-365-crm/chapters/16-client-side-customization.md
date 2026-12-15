@@ -38,6 +38,7 @@ Client-side JavaScript runs in the browser on the form or command where it is co
 ```flow-explorer
 id: client-layer
 title: Where should the logic run?
+expanded: true
 cases:
   - label: Show a hint while editing
     steps:

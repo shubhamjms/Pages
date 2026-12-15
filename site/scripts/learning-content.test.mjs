@@ -1438,7 +1438,8 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
     assert(credit.includes(`/images/${file}"`), file);
     assert(credit.includes(`href="${source}"`), file);
     assert(credit.includes(`href="${licenseUrl}"`), file);
-    assert(credit.includes("<summary>Read the labels</summary>"), file);
+    assert(!/<(?:details|summary)\b/.test(credit), `${file}: screenshot labels should not be collapsed`);
+    assert.match(credit, /<ul>\s*<li><strong>.+?<\/strong>[\s\S]+<\/ul>/, file);
     const png = fs.readFileSync(path.join(root, "content", imageDir, file));
     assert.equal(createHash("sha256").update(png).digest("hex"), sha256, file);
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], file);
@@ -1448,7 +1449,7 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
   }
 });
 
-test("Part 16 renders an interactive diagram on every page, with named groups and readable outcomes", () => {
+test("Part 16 shows every diagram case and outcome without disclosure controls", () => {
   const chapter = chapters[15];
   const diagrams = [
     ["client-side-customization", [["client-layer", 3, "A browser handler alone cannot enforce"]]],
@@ -1476,11 +1477,11 @@ test("Part 16 renders an interactive diagram on every page, with named groups an
       const [, titleId, block] = blocks[index];
       assert.equal(titleId, `flow-${id}-title`);
       assert(block.includes(`id="${titleId}"`), id);
-      const cases = [...block.matchAll(/<details class="flow-explorer__case" name="([^"]+)"( open="open")?>\s*<summary>([^<]+)<\/summary>\s*<ol class="flow-explorer__path" role="list" aria-label="Flow steps">([\s\S]+?)<\/ol>\s*<p class="flow-explorer__outcome">([\s\S]+?)<\/p>/g)];
+      assert.doesNotMatch(block, /<(?:details|summary)\b|Choose a case to reveal its path/, id);
+      const cases = [...block.matchAll(/<section class="flow-explorer__case flow-explorer__case--expanded" aria-labelledby="([^"]+)">\s*<p class="flow-explorer__case-label" id="\1">[^<]+<\/p>\s*<ol class="flow-explorer__path" role="list" aria-label="Flow steps">([\s\S]+?)<\/ol>\s*<p class="flow-explorer__outcome"><strong>Result:<\/strong> [^<]+<\/p>\s*<\/section>/g)];
       assert.equal(cases.length, count, id);
-      for (const [position, [, group, active, , path]] of cases.entries()) {
-        assert.equal(group, `flow-${id}`);
-        assert.equal(Boolean(active), position === 0, id);
+      for (const [position, [, labelId, path]] of cases.entries()) {
+        assert.equal(labelId, `flow-${id}-case-${position + 1}`);
         const nodes = [...path.matchAll(/<li><strong>([^<]+)<\/strong><span>([^<]+)<\/span><\/li>/g)];
         assert(nodes.length >= 2 && nodes.length <= 4, id);
       }
@@ -2199,6 +2200,7 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
   assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
     "entity-images", "plugin-project-setup", "write-your-first-plugin", "target-entity",
     "plugin-services", "plugin-constructors", "early-bound-and-late-bound", "plugin-registration", "resolution-lab",
+    "plugin-scenarios",
   ]);
   const sequence = [chapter, ...chapter.topics, chapters[17]];
   for (const [position, item] of sequence.slice(0, -1).entries()) {
@@ -2211,7 +2213,7 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
     assert(!/<details\b[^>]*class="flow-explorer__case"/.test(record(item).html),
       `${item.slug}: no collapsed diagram cases`);
   }
-  const advanced = chapter.topics.at(-1);
+  const advanced = chapter.topics.find(({ slug }) => slug === "resolution-lab");
   const steps = record(advanced).headings.filter(({ text }) => /^Step [1-8] - /.test(text));
   assert.equal(steps.length, 8);
   for (const { id } of steps) {
@@ -2219,6 +2221,74 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
     assert.equal(guide.anchorRoutes[id], `${advanced.route}#${id}`);
   }
   assert.equal(guide.anchorRoutes["start-here-17"], `${chapter.route}#start-here`);
+});
+
+test("Part 17 compares stage choices and failure timing visually before the practice questions", () => {
+  const chapter = chapters[16];
+  const topic = chapter.topics.find(({ slug }) => slug === "plugin-scenarios");
+  const { html, headings, hasMermaid } = record(topic);
+  assert.equal(hasMermaid, true);
+  assert.deepEqual(headings.slice(0, 3).map(({ id }) => id), [
+    "how-to-answer-a-stage-question", "compare-the-stages-on-one-save", "the-two-stage-40-modes",
+  ]);
+  const [comparison, postOperation] = html.split('<h2 id="compare-the-stages-on-one-save">')[1]
+    .split('<h2 id="the-two-stage-40-modes">');
+  const diagram = /<pre class="mermaid" aria-label="Diagram">([\s\S]*?)<\/pre>/.exec(comparison)?.[1];
+  assert(diagram);
+  const [before, inTransaction] = diagram.split("subgraph TX");
+  const [during, after] = inTransaction.split(/\n\s+end\n/);
+  assert.match(before, /^flowchart LR$/m);
+  assert.match(before, /CHECK\[.*10 PreValidation.*\] --&gt; EDIT/);
+  assert.match(during, /EDIT\[.*20 PreOperation.*\] --&gt; WRITE\[.*30 MainOperation/);
+  assert.match(during, /WRITE --&gt; TASK\[.*40 PostOperation \(sync\)/);
+  assert.match(after, /TASK --&gt; COMMIT\[.*\][\s\S]*COMMIT -\. .*? \.-&gt; NOTIFY\[.*40 PostOperation \(async\)/);
+  assert(after.includes("class WRITE platformManaged"));
+  assert(comparison.includes("<th>When to use it</th>") && comparison.includes("<th>Simple example and why</th>"));
+  const table = comparison.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+  assert(table);
+  const rows = [...table.matchAll(/<tr>\s*<td><strong>([^<]+)<\/strong><\/td>/g)].map(([, stage]) => stage);
+  assert.deepEqual(rows, [
+    "10 · PreValidation (sync)", "20 · PreOperation (sync)", "30 · MainOperation",
+    "40 · PostOperation (sync)", "40 · PostOperation (async)",
+  ]);
+  const modes = postOperation.split("<h2 ")[0];
+  assert(!modes.includes("<details"), "Both outcomes should be visible without expanding anything");
+  assert.match(modes, /flow-plugin-postoperation-modes-case-1[\s\S]*participating writes in that transaction roll back/);
+  assert.match(modes, /flow-plugin-postoperation-modes-case-2[\s\S]*The saved request stays saved/);
+});
+
+test("Part 17 scenarios teach stage selection with worked answers and distinct failure outcomes", () => {
+  const chapter = chapters[16];
+  const topic = chapter.topics.find(({ slug }) => slug === "plugin-scenarios");
+  const advanced = chapter.topics.find(({ slug }) => slug === "resolution-lab");
+  const page = record(topic);
+  assert.equal(page.previous.route, advanced.route);
+  assert.equal(page.next.route, chapters[17].route);
+  assert(record(advanced).html.includes(`href="${topic.route}"`));
+  const scenarios = page.headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  assert.deepEqual(scenarios.map(({ text }) => Number(text.match(/^Scenario (\d+)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const { id } of scenarios) {
+    const section = page.html.split(`<h2 id="${id}">`)[1]?.split("<h2 ")[0];
+    assert(section, id);
+    let previousLabel = -1;
+    for (const label of ["Question", "Answer", "Why", "Explain it simply", "Verify"]) {
+      const position = section.indexOf(`<strong>${label}:</strong>`);
+      assert(position > previousLabel, `${id}: ${label}`);
+      previousLabel = position;
+    }
+  }
+  const capstone = scenarios.at(-1).id;
+  assert(page.html.includes(`href="${topic.route}#${capstone}"`));
+  const section = page.html.split(`<h2 id="${capstone}">`)[1];
+  assert.match(section, /PreOperation \(20\), synchronous[\s\S]*?PostOperation \(40\), synchronous[\s\S]*?After commit/);
+  for (const [index, outcome] of [
+    [1, "No delivery row is created."],
+    [2, "The request is not resolved and there is nothing for the worker to send."],
+    [3, "The request stays resolved. Delivery is pending or unconfirmed until verified."],
+  ]) {
+    const block = section.match(new RegExp(`<section[^>]*aria-labelledby="flow-plugin-capstone-outcomes-case-${index}">([\\s\\S]*?)</section>`));
+    assert(block?.[1].includes(outcome), outcome);
+  }
 });
 
 test("Part 17 dedicated guides distinguish image timing, Target shapes, service lifetime, and project setup", () => {
