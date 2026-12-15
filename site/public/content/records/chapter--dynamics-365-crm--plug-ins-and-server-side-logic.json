@@ -142,12 +142,12 @@
       "order": 17,
       "type": "chapter",
       "title": "Set up a plug-in project",
-      "summary": "Create the Visual Studio solution and class library, choose a supported target and SDK package, sign the assembly, and locate the Release output.",
+      "summary": "Follow the Visual Studio menus to create a .NET Framework 4.8 class library, install the Dataverse SDK, sign it, and build a Release DLL.",
       "level": "intermediate",
-      "updated": "2026-12-11",
+      "updated": "2026-12-15",
       "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup",
       "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-project-setup",
-      "readingTime": 4,
+      "readingTime": 5,
       "headings": [
         {
           "level": 2,
@@ -158,6 +158,16 @@
           "level": 2,
           "text": "Step 1: Create the local class library",
           "id": "step-1-create-the-local-class-library"
+        },
+        {
+          "level": 3,
+          "text": "A. Start a new solution",
+          "id": "a-start-a-new-solution"
+        },
+        {
+          "level": 3,
+          "text": "B. Add to an existing solution",
+          "id": "b-add-to-an-existing-solution"
         },
         {
           "level": 2,

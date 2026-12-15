@@ -1,0 +1,46 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "screenshots": [
+    {
+      "file": "part17-learn-vs-new-project.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#create-a-visual-studio-project-for-the-plug-in",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/tutorial-write-plug-in-create-visual-studio-project.png",
+      "width": 940,
+      "height": 652,
+      "sha256": "5d0aec2fdaf767225956237c1e3cad4c15e821dbbdf0e3e01f422d02fd275d37"
+    },
+    {
+      "file": "part17-learn-vs-solution-explorer.png",
+      "source": "https://learn.microsoft.com/en-us/visualstudio/get-started/tutorial-projects-solutions?view=vs-2022",
+      "originalImage": "https://learn.microsoft.com/en-us/visualstudio/get-started/media/vs-2022/tutorial-projects-solutions/tutorial-projects-solution-explorer.png",
+      "width": 601,
+      "height": 449,
+      "sha256": "3011e0057be6cd3cba403c403b5a35fac8072918c4f69f0871bb199fff8da28f"
+    },
+    {
+      "file": "part17-learn-vs-manage-nuget.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#create-a-visual-studio-project-for-the-plug-in",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/tutorial-write-plug-in-manage-nuget-packages.png",
+      "width": 496,
+      "height": 559,
+      "sha256": "80bd88e6ea579510ff640f7546586cee4fda0dfea0d26c940cf2afe6a461b651"
+    },
+    {
+      "file": "part17-learn-vs-install-sdk.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#create-a-visual-studio-project-for-the-plug-in",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/tutorial-write-plug-in-install-microsoft.crmsdk.coreassemblies.png",
+      "width": 972,
+      "height": 216,
+      "sha256": "1e67073ec7fbd19c7a5ea8184dbdf692dee327e245e27bd5be1e15a99717be50"
+    },
+    {
+      "file": "part17-learn-vs-sign-assembly.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#sign-the-plug-in",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/tutorial-write-plug-in-sign-assembly.png",
+      "width": 460,
+      "height": 462,
+      "sha256": "3ab62e530518065784ecefb26b90b5024e3ae3dfe9ed6051ce51843851ef2001"
+    }
+  ]
+}
