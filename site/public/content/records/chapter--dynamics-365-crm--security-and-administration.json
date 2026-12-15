@@ -249,11 +249,11 @@
     "slug": "business-rules-and-validation",
     "order": 12,
     "title": "12 - Business rules and validation",
-    "summary": "implement/test the approved form-guidance and table-error examples using actual supported fields, then complete the eight-item evidence pack with explicit coverage limitations.",
+    "summary": "Follow labeled Power Apps screenshots to make a summary required on a form, then learn how to reject a blank summary at the Dataverse table.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 9,
+    "updated": "2026-12-15",
+    "readingTime": 13,
     "route": "#/learn/dynamics-365-crm/business-rules-and-validation",
     "recordFile": "chapter--dynamics-365-crm--business-rules-and-validation",
     "headings": [
@@ -278,9 +278,39 @@
         "id": "step-3-design-conditions-branches-and-scope"
       },
       {
+        "level": 3,
+        "text": "Business rule designer tools",
+        "id": "business-rule-designer-tools"
+      },
+      {
+        "level": 3,
+        "text": "Types of business rule actions",
+        "id": "types-of-business-rule-actions"
+      },
+      {
+        "level": 3,
+        "text": "When business rules run (triggers)",
+        "id": "when-business-rules-run-triggers"
+      },
+      {
         "level": 2,
-        "text": "Step 4 - Create the form-guidance rule",
+        "text": "Step 4 - Create the form guidance rule",
         "id": "step-4-create-the-form-guidance-rule"
+      },
+      {
+        "level": 3,
+        "text": "A. Open the rule designer",
+        "id": "a-open-the-rule-designer"
+      },
+      {
+        "level": 3,
+        "text": "B. Set the name, scope, and condition",
+        "id": "b-set-the-name-scope-and-condition"
+      },
+      {
+        "level": 3,
+        "text": "C. Add what happens on Yes and No",
+        "id": "c-add-what-happens-on-yes-and-no"
       },
       {
         "level": 2,
@@ -307,6 +337,131 @@
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "action-gallery",
+        "order": 12,
+        "type": "chapter",
+        "title": "Business rule action gallery",
+        "summary": "See the settings and expected result for each of the seven business rule actions, using the same Northstar Service Request.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery",
+        "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--action-gallery",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "How to use the gallery",
+            "id": "how-to-use-the-gallery"
+          },
+          {
+            "level": 2,
+            "text": "Set Field Value",
+            "id": "set-field-value"
+          },
+          {
+            "level": 2,
+            "text": "Set Default Value",
+            "id": "set-default-value"
+          },
+          {
+            "level": 2,
+            "text": "Show Error Message",
+            "id": "show-error-message"
+          },
+          {
+            "level": 2,
+            "text": "Lock or unlock a field",
+            "id": "lock-or-unlock-a-field"
+          },
+          {
+            "level": 2,
+            "text": "Set Visibility",
+            "id": "set-visibility"
+          },
+          {
+            "level": 2,
+            "text": "Set Business Required",
+            "id": "set-business-required"
+          },
+          {
+            "level": 2,
+            "text": "Recommendation",
+            "id": "recommendation"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "scenarios",
+        "order": 12,
+        "type": "chapter",
+        "title": "Business rule scenarios and limitations",
+        "summary": "Eight Northstar scenarios show when a business rule fits, when to configure a default without a condition, and when a different tool is needed.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-rules-and-validation/scenarios",
+        "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--scenarios",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the simplest tool that meets the requirement",
+            "id": "choose-the-simplest-tool-that-meets-the-requirement"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 1 - Require a summary only on resolved requests",
+            "id": "scenario-1-require-a-summary-only-on-resolved-requests"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 2 - Set, default, or suggest a priority",
+            "id": "scenario-2-set-default-or-suggest-a-priority"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 3 - No condition: start every new request at Normal",
+            "id": "scenario-3-no-condition-start-every-new-request-at-normal"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 4 - Send an overdue reminder without a save",
+            "id": "scenario-4-send-an-overdue-reminder-without-a-save"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 5 - Check a related row before accepting a save",
+            "id": "scenario-5-check-a-related-row-before-accepting-a-save"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 6 - Protect a sensitive field",
+            "id": "scenario-6-protect-a-sensitive-field"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 7 - Use an unsupported condition column",
+            "id": "scenario-7-use-an-unsupported-condition-column"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 8 - Check a transition, not just a current value",
+            "id": "scenario-8-check-a-transition-not-just-a-current-value"
+          },
+          {
+            "level": 2,
+            "text": "When a suitable form rule still does not run",
+            "id": "when-a-suitable-form-rule-still-does-not-run"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }

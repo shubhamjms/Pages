@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-labelledby="title desc">
+  <title id="title">Show Error Message: explain why the save is blocked</title>
+  <desc id="desc">Illustrated Properties pane. Select Resolution Summary, enter the prompt Enter a resolution summary before resolving this request, and select Apply. If the error action runs, it blocks the save.</desc>
+  <rect width="600" height="260" rx="14" fill="#eceff9"/>
+  <rect x="14" y="14" width="572" height="232" rx="9" fill="#fff" stroke="#a5a7c8"/>
+  <path d="M14 50H586M145 49h113" stroke="#666198" stroke-width="2"/>
+  <g font-family="Arial, sans-serif" fill="#242149">
+    <text x="28" y="39" font-size="15">Components</text>
+    <text x="150" y="39" font-size="16" font-weight="700">Properties</text>
+    <text x="372" y="39" font-size="13" letter-spacing="1">TEACHING ILLUSTRATION</text>
+    <text x="28" y="84" font-size="24" font-weight="700">Show Error Message</text>
+    <rect x="146" y="100" width="404" height="34" rx="5" fill="#f5f6fc" stroke="#a5a7c8"/>
+    <rect x="146" y="143" width="404" height="58" rx="5" fill="#fff3f1" stroke="#b56363"/>
+    <g font-size="18">
+      <text x="28" y="123">Field</text><text x="160" y="123" font-weight="700">Resolution Summary</text>
+      <text x="28" y="166">Message</text><text x="160" y="166">Enter a resolution summary before</text><text x="160" y="189">resolving this request.</text>
+      <text x="28" y="229" fill="#922f40" font-weight="700">When the message fires, the save stops.</text>
+    </g>
+    <rect x="464" y="210" width="86" height="29" rx="4" fill="#4f3c85"/>
+    <text x="486" y="230" fill="#fff" font-size="16" font-weight="700">Apply</text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form",
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. The complete original PNGs are used with separate callout rails.",
+  "retrieved": "2026-12-15",
+  "screenshots": [
+    {
+      "file": "part12-learn-form-rules.png",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/business-rule-properties.png",
+      "width": 1004,
+      "height": 627,
+      "sha256": "8e8f023999027ef807e5da5743c8eee996e442a2000ae2f383d3914ca7c95be0"
+    },
+    {
+      "file": "part12-learn-rule-designer.png",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/business-rule-field.png",
+      "width": 2856,
+      "height": 1477,
+      "sha256": "0e41b0906ed7ac91a90a5f68b7cde822e44160783587358b40c9f214cac10c37"
+    },
+    {
+      "file": "part12-learn-rule-branch.png",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/drag-an-action-business-rule.png",
+      "width": 263,
+      "height": 106,
+      "sha256": "75f169be8112a6e22214a8c5cddc3a426dd3cdb999c4f9421024c2080b3369be"
+    },
+    {
+      "file": "part12-learn-add-condition-clause.png",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/add-new-rule-condition.png",
+      "width": 355,
+      "height": 306,
+      "sha256": "dce158f3cadfa8605884225187ef44392480f7cc0f12adcf8554a313f8085481"
+    }
+  ]
+}

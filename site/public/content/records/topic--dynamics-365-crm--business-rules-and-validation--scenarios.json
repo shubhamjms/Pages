@@ -1,0 +1,198 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "scenarios",
+  "order": 12,
+  "type": "chapter",
+  "title": "Business rule scenarios and limitations",
+  "summary": "Eight Northstar scenarios show when a business rule fits, when to configure a default without a condition, and when a different tool is needed.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-rules-and-validation/scenarios",
+  "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--scenarios",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the simplest tool that meets the requirement",
+      "id": "choose-the-simplest-tool-that-meets-the-requirement"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 1 - Require a summary only on resolved requests",
+      "id": "scenario-1-require-a-summary-only-on-resolved-requests"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 2 - Set, default, or suggest a priority",
+      "id": "scenario-2-set-default-or-suggest-a-priority"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 3 - No condition: start every new request at Normal",
+      "id": "scenario-3-no-condition-start-every-new-request-at-normal"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 4 - Send an overdue reminder without a save",
+      "id": "scenario-4-send-an-overdue-reminder-without-a-save"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 5 - Check a related row before accepting a save",
+      "id": "scenario-5-check-a-related-row-before-accepting-a-save"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 6 - Protect a sensitive field",
+      "id": "scenario-6-protect-a-sensitive-field"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 7 - Use an unsupported condition column",
+      "id": "scenario-7-use-an-unsupported-condition-column"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 8 - Check a transition, not just a current value",
+      "id": "scenario-8-check-a-transition-not-just-a-current-value"
+    },
+    {
+      "level": 2,
+      "text": "When a suitable form rule still does not run",
+      "id": "when-a-suitable-form-rule-still-does-not-run"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 12,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "12 - Business rules and validation",
+    "route": "#/learn/dynamics-365-crm/business-rules-and-validation"
+  },
+  "html": "<h2 id=\"choose-the-simplest-tool-that-meets-the-requirement\">Choose the simplest tool that meets the requirement</h2>\n<p>Ask two questions: <strong>What is the actual IF?</strong> and <strong>Where must the result happen?</strong> The designer starts every business rule with a <strong>Condition</strong> tile. No condition usually means you want a plain column or form setting, not a business rule. There is also no timer or background automation tile.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part12-choose-a-rule-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part12-choose-a-rule-title\">Three ways to choose the right tool</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part12-choose-a-rule-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part12-choose-a-rule-case-1\">A real IF on the same row</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Check supported fields</strong><span>Is this request Resolved and missing a summary?</span></li><li><strong>Pick the right scope</strong><span>Guide the form or reject the save with a supported table error.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A business rule can fit.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part12-choose-a-rule-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part12-choose-a-rule-case-2\">No IF at all</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Identify the fixed setting</strong><span>Every new request starts with Normal priority.</span></li><li><strong>Configure it directly</strong><span>Set the default choice on the Priority column.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> No business rule is needed.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part12-choose-a-rule-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part12-choose-a-rule-case-3\">The rule cannot see or do it</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Find what is missing</strong><span>A timer, a related row, a prior value, or actual security.</span></li><li><strong>Match the alternative to the need</strong><span>Choose scheduled automation, a server validator, or Dataverse permissions.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Don't force the requirement into a business rule.</p>\n      </section>\n    </div><p>The checks below describe <strong>expected</strong> results for fictional Northstar rows. They aren’t test results from a live environment.</p>\n<h2 id=\"scenario-1-require-a-summary-only-on-resolved-requests\">Scenario 1 - Require a summary only on resolved requests</h2>\n<p><strong>Problem:</strong> The technician should see that <strong>Resolution Summary</strong> is required. A supported integration save must not silently accept a resolved request with no summary.</p>\n<p><strong>Answer:</strong> Use <strong>Set Business Required</strong> on Main for the visible reminder, and a separate <strong>Entity</strong> rule with <strong>Show Error Message</strong> for the invalid save. The error condition is <strong>Resolved AND no summary</strong>. The form asterisk is not server validation.</p>\n<p><strong>Try it:</strong> Compare <strong>In Progress + blank</strong>, <strong>Resolved + blank</strong>, and <strong>Resolved + text</strong>. Test the supported non-form write separately.</p>\n<h2 id=\"scenario-2-set-default-or-suggest-a-priority\">Scenario 2 - Set, default, or suggest a priority</h2>\n<p><strong>Problem:</strong> A safety-related request may already have a <strong>Normal</strong> priority. Should Northstar overwrite it, fill only a blank, or ask?</p>\n<p><strong>Answer:</strong> Choose <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery#set-field-value\">Set Field Value</a> if the policy really mandates <strong>High</strong>. Choose <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery#set-default-value\">Set Default Value</a> if you must preserve an existing choice. Choose <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery#recommendation\">Recommendation</a> if the technician decides.</p>\n<p><strong>Try it:</strong> Start with one blank priority and one set to <strong>Normal</strong>. For the recommendation, compare ignoring it with accepting it.</p>\n<h2 id=\"scenario-3-no-condition-start-every-new-request-at-normal\">Scenario 3 - No condition: start every new request at Normal</h2>\n<p><strong>Problem:</strong> Every new request should start at <strong>Normal</strong> priority regardless of its category. There is no real <strong>IF</strong>.</p>\n<p><strong>Answer:</strong> Use the <strong>Priority</strong> Choice column’s <strong>Default choice</strong> setting when configuring the column. Don’t invent a dummy condition or put the same action on both branches. If a field should simply be read-only on Main all the time, configure the form control rather than using a rule.</p>\n<p><strong>Try it:</strong> Open a new row and check the default. Open an existing <strong>High</strong> row and confirm it is unchanged. A default is a starting value, not a bulk update or a rule that forces every save to <strong>Normal</strong>.</p>\n<h2 id=\"scenario-4-send-an-overdue-reminder-without-a-save\">Scenario 4 - Send an overdue reminder without a save</h2>\n<p><strong>Problem:</strong> A request becomes overdue at 9 a.m., but nobody opens or edits it. Northstar still needs to send an email.</p>\n<p><strong>Answer:</strong> Use a <strong>scheduled Power Automate cloud flow</strong> to find overdue rows and send the reminder. A business rule does not wake up at a time or send mail.</p>\n<p><strong>Try it:</strong> Leave a past-due request untouched and run the schedule. Check that a closed request is skipped and repeated runs don’t send the same reminder twice.</p>\n<h2 id=\"scenario-5-check-a-related-row-before-accepting-a-save\">Scenario 5 - Check a related row before accepting a save</h2>\n<p><strong>Problem:</strong> When saving a request, Northstar must look up the linked customer’s <strong>current Contract Status</strong> and reject the save if the contract is inactive.</p>\n<p><strong>Answer:</strong> Use a <strong>synchronous Dataverse plug-in</strong> for this cross-row save validation. A business rule can check the <strong>Account lookup</strong> on the request, such as whether it has a value. That is not the same as reading the latest <strong>Contract Status</strong> from the linked Account.</p>\n<p><strong>Try it:</strong> Open the request, change the linked account’s contract to inactive in a separate session, and try saving the request. The validator must check the current account data, not what was visible when the form opened.</p>\n<h2 id=\"scenario-6-protect-a-sensitive-field\">Scenario 6 - Protect a sensitive field</h2>\n<p><strong>Problem:</strong> Only supervisors should be able to read <strong>Internal Cost</strong>. Someone suggests using <strong>Set Visibility</strong> to hide it.</p>\n<p><strong>Answer:</strong> Use <strong>Dataverse column-level security</strong> for an eligible column, with appropriate table and row permissions. Hiding or locking a form control does not change data permissions.</p>\n<p><strong>Try it:</strong> Check with a supervisor and a standard technician using approved access paths. A hidden control alone is not a passing test.</p>\n<h2 id=\"scenario-7-use-an-unsupported-condition-column\">Scenario 7 - Use an unsupported condition column</h2>\n<p><strong>Problem:</strong> <strong>Services Requested</strong> is a multi-select Choices column. If it contains <strong>Electrical</strong>, the maker wants a business rule to require <strong>Site Notes</strong>.</p>\n<p><strong>Answer:</strong> A business rule cannot use a <strong>multi-select Choices</strong> column as that condition. It’s different from the <strong>single Choice</strong> column used in the lab. If the business genuinely tracks one yes/no flag, model that explicitly. If the requirement must check the actual selections without changing the data model, use form logic for guidance or a synchronous plug-in if it must block the save on the server.</p>\n<p><strong>Try it:</strong> Test no selections, <strong>Electrical</strong> alone, and <strong>Electrical</strong> together with another service.</p>\n<h2 id=\"scenario-8-check-a-transition-not-just-a-current-value\">Scenario 8 - Check a transition, not just a current value</h2>\n<p><strong>Problem:</strong> Require supervisor confirmation only when a request moves from <strong>In Progress</strong> to <strong>Resolved</strong>. Editing the phone number on an already resolved request must not ask for confirmation again.</p>\n<p><strong>Answer:</strong> If this is a server requirement, use a <strong>synchronous Update plug-in</strong> comparing the old stage with the effective new stage. A business rule condition of <code>Request Stage Equals Resolved</code> checks the current value; it does not mean the value <strong>just changed</strong>.</p>\n<p><strong>Try it:</strong> Compare an <strong>In Progress → Resolved</strong> save without confirmation with an edit that leaves an already <strong>Resolved</strong> row at <strong>Resolved</strong>. Only the transition should be blocked by this check.</p>\n<h2 id=\"when-a-suitable-form-rule-still-does-not-run\">When a suitable form rule still does not run</h2>\n<p>Check that the rule is <strong>Active</strong>, that its scope includes that form, and that all referenced fields are on the published form. A working Main form is not proof that the same behavior works in a grid or an import. Editable subgrids don’t support business rules; editable grid support varies. Test the actual entry point and record what you didn’t test.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn: business-rule scope, column types, and grid limits</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/custom-picklists\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn: Choice defaults</a> · <a href=\"#/learn/dynamics-365-crm/security-and-administration\">Course: column security</a> · <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows\">Course: scheduled automation</a> · <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images\">Course: reading the old value</a></p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "action-gallery",
+    "order": 12,
+    "type": "chapter",
+    "title": "Business rule action gallery",
+    "summary": "See the settings and expected result for each of the seven business rule actions, using the same Northstar Service Request.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery",
+    "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--action-gallery",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "How to use the gallery",
+        "id": "how-to-use-the-gallery"
+      },
+      {
+        "level": 2,
+        "text": "Set Field Value",
+        "id": "set-field-value"
+      },
+      {
+        "level": 2,
+        "text": "Set Default Value",
+        "id": "set-default-value"
+      },
+      {
+        "level": 2,
+        "text": "Show Error Message",
+        "id": "show-error-message"
+      },
+      {
+        "level": 2,
+        "text": "Lock or unlock a field",
+        "id": "lock-or-unlock-a-field"
+      },
+      {
+        "level": 2,
+        "text": "Set Visibility",
+        "id": "set-visibility"
+      },
+      {
+        "level": 2,
+        "text": "Set Business Required",
+        "id": "set-business-required"
+      },
+      {
+        "level": 2,
+        "text": "Recommendation",
+        "id": "recommendation"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "business-process-flows",
+    "order": 13,
+    "title": "13 - Business process flows",
+    "summary": "implement/test the approved four-stage request process with required assessment information and a justified category-informed route, then verify the eight evidence items.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-01",
+    "readingTime": 8,
+    "route": "#/learn/dynamics-365-crm/business-process-flows",
+    "recordFile": "chapter--dynamics-365-crm--business-process-flows",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define the process and its boundaries",
+        "id": "step-1-define-the-process-and-its-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare supported table and field context",
+        "id": "step-2-prepare-supported-table-and-field-context"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create the definition and stage sequence inside the solution",
+        "id": "step-3-create-the-definition-and-stage-sequence-inside-the-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Configure required steps and one justified branch",
+        "id": "step-4-configure-required-steps-and-one-justified-branch"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Validate, activate, and configure actual process access",
+        "id": "step-5-validate-activate-and-configure-actual-process-access"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Run the same sample record through the guided experience",
+        "id": "step-6-run-the-same-sample-record-through-the-guided-experience"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test both paths, gates, and permission boundaries",
+        "id": "step-7-test-both-paths-gates-and-permission-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item process evidence record",
+        "id": "step-8-complete-the-eight-item-process-evidence-record"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

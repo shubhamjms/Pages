@@ -1238,6 +1238,173 @@ test("Part 10 scenarios pair separate problems with answers, explanations, and c
   }
 });
 
+test("Part 12 preserves its eight bookmarks and teaches separate form and table rules", () => {
+  const chapter = chapters[11];
+  assert.equal(chapter.slug, "business-rules-and-validation");
+  const { html, headings } = record(chapter);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-12"], `${chapter.route}#start-here`);
+  const section = (step) => html.split(`<h2 id="${steps[step - 1].id}">`)[1].split("<h2 ")[0];
+  const form = section(4);
+  assert(form.includes("Resolution Summary Required - Form") && form.includes("actual Main form by name"));
+  assert(form.includes("<strong>Set Business Required</strong>") && form.includes("Not Business Required (Optional)"));
+  assert(form.includes("not what it contains") && !form.includes("<strong>Show Error Message</strong>"));
+  assert(form.includes(`href="${chapter.route}#${steps[5].id}"`));
+  const table = section(5);
+  assert(table.includes("<strong>Entity</strong>") && table.includes("<strong>Request Stage equals Resolved</strong>"));
+  assert(table.includes("<strong>Resolution Summary does not contain data</strong>") && table.includes("<strong>AND</strong>"));
+  assert(table.includes("<strong>Show Error Message</strong>") && table.includes("Leave <strong>× No</strong> empty"));
+  assert(section(6).includes("form rule first"));
+  const testing = section(7);
+  assert(testing.includes("The asterisk goes away. The text stays."));
+  assert(testing.includes("verify the row is unchanged"));
+  assert(testing.includes("Not tested") && testing.includes("text made of spaces"));
+});
+
+test("Part 12 compares the designer tools, seven actions, and evaluation timing", () => {
+  const chapter = chapters[11];
+  const { html, headings } = record(chapter);
+  const ids = ["business-rule-designer-tools", "types-of-business-rule-actions", "when-business-rules-run-triggers"];
+  for (const id of ids) {
+    assert(headings.some((heading) => heading.id === id && heading.level === 3), id);
+    assert(html.includes(`href="${chapter.route}#${id}"`), id);
+  }
+  const [tools, actions, timing] = ids.map((id) => html.split(`<h3 id="${id}">`)[1].split(/<h[23] /)[0]);
+  for (const label of ["Components", "Condition", "✓ Yes", "× No", "Properties → Apply", "Business Rule (Text View)"]) {
+    assert(tools.includes(`<strong>${label}</strong>`), label);
+  }
+  assert(html.includes(`href="${chapter.route}#b-set-the-name-scope-and-condition"`));
+  const actionRows = [...actions.matchAll(/<tr>\s*<td><strong>([^<]+)<\/strong><\/td>([\s\S]*?)<\/tr>/g)];
+  const serverActions = ["Set Field Value", "Set Default Value", "Show Error Message"];
+  const formActions = ["Lock/Unlock", "Set Visibility", "Set Business Required", "Recommendation"];
+  assert.deepEqual(actionRows.map(([, action]) => action), [...serverActions, ...formActions]);
+  for (const [, action, row] of actionRows) {
+    const scope = serverActions.includes(action) ? "Form; also server with <strong>Entity</strong> scope" : "Model-driven form only";
+    assert(row.includes(`<td>${scope}</td>`), action);
+  }
+  assert(actions.includes("without replacing an existing value"));
+  assert(actions.includes("only if the user accepts it"));
+  assert(timing.includes("no Trigger tile or event dropdown"));
+  assert(timing.includes("checks the current value"));
+  for (const label of ["Form opens (form load)", "Relevant field changes (on the form)", "Row is saved (Dataverse server)"]) {
+    assert(timing.includes(`>${label}</p>`), label);
+  }
+  assert(timing.includes("Create or update a request") && timing.includes("before you select Save"));
+  assert(timing.includes("does not scan or fix existing rows in bulk"));
+  assert.equal((timing.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+});
+
+test("Part 12 renders accessible diagrams and keeps the evaluation and save examples expanded", () => {
+  const { html } = record(chapters[11]);
+  const diagrams = [...html.matchAll(/<pre class="mermaid" aria-label="Diagram">([\s\S]*?)<\/pre>/g)].map(([, diagram]) => diagram);
+  assert.equal(diagrams.length, 4);
+  assert(diagrams.every((diagram) => diagram.includes("accTitle:") && diagram.includes("accDescr:")));
+  assert.match(diagrams[0], /Q --&gt;\|Yes\| REQUIRED[\s\S]*Q --&gt;\|No\| OPTIONAL/);
+  assert.match(diagrams[1], /SOL\[[^\n]+\] --&gt; TABLE\[[^\n]+\] --&gt; RULES\[/);
+  assert.match(diagrams[2], /BOTH --&gt;\|Yes\| ERROR[\s\S]*BOTH --&gt;\|No\| PASS/);
+  assert.match(diagrams[3], /V\["1\. Validate[^\n]+ --&gt; S\["2\. Save[^\n]+ --&gt; A\["3\. Activate[^\n]+ --&gt; T\["4\. Test/);
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 5);
+  assert(!html.includes("<details"));
+});
+
+test("Part 12 displays the unchanged Microsoft Learn screens with visible click labels", () => {
+  const { html } = record(chapters[11]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { source, attribution, screenshots } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part12-mslearn-sources.json"), "utf8"));
+  const figures = [...html.matchAll(screenshotCalloutFigures)];
+  const labels = [
+    ["New business rule", "Active-only filter", "Scope", "Referenced columns"],
+    ["Scope menu", "Properties", "Field", "Operator"],
+    ["Yes branch", "No branch"],
+    ["Add a clause", "Choose the field"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  assert(html.includes(`href="${source}"`));
+  assert(html.includes("not a deployed Northstar app"));
+  for (const [index, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[index].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of labels[index]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const calloutSvg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(calloutSvg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 12 sequences a labeled action gallery and a limitations practice page", () => {
+  const chapter = chapters[11];
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), ["action-gallery", "scenarios"]);
+  const [gallery, scenarios] = chapter.topics;
+  const sequence = [chapter, gallery, scenarios, chapters[12]];
+  const records = sequence.map(record);
+  for (let i = 0; i < sequence.length - 1; i++) {
+    assert.equal(records[i].next.route, sequence[i + 1].route);
+    assert.equal(records[i + 1].previous?.route ?? records[i + 1].parentChapter?.route, sequence[i].route);
+  }
+  for (const { route } of chapter.topics) {
+    assert(records[0].html.includes(`href="${route}"`));
+    assert(guide.introductionHtml.includes(`href="${route}"`));
+  }
+
+  const galleryPage = records[1];
+  const imageDir = path.join("learning", guide.slug, "images");
+  const examples = [
+    ["set-field-value", "set-field-value", "Normal can become High"],
+    ["set-default-value", "set-default-value", "High stays High"],
+    ["show-error-message", "show-error-message", "the save stops"],
+    ["lock-or-unlock-a-field", "lock-unlock", "read-only"],
+    ["set-visibility", "set-visibility", "not the data"],
+    ["set-business-required", "set-business-required", "Business Required"],
+    ["recommendation", "recommendation", "if accepted"],
+  ];
+  assert(galleryPage.html.includes("<strong>labeled teaching illustrations</strong>, not live Power Apps captures"));
+  assert.equal((galleryPage.html.match(/<img [^>]*part12-action-/g) ?? []).length, examples.length);
+  for (const [heading, file, label] of examples) {
+    const block = galleryPage.html.split(`<h2 id="${heading}">`)[1]?.split("<h2 ")[0];
+    const asset = `part12-action-${file}.svg`;
+    assert(block?.includes(`/images/${asset}`) && block.includes("<strong>Check:</strong>"), heading);
+    const illustration = fs.readFileSync(path.join(root, "content", imageDir, asset), "utf8");
+    assert.equal(illustration, fs.readFileSync(path.join(root, "public", "content", imageDir, asset), "utf8"));
+    for (const text of ["<title ", "<desc ", "TEACHING ILLUSTRATION", "Apply", label]) assert(illustration.includes(text), asset);
+  }
+
+  const practicePage = records[2];
+  const cases = practicePage.headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  const answers = [
+    "Show Error Message",
+    "Set Default Value",
+    "Default choice",
+    "scheduled Power Automate cloud flow",
+    "synchronous Dataverse plug-in",
+    "Dataverse column-level security",
+    "multi-select Choices",
+    "effective new stage",
+  ];
+  assert.deepEqual(cases.map(({ text }) => Number(text.match(/^Scenario (\d)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const [i, { id }] of cases.entries()) {
+    const block = practicePage.html.split(`<h2 id="${id}">`)[1].split("<h2 ")[0];
+    for (const label of ["Problem", "Answer", "Try it"]) assert(block.includes(`<strong>${label}:</strong>`), id);
+    assert(block.includes(answers[i]), id);
+  }
+  assert.equal((practicePage.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+  assert(!practicePage.html.includes("<details"));
+  for (const page of [galleryPage, practicePage]) {
+    for (const [, route, anchor] of page.html.matchAll(/href="(#\/learn\/dynamics-365-crm\/business-rules-and-validation(?:\/[\w-]+)?)(?:#([^"]+))?"/g)) {
+      const destination = [chapter, ...chapter.topics].find((item) => item.route === route);
+      assert(destination, route);
+      if (anchor) assert(record(destination).headings.some(({ id }) => id === anchor), `${route}#${anchor}`);
+    }
+  }
+});
+
 test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
   const chapter = guide.parts.find(({ key }) => key === "stage-3").chapters[0];
   assert.equal(chapter.slug, "programming-foundations");
@@ -3166,7 +3333,7 @@ test("lesson frontmatter uses string dates and keeps all 224 contextual referenc
   assert.equal(notes, 224);
 });
 
-test("Previous/Next follows core order with the sequenced Part 16 and Part 17 topics", () => {
+test("Previous/Next follows core order with sequenced lesson topics", () => {
   chapters.forEach((chapter, position) => {
     const page = record(chapter);
     const previous = chapters[position - 1];

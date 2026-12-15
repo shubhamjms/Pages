@@ -548,7 +548,9 @@ flowchart TD
 - **Lifecycle:** create inside the solution, validate, activate/deactivate, and test both condition branches.
 - **Safety and troubleshooting:** hiding a column is not security; inspect missing form columns, inactive rules, scope mismatches, and conflicting logic.
 
-**Lesson:** [Open Part 12 - Business rules and validation](#/learn/dynamics-365-crm/business-rules-and-validation). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 12 - Business rules and validation](#/learn/dynamics-365-crm/business-rules-and-validation). See the action types and when rules run, then follow labeled Power Apps screenshots to build and test a form rule and a table rule.
+
+**Practice:** [Illustrated action gallery](#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery) · [When a business rule fits and when it doesn't](#/learn/dynamics-365-crm/business-rules-and-validation/scenarios).
 
 ### 13 - Business process flows
 

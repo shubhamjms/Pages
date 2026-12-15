@@ -1,10 +1,14 @@
 ---
 title: 12 - Business rules and validation
-summary: implement/test the approved form-guidance and table-error examples using actual supported fields, then complete the eight-item evidence pack with explicit coverage limitations.
+summary: Follow labeled Power Apps screenshots to make a summary required on a form, then learn how to reject a blank summary at the Dataverse table.
 type: chapter
 level: beginner
-updated: "2026-12-01"
+updated: "2026-12-15"
 draft: false
+topics:
+  - action-gallery
+  - scenarios
+sequenceTopics: true
 legacyAnchors:
   start-here-12: start-here
   step-1-choose-the-correct-mechanism: step-1-choose-the-correct-mechanism
@@ -18,182 +22,360 @@ legacyAnchors:
   official-references-for-this-part-12: official-references-for-this-part
 ---
 
+## Start here
+
+A **business rule** is an instruction you build without writing code: **IF** something is true, **THEN** do something. The question is the **condition**. What happens next is the **action**.
+
+At Northstar, a technician should explain what they fixed before marking a **Service Request** as **Resolved**. Start with a rule on the Main form: make **Resolution Summary** required only when the request is resolved.
+
 ```mermaid
 ---
 config:
   htmlLabels: false
-  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}
 ---
 flowchart TD
-    accTitle: Business rule conditions and supported actions
-    RULE["Business rule"] --> CONDITION["Condition"]
-    CONDITION -- Yes --> ACTION["Supported action"]
-    CONDITION -- No --> ELSE["Else behavior"]
-    ACTION --> RESULT["Values or validation"]
-    ELSE --> RESULT
+    accTitle: When the Main form requires a resolution summary
+    accDescr: If Request Stage is Resolved, make Resolution Summary required. Otherwise make it optional. Neither action clears the summary.
+    Q{"Is Request Stage<br/>Resolved?"}
+    Q -->|Yes| REQUIRED["Make the summary required"]
+    Q -->|No| OPTIONAL["Make the summary optional<br/>Keep any text already entered"]
+    classDef yes fill:#e4f4ed,stroke:#42917e,color:#185746;
+    classDef no fill:#eef4fc,stroke:#527da7,color:#183d65;
+    class REQUIRED yes
+    class OPTIONAL no
 ```
 
-**Prerequisites:** Parts 09-11 and the project solution from Part 08.
+**What you'll build:** first the form rule above, then a separate table rule if the same validation is needed outside the form. You can read both examples without signing in. To build them, use an approved practice environment, your project solution from Part 08, and the table and app from Parts 09–10. Use test records only.
 
-**Planned topics:**
+**Quick reference:** [Designer tools](#/learn/dynamics-365-crm/business-rules-and-validation#business-rule-designer-tools) · [Types of actions](#/learn/dynamics-365-crm/business-rules-and-validation#types-of-business-rule-actions) · [When rules run](#/learn/dynamics-365-crm/business-rules-and-validation#when-business-rules-run-triggers)
 
-- **Mechanism choice:** business rules apply supported conditions and validation; Part 13 guides users through process stages; Part 14 automates background operations. Reserve code for requirements these mechanisms cannot satisfy.
-- **Conditions and actions:** comparisons, multiple conditions, set/clear values, defaults, and validation messages.
-- **Form behavior:** supported requirement-level changes, show/hide, enable/disable, and recommendations.
-- **Scope and limitations:** table, all-form, and specific-form scope; client/server behavior, supported column types, and grid/control limitations. Do not assume every action runs through every entry point.
-- **Lifecycle:** create inside the solution, validate, activate/deactivate, and test both condition branches.
-- **Safety and troubleshooting:** hiding a column is not security; inspect missing form columns, inactive rules, scope mismatches, and conflicting logic.
+**See and practice:** [Seven illustrated action panels](#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery) · [Scenarios and limitations](#/learn/dynamics-365-crm/business-rules-and-validation/scenarios)
 
-## Start here
-
-Business rules apply supported conditions and actions without requiring a script. This part separates **form guidance** from **table-level validation** so the visible form is not mistaken for a universal enforcement boundary.
-
-Work only in the approved solution/table/form scope. Rule activation can affect real operations; test with synthetic records and approved personas, and review existing rules before changing anything.
+The screenshots are Microsoft Learn reference screens, not a deployed Northstar app. The diagrams show the exact Northstar choices and expected behavior.
 
 ## Step 1 - Choose the correct mechanism
 
-| Need | Mechanism to consider | Boundary |
-|---|---|---|
-| Supported conditions, values, or validation | Business rule | Check action, scope, column, and control support |
-| Guide users through stages | Business process flow, Part 13 | Stage guidance is not every background operation |
-| Notifications, approvals, connected actions | Cloud flow, Part 14 | Flow execution is not form layout |
-| Requirements beyond supported configuration | Justified supported code in later development parts | Do not add code before checking simpler mechanisms |
+| What should happen? | Use |
+|---|---|
+| Make a field required under a simple condition, or return a validation error | **Business rule** (this part) |
+| Guide a person through Intake, Review, and Completion | **Business process flow** (Part 13) |
+| Send a notification after something happens | **Cloud flow** (Part 14) |
 
-Authorization belongs to the Part 11 security model; a rule hiding/locking a control is not a replacement for row or column security.
-
-**Expected result:** a justified business-rule requirement that fits supported actions and keeps process/automation/security concerns separate.
+A business rule can also set, clear, or default supported values. On a form it can do things like show or hide a field, make it read-only, or offer a recommendation. **Hiding or locking a field is not security**; use the permissions from Part 11 for that.
 
 **Microsoft Learn:** [Dataverse business-rule capabilities](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule); [Form actions and scope](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form).
 
 ## Step 2 - Prepare actual fields and acceptance criteria
 
-Do not assume the custom request table's system Status has a Resolved value. Inspect the actual schema/product lifecycle first.
+| Field on Service Request | Setup for this lab |
+|---|---|
+| **Request Stage** | A single Choice column: **Open**, **In Progress**, **Resolved**. This is a custom column, not system Status, a business process flow stage, or the standard Case resolution action. |
+| **Resolution Summary** | A text column (single or multiple lines), normally **Optional**. For example: `Replaced the power cable and confirmed the device starts.` |
 
-For this **custom learning** example, reuse suitable existing fields or obtain approval to add:
+**Check:** Open the Main form and confirm both columns are on it. If you added them, save and publish the form before testing. Reuse suitable columns in your training table rather than creating duplicates.
 
-| Field | Example definition | Role in the rule |
-|---|---|---|
-| Request Stage | Single Choice: Open, In Progress, Resolved | The example business state, not a business-process-flow stage |
-| Resolution Summary | Supported text/multiline text, optional in the agreed base design | Required/validated when Request Stage is Resolved |
-
-Include the referenced columns on the intended form and in the solution. If using a licensed standard case process instead, follow its actual supported state/field semantics rather than replacing it with this example.
-
-Agree the rule: **a resolved request must have a summary; other states must not erase an existing summary**. Decide whether whitespace-only text is acceptable; a basic no-value check is not automatically a meaningful-text policy.
-
-**Expected result:** actual supported columns, intended form, approved scope, and testable criteria—not invented status labels.
-
-**Microsoft Learn:** [Column definitions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal); [Form configuration](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms); [Supported rule types](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
+**Microsoft Learn:** [Column definitions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal); [Form configuration](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms); [Supported column types](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
 
 ## Step 3 - Design conditions, branches, and scope
 
-| Input | Intended rule behavior |
+**Scope** means where the rule runs. Pick it before choosing the action:
+
+| Scope in the designer | Where it applies | Use in this lab |
+|---|---|---|
+| **Specific form** | Only the selected form | Start here. Make the summary required on **Main**. |
+| **All Forms** | The table's model-driven forms, not the server | Use only if you want the same form behavior everywhere and can test each form. |
+| **Table / Entity** | Dataverse server and supported model-driven forms | Use **Show Error Message** to reject invalid saves. Form-only actions do not become server validation. |
+
+**The difference:** A form rule puts a red asterisk next to **Resolution Summary** and stops a blank save on that form. A table rule can also reject a supported save that doesn't go through the form. A red asterisk isn't proof the server will reject the save.
+
+### Business rule designer tools
+
+| What you see | What it does |
 |---|---|
-| Resolved and summary absent | Form requires the summary; validation rule returns an error |
-| Resolved with a valid summary | These rules do not block the otherwise permitted valid save |
-| Open/In Progress | Restore only the agreed form requirement level; preserve existing summary data |
+| **Components** tab | The toolbox. Drag a **Condition** or an action tile from here onto the canvas. A new rule already starts with one Condition tile. |
+| **Condition** tile | Asks a question about the row. In **Properties**, choose the field and operator: for example, **Request Stage Equals Resolved**. For a second check, use **+ New** under **Rules**: **AND** means both checks must match; **OR** means at least one must match. |
+| **✓ Yes** and **× No** | The two paths out of a condition. Put each action on the path where it should run. Leave a path empty when nothing should happen there. |
+| **Properties → Apply** | Select a condition or action, fill in its settings, then apply those settings to the tile. **Apply** does not activate the rule. |
+| **Business Rule (Text View)** | A read-only preview of the IF/THEN logic. Read it before you validate and save. |
 
-| Scope | Meaning |
-|---|---|
-| Specific form | Apply supported client form behavior only to that form |
-| All Forms | Apply supported form behavior across the table's forms |
-| Table / Entity | Apply table-level and relevant form execution; client-only actions are not server-side enforcement |
+[See the labeled designer screenshot](#/learn/dynamics-365-crm/business-rules-and-validation#b-set-the-name-scope-and-condition).
 
-Set/clear/default values, error messages, show/hide, enable/disable, requirement levels, and recommendations have different support. Do not use a form-only action as proof of API/import validation.
+### Types of business rule actions
 
-**Expected result:** explicit true/false branches and action scopes with no unintended clearing or weakening of existing requirements.
+These are the available action types and what you'd use each for. The extra Northstar fields are examples; you don't need to add them for the lab.
 
-**Microsoft Learn:** [Action/scope comparison](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Dataverse rule limitations](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
+| Action in Components | Use it to… | Northstar example | Where the action can run |
+|---|---|---|---|
+| **Set Field Value** | Write or replace a value. You can also clear a value with this action where supported. | Set **Priority** to **High** for safety-related requests, even if it was **Normal**. | Form; also server with **Entity** scope |
+| **Set Default Value** | Fill an empty field without replacing an existing value. | Default **Priority** to **Normal** only if no priority is set. | Form; also server with **Entity** scope |
+| **Show Error Message** | Block a save and explain what needs fixing. | “Enter a resolution summary before resolving this request.” | Form; also server with **Entity** scope |
+| **Lock/Unlock** | Make a field read-only or editable on the form, subject to the user's permissions. | Lock the assigned **Request Reference** so it isn't edited by mistake. | Model-driven form only |
+| **Set Visibility** | Show or hide a field on the form. | Show **Escalation Reason** only when escalation applies. | Model-driven form only |
+| **Set Business Required** | Make a field required or optional on the form. | Require **Resolution Summary** when the stage is **Resolved**. | Model-driven form only |
+| **Recommendation** | Show a lightbulb suggestion. A suggested field change is applied only if the user accepts it. | Suggest **High** priority and let the technician decide. | Model-driven form only |
 
-## Step 4 - Create the form-guidance rule
+**Quick choice:** Use **Default** to fill a blank, **Set Field Value** to overwrite, **Recommendation** to suggest, and **Show Error Message** to block. Hiding or locking a field does not secure its data.
 
-1. Open the approved solution/table's business-rule experience and create a meaningfully named rule, such as Resolution Summary Required - Form.
-2. Set the scope to the intended main form, unless a wider tested scope is explicitly required.
-3. Configure the condition **Request Stage equals Resolved**.
-4. On the true branch, set Resolution Summary to the supported Business Required form requirement.
-5. On the false branch, restore the agreed base requirement only if appropriate; do not downgrade a separately required field or clear entered text.
-6. Apply properties and inspect the generated condition/action logic.
+[See how to configure each action in the illustrated gallery](#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery).
 
-All referenced columns must be available in the intended form context. A rule that is inactive, scoped elsewhere, or missing fields does not become correct by hiding the failing control.
+### When business rules run (triggers)
 
-**Expected result:** a prepared form-guidance definition with explicit scope and safe branches, ready for Step 6 saving/activation, not a claim of universal validation.
+There is **no Trigger tile or event dropdown** like in Power Automate. **Activation** turns the rule on. **Scope** controls where it can run. When the platform evaluates the rule, the **condition** decides which branch to follow. `Request Stage Equals Resolved` checks the current value; it does not mean “the stage just changed to Resolved.”
+
+```flow-explorer
+id: part12-rule-evaluation
+title: When an active business rule is evaluated
+expanded: true
+cases:
+  - label: Form opens (form load)
+    steps:
+      - label: Open an already Resolved request
+        detail: Main loads with both fields present.
+      - label: Evaluate the current stage
+        detail: The condition is already true, even though no one changed the stage.
+    outcome: The form marks Resolution Summary required as it opens.
+  - label: Relevant field changes (on the form)
+    steps:
+      - label: Change Request Stage to Resolved
+        detail: The user makes the edit on Main but has not saved yet.
+      - label: Recheck the condition
+        detail: The form follows the Yes branch immediately.
+    outcome: The required indicator appears before you select Save.
+  - label: Row is saved (Dataverse server)
+    steps:
+      - label: Create or update a request
+        detail: A supported write can come from a form or another caller.
+      - label: Evaluate the Entity-scoped rule
+        detail: Dataverse checks whether the stage is Resolved and the summary is missing.
+    outcome: The table rule can reject the write and return the error to the caller.
+```
+
+For form behavior, include **all** fields used by the condition and actions on that form. For server behavior, test the actual create or update path you need; opening a form alone doesn't test the server. Activating a rule does not scan or fix existing rows in bulk, and business rules do not run on a timer.
+
+**Microsoft Learn:** [Action and scope comparison](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Dataverse rule limitations](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
+
+## Step 4 - Create the form guidance rule
+
+### A. Open the rule designer
+
+1. Go to [Power Apps](https://make.powerapps.com/) and select the approved practice environment.
+2. Select **Solutions**, open your solution, then open the **Service Request** table.
+3. Select **Business rules → Add business rule**. If that entry isn't visible, use **New → Customizations → Business rule** from the solution and confirm you're using the correct table.
+
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart LR
+    accTitle: Click path from the solution to a new business rule
+    accDescr: Open the practice solution, choose the Service Request table, then choose Business rules and Add business rule.
+    SOL["1. Your solution"] --> TABLE["2. Service Request"] --> RULES["3. Business rules<br/>Add business rule"]
+```
+
+You can also inspect rules from the Main form designer. **Show only active business rules** hides drafts; clear that checkbox if you're looking for a rule you've saved but haven't activated.
+
+```screenshot-callouts
+image: ../images/part12-learn-form-rules.png
+title: Find rules on a form
+caption: Microsoft Learn reference. BR2 is an example rule with All Forms scope. Check the status, scope, and included columns for your own rule.
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 187
+    title: New business rule
+    detail: This opens the designer from the Business rules pane.
+  - y: 251
+    title: Active-only filter
+    detail: Clear this box to see saved rules that aren't active yet.
+  - y: 284
+    title: Scope
+    detail: BR2 covers All Forms. Your first rule should cover Main only.
+  - y: 370
+    title: Referenced columns
+    detail: Check that all columns the rule uses are included on this form.
+```
+
+### B. Set the name, scope, and condition
+
+1. Name the rule **Resolution Summary Required - Form**. At **Scope**, choose the actual Main form by name.
+2. Select the **Condition** tile that is already on the canvas. In **Properties**, choose **Field: Request Stage**, **Operator: Equals**, **Type: Value**, and **Value: Resolved**.
+3. Select **Apply** in the Properties pane.
+
+```screenshot-callouts
+image: ../images/part12-learn-rule-designer.png
+title: Find Scope and the condition settings
+caption: Microsoft Learn shows an Account rule with example actions already in place. Use the labels to find the controls, not to copy the Account settings or actions.
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 34
+    title: Scope menu
+    detail: Pick the actual Main form for the form rule.
+  - y: 267
+    title: Properties
+    detail: Select the purple Condition tile to edit the question in Properties.
+  - y: 1207
+    title: Field
+    detail: Use Request Stage here, not the Account Name shown in the example.
+  - y: 1343
+    title: Operator
+    detail: Choose Equals. In the settings below it, choose the value Resolved.
+```
+
+### C. Add what happens on Yes and No
+
+From **Components**, drag **Set Business Required** twice: once to the **✓** branch and once to the **×** branch. Select each action to set its **Properties**, then select **Apply**.
+
+| Drop the action here | Field | Set the requirement to |
+|---|---|---|
+| **✓ Yes** — Request Stage is Resolved | Resolution Summary | **Business Required** |
+| **× No** — Request Stage is not Resolved | Resolution Summary | **Not Business Required (Optional)** |
+
+```screenshot-callouts
+image: ../images/part12-learn-rule-branch.png
+title: Find the Yes and No drop targets
+caption: Microsoft Learn demonstrates dragging Set Field Value. For this lesson, drag Set Business Required instead.
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 48
+    title: Yes branch
+    detail: Use the plus beside the check mark when the condition is true.
+  - y: 97
+    title: No branch
+    detail: Use the plus below the X when the condition is false.
+```
+
+**Why set the No branch?** If the technician changes back to **In Progress**, the field should become optional again. This changes whether the field is required, not what it contains. Don't add a Clear action or override a requirement another rule must keep.
+
+**Check:** The designer's **Business Rule (Text View)** should show one IF condition and different requirement levels on the two branches. Save and activate in [Step 6](#/learn/dynamics-365-crm/business-rules-and-validation#step-6-validate-save-activate-and-verify-lifecycle).
 
 **Microsoft Learn:** [Create a model-driven form business rule](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form).
 
 ## Step 5 - Add supported table validation when required
 
-For the approved cross-entry-point requirement, create a separate clearly named rule, such as Resolved Request Validation - Table.
+Now imagine an approved integration sets **Request Stage** to **Resolved** without opening Main. It never sees the form's red asterisk. If that write also needs validation, create a **separate** business rule, **Resolved Request Validation - Table**.
 
-1. Set the intended Table/Entity scope.
-2. Build the condition **Request Stage equals Resolved AND Resolution Summary does not contain data** using supported operators.
-3. Add **Show Error Message**, associated with the appropriate field, with clear guidance such as "Enter a resolution summary before resolving this request."
-4. Leave valid/nonmatching paths unchanged; do not fill an artificial summary just to make the save succeed.
-5. Verify action/type support and actual enforcement through each required entry point.
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart TD
+    accTitle: When Dataverse rejects an invalid request
+    accDescr: Only if Request Stage is Resolved and Resolution Summary has no value, show an error and reject the save. Otherwise this rule does not block the save.
+    WRITE["A caller tries to save a request"] --> BOTH{"Resolved AND<br/>no summary?"}
+    BOTH -->|Yes| ERROR["Show Error Message<br/>Reject this save"]
+    BOTH -->|No| PASS["No action<br/>This rule does not block the save"]
+    classDef stop fill:#fce7e4,stroke:#b34e43,color:#812c24;
+    classDef pass fill:#e4f4ed,stroke:#42917e,color:#185746;
+    class ERROR stop
+    class PASS pass
+```
 
-The supported error action can return validation to server callers; form-only requirement/visibility actions are ignored server-side. Table scope affects the table across applications/callers, not just one named app.
+1. Set **Scope** to **Entity** (the table).
+2. In the condition's **Properties**, set **Request Stage equals Resolved**. Under **Rules**, use **+ New** to add **Resolution Summary does not contain data**. Set **Rule Logic** to **AND** and select **Apply**. Both checks must be true.
+3. On **✓ Yes**, add **Show Error Message**. Choose **Resolution Summary** as the field and enter `Enter a resolution summary before resolving this request.` Select **Apply**. Leave **× No** empty.
 
-Do not assume a null check rejects whitespace-only summaries, unsupported controls behave identically, or every business policy can be implemented by this rule. Record gaps and choose supported additional enforcement where required.
+```screenshot-callouts
+image: ../images/part12-learn-add-condition-clause.png
+title: Add the second condition clause
+caption: Microsoft Learn shows the Rules section for Account. Add a second clause to your Service Request condition, not a new condition tile.
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 157
+    title: Add a clause
+    detail: Select plus New to add the summary check. Join it with AND.
+  - y: 281
+    title: Choose the field
+    detail: In the new clause choose Resolution Summary and check for no data.
+```
 
-**Expected result:** a justified table-validation definition and a clear distinction between its error action and form-only guidance.
+**Check:** Use **AND**, not **OR**. An open request with a blank summary is allowed by this rule. A resolved request with a summary is also allowed. The error can be returned to a supported server caller; the form-only **Set Business Required** action cannot provide that server check.
 
-**Microsoft Learn:** [Server/form action behavior](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Table business rules](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
+**Microsoft Learn:** [Server and form action behavior](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Table business rules](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
 
 ## Step 6 - Validate, save, activate, and verify lifecycle
 
-Use **Validate** to check the definition, then **Save**. Activate the approved saved rule using the supported table/solution command; the current designer may require activation outside its editing window.
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart LR
+    accTitle: Validate and activate a business rule
+    accDescr: Validate and save in the designer. From the Business rules list, select the saved rule and activate it. Then reopen the app and test.
+    V["1. Validate<br/>Check the rule"] --> S["2. Save<br/>Keep the definition"] --> A["3. Activate<br/>Turn it on"] --> T["4. Test<br/>Reopen the app"]
+```
 
-Refresh/reopen the actual intended app/form after the appropriate component changes are saved/published. Do not run environment-wide Publish all or deactivate unrelated rules as a blanket troubleshooting step.
+1. In the designer, select **Validate** and fix any reported issues. Then select **Save**.
+2. Return to the table's **Business rules** list in the solution. Select the saved rule, choose **Activate**, and confirm it is **Active**. Saving alone doesn't turn it on.
+3. Reopen the app and test. For this lab, activate and test the **form rule first**, then activate the **table rule** and repeat the applicable checks. This makes it easier to tell what each rule does.
 
-Existing active rules must be deactivated before approved edits where required. Review conflicts and impact before reactivation; deactivation can remove validation for other users.
-
-**Expected result:** actual saved/active state for the intended rules and form, with scope, conflicts, and deployment context documented.
+**If it doesn't run:** Check that the rule is **Active**, the scope matches the form you opened, and both columns are on the published form. Review competing rules before changing anything. To edit an active rule, deactivate it first in the approved practice environment, then validate, save, and reactivate after editing.
 
 **Microsoft Learn:** [Rule designer and activation](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Dataverse rule lifecycle](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
 
 ## Step 7 - Test normal, negative, and alternate-entry behavior
 
-| Test | Expected evidence |
+Start with a test request in **In Progress** with no summary. On the Main form, change **Request Stage** to **Resolved** and try saving. Then type a summary and try again.
+
+```flow-explorer
+id: part12-summary-save
+title: Practice example — same request, two save attempts
+expanded: true
+cases:
+  - label: First try — blank summary
+    steps:
+      - label: Change to Resolved
+        detail: Main marks Resolution Summary as required.
+      - label: Try Save with no summary
+        detail: The form stops the save while the required field is blank.
+    outcome: The request isn't saved as Resolved.
+  - label: Second try — summary entered
+    steps:
+      - label: Enter a summary
+        detail: Replaced the power cable and confirmed the device starts.
+      - label: Select Save again
+        detail: The summary is present, so these rules no longer block the save.
+    outcome: An otherwise valid save stores the stage and summary.
+```
+
+| Try on the Main form | Expected result |
 |---|---|
-| Open with no summary | These rules do not add a resolved-state error; other requirements still apply |
-| Resolved with no summary | Save blocked with the expected guidance/error |
-| Resolved with valid summary | Otherwise authorized/valid save succeeds and stored values match |
-| Resolved changed back to another state | Agreed form requirement restored without erasing summary |
-| Whitespace-only summary | Explicit policy tested; basic no-value logic is not assumed to reject it |
-| Another form, import, or authorized API operation | Actual supported scope/enforcement verified per entry point |
-| Grid/subgrid or unsupported column/control | Support limitations and real result recorded, not assumed equivalent |
+| **Open** or **In Progress**, summary blank | The summary is optional; neither rule blocks an otherwise valid save. |
+| **Resolved**, summary blank | The summary is required and the save is blocked. |
+| **Resolved**, summary filled | An otherwise valid save succeeds. Reopen the row and check both values. |
+| Switch back to **In Progress** after entering a summary | The asterisk goes away. The text stays. |
 
-Use genuine approved user access and synthetic data. A permission denial is not proof the business rule validated the input; a rule error is not proof the security model is correct.
+**Test the table rule separately:** From an approved non-form caller, try an otherwise valid update that sets **Resolved** with no summary. Expect the configured error and verify the row is unchanged. Retry with text and verify the stored values. A form test alone doesn't prove import, API, or grid behavior. Record what you actually tried; leave untested paths marked **Not tested**.
 
-Business rules do not support every type/control; for example, multiselect Choices and File columns are not suitable substitutes for this single-Choice/text example. Editable subgrids and dataset experiences have limitations.
+**One limit to remember:** “Does not contain data” checks for a missing value. Don't assume it rejects text made of spaces; test that separately if your requirement needs it. Editable grids and subgrids also have support limits.
 
-Unavailable API/import tests stay unverified/Blocked as appropriate; do not claim all entry points are enforced based only on a form test. Keep sanitized expected/actual evidence and a clear owner for unresolved gaps.
-
-**Expected result:** verified supported paths and explicit gaps, including both condition branches, blank/valid input, preserved data, and actual required entry points.
-
-**Microsoft Learn:** [Type/control limitations](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule); [Scope and validation behavior](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Import entry points](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export).
+**Microsoft Learn:** [Type and control limitations](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule); [Scope and validation behavior](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Import entry points](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export).
 
 ## Step 8 - Complete the eight-item rule evidence pack
 
-1. Approved business requirement and configuration-versus-other-mechanism choice.
-2. Actual table/columns/options and the intended form context.
-3. Rule names, conditions, true/false actions, and scope.
-4. Form-guidance versus table-validation responsibilities.
-5. Actual validate/save/activate state and reviewed conflicts.
-6. Normal/negative/reversal/whitespace results with expected and actual outcomes.
-7. Form/import/API/grid coverage, limitations, and explicitly unverified tests.
-8. Permissions distinction, sanitized evidence, open gaps/owners, and Ready/Blocked status.
+Keep a short record of what you built and tested:
 
-**Expected result:** tested, appropriately scoped business behavior with no invented universal enforcement, data-clearing shortcut, or security claim based on a hidden control.
+1. The requirement in one sentence.
+2. The actual table, columns, and form.
+3. Each rule's name and scope.
+4. The conditions and the Yes/No actions.
+5. Whether each rule validated, saved, and was activated.
+6. The four Main form checks and what actually happened.
+7. The non-form checks, including anything **Not tested**.
+8. Any open issues and who will check them. A permission error isn't evidence that the validation rule worked.
 
-**Microsoft Learn:** [Business-rule actions/scopes](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Dataverse business rules](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
+**Microsoft Learn:** [Business-rule actions and scopes](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form); [Dataverse business rules](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule).
 
 ## Official references for this part
 
-- [Dataverse table business rules](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule)
-- [Model-driven form actions, scope, validation and activation](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form)
-- [Column creation](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-field-portal)
-- [Form configuration](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-design-forms)
-- [Import behavior](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-import-export)
+- [Model-driven form rule walkthrough and screenshot source](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form)
+- [Dataverse table rules, supported columns, and troubleshooting](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-business-rule)
 
-**Practice goal:** implement/test the approved form-guidance and table-error examples using actual supported fields, then complete the eight-item evidence pack with explicit coverage limitations.
+**Remember:** Use the form rule to guide people filling in Main. Use a supported table error rule to protect the save where server validation is needed. Test each where it actually runs.
 
-**Readiness check:** verify conditions/branches, blank/valid/reversal behavior and supported entry points as an approved user; separate field presentation, table validation and authorization. Preserve user data and report unsupported/unverified behavior instead of claiming universal enforcement.
+**Next:** [See all seven action settings](#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery), then [practice choosing the right tool](#/learn/dynamics-365-crm/business-rules-and-validation/scenarios).
