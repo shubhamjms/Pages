@@ -157,66 +157,36 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-2",
-    "slug": "power-automate-cloud-flows",
+    "slug": "flow-configuration-playbook",
     "order": 14,
-    "title": "14 - Power Automate cloud flows",
-    "summary": "implement/test the approved request approval and permitted assignment workflow, then complete the eight evidence items with explicit identity, repeat, failure and recovery checks.",
     "type": "chapter",
+    "title": "Flow configuration playbook",
+    "summary": "Configure connection references for deployment, wire Try/Catch/Finally, and test failure paths without sending an approval or changing data.",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 10,
-    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows",
-    "recordFile": "chapter--dynamics-365-crm--power-automate-cloud-flows",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-configuration-playbook",
+    "readingTime": 6,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "Set up and verify connection references",
+        "id": "set-up-and-verify-connection-references"
       },
       {
         "level": 2,
-        "text": "Step 1 - Define the event, outcome, and flow type",
-        "id": "step-1-define-the-event-outcome-and-flow-type"
+        "text": "Wire Try, Catch, and Finally",
+        "id": "wire-try-catch-and-finally"
       },
       {
         "level": 2,
-        "text": "Step 2 - Prepare controlled state and stable attempt identity",
-        "id": "step-2-prepare-controlled-state-and-stable-attempt-identity"
+        "text": "Catch the failure you actually have",
+        "id": "catch-the-failure-you-actually-have"
       },
       {
         "level": 2,
-        "text": "Step 3 - Create a solution-aware flow with approved connections",
-        "id": "step-3-create-a-solution-aware-flow-with-approved-connections"
-      },
-      {
-        "level": 2,
-        "text": "Step 4 - Filter, re-read, and claim before creating side effects",
-        "id": "step-4-filter-re-read-and-claim-before-creating-side-effects"
-      },
-      {
-        "level": 2,
-        "text": "Step 5 - Create, track, and wait for the approval",
-        "id": "step-5-create-track-and-wait-for-the-approval"
-      },
-      {
-        "level": 2,
-        "text": "Step 6 - Design failure, timeout, and recovery paths explicitly",
-        "id": "step-6-design-failure-timeout-and-recovery-paths-explicitly"
-      },
-      {
-        "level": 2,
-        "text": "Step 7 - Test outcomes, repeats, and failures on approved fixtures",
-        "id": "step-7-test-outcomes-repeats-and-failures-on-approved-fixtures"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Complete the eight-item automation evidence pack",
-        "id": "step-8-complete-the-eight-item-automation-evidence-pack"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Test the wiring without sending anything",
+        "id": "test-the-wiring-without-sending-anything"
       }
     ]
   },

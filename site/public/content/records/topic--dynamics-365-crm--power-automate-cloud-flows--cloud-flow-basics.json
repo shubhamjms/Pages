@@ -1,0 +1,83 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "cloud-flow-basics",
+  "order": 14,
+  "type": "chapter",
+  "title": "Cloud flow basics",
+  "summary": "Pick an automated, instant, or scheduled flow, then run a small no-write example safely.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/cloud-flow-basics",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--cloud-flow-basics",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose what starts the flow",
+      "id": "choose-what-starts-the-flow"
+    },
+    {
+      "level": 2,
+      "text": "Build a first run without changing data",
+      "id": "build-a-first-run-without-changing-data"
+    },
+    {
+      "level": 2,
+      "text": "Understand the designer tabs",
+      "id": "understand-the-designer-tabs"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<h2 id=\"choose-what-starts-the-flow\">Choose what starts the flow</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Flow type</th>\n<th>What starts it?</th>\n<th>Northstar example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Automated</strong></td>\n<td>An event from a service</td>\n<td>A Dataverse Service Request is modified and meets the approval criteria.</td>\n</tr>\n<tr>\n<td><strong>Instant</strong></td>\n<td>A person or app makes an explicit request</td>\n<td>A technician selects a command to request an approved follow-up.</td>\n</tr>\n<tr>\n<td><strong>Scheduled</strong></td>\n<td><strong>Recurrence</strong> at a configured time</td>\n<td>Each weekday, find a bounded batch of overdue requests.</td>\n</tr>\n</tbody>\n</table></div><p>On scheduled flows, configure the frequency, interval, and time zone where offered. Check the next expected run, especially around daylight saving changes. An automated trigger might poll periodically or receive a service notification; verify the connector’s behavior before assuming how quickly it runs or whether it replays missed events. Flows aren’t a substitute for synchronous validation when a Dataverse write must be rejected.</p>\n<h2 id=\"build-a-first-run-without-changing-data\">Build a first run without changing data</h2>\n<ol>\n<li>In an approved practice environment, open <strong>Power Automate → Solutions → your solution → New → Automation → Cloud flow → Instant</strong>. Name it <strong>Northstar - Preview Request Message</strong>.</li>\n<li>Select <strong>Manually trigger a flow</strong>. Add a <strong>Text</strong> input named <strong>Request reference</strong>.</li>\n<li>Select <strong>+ → Add an action → Data Operation → Compose</strong>. Type <code>Preview for </code> and insert the <strong>Request reference</strong> dynamic content token. Don’t add an Outlook or Dataverse write action.</li>\n<li>Save. Use <strong>Test → Manually</strong> or the flow’s <strong>Run</strong> command. Enter <code>SR-014</code>. In <strong>Run history</strong>, open the run and expand <strong>Compose</strong>. Expect <code>Preview for SR-014</code>. There should be no email and no Dataverse update.</li>\n</ol>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: The first Northstar cloud flow\n    accDescr: A manual trigger accepts request reference SR-014, Compose builds preview text, and the run history shows the output without sending or saving anything.\n    START[\"1. Manual trigger&lt;br/&gt;Request reference: SR-014\"] --&gt; ACTION[\"2. Compose&lt;br/&gt;Build the preview text\"] --&gt; HISTORY[\"3. Run history&lt;br/&gt;Read the output\"]\n</pre></div><h2 id=\"understand-the-designer-tabs\">Understand the designer tabs</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Where to look</th>\n<th>What you use it for</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Parameters</strong> on a card</td>\n<td>Required inputs and action-specific options, such as Dataverse Table name or Outlook To.</td>\n</tr>\n<tr>\n<td><strong>Settings</strong> on a card</td>\n<td>Supported behavior such as trigger conditions or an action’s run-after, retry, and pagination settings. Options vary by card.</td>\n</tr>\n<tr>\n<td><strong>Dynamic content</strong></td>\n<td>Reuse an earlier value, such as a row ID from the trigger. Pick the correct value, not a display label with a similar name.</td>\n</tr>\n<tr>\n<td><strong>Expression</strong></td>\n<td>Calculate or compare a value, such as testing for an empty string.</td>\n</tr>\n<tr>\n<td><strong>Run history</strong></td>\n<td>Inspect actual inputs, outputs, action status, and skipped steps. A green run alone does not prove the business result.</td>\n</tr>\n</tbody>\n</table></div><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/triggers-introduction\" target=\"_blank\" rel=\"noreferrer\">Trigger types and examples</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/create-flow-solution\" target=\"_blank\" rel=\"noreferrer\">Build flows in solutions</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "trigger-settings-and-scope",
+    "order": 14,
+    "type": "chapter",
+    "title": "Trigger settings and Dataverse scope",
+    "summary": "Configure a Dataverse row trigger, compare the four ownership scopes, and learn which filters run before a flow starts.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--trigger-settings-and-scope",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Read the trigger card",
+        "id": "read-the-trigger-card"
+      },
+      {
+        "level": 2,
+        "text": "Compare the four Dataverse scopes",
+        "id": "compare-the-four-dataverse-scopes"
+      },
+      {
+        "level": 2,
+        "text": "Know when each filter happens",
+        "id": "know-when-each-filter-happens"
+      },
+      {
+        "level": 2,
+        "text": "Add a trigger condition in Settings",
+        "id": "add-a-trigger-condition-in-settings"
+      },
+      {
+        "level": 2,
+        "text": "Settings to check only when needed",
+        "id": "settings-to-check-only-when-needed"
+      }
+    ]
+  }
+}

@@ -562,11 +562,12 @@ config:
 ---
 flowchart TD
     accTitle: Guided service-request stages
+    accDescr: Every request starts at Intake and Assessment. Standard requests go directly to Work. Specialist requests go through Specialist Review first. Both lead to Resolution.
     INTAKE["Intake"] --> ASSESS["Assessment"]
-    ASSESS --> WORK["Work"]
+    ASSESS --> ROUTE{"Specialist route?"}
+    ROUTE -->|No: Standard| WORK["Work"]
+    ROUTE -->|Yes: Specialist| REVIEW["Specialist Review"] --> WORK
     WORK --> RESOLVE["Resolution"]
-    ASSESS --> REQUIRED["Required information"]
-    ASSESS -. Category .-> BRANCH["Optional branch"]
 ```
 
 **Prerequisites:** Parts 08-11, agreed process requirements, and appropriate process-design permissions.
@@ -580,7 +581,11 @@ flowchart TD
 - **User actions:** move forward/backward, complete required steps, follow branches, and resume a saved process.
 - **Boundaries:** a required process step controls stage progression, not universal data validation. A process diagram does not by itself perform every approval or background action; use Part 14 for cloud-flow automation.
 
-**Lesson:** [Open Part 13 - Business process flows](#/learn/dynamics-365-crm/business-process-flows). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 13 - Business process flows](#/learn/dynamics-365-crm/business-process-flows).
+
+**Visual example:** [See all five stages on one Northstar request](#/learn/dynamics-365-crm/business-process-flows#worked-example-follow-one-service-request).
+
+**Walkthroughs:** [Add a BPF](#/learn/dynamics-365-crm/business-process-flows/add-a-business-process-flow) · [Designer actions](#/learn/dynamics-365-crm/business-process-flows/designer-actions) · [Process bar buttons](#/learn/dynamics-365-crm/business-process-flows/process-bar-commands) · [Replace or switch a BPF](#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow) · [Register JavaScript events](#/learn/dynamics-365-crm/business-process-flows/javascript-events).
 
 ### 14 - Power Automate cloud flows
 
@@ -609,7 +614,9 @@ flowchart TD
 - **Reliable execution:** loop prevention, duplicate processing, repeated updates, concurrency considerations, retries, and timeouts.
 - **Failure handling:** scopes, run-after behavior, meaningful failure notifications, run history, monitoring, and safe recovery.
 
-**Lesson:** [Open Part 14 - Power Automate cloud flows](#/learn/dynamics-365-crm/power-automate-cloud-flows). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 14 - Power Automate cloud flows](#/learn/dynamics-365-crm/power-automate-cloud-flows).
+
+**Walkthroughs:** [Flow basics](#/learn/dynamics-365-crm/power-automate-cloud-flows/cloud-flow-basics) · [Triggers and scope](#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope) · [Controls](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls) · [Data and expressions](#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions) · [Connectors and connections](#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections) · [Best practices](#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices) · [Configuration playbook](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook).
 
 ## Stage 2 completion exercise
 

@@ -1,0 +1,123 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "trigger-settings-and-scope",
+  "order": 14,
+  "type": "chapter",
+  "title": "Trigger settings and Dataverse scope",
+  "summary": "Configure a Dataverse row trigger, compare the four ownership scopes, and learn which filters run before a flow starts.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--trigger-settings-and-scope",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Read the trigger card",
+      "id": "read-the-trigger-card"
+    },
+    {
+      "level": 2,
+      "text": "Compare the four Dataverse scopes",
+      "id": "compare-the-four-dataverse-scopes"
+    },
+    {
+      "level": 2,
+      "text": "Know when each filter happens",
+      "id": "know-when-each-filter-happens"
+    },
+    {
+      "level": 2,
+      "text": "Add a trigger condition in Settings",
+      "id": "add-a-trigger-condition-in-settings"
+    },
+    {
+      "level": 2,
+      "text": "Settings to check only when needed",
+      "id": "settings-to-check-only-when-needed"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<h2 id=\"read-the-trigger-card\">Read the trigger card</h2>\n<p>Open the <strong>Microsoft Dataverse → When a row is added, modified or deleted</strong> card. The Northstar approval starts on <strong>Modified</strong>: the request already exists, and an authorized submitter changes <strong>Approval State</strong> to Requested. The settings below are illustrative; verify names, stored values, and permissions in your approved environment before turning on the flow.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-trigger-callouts-492acf24d089.svg\" alt=\"Dataverse trigger parameters with labeled callouts.\" width=\"1201\" height=\"832\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference of the new designer. These fields are blank; use the examples below to decide what belongs in each one. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-trigger.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Parameters and Settings:</strong> Use Parameters for connector fields. Use Settings for run behavior.</li><li><strong>Change type:</strong> Choose Modified for the approval example.</li><li><strong>Table name:</strong> Choose the approved Service Request table.</li><li><strong>Scope:</strong> Limit which owned rows this trigger should monitor.</li><li><strong>Select columns:</strong> Match logical column names present in the update.</li><li><strong>Filter rows:</strong> Check stored values with an OData expression.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Parameter</th>\n<th>What it checks</th>\n<th>Northstar setting</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Change type</strong></td>\n<td>Create, update, or delete, depending on the selected option. The Dataverse message in the trigger output can be <code>Create</code>, <code>Update</code>, or <code>Delete</code>.</td>\n<td><strong>Modified</strong> only. Don’t treat a delete like an update that can be re-read.</td>\n</tr>\n<tr>\n<td><strong>Table name</strong></td>\n<td>The Dataverse table whose row event is monitored.</td>\n<td><strong>Service Request</strong>, not Account or the BPF instance table. A relationship change is not generally a row trigger for this table.</td>\n</tr>\n<tr>\n<td><strong>Scope</strong></td>\n<td>Limits which rows can trigger under the ownership scope.</td>\n<td>Use the narrowest scope that covers the approved work.</td>\n</tr>\n<tr>\n<td><strong>Select columns</strong></td>\n<td>On updates, fires the column filter when <strong>any listed column is present</strong> in the update payload. It does not compare old vs. new values.</td>\n<td><code>ns_approvalstate</code> (example logical name). Use supported scalar columns, not lookups; this filter doesn’t apply to create/delete and isn’t supported on virtual tables.</td>\n</tr>\n<tr>\n<td><strong>Filter rows</strong></td>\n<td>An OData check against saved row values for the update.</td>\n<td><code>ns_approvalstate eq 100000001</code> if that is the verified integer for Requested. Don’t type <code>$filter=</code> or copy the display label.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"compare-the-four-dataverse-scopes\">Compare the four Dataverse scopes</h2>\n<p>These examples assume user/team-owned request rows. Scope is about <strong>row ownership</strong>, not who edited the row. It neither grants broader data access nor decides which identity each action uses.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Scope</th>\n<th>Which rows are in scope?</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>User</strong></td>\n<td>Rows owned by the user in the trigger’s configured context.</td>\n</tr>\n<tr>\n<td><strong>Business Unit</strong></td>\n<td>Rows owned within that user’s business unit.</td>\n</tr>\n<tr>\n<td><strong>Parent: Child Business Unit</strong></td>\n<td>Rows owned within that business unit and its child business units.</td>\n</tr>\n<tr>\n<td><strong>Organization</strong></td>\n<td>Rows across this environment’s organization, not across every environment in the tenant.</td>\n</tr>\n</tbody>\n</table></div><p>Check registration rights on <strong>Callback Registration</strong> separately from permission to read or update requests. Don’t broaden production permissions to make a practice flow run. Test the approved scope using one eligible row and one row outside it.</p>\n<h2 id=\"know-when-each-filter-happens\">Know when each filter happens</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part14-trigger-checks-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part14-trigger-checks-title\">Three updates, three expected results</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-trigger-checks-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-trigger-checks-case-1\">Only the title is included</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Update the row</strong><span>Approval State isn't in the request.</span></li><li><strong>Check Select columns</strong><span>No selected column is present.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The example trigger does not start a run.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-trigger-checks-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-trigger-checks-case-2\">Approval State is sent as Draft</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Check Select columns</strong><span>Approval State is present.</span></li><li><strong>Check Filter rows</strong><span>Draft doesn't match the stored Requested value.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The example trigger does not start a run.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-trigger-checks-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-trigger-checks-case-3\">Requested is sent again with the same value</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Both connector filters can match</strong><span>The row can already be Requested.</span></li><li><strong>Re-read inside the flow</strong><span>Check that the same authorized attempt still needs processing.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A run can start; the flow must still prevent duplicate side effects.</p>\n      </section>\n    </div><h2 id=\"add-a-trigger-condition-in-settings\">Add a trigger condition in Settings</h2>\n<ol>\n<li>Open the flow in the designer and select its <strong>trigger card</strong>, not an action below it.</li>\n<li>Select <strong>Settings → Trigger conditions → + Add</strong>. In the classic designer, open the trigger’s <strong>… → Settings</strong>, then choose <strong>Add</strong> under <strong>Trigger Conditions</strong>.</li>\n<li>Enter an expression that starts with <strong><code>@</code></strong> and returns true or false. In the classic designer, select <strong>Done</strong>. Save and test only in the approved practice environment.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-trigger-conditions-callouts-13eadba9242b.svg\" alt=\"Add an expression on the trigger with labeled callouts.\" width=\"1435\" height=\"493\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference uses a SharePoint trigger. On the Dataverse trigger, look for the equivalent Settings and Trigger conditions controls. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-trigger-conditions.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Settings tab:</strong> This is not the Parameters tab where Filter rows lives.</li><li><strong>Concurrency control:</strong> Controls overlapping runs. It is not a trigger condition.</li><li><strong>Add a condition:</strong> Select Add and enter a Boolean expression that starts with @.</li></ul>\n      </figcaption>\n    </figure><p>For Northstar, keep <strong>Requested</strong> in the OData <strong>Filter rows</strong> parameter. Use a <strong>trigger condition</strong> to check for a usable attempt ID in the trigger payload. Replace the sample logical name and verify that the trigger actually supplies the text field; this expression does not fetch missing data.</p>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">@not(empty(trim(coalesce(triggerBody()?['ns_approvalattemptid'], ''))))\n</code></pre>\n<p>Read it from the inside out: get the attempt ID → replace null or missing with <code>''</code> → remove surrounding spaces → pass only if something remains.</p>\n<p><strong>AND:</strong> If you add two separate condition entries, <strong>both must be true</strong>. In this example the Dataverse <strong>Filter rows</strong> and the nonblank-ID condition must also both pass.</p>\n<p><strong>OR:</strong> Put alternatives in <strong>one</strong> entry. For example, if a separate requirement allows either of two source values and the trigger exposes a text <strong>Submission Channel</strong> column, use:</p>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">@or(equals(triggerBody()?['ns_submissionchannel'], 'Portal'), equals(triggerBody()?['ns_submissionchannel'], 'Agent Desk'))\n</code></pre>\n<p>Don’t add this optional example if there is no channel requirement. These are workflow expressions, not OData; do not paste them into <strong>Filter rows</strong>. Likewise, <code>ns_approvalstate eq 100000001</code> belongs under <strong>Parameters → Filter rows</strong>, not in <strong>Trigger conditions</strong>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Try an in-scope Modified event with Approval State in the payload</th>\n<th>What to expect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Requested + <code>SR-014-A1</code> present in the payload</td>\n<td>The example filters pass. The flow still re-reads the row before deciding whether to process the attempt.</td>\n</tr>\n<tr>\n<td>Requested + empty, missing, or spaces-only attempt ID</td>\n<td>Trigger condition is false; no normal run starts.</td>\n</tr>\n<tr>\n<td>Draft + valid attempt ID</td>\n<td>OData Filter rows excludes the event.</td>\n</tr>\n<tr>\n<td>Requested + repeat of <code>SR-014-A1</code></td>\n<td>A run can still start; it must not create another approval for the same attempt.</td>\n</tr>\n</tbody>\n</table></div><p>When a trigger condition is false, no run is created for it. A <strong>Condition action</strong> is different: it branches <strong>inside</strong> a run and can read current state after <strong>Get a row by ID</strong>. If no run appears, check that the flow is on, the trigger connection is healthy, and the event matches <strong>Change type</strong>, <strong>Scope</strong>, <strong>Select columns</strong>, and <strong>Filter rows</strong>. Inspect a known matching test run’s trigger output for the actual property name and type. If needed, use a separate no-side-effect diagnostic flow; don’t remove filters from a live automation to debug it. A trigger condition does not grant permission, detect a value transition, or guarantee that state hasn’t changed since the event.</p>\n<h2 id=\"settings-to-check-only-when-needed\">Settings to check only when needed</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Where</th>\n<th>Setting</th>\n<th>When to change it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Trigger <strong>Settings</strong></td>\n<td><strong>Concurrency control</strong></td>\n<td>Keep the default unless you’ve measured a need to cap overlapping runs. A limit of one serializes runs of this flow only, including long waits, and queues can fill. Check whether the trigger can be changed back before enabling it.</td>\n</tr>\n<tr>\n<td>Trigger <strong>Settings</strong></td>\n<td><strong>Split On</strong>, where offered</td>\n<td>Use it to create separate runs for items in a trigger array. Use <strong>Apply to each</strong> instead to repeat work within one run. Leave it alone for the single-row example.</td>\n</tr>\n<tr>\n<td>Trigger <strong>Settings</strong>, where offered</td>\n<td><strong>Secure Inputs / Secure Outputs</strong></td>\n<td>Use them where supported to hide sensitive values from run history. Verify any later card that copies those values; the toggles don’t grant access or prevent downstream disclosure.</td>\n</tr>\n<tr>\n<td>Dataverse <strong>Parameters → Advanced parameters</strong></td>\n<td><strong>Delay until</strong></td>\n<td>Give the trigger a UTC timestamp if the run should start later. A <strong>Delay until</strong> action pauses an already-started run.</td>\n</tr>\n<tr>\n<td>Dataverse <strong>Parameters → Advanced parameters</strong></td>\n<td><strong>Run as</strong></td>\n<td>Use <strong>Flow owner</strong>, <strong>Row owner</strong>, or <strong>Modifying user</strong> only with the documented privileges and supported per-action configuration. This is separate from Scope and doesn’t switch Outlook or Teams identity.</td>\n</tr>\n</tbody>\n</table></div><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/customize-triggers\" target=\"_blank\" rel=\"noreferrer\">Add trigger conditions</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Dataverse parameters and Run As</a> · <a href=\"https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/triggers-troubleshoot\" target=\"_blank\" rel=\"noreferrer\">Trigger troubleshooting</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/limits-and-config\" target=\"_blank\" rel=\"noreferrer\">Concurrency and flow limits</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/use-secure-inputs-outputs-triggers\" target=\"_blank\" rel=\"noreferrer\">Secure run data</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "cloud-flow-basics",
+    "order": 14,
+    "type": "chapter",
+    "title": "Cloud flow basics",
+    "summary": "Pick an automated, instant, or scheduled flow, then run a small no-write example safely.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/cloud-flow-basics",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--cloud-flow-basics",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose what starts the flow",
+        "id": "choose-what-starts-the-flow"
+      },
+      {
+        "level": 2,
+        "text": "Build a first run without changing data",
+        "id": "build-a-first-run-without-changing-data"
+      },
+      {
+        "level": 2,
+        "text": "Understand the designer tabs",
+        "id": "understand-the-designer-tabs"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "flow-controls",
+    "order": 14,
+    "type": "chapter",
+    "title": "Flow controls",
+    "summary": "Choose Condition, Switch, loops, Scope, parallel branches, or Terminate and see what each does to one run.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-controls",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the control for the job",
+        "id": "choose-the-control-for-the-job"
+      },
+      {
+        "level": 2,
+        "text": "See a Scope and its properties",
+        "id": "see-a-scope-and-its-properties"
+      },
+      {
+        "level": 2,
+        "text": "See Condition and Apply to each in the designer",
+        "id": "see-condition-and-apply-to-each-in-the-designer"
+      },
+      {
+        "level": 2,
+        "text": "Read the other control settings",
+        "id": "read-the-other-control-settings"
+      },
+      {
+        "level": 2,
+        "text": "Branch on a known result",
+        "id": "branch-on-a-known-result"
+      }
+    ]
+  }
+}

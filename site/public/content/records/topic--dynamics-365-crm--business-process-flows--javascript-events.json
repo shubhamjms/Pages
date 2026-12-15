@@ -1,0 +1,403 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "javascript-events",
+  "order": 13,
+  "type": "chapter",
+  "title": "JavaScript events and registration",
+  "summary": "Register all five supported process events from form On Load. See which events can cancel an operation and try a read-only event tracer.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-process-flows/javascript-events",
+  "recordFile": "topic--dynamics-365-crm--business-process-flows--javascript-events",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the event that matches the moment",
+      "id": "choose-the-event-that-matches-the-moment"
+    },
+    {
+      "level": 2,
+      "text": "Register the hooks from form On Load",
+      "id": "register-the-hooks-from-form-on-load"
+    },
+    {
+      "level": 2,
+      "text": "Try a read-only event tracer",
+      "id": "try-a-read-only-event-tracer"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 13,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "13 - Business process flows",
+    "route": "#/learn/dynamics-365-crm/business-process-flows"
+  },
+  "html": "<h2 id=\"choose-the-event-that-matches-the-moment\">Choose the event that matches the moment</h2>\n<p>Business process flow events are exposed through <strong><code>formContext.data.process</code></strong>. They are browser-side events, not Power Automate triggers, form <code>OnSave</code>, or server validation.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Event</th>\n<th>When does it run?</th>\n<th>Can it cancel?</th>\n<th>Example use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>OnStageSelected</strong></td>\n<td>A user selects a stage to view it. Scrolling the bar with its chevrons doesn’t select a stage.</td>\n<td>No</td>\n<td>Show help for the selected stage.</td>\n</tr>\n<tr>\n<td><strong>OnPreStageChange</strong></td>\n<td>Before an attempted stage move, such as Next, Previous, or Set Active.</td>\n<td>Yes, using <code>preventDefault()</code></td>\n<td>Check a Specialist Review note before moving forward.</td>\n</tr>\n<tr>\n<td><strong>OnStageChange</strong></td>\n<td>After a successful stage move, such as Next or Previous.</td>\n<td>No</td>\n<td>Refresh a hint for the new active stage.</td>\n</tr>\n<tr>\n<td><strong>OnPreProcessStatusChange</strong></td>\n<td>Before the process <strong>instance’s</strong> status changes.</td>\n<td>Yes, using <code>preventDefault()</code></td>\n<td>Apply a client-side guard before allowing a status change, when that policy can be evaluated.</td>\n</tr>\n<tr>\n<td><strong>OnProcessStatusChange</strong></td>\n<td>After the process instance’s status changes. Read <code>process.getStatus()</code>.</td>\n<td>No</td>\n<td>Refresh guidance when the process finishes or is abandoned.</td>\n</tr>\n</tbody>\n</table></div><div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part13-javascript-timing-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part13-javascript-timing-title\">Stage selection, stage movement, and process status</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-javascript-timing-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-javascript-timing-case-1\">Select a stage to look at it</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Select a stage on the bar</strong><span>The flyout shows the selected stage.</span></li><li><strong>OnStageSelected</strong><span>Read the selected stage; the active stage can stay the same.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A preview is not a stage move.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-javascript-timing-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-javascript-timing-case-2\">Move to the next stage</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>OnPreStageChange</strong><span>A synchronous handler may cancel the attempted move.</span></li><li><strong>OnStageChange</strong><span>Runs after a successful change</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use the pre-event to guard and the after-event to react.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-javascript-timing-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-javascript-timing-case-3\">Change the process status</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>OnPreProcessStatusChange</strong><span>A synchronous handler may cancel the attempted status change.</span></li><li><strong>OnProcessStatusChange</strong><span>Read the result such as active</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Process status is separate from the request's Status or Request Stage.</p>\n      </section>\n    </div><p><strong>Cancellation:</strong> On a supported model-driven form, call <code>executionContext.getEventArgs().preventDefault()</code> synchronously in the matching <strong>pre-event</strong>. This also cancels the form save associated with that operation; unsaved edits can remain and the matching after-event does not run. For cross-table navigation, don’t assume the stage argument on <code>OnPreStageChange</code> or <code>OnStageChange</code> is the destination. Don’t infer a proposed status from <code>getStatus()</code> during the status pre-event: it reports the current status. For a real forward-only gate, see the <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-bpf\">Part 16 Specialist Review lab</a>.</p>\n<h2 id=\"register-the-hooks-from-form-on-load\">Register the hooks from form On Load</h2>\n<p>You don’t add these five event names in the form designer. <strong>Register one On Load function in the designer.</strong> That function subscribes to the five events in code.</p>\n<ol>\n<li>In your solution, add and publish the sample below as a <strong>JavaScript web resource</strong>. Use a unique name, such as <code>northstar_bpf_event_trace.js</code> after the publisher prefix is applied.</li>\n<li>Open <strong>Service Request → Forms → Main → Events → On Load</strong> in the solution. Add the library and an event handler. Set <strong>Function</strong> to <code>NorthstarTraining.BpfEventTrace.register</code> (no parentheses). Leave it <strong>Enabled</strong> and check <strong>Pass execution context as first parameter</strong>.</li>\n<li><strong>Save and publish</strong> the form. Open the published app and confirm you’re on the intended Main form and BPF. To remove the sample from the app, remove the On Load handler and publish the form, then reopen the app.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part16-learn-execution-context-callouts-a4da8f19a55a.svg\" alt=\"Register the On Load initializer with labeled callouts.\" width=\"989\" height=\"582\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference. The screenshot shows On Save. For the BPF sample choose On Load; the five process hooks are registered inside the JavaScript, not in this dropdown. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part16-learn-execution-context.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Event Type:</strong> Choose On Load for the process event initializer.</li><li><strong>Library:</strong> Select the published BPF trace web resource.</li><li><strong>Function:</strong> Enter the function name from this page without parentheses.</li><li><strong>Execution context:</strong> Check Pass execution context as first parameter.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"try-a-read-only-event-tracer\">Try a read-only event tracer</h2>\n<p>The tracer only logs event names and process metadata to the browser console. It does not save data, move a stage, or block the user. The same callback reference is removed and then added, so registering again on the same form doesn’t accumulate extra copies.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">var NorthstarTraining = window.NorthstarTraining || {};\nNorthstarTraining.BpfEventTrace = (function () {\n    function makeTrace(eventName) {\n        return function (executionContext) {\n            const process = executionContext.getFormContext().data.process;\n            const args = executionContext.getEventArgs();\n            const stage = args?.getStage?.();\n            console.info(\"[BPF event]\", eventName, {\n                direction: args?.getDirection?.() ?? null,\n                eventStage: stage?.getName() ?? null,\n                processStatus: process.getStatus()\n            });\n        };\n    }\n\n    const hooks = [\n        [\"addOnStageSelected\", \"removeOnStageSelected\", makeTrace(\"OnStageSelected\")],\n        [\"addOnPreStageChange\", \"removeOnPreStageChange\", makeTrace(\"OnPreStageChange\")],\n        [\"addOnStageChange\", \"removeOnStageChange\", makeTrace(\"OnStageChange\")],\n        [\"addOnPreProcessStatusChange\", \"removeOnPreProcessStatusChange\", makeTrace(\"OnPreProcessStatusChange\")],\n        [\"addOnProcessStatusChange\", \"removeOnProcessStatusChange\", makeTrace(\"OnProcessStatusChange\")]\n    ];\n\n    function register(executionContext) {\n        if (typeof executionContext?.getFormContext !== \"function\") {\n            throw new Error(\"Enable Pass execution context as first parameter on form On Load.\");\n        }\n        const process = executionContext.getFormContext().data?.process;\n        const unsupported = hooks.find(([add, remove]) =&gt;\n            typeof process?.[add] !== \"function\" || typeof process?.[remove] !== \"function\");\n        if (unsupported || typeof process?.getStatus !== \"function\") {\n            console.warn(\"[BPF event] Process event tracing is not available on this form.\");\n            return;\n        }\n        for (const [add, remove, handler] of hooks) {\n            process[remove](handler);\n            process[add](handler);\n        }\n    }\n\n    return { register };\n})();\n</code></pre>\n<p><strong>Check on a synthetic request:</strong> Click a stage to see the selection event. Move Next with all required steps completed to see <strong>OnPreStageChange</strong> and <strong>OnStageChange</strong> for that move. Finish or abandon an eligible instance to observe the before/after <strong>process status</strong> events. Other UI events can also appear as you interact with the control; compare the pair relevant to each operation. Clear the console between checks. If no event appears, confirm the correct published form, the published library, and the execution-context checkbox.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-data-process#process-events-and-event-handler-methods\" target=\"_blank\" rel=\"noreferrer\">Five process events and their add/remove methods</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/onprestagechange\" target=\"_blank\" rel=\"noreferrer\">Stage pre-event cancellation</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/onpreprocessstatuschange\" target=\"_blank\" rel=\"noreferrer\">Status pre-event cancellation</a> · <a href=\"#/learn/dynamics-365-crm/client-side-customization/form-events\">Form handler registration</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "replace-a-business-process-flow",
+    "order": 13,
+    "type": "chapter",
+    "title": "Edit, switch, or replace a process",
+    "summary": "Distinguish editing the same definition, switching one request, and rolling out a new version without discarding existing progress.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--replace-a-business-process-flow",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose what you want to change",
+        "id": "choose-what-you-want-to-change"
+      },
+      {
+        "level": 2,
+        "text": "Edit the same definition",
+        "id": "edit-the-same-definition"
+      },
+      {
+        "level": 2,
+        "text": "Switch one existing request",
+        "id": "switch-one-existing-request"
+      },
+      {
+        "level": 2,
+        "text": "Replace the default without moving old requests",
+        "id": "replace-the-default-without-moving-old-requests"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "power-automate-cloud-flows",
+    "order": 14,
+    "title": "14 - Power Automate cloud flows",
+    "summary": "Learn common cloud flow triggers, controls, data actions, and connectors, then apply reliable design habits to a Service Request approval.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "readingTime": 10,
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows",
+    "recordFile": "chapter--dynamics-365-crm--power-automate-cloud-flows",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Define the event, outcome, and flow type",
+        "id": "step-1-define-the-event-outcome-and-flow-type"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare controlled state and stable attempt identity",
+        "id": "step-2-prepare-controlled-state-and-stable-attempt-identity"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Create a solution-aware flow with approved connections",
+        "id": "step-3-create-a-solution-aware-flow-with-approved-connections"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Filter, re-read, and claim before creating side effects",
+        "id": "step-4-filter-re-read-and-claim-before-creating-side-effects"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Create, track, and wait for the approval",
+        "id": "step-5-create-track-and-wait-for-the-approval"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Design failure, timeout, and recovery paths explicitly",
+        "id": "step-6-design-failure-timeout-and-recovery-paths-explicitly"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test outcomes, repeats, and failures on approved fixtures",
+        "id": "step-7-test-outcomes-repeats-and-failures-on-approved-fixtures"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item automation evidence pack",
+        "id": "step-8-complete-the-eight-item-automation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "cloud-flow-basics",
+        "order": 14,
+        "type": "chapter",
+        "title": "Cloud flow basics",
+        "summary": "Pick an automated, instant, or scheduled flow, then run a small no-write example safely.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/cloud-flow-basics",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--cloud-flow-basics",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose what starts the flow",
+            "id": "choose-what-starts-the-flow"
+          },
+          {
+            "level": 2,
+            "text": "Build a first run without changing data",
+            "id": "build-a-first-run-without-changing-data"
+          },
+          {
+            "level": 2,
+            "text": "Understand the designer tabs",
+            "id": "understand-the-designer-tabs"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "trigger-settings-and-scope",
+        "order": 14,
+        "type": "chapter",
+        "title": "Trigger settings and Dataverse scope",
+        "summary": "Configure a Dataverse row trigger, compare the four ownership scopes, and learn which filters run before a flow starts.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--trigger-settings-and-scope",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Read the trigger card",
+            "id": "read-the-trigger-card"
+          },
+          {
+            "level": 2,
+            "text": "Compare the four Dataverse scopes",
+            "id": "compare-the-four-dataverse-scopes"
+          },
+          {
+            "level": 2,
+            "text": "Know when each filter happens",
+            "id": "know-when-each-filter-happens"
+          },
+          {
+            "level": 2,
+            "text": "Add a trigger condition in Settings",
+            "id": "add-a-trigger-condition-in-settings"
+          },
+          {
+            "level": 2,
+            "text": "Settings to check only when needed",
+            "id": "settings-to-check-only-when-needed"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "flow-controls",
+        "order": 14,
+        "type": "chapter",
+        "title": "Flow controls",
+        "summary": "Choose Condition, Switch, loops, Scope, parallel branches, or Terminate and see what each does to one run.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-controls",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the control for the job",
+            "id": "choose-the-control-for-the-job"
+          },
+          {
+            "level": 2,
+            "text": "See a Scope and its properties",
+            "id": "see-a-scope-and-its-properties"
+          },
+          {
+            "level": 2,
+            "text": "See Condition and Apply to each in the designer",
+            "id": "see-condition-and-apply-to-each-in-the-designer"
+          },
+          {
+            "level": 2,
+            "text": "Read the other control settings",
+            "id": "read-the-other-control-settings"
+          },
+          {
+            "level": 2,
+            "text": "Branch on a known result",
+            "id": "branch-on-a-known-result"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "data-actions-and-expressions",
+        "order": 14,
+        "type": "chapter",
+        "title": "Data actions and expressions",
+        "summary": "Read and update the right Dataverse row, work with arrays, and handle nulls and empty values without guessing.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--data-actions-and-expressions",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the Dataverse action",
+            "id": "choose-the-dataverse-action"
+          },
+          {
+            "level": 2,
+            "text": "Query before you loop",
+            "id": "query-before-you-loop"
+          },
+          {
+            "level": 2,
+            "text": "Choose a data operation",
+            "id": "choose-a-data-operation"
+          },
+          {
+            "level": 2,
+            "text": "Read an expression before pasting it",
+            "id": "read-an-expression-before-pasting-it"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "connectors-and-connections",
+        "order": 14,
+        "type": "chapter",
+        "title": "Connectors and connections",
+        "summary": "Choose commonly used connectors and distinguish the service, the signed-in connection, and the reference stored in a solution.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--connectors-and-connections",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the service that owns the work",
+            "id": "choose-the-service-that-owns-the-work"
+          },
+          {
+            "level": 2,
+            "text": "Three terms to keep separate",
+            "id": "three-terms-to-keep-separate"
+          },
+          {
+            "level": 2,
+            "text": "Configure and deploy a connection reference",
+            "id": "configure-and-deploy-a-connection-reference"
+          },
+          {
+            "level": 2,
+            "text": "See what changes between environments",
+            "id": "see-what-changes-between-environments"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "reliability-and-best-practices",
+        "order": 14,
+        "type": "chapter",
+        "title": "Reliability and best practices",
+        "summary": "Prevent self-triggering loops and duplicate work, handle failure and timeout, and verify the result before rollout.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--reliability-and-best-practices",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Use these defaults for new flows",
+            "id": "use-these-defaults-for-new-flows"
+          },
+          {
+            "level": 2,
+            "text": "Prevent loops and duplicate side effects",
+            "id": "prevent-loops-and-duplicate-side-effects"
+          },
+          {
+            "level": 2,
+            "text": "Configure Run after for failure and timeout",
+            "id": "configure-run-after-for-failure-and-timeout"
+          },
+          {
+            "level": 2,
+            "text": "Run the release checks",
+            "id": "run-the-release-checks"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "flow-configuration-playbook",
+        "order": 14,
+        "type": "chapter",
+        "title": "Flow configuration playbook",
+        "summary": "Configure connection references for deployment, wire Try/Catch/Finally, and test failure paths without sending an approval or changing data.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook",
+        "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-configuration-playbook",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Set up and verify connection references",
+            "id": "set-up-and-verify-connection-references"
+          },
+          {
+            "level": 2,
+            "text": "Wire Try, Catch, and Finally",
+            "id": "wire-try-catch-and-finally"
+          },
+          {
+            "level": 2,
+            "text": "Catch the failure you actually have",
+            "id": "catch-the-failure-you-actually-have"
+          },
+          {
+            "level": 2,
+            "text": "Test the wiring without sending anything",
+            "id": "test-the-wiring-without-sending-anything"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

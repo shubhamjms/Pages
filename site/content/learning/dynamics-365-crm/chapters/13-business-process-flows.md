@@ -1,10 +1,17 @@
 ---
 title: 13 - Business process flows
-summary: implement/test the approved four-stage request process with required assessment information and a justified category-informed route, then verify the eight evidence items.
+summary: Build and publish a guided Service Request process, understand its buttons and actions, replace it safely, and register the five JavaScript process events.
 type: chapter
 level: beginner
-updated: "2026-12-01"
+updated: "2026-12-15"
 draft: false
+topics:
+  - add-a-business-process-flow
+  - designer-actions
+  - process-bar-commands
+  - replace-a-business-process-flow
+  - javascript-events
+sequenceTopics: true
 legacyAnchors:
   start-here-13: start-here
   step-1-define-the-process-and-its-boundaries: step-1-define-the-process-and-its-boundaries
@@ -26,29 +33,113 @@ config:
 ---
 flowchart TD
     accTitle: Guided service-request stages
+    accDescr: Every request goes through Intake and Assessment. Standard goes directly to Work; Specialist goes through Specialist Review first. Both finish at Resolution.
     INTAKE["Intake"] --> ASSESS["Assessment"]
-    ASSESS --> WORK["Work"]
+    ASSESS --> ROUTE{"Service Route<br/>is Specialist?"}
+    ROUTE -->|No: Standard| WORK["Work"]
+    ROUTE -->|Yes: Specialist| REVIEW["Specialist Review"]
+    REVIEW --> WORK
     WORK --> RESOLVE["Resolution"]
-    ASSESS --> REQUIRED["Required information"]
-    ASSESS -. Category .-> BRANCH["Optional branch"]
+    classDef optional fill:#fff0d9,stroke:#a06324,color:#643a13;
+    class REVIEW optional
 ```
 
 **Prerequisites:** Parts 08-11, agreed process requirements, and appropriate process-design permissions.
 
-**Planned topics:**
+**See it in action:** [Follow one request through every stage](#/learn/dynamics-365-crm/business-process-flows#worked-example-follow-one-service-request).
 
-- **Purpose:** guide users through a consistent process; distinguish a process instance and active stage from the request's status.
-- **Design:** stages, categories, steps, required information, supported tables, and branching conditions.
-- **Application experience:** add the process to the app, validate/activate it, and inspect it on a request.
-- **Access:** process availability, security-role access, process-table privileges, and underlying record permissions.
-- **User actions:** move forward/backward, complete required steps, follow branches, and resume a saved process.
-- **Boundaries:** a required process step controls stage progression, not universal data validation. A process diagram does not by itself perform every approval or background action; use Part 14 for cloud-flow automation.
+**Read in order:**
+
+1. [Add a business process flow](#/learn/dynamics-365-crm/business-process-flows/add-a-business-process-flow) — create it in a solution, place the stages and branch, and make it available in the app.
+2. [Designer components and actions](#/learn/dynamics-365-crm/business-process-flows/designer-actions) — compare a data step, condition, Action Step, workflow, and instant flow.
+3. [Process bar buttons](#/learn/dynamics-365-crm/business-process-flows/process-bar-commands) — see the difference between selecting a stage, moving to it, and finishing a process.
+4. [Edit, switch, or replace a process](#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow) — decide what happens to new requests and to rows already in progress.
+5. [JavaScript events and registration](#/learn/dynamics-365-crm/business-process-flows/javascript-events) — register all five events from form On Load. This is optional for the no-code build.
 
 ## Start here
 
-A business process flow provides **guided stages and steps on a record**. It is not the same as a cloud flow, a record's system Status, or the custom Request Stage field used in Part 12.
+A **business process flow (BPF)** is the process bar at the top of a model-driven form. A **stage** is a milestone, such as Assessment; a **step** is something to enter or do in that stage. It is not the same as a cloud flow, a record's system Status, or the custom Request Stage field used in Part 12.
 
 Use the approved learning solution/table, process-use rights, and administrator-supported permissions. Creating/activating a process changes available behavior; do not enable it on a shared or production table merely to follow an example.
+
+## Worked example - Follow one service request
+
+**SR-013 · Laptop Wi-Fi keeps disconnecting.** Casey opens this saved practice request for **Contoso Ltd** and follows the **Specialist** route. You'll see where to enter data, what blocks **Next Stage**, and what **Finish** actually changes.
+
+```screenshot-callouts
+image: ../images/part13-learn-runtime-bar.png
+title: Find the stage, steps, and Next Stage button
+caption: Real Power Apps reference from Microsoft Learn. Track is the active stage in this Challenge app. The five Northstar images below are labeled teaching illustrations, not captures from a live Northstar app.
+labelsExpanded: true
+callouts:
+  - y: 105
+    title: Process bar
+    detail: This row shows stages. The highlighted one is active.
+  - y: 223
+    title: Steps in the active stage
+    detail: Open the stage to find its fields. A required step must be filled.
+  - y: 288
+    title: Next Stage
+    detail: Try to advance on the current route. The gate can stop you.
+```
+
+### Intake - capture the request
+
+Confirm **Request Title** and **Customer**, then select **Next Stage**. The active stage moves from **Intake** to **Assessment**.
+
+![Intake is active on SR-013. Request Title is Laptop Wi-Fi keeps disconnecting; Customer is Contoso Ltd. Select Next Stage to go to Assessment.](../images/part13-stage-intake.svg)
+
+### Assessment - test the gate and choose a route
+
+First, set **Service Route** to **Specialist** but leave the required **Assessment Summary** blank. Select **Next Stage**. The process stays on **Assessment**. Add `Wi-Fi drops on two networks; adapter needs review.` and try again.
+
+![Assessment is active on SR-013. Assessment Summary is blank and marked required. Service Route is Specialist. The first Next Stage attempt stays on Assessment.](../images/part13-stage-assessment.svg)
+
+The required step decides **whether** Casey can leave Assessment. The condition decides **where** the request goes next. To see the other branch, repeat on a separate practice request and select **Standard**.
+
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart TD
+    accTitle: What Next Stage does at Assessment
+    accDescr: If Assessment Summary is blank, stay on Assessment. When it has text and the other prerequisites are met, Specialist goes to Specialist Review and then Work. Standard goes directly to Work.
+    TRY["Select Next Stage<br/>from Assessment"] --> COMPLETE{"Assessment Summary<br/>filled?"}
+    COMPLETE -->|No| BLOCKED["Stay on Assessment<br/>Fill the required step"]
+    COMPLETE -->|Yes| ROUTE{"Service Route?"}
+    ROUTE -->|Standard| WORK["Work"]
+    ROUTE -->|Specialist| REVIEW["Specialist Review"] --> WORK
+    classDef blocked fill:#fff0ee,stroke:#a04553,color:#802738;
+    classDef optional fill:#fff0d9,stroke:#a06324,color:#643a13;
+    class BLOCKED blocked
+    class REVIEW optional
+```
+
+### Specialist Review - only on the Specialist route
+
+On **SR-013**, the specialist records `Use the approved Wi-Fi driver update.` Put text like this in a **Specialist Review Note** step if you add one to the stage. Select **Next Stage** to join the Standard route at **Work**.
+
+![Specialist Review is active on SR-013. Specialist Review Note recommends the approved Wi-Fi driver update. Next Stage opens Work.](../images/part13-stage-specialist-review.svg)
+
+### Work - carry out the fix
+
+Both routes reach **Work**. Record the driver update and connection test in **Work Notes** if that field is included as a step, then select **Next Stage** to reach **Resolution**.
+
+![Work is active on SR-013 where both routes rejoin. Work Notes say the Wi-Fi driver was updated and the connection tested. Next Stage leads to Resolution.](../images/part13-stage-work.svg)
+
+### Resolution - document the result and finish
+
+Enter **Resolution Summary**, then select **Finish** when the final stage allows it.
+
+![Resolution is the last stage on SR-013. Resolution Summary says the driver was updated and a stable connection confirmed. The Finish button completes the process instance, not the row status.](../images/part13-stage-resolution.svg)
+
+| What Casey checks | Before Finish | After Finish |
+|---|---|---|
+| **Business process instance** | Active at Resolution | Finished |
+| **Request Stage** column | In Progress | Still In Progress unless it is updated separately |
+
+**Next:** [Build this process in your practice solution](#/learn/dynamics-365-crm/business-process-flows/add-a-business-process-flow), or [compare the process bar buttons](#/learn/dynamics-365-crm/business-process-flows/process-bar-commands).
 
 ## Step 1 - Define the process and its boundaries
 

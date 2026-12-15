@@ -1,0 +1,73 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. The complete original documentation images are embedded with separate callout rails.",
+  "retrieved": "2026-12-15",
+  "screenshots": [
+    {
+      "file": "part14-learn-trigger.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/create-update-delete-trigger/trigger-ai-new-designer-old.png",
+      "width": 681,
+      "height": 502,
+      "sha256": "abf13019a83e308529229c892d1510de461d5c9420c6c5091e0ec293a47f0e78"
+    },
+    {
+      "file": "part14-learn-trigger-conditions.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/customize-triggers",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/triggers-introduction/copilot-trigger-add-new-designer.png",
+      "width": 915,
+      "height": 493,
+      "sha256": "8dece916d9279a2cac4c6694f06084a5104271dab72c4b72bb2c3003cad931c7"
+    },
+    {
+      "file": "part14-learn-scope.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/create-scopes",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/media/use-scope.png",
+      "width": 256,
+      "height": 383,
+      "sha256": "0433b3096b495ef291e8cebba882ff3130432fab379d81afdaeab50799426b6f"
+    },
+    {
+      "file": "part14-learn-condition.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/use-expressions-in-conditions",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/use-expressions-in-conditions/condition-card.png",
+      "width": 994,
+      "height": 500,
+      "sha256": "e892ab0e9d2abda168cc962645533548433657723932756c4035290b173ec07d"
+    },
+    {
+      "file": "part14-learn-apply-to-each.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/use-expressions-in-conditions",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/use-expressions-in-conditions/lightning-rod.png",
+      "width": 1511,
+      "height": 374,
+      "sha256": "e32a45be50f1680f9d726d5d88c6bc37410c1358c6557e2d55561cb7ffd6fedc"
+    },
+    {
+      "file": "part14-learn-reference.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/connection-reference-example.png",
+      "width": 520,
+      "height": 987,
+      "sha256": "dd336bde8d8519d8de56cfe6d5bb8d857af59dd3b9d9896f077ed5a6b41b743d"
+    },
+    {
+      "file": "part14-learn-run-after.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/media/run-after-settings.png",
+      "width": 1310,
+      "height": 520,
+      "sha256": "3ba78503618be4735e493b582b275a239ebe01d896fcdc37412b36428853c448"
+    },
+    {
+      "file": "part14-learn-catch-scope.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/media/configure-catch-scope.png",
+      "width": 914,
+      "height": 726,
+      "sha256": "25841064c57a5a811ceae609dac6513144f58d29d373adef43bf202644db7eaa"
+    }
+  ]
+}

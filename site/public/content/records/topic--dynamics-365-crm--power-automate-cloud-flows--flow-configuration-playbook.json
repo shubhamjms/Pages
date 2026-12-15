@@ -1,0 +1,233 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "flow-configuration-playbook",
+  "order": 14,
+  "type": "chapter",
+  "title": "Flow configuration playbook",
+  "summary": "Configure connection references for deployment, wire Try/Catch/Finally, and test failure paths without sending an approval or changing data.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-configuration-playbook",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Set up and verify connection references",
+      "id": "set-up-and-verify-connection-references"
+    },
+    {
+      "level": 2,
+      "text": "Wire Try, Catch, and Finally",
+      "id": "wire-try-catch-and-finally"
+    },
+    {
+      "level": 2,
+      "text": "Catch the failure you actually have",
+      "id": "catch-the-failure-you-actually-have"
+    },
+    {
+      "level": 2,
+      "text": "Test the wiring without sending anything",
+      "id": "test-the-wiring-without-sending-anything"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<p>Use this page when you are about to build or release the Northstar approval flow. First decide <strong>which connection can do the work</strong>. Then decide <strong>what the run should do when that work fails</strong>.</p>\n<h2 id=\"set-up-and-verify-connection-references\">Set up and verify connection references</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Keep separate</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Connector</strong></td>\n<td>Microsoft Dataverse or Office 365 Outlook.</td>\n</tr>\n<tr>\n<td><strong>Connection</strong></td>\n<td>The authenticated identity permitted to read the requests or send from the approved mailbox.</td>\n</tr>\n<tr>\n<td><strong>Connection reference</strong></td>\n<td>The solution component your flow points to. Map it to the correct connection in each environment.</td>\n</tr>\n<tr>\n<td><strong>Environment variable</strong></td>\n<td>Configuration such as a notification mailbox address or SharePoint site URL. Changing the address doesn’t change who authenticates.</td>\n</tr>\n</tbody>\n</table></div><ol>\n<li>In your solution, select <strong>New → More → Connection Reference</strong>. Choose the connector, an approved connection, and a meaningful name such as <strong>Northstar Requests - Dataverse</strong>. See the <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections#configure-and-deploy-a-connection-reference\">labeled maker screenshot</a>.</li>\n<li>Open the flow in the same solution. Verify the reference used by the trigger and each connector action. The designer can reuse existing references, including ones from other solutions; don’t assume that a working connection is the right dependency. Keep the intended reference in the flow’s solution. Reuse it only when the identity, permissions, and maintenance owner should be shared.</li>\n<li>During import to TEST or production, map each reference to an authenticated <strong>target-environment connection</strong> and set the target environment variables. Verify who is allowed to enable the flow and check whether import can turn it on. Plan the release so it cannot reach live users before checks are complete.</li>\n<li>Before enabling, verify the target environment, sender, recipient, Dataverse permissions, and data policy with synthetic inputs. A successful import doesn’t prove a connection can perform its actions. If the reference points to the right identity but authentication has expired, repair that connection. If it points to the wrong identity, remap the reference. <strong>Check dependent flows before changing a shared reference.</strong></li>\n</ol>\n<p>Use the <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections#configure-and-deploy-a-connection-reference\">connection reference properties table and mapping diagram</a> to check which value belongs in each field.</p>\n<h2 id=\"wire-try-catch-and-finally\">Wire Try, Catch, and Finally</h2>\n<p>Add three <strong>Scope</strong> controls at the <strong>same level</strong> and name them <code>Try</code>, <code>Catch</code>, and <code>Finally</code>. They are ordinary scopes; the names alone don’t make them behave like exception handlers. <strong>Run after</strong> on the next card controls what happens.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Card</th>\n<th>Depends on</th>\n<th>Select these Run after statuses</th>\n<th>What goes inside</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Try</strong></td>\n<td>Normal starting path after the trigger or successful setup</td>\n<td><strong>Is successful</strong>, if there is a setup action before it</td>\n<td>Re-read the row, check the attempt, claim eligible work, and record the result. A normal rejection or duplicate no-op is a business outcome, not a technical error.</td>\n</tr>\n<tr>\n<td><strong>Catch</strong></td>\n<td><strong>Try</strong></td>\n<td><strong>Has failed</strong>, <strong>Has timed out</strong> only</td>\n<td>Find the failed action, log a sanitized attempt/run ID and known external ID, and notify the approved owner if needed.</td>\n</tr>\n<tr>\n<td><strong>Finally</strong></td>\n<td><strong>Catch</strong></td>\n<td><strong>Is successful</strong>, <strong>Has failed</strong>, <strong>Has timed out</strong>, <strong>Is skipped</strong></td>\n<td>Record a run summary or perform necessary cleanup. It runs on the success path because <strong>Catch is skipped</strong> when Try succeeds.</td>\n</tr>\n<tr>\n<td><strong>Check final status</strong> (Condition)</td>\n<td><strong>Finally</strong></td>\n<td><strong>Is successful</strong>, <strong>Has failed</strong>, <strong>Has timed out</strong>, <strong>Is skipped</strong></td>\n<td>For this example, require both Try and the required Finally work to have succeeded. Otherwise use <strong>Terminate → Failed</strong> with a safe message.</td>\n</tr>\n</tbody>\n</table></div><p>Select the card that should run <strong>next</strong>, then <strong>Settings → Run after</strong> and choose its dependency and statuses. See the <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices#configure-run-after-for-failure-and-timeout\">labeled Run after screenshot</a>. For this three-scope pattern, <strong>don’t terminate inside Catch</strong>. That would end the run before Finally. The shorter Try/Catch example can terminate in Catch because it has no Finally to run.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-catch-scope-callouts-a5c7106426bc.svg\" alt=\"Inspect the Catch Scope settings with labeled callouts.\" width=\"1434\" height=\"807\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows Has failed selected. For the Northstar pattern, also select Has timed out on Catch. The screenshot does not show Finally; use the table above to configure it separately. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-catch-scope.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Settings on Catch:</strong> Select the Catch card. You are not editing Try here.</li><li><strong>Run after:</strong> Open Run after on the Scope that should run next.</li><li><strong>Try is the dependency:</strong> The checkboxes test the result of the Try Scope.</li><li><strong>Has timed out:</strong> Select this too for Northstar. The reference leaves it off.</li><li><strong>Has failed:</strong> Select this to run Catch when Try fails.</li><li><strong>Tracked properties:</strong> Optional key and value metadata. Do not add sensitive content.</li></ul>\n      </figcaption>\n    </figure><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How Run after connects Try, Catch, Finally, and the final status\n    accDescr: When Try succeeds, Catch is skipped. When Try fails or times out, Catch runs. Finally accepts all four Catch statuses. Then check both Try and Finally before returning success.\n    TRY[\"Try&lt;br/&gt;Do the normal work\"] --&gt;|Failed or timed out| CATCH[\"Catch runs&lt;br/&gt;Log or report the failure\"]\n    TRY --&gt;|Succeeded| SKIP[\"Catch is skipped\"]\n    CATCH --&gt;|Succeeded, failed, or timed out| FINAL[\"Finally&lt;br/&gt;Record the summary or clean up\"]\n    SKIP --&gt;|Skipped is enabled| FINAL\n    FINAL --&gt;|Check after any listed result| CHECK{\"Try and Finally&lt;br/&gt;both succeeded?\"}\n    CHECK --&gt;|Yes| DONE[\"Complete normally\"]\n    CHECK --&gt;|No| FAIL[\"Terminate: Failed&lt;br/&gt;Keep the technical failure visible\"]\n</pre></div><p>For the final Condition, use this Boolean expression in the <strong>Expression</strong> editor (not in a trigger condition). It assumes the scopes’ internal names are <code>Try</code> and <code>Finally</code>; verify them if you copied or renamed the cards. Compare the result to the Boolean <code>true</code>, not the text <code>'true'</code>.</p>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">and(equals(actions('Try')?['status'], 'Succeeded'), equals(actions('Finally')?['status'], 'Succeeded'))\n</code></pre>\n<p><strong>Finally is not a guarantee on cancellation.</strong> These settings allow successors to react to the four listed statuses during an executing run. They don’t guarantee cleanup if the run is canceled or can no longer continue. For important external work, store enough state to reconcile it later. A Scope isn’t a transaction: it cannot undo a sent email or unsend an approval.</p>\n<h2 id=\"catch-the-failure-you-actually-have\">Catch the failure you actually have</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What happened</th>\n<th>What to do next</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>No run started</strong></td>\n<td>Try and Catch never ran. Check the trigger, filters, flow state, connection, and policy first.</td>\n</tr>\n<tr>\n<td><strong>Bad input or permission denied</strong></td>\n<td>Don’t retry unchanged. Record the issue and fix the input or permission. Don’t broaden access just to pass a test.</td>\n</tr>\n<tr>\n<td><strong>Temporary read failure or throttling</strong></td>\n<td>On a supported safe action, use a bounded retry policy and backoff. Check the final failure if retries are exhausted.</td>\n</tr>\n<tr>\n<td><strong>Create or send times out</strong></td>\n<td>The side effect might already exist. Reconcile using the attempt ID, known external ID, and run evidence before resubmitting.</td>\n</tr>\n<tr>\n<td><strong>An approver selects Reject</strong></td>\n<td>Record a normal business rejection. Do not put it in Catch or change it into a technical failure.</td>\n</tr>\n<tr>\n<td><strong>Catch or Finally fails</strong></td>\n<td>Open the run and inspect that scope too. Don’t assume a notification was delivered or a cleanup write succeeded. Preserve the failed status.</td>\n</tr>\n</tbody>\n</table></div><p>Open <strong>Run history</strong>, expand the failing scope, and find the first failed action on the affected path. If you automate extraction, <code>result('Try')</code> returns results for <strong>top-level actions in that scope</strong>; it is not a recursive list of every nested action. Include identifiers and a brief error category in logs, not credentials or full request/response bodies.</p>\n<h2 id=\"test-the-wiring-without-sending-anything\">Test the wiring without sending anything</h2>\n<p>Create a separate manual practice flow with one <strong>Text</strong> input. In <strong>Try</strong>, use <strong>Compose</strong> with <code>int(...)</code> around that input’s dynamic token in the Expression editor. In <strong>Catch</strong> and <strong>Finally</strong>, use separate Compose cards with short markers. Add the final Condition and Terminate as shown above. Don’t add Dataverse writes, emails, or approvals.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>Expected path in Run history</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Enter <code>5</code></td>\n<td>Try succeeds → Catch is skipped → Finally runs → normal completion.</td>\n</tr>\n<tr>\n<td>Enter <code>not-a-number</code></td>\n<td>Conversion fails in Try → Catch records its marker → Finally runs → final status is Failed.</td>\n</tr>\n<tr>\n<td>In the practice flow only, also feed the invalid input into an <code>int(...)</code> Compose in Catch</td>\n<td>Catch fails too → Finally still runs → final status remains Failed.</td>\n</tr>\n</tbody>\n</table></div><p>Log the expected and observed results before reusing the pattern. In the real approval lab, also test a controlled timeout, a repeated attempt, and an unavailable notification connection. <strong>Don’t blindly resubmit a run with external writes.</strong></p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling\" target=\"_blank\" rel=\"noreferrer\">Power Automate Run after and errors</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/scopes\" target=\"_blank\" rel=\"noreferrer\">Scope controls</a> · <a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference\" target=\"_blank\" rel=\"noreferrer\">Workflow expression functions</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "reliability-and-best-practices",
+    "order": 14,
+    "type": "chapter",
+    "title": "Reliability and best practices",
+    "summary": "Prevent self-triggering loops and duplicate work, handle failure and timeout, and verify the result before rollout.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--reliability-and-best-practices",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Use these defaults for new flows",
+        "id": "use-these-defaults-for-new-flows"
+      },
+      {
+        "level": 2,
+        "text": "Prevent loops and duplicate side effects",
+        "id": "prevent-loops-and-duplicate-side-effects"
+      },
+      {
+        "level": 2,
+        "text": "Configure Run after for failure and timeout",
+        "id": "configure-run-after-for-failure-and-timeout"
+      },
+      {
+        "level": 2,
+        "text": "Run the release checks",
+        "id": "run-the-release-checks"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "programming-foundations",
+    "order": 15,
+    "title": "15 - Programming foundations",
+    "summary": "learn JavaScript and C# with a local service-request lab, then see how a Dynamics 365 form script and a Dataverse plug-in apply the same business rule.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "readingTime": 25,
+    "route": "#/learn/dynamics-365-crm/programming-foundations",
+    "recordFile": "chapter--dynamics-365-crm--programming-foundations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose the next extension and the language it needs",
+        "id": "step-1-choose-the-next-extension-and-the-language-it-needs"
+      },
+      {
+        "level": 2,
+        "text": "How this code fits Dynamics 365",
+        "id": "how-this-code-fits-dynamics-365"
+      },
+      {
+        "level": 3,
+        "text": "JavaScript web resource: show a reminder on the form",
+        "id": "javascript-web-resource-show-a-reminder-on-the-form"
+      },
+      {
+        "level": 3,
+        "text": "C# plug-in: reject an invalid create",
+        "id": "c-plug-in-reject-an-invalid-create"
+      },
+      {
+        "level": 3,
+        "text": "Predict what happens in the app and through the API",
+        "id": "predict-what-happens-in-the-app-and-through-the-api"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare a safe local workspace and record the tools",
+        "id": "step-2-prepare-a-safe-local-workspace-and-record-the-tools"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Recognize values, types, objects, and collections",
+        "id": "step-3-recognize-values-types-objects-and-collections"
+      },
+      {
+        "level": 3,
+        "text": "Read one request",
+        "id": "read-one-request"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Build one small function with explicit validation",
+        "id": "step-4-build-one-small-function-with-explicit-validation"
+      },
+      {
+        "level": 3,
+        "text": "Trace the decision",
+        "id": "trace-the-decision"
+      },
+      {
+        "level": 3,
+        "text": "Follow the eight-hour case",
+        "id": "follow-the-eight-hour-case"
+      },
+      {
+        "level": 3,
+        "text": "Write the JavaScript function",
+        "id": "write-the-javascript-function"
+      },
+      {
+        "level": 3,
+        "text": "Write the C# method",
+        "id": "write-the-c-method"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Add type contracts and understand their limits",
+        "id": "step-5-add-type-contracts-and-understand-their-limits"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Debug a failure and await asynchronous work",
+        "id": "step-6-debug-a-failure-and-await-asynchronous-work"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Read an HTTP/JSON contract without calling a tenant",
+        "id": "step-7-read-an-httpjson-contract-without-calling-a-tenant"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Run the checks and complete the eight-item evidence pack",
+        "id": "step-8-run-the-checks-and-complete-the-eight-item-evidence-pack"
+      },
+      {
+        "level": 3,
+        "text": "Read one test before running it",
+        "id": "read-one-test-before-running-it"
+      },
+      {
+        "level": 3,
+        "text": "Run the JavaScript checks",
+        "id": "run-the-javascript-checks"
+      },
+      {
+        "level": 3,
+        "text": "Run the C# checks",
+        "id": "run-the-c-checks"
+      },
+      {
+        "level": 3,
+        "text": "Record the result",
+        "id": "record-the-result"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why is a High-priority request with negative hours an error?",
+        "id": "why-is-a-high-priority-request-with-negative-hours-an-error"
+      },
+      {
+        "level": 4,
+        "text": "Why isn't the TypeScript interface enough?",
+        "id": "why-isnt-the-typescript-interface-enough"
+      },
+      {
+        "level": 4,
+        "text": "Where should I go next?",
+        "id": "where-should-i-go-next"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

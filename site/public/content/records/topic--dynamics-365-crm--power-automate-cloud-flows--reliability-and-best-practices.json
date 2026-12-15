@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "reliability-and-best-practices",
+  "order": 14,
+  "type": "chapter",
+  "title": "Reliability and best practices",
+  "summary": "Prevent self-triggering loops and duplicate work, handle failure and timeout, and verify the result before rollout.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--reliability-and-best-practices",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Use these defaults for new flows",
+      "id": "use-these-defaults-for-new-flows"
+    },
+    {
+      "level": 2,
+      "text": "Prevent loops and duplicate side effects",
+      "id": "prevent-loops-and-duplicate-side-effects"
+    },
+    {
+      "level": 2,
+      "text": "Configure Run after for failure and timeout",
+      "id": "configure-run-after-for-failure-and-timeout"
+    },
+    {
+      "level": 2,
+      "text": "Run the release checks",
+      "id": "run-the-release-checks"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<h2 id=\"use-these-defaults-for-new-flows\">Use these defaults for new flows</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Design habit</th>\n<th>What to do</th>\n<th>Northstar example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Start narrowly</strong></td>\n<td>Filter on the trigger or source where possible. Re-read critical state when the run acts on it.</td>\n<td>Listen for Approval State updates and filter for Requested, then verify the current attempt.</td>\n</tr>\n<tr>\n<td><strong>Make repeated work safe</strong></td>\n<td>Give one business attempt one durable key. Check who can claim it before sending or creating anything.</td>\n<td>Two updates for <code>SR-014-A1</code> are one attempt. Don’t assign a new key in each trigger run.</td>\n</tr>\n<tr>\n<td><strong>Keep actions small and named</strong></td>\n<td>Name controls and cards after their purpose and leave enough context for the next maker.</td>\n<td><code>Read current request</code>, <code>Check current attempt</code>, <code>Store approval ID</code>.</td>\n</tr>\n<tr>\n<td><strong>Use approved identities and configuration</strong></td>\n<td>Build in a solution, map connection references, use environment-specific settings, and keep credentials out of expressions and test data.</td>\n<td>Test and production use separate permitted recipients and mapped connections.</td>\n</tr>\n<tr>\n<td><strong>Measure before tuning</strong></td>\n<td>Read run history, query fewer rows, and check connector throttling and current limits before adding parallelism or retries.</td>\n<td>A slow approval wait shouldn’t serialize every request in a shared queue by default.</td>\n</tr>\n<tr>\n<td><strong>Monitor what actually happened</strong></td>\n<td>Record a sanitized run ID, business row ID, attempt ID, failure category, and any known external ID.</td>\n<td>A green run isn’t proof that the expected approval or row update exists.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"prevent-loops-and-duplicate-side-effects\">Prevent loops and duplicate side effects</h2>\n<p>Do not watch every column when only one business event matters. A flow that updates its own trigger row can trigger itself. Keep unrelated bookkeeping columns out of <strong>Select columns</strong>; make its state writes ineligible for the Requested filter; and re-read the current state before it creates an approval. Avoid resetting Processing to Requested automatically after an error.</p>\n<p>Seeing the same field/value twice doesn’t prove that there were two submissions. In the approval lab, one authorized submit creates a stable <strong>Approval Attempt ID</strong>, the flow checks/claims it, and the returned <strong>Approval ID</strong> is stored before waiting. <strong>Filtering, concurrency of one, and a plain read-then-write each have limits.</strong> Concurrency settings apply to that flow only. With competing workers, use an approved atomic or uniquely keyed claim design and explicitly test how an uncertain result is recovered.</p>\n<h2 id=\"configure-run-after-for-failure-and-timeout\">Configure Run after for failure and timeout</h2>\n<ol>\n<li>Put the normal guarded work in a <strong>Try</strong> scope. Add a separate <strong>Catch</strong> scope.</li>\n<li>Select <strong>Catch → Settings → Run after</strong>, choose <strong>Try</strong>, and select <strong>Has failed</strong> and <strong>Has timed out</strong> for this case. The classic designer may call this <strong>Configure run after</strong>. Use <strong>Is skipped</strong> only for an intentionally designed bypass or cleanup path; a skipped action isn’t automatically an error.</li>\n<li>In Catch, log the attempt and any known external ID, notify the approved owner if appropriate, and preserve the failed result, for example with <strong>Terminate → Failed</strong> after reporting. If reporting itself fails, leave evidence in Run history. A normal user rejection stays on the business outcome path.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-run-after-callouts-677ebefc314f.svg\" alt=\"Choose what the next action runs after with labeled callouts.\" width=\"1960\" height=\"712\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows Send an email depending on List rows. In the Northstar pattern, configure Catch to depend on Try instead. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-run-after.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Settings tab:</strong> Select the action or scope that should run next.</li><li><strong>Prior action or scope:</strong> Select the dependency whose result you want to check.</li><li><strong>Timeout and skipped:</strong> Enable each status only when it matches your handling plan.</li><li><strong>Has failed:</strong> This sends the next action down the failure path.</li></ul>\n      </figcaption>\n    </figure><div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part14-recovery-paths-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part14-recovery-paths-title\">What to do with each result</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-recovery-paths-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-recovery-paths-case-1\">Request is rejected normally</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Read the approval outcome</strong><span>The connector returns Reject.</span></li><li><strong>Record business outcome</strong><span>Mark the attempt Rejected and do not assign the request.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Rejection is a valid decision, not a failed connector call.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-recovery-paths-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-recovery-paths-case-2\">Read fails temporarily</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Check the error</strong><span>A temporary service or throttle error may clear.</span></li><li><strong>Use bounded retries</strong><span>Retry a safe read where allowed</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Retry the read, not the entire approval submission.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-recovery-paths-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-recovery-paths-case-3\">Approval creation result is uncertain</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Preserve the attempt ID</strong><span>The service may have created the approval before the response failed.</span></li><li><strong>Reconcile before replay</strong><span>Check run history and the approval record with the authorized owner.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Do not automatically send a second approval.</p>\n      </section>\n    </div><p><strong>Retry policy</strong> handles temporary problems on supported actions. Prefer bounded backoff for safe operations, and review the default on actions that create external work. A timeout isn’t proof that nothing happened. Timing out <strong>Wait for an approval</strong> doesn’t prove the approval was canceled; reconcile the stored approval ID before starting another.</p>\n<h2 id=\"run-the-release-checks\">Run the release checks</h2>\n<ul>\n<li>In the approved environment only, test <strong>valid</strong>, <strong>invalid</strong>, <strong>duplicate</strong>, <strong>parallel</strong>, <strong>denied</strong>, and <strong>timeout</strong> cases with synthetic rows and test recipients. On triggers, test both a row in scope and one out of scope.</li>\n<li>Confirm the actual row, approval, or message outcome along with the run status. Validate the test connection mapping and data policy; inspect what runs after failures. Don’t put full payloads or credentials in notifications or logs.</li>\n<li>Record who owns the flow and its connections, how to stop new work, and how to handle already-running instances and pending approvals separately. Do not blindly resubmit runs with side effects.</li>\n</ul>\n<p>For the full <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook#wire-try-catch-and-finally\">Try/Catch/Finally configuration</a>, including a no-write failure test, continue to the playbook. Then apply the checks to <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows#step-1-define-the-event-outcome-and-flow-type\">the Northstar approval lab</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling\" target=\"_blank\" rel=\"noreferrer\">Run after and retry guidance</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/limits-and-config\" target=\"_blank\" rel=\"noreferrer\">Flow limits and configuration</a> · <a href=\"https://learn.microsoft.com/en-us/connectors/approvals/\" target=\"_blank\" rel=\"noreferrer\">Approval actions and outcomes</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "connectors-and-connections",
+    "order": 14,
+    "type": "chapter",
+    "title": "Connectors and connections",
+    "summary": "Choose commonly used connectors and distinguish the service, the signed-in connection, and the reference stored in a solution.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--connectors-and-connections",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the service that owns the work",
+        "id": "choose-the-service-that-owns-the-work"
+      },
+      {
+        "level": 2,
+        "text": "Three terms to keep separate",
+        "id": "three-terms-to-keep-separate"
+      },
+      {
+        "level": 2,
+        "text": "Configure and deploy a connection reference",
+        "id": "configure-and-deploy-a-connection-reference"
+      },
+      {
+        "level": 2,
+        "text": "See what changes between environments",
+        "id": "see-what-changes-between-environments"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "flow-configuration-playbook",
+    "order": 14,
+    "type": "chapter",
+    "title": "Flow configuration playbook",
+    "summary": "Configure connection references for deployment, wire Try/Catch/Finally, and test failure paths without sending an approval or changing data.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-configuration-playbook",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Set up and verify connection references",
+        "id": "set-up-and-verify-connection-references"
+      },
+      {
+        "level": 2,
+        "text": "Wire Try, Catch, and Finally",
+        "id": "wire-try-catch-and-finally"
+      },
+      {
+        "level": 2,
+        "text": "Catch the failure you actually have",
+        "id": "catch-the-failure-you-actually-have"
+      },
+      {
+        "level": 2,
+        "text": "Test the wiring without sending anything",
+        "id": "test-the-wiring-without-sending-anything"
+      }
+    ]
+  }
+}
