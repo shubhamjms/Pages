@@ -317,7 +317,7 @@ callouts:
 
 This is an inspection exercise. **Do not select Remove active customizations**. Removing an active layer is not a preview or an undo operation; it can discard customizations and associated data. Deleting an unmanaged solution only removes the container, not its component changes. Uninstalling managed solutions can also have dependency and data consequences.
 
-Keep a meaningful version and change description. For updates, upgrades, pipelines, and recovery planning, see [Part 26 — ALM, deployment, and releases](./26-alm-deployment-and-releases.md).
+Keep a meaningful version and change description. For updates, upgrades, pipelines, and recovery planning, see [Part 28 — ALM, deployment, and releases](./28-alm-deployment-and-releases.md).
 
 **Expected result:** explain why authoring containers, deployment packages, and active component layers differ, without performing destructive layer or solution operations.
 

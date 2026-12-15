@@ -6,9 +6,9 @@ updated: "2026-12-11"
 
 ## Scenario: Resolve one saved service request
 
-Casey has saved a meaningful **Resolution Summary** and uses a **Resolve request** button. Instead of setting Request Stage with `updateRecord()`, the button invokes the [Part 18 Resolve Request action](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract). The **server** decides whether the caller is allowed to perform the transition, whether the version is current, and whether the same request was already resolved.
+Casey has saved a meaningful **Resolution Summary** and uses a **Resolve request** button. Instead of setting Request Stage with `updateRecord()`, the button invokes the [Part 20 Resolve Request action](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract). The **server** decides whether the caller is allowed to perform the transition, whether the version is current, and whether the same request was already resolved.
 
-This lab calls a **Custom API defined as an Action**, not a classic Custom Process Action, a read-only Function, or the built-in Case resolution operation. It does not move the Business Process Flow. Practice with the local mock before Part 18. A live call is **Blocked** until the correct action is deployed, the metadata mapping is verified, and writes to synthetic requests are approved.
+This lab calls a **Custom API defined as an Action**, not a classic Custom Process Action, a read-only Function, or the built-in Case resolution operation. It does not move the Business Process Flow. Practice with the local mock before Part 20. A live call is **Blocked** until the correct action is deployed, the metadata mapping is verified, and writes to synthetic requests are approved.
 
 ```flow-explorer
 id: resolve-action-path
@@ -48,10 +48,10 @@ cases:
 
 | Contract item | What the client supplies |
 |---|---|
-| Operation | Actual action **unique name** from Part 18, such as `learn_ResolveRequest` in a mock. `operationType: 0` tells the Client API this is an Action. |
+| Operation | Actual action **unique name** from Part 20, such as `learn_ResolveRequest` in a mock. `operationType: 0` tells the Client API this is an Action. |
 | Row binding | `boundParameter: "entity"` with the actual `mscrm.<table logical name>` type. `entity` is the Client API binding input; the server's SDK receives the implicit `Target`. Do not send an extra `Target` body property. |
 | `ResolutionSummary` | Required `Edm.String` from the saved snapshot, trimmed for review. A dirty form must be saved or discarded by the learner first, not by this command. |
-| `ExpectedRowVersion` | Required `Edm.String` from the **same snapshot**. This client follows Part 18's `W/"digits"` contract; it passes only the observed digits without numeric conversion. Verify equivalence with the approved SDK token before live use. If no compatible token is returned, stop before invoking. |
+| `ExpectedRowVersion` | Required `Edm.String` from the **same snapshot**. This client follows Part 20's `W/"digits"` contract; it passes only the observed digits without numeric conversion. Verify equivalence with the approved SDK token before live use. If no compatible token is returned, stop before invoking. |
 | Response | `RequestId` matching the requested row and `Outcome` equal to `Resolved` or `AlreadyResolved`. Missing JSON or an unfamiliar result is not success. |
 
 ## Step 2: Write the suggested solution
@@ -233,6 +233,6 @@ test("Cancel sends no action; Confirm sends the bound request and observed versi
 });
 ```
 
-**References:** [Execute an action with the Client API](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute), [bound actions and metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions), and [the Part 18 server contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations#start-here).
+**References:** [Execute an action with the Client API](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute), [bound actions and metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions), and [the Part 20 server contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations#start-here).
 
-**Next part:** [Part 17 — Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).
+**Next part:** [Part 18 — Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).

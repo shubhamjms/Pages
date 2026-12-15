@@ -1,5 +1,5 @@
 ---
-title: 17 - Plug-ins and server-side logic
+title: 18 - Plug-ins and server-side logic
 summary: See what Dataverse plug-ins do, trace the pipeline, transactions and images, then write and register a first C# plug-in.
 type: chapter
 level: intermediate
@@ -42,7 +42,7 @@ A **Dataverse plug-in** is compiled C# code that runs on the Dataverse server wh
 | **Step** | The instruction that says **which class runs, for what message/table, at which stage, and in which mode**. Registering a DLL does not register a step. |
 | **Execution context** | Details of this one call, including the message, stage, target, images, and whether it is inside a transaction. |
 
-Prefer standard configuration when it meets the requirement. Use a plug-in when the logic belongs on the server and needs to run for the approved operations. [Part 15 C# basics](./15-programming-foundations.md#start-here) are enough to start; no JavaScript is required.
+Prefer standard configuration when it meets the requirement. Use a plug-in when the logic belongs on the server and needs to run for the approved operations. [Part 16 C# basics](./16-programming-foundations.md#start-here) are enough to start; no JavaScript is required.
 
 ## Pipeline stages
 
@@ -75,7 +75,7 @@ flowchart LR
 |---|---|
 | **10 · PreValidation** | Reject invalid input early when the decision can be made here. Usually outside the initial transaction. A nested request can already be in its caller's transaction; check `IsInTransaction`. |
 | **20 · PreOperation** | Before the main operation, **inside** the transaction. Change fields on the incoming `Target` so that the original operation saves them. No second `Update` call is needed. |
-| **30 · MainOperation** | Dataverse performs the built-in operation. It is not a stage where you can register a standard plug-in or replace the platform's Create or Update code. [Custom APIs](./18-custom-apis-and-business-operations.md#start-here) and custom virtual table data providers have separate main-operation extension points. |
+| **30 · MainOperation** | Dataverse performs the built-in operation. It is not a stage where you can register a standard plug-in or replace the platform's Create or Update code. [Custom APIs](./20-custom-apis-and-business-operations.md#start-here) and custom virtual table data providers have separate main-operation extension points. |
 | **40 · PostOperation, synchronous** | After the core change but **before commit**, inside the transaction. A failure can still roll back the write. Calling `Update` on the same row can start another pipeline. |
 | **40 · PostOperation, asynchronous** | A queued job runs outside the original transaction. It can do later work, but cannot reject the original save after it commits. |
 

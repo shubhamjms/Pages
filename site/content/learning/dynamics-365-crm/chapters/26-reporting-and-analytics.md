@@ -1,5 +1,5 @@
 ---
-title: 24 - Reporting and analytics
+title: 26 - Reporting and analytics
 summary: build the justified report and reconcile the five-row training population, date/freshness boundaries and actual consumer access.
 type: chapter
 level: advanced
@@ -31,7 +31,7 @@ flowchart TD
     REPORT --> ACCESS["Audience access"]
 ```
 
-**Prerequisites:** data modeling, Part 11 security, agreed reporting questions, and appropriate reporting access. Part 23 is needed when the report uses the migrated training dataset.
+**Prerequisites:** data modeling, Part 11 security, agreed reporting questions, and appropriate reporting access. Part 25 is needed when the report uses the migrated training dataset.
 
 **Planned topics:**
 
@@ -43,7 +43,7 @@ flowchart TD
 
 First build the simplest operational report that meets the task. Power BI is an alternative/addition only with a justified analytical need and approved access, not an extra licensing prerequisite for every learner.
 
-Use only Part 23's **five accepted TRAIN-B01 requests**, not held rows, all rows in the environment or the earlier import fixture. Local worksheet calculations establish expected numbers; they do not prove a Dataverse chart, semantic model, refresh or permission test has run.
+Use only Part 25's **five accepted TRAIN-B01 requests**, not held rows, all rows in the environment or the earlier import fixture. Local worksheet calculations establish expected numbers; they do not prove a Dataverse chart, semantic model, refresh or permission test has run.
 
 ## Step 1 - Define the reporting question, grain and definitions
 

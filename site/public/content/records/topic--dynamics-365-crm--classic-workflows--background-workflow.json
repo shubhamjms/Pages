@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "background-workflow",
+  "order": 15,
+  "type": "chapter",
+  "title": "Build a background workflow",
+  "summary": "Fill a blank note on demand, then check the queued job and the result on the request.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/classic-workflows/background-workflow",
+  "recordFile": "topic--dynamics-365-crm--classic-workflows--background-workflow",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What you'll build",
+      "id": "what-youll-build"
+    },
+    {
+      "level": 2,
+      "text": "Add the condition and update",
+      "id": "add-the-condition-and-update"
+    },
+    {
+      "level": 2,
+      "text": "Activate and run on one test row",
+      "id": "activate-and-run-on-one-test-row"
+    },
+    {
+      "level": 2,
+      "text": "Verify the job and the saved record",
+      "id": "verify-the-job-and-the-saved-record"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 15,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "15 - Classic Dataverse workflows",
+    "route": "#/learn/dynamics-365-crm/classic-workflows"
+  },
+  "html": "<h2 id=\"what-youll-build\">What you’ll build</h2>\n<p><strong>Northstar - Fill Follow-up Note</strong> fills an empty note on a saved <strong>Service Request</strong>. It leaves the agent’s existing note alone. Use a practice table with an optional text column named <strong>Follow-up Note</strong>. The steps show expected results, not a workflow already deployed in your environment.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Property</th>\n<th>Lab setting</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Table</strong></td>\n<td>Service Request</td>\n</tr>\n<tr>\n<td><strong>Run this workflow in the background</strong></td>\n<td>Checked</td>\n</tr>\n<tr>\n<td><strong>Activate As</strong></td>\n<td>Process</td>\n</tr>\n<tr>\n<td><strong>As an on-demand process</strong></td>\n<td>Checked</td>\n</tr>\n<tr>\n<td><strong>As a child process</strong></td>\n<td>Cleared for this lab</td>\n</tr>\n<tr>\n<td><strong>Start when</strong></td>\n<td>Clear all automatic event checkboxes, including <strong>Record is created</strong> if it is already checked</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"add-the-condition-and-update\">Add the condition and update</h2>\n<ol>\n<li>Create the process in your approved solution using the <a href=\"#/learn/dynamics-365-crm/classic-workflows/designer-settings\">designer setup guide</a>. Review the settings above before building the steps.</li>\n<li>Select <strong>Add Step → Check Condition</strong>. Open the condition link and select <strong>current Service Request → Follow-up Note → Does Not Contain Data</strong>. Save the condition.</li>\n<li>Select the line <em>inside</em> the If branch and choose <strong>Add Step → Update Record</strong>. Select the current Service Request as the target and open <strong>Set Properties</strong>.</li>\n<li>Set only <strong>Follow-up Note</strong> to <code>Review the request at the next follow-up.</code> Save the properties. Don’t add an unconditional update after the If branch.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-add-step-callouts-68f05d7f2021.svg\" alt=\"Set the target of an Update Record step with labeled callouts.\" width=\"897\" height=\"331\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the Account target. In this lab choose the current Service Request and set only Follow-up Note. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-add-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Step description:</strong> Name this step so its purpose is obvious in the designer.</li><li><strong>Target and Set Properties:</strong> Pick the current row, then choose which column to change.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"activate-and-run-on-one-test-row\">Activate and run on one test row</h2>\n<p>Save and review the process. Activate it only in the approved practice environment. Open or select a <strong>saved synthetic request</strong>, then use the app’s workflow command to run <strong>Northstar - Fill Follow-up Note</strong>. Some model-driven apps show <strong>Run Workflow</strong> inside the <strong>Flow</strong> menu. If the command is missing, verify the workflow’s table, activation, on-demand setting, app command availability, and the user’s access. Don’t grant Admin just to make the menu appear.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-run-workflow-callouts-c62483192cd8.svg\" alt=\"Locate an on-demand workflow with labeled callouts.\" width=\"1930\" height=\"414\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference of an older Sales Hub list. The sample workflow is Recalculate probability. For Northstar select only one practice request and choose your own workflow. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-run-workflow.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Flow menu:</strong> Look for the workflow command in the app command bar.</li><li><strong>Run Workflow section:</strong> This lists classic workflows available to run on demand.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"verify-the-job-and-the-saved-record\">Verify the job and the saved record</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-classic-background-outcomes-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-classic-background-outcomes-title\">Two test rows, same workflow</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-classic-background-outcomes-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-classic-background-outcomes-case-1\">A blank note gets a default</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Run on one saved request</strong><span>Leave Follow-up Note blank before you start.</span></li><li><strong>Wait for the System Job</strong><span>Open the workflow's Process Session or filter System Jobs to Workflow.</span></li><li><strong>Reload the request</strong><span>Confirm the note now says Review the request at the next follow-up.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The blank field was filled by the queued job.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-classic-background-outcomes-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-classic-background-outcomes-case-2\">An existing note is preserved</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Run on a second saved request</strong><span>Keep its existing note</span></li><li><strong>Compare the saved text</strong><span>The condition is false</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The workflow can succeed without changing the note.</p>\n      </section>\n    </div><p>Also edit a practice request <strong>without</strong> running the workflow. No new job should appear from that edit. Re-running the workflow on a filled note should leave it alone. These are sequential checks; this example is not a concurrency lock against two workers editing the same row.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/configure-workflow-steps\" target=\"_blank\" rel=\"noreferrer\">Configure background steps</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/monitor-manage-processes\" target=\"_blank\" rel=\"noreferrer\">Monitor background jobs</a> · <a href=\"https://learn.microsoft.com/en-us/dynamics365/customerengagement/on-premises/customize/workflow-processes?view=op-9-1\" target=\"_blank\" rel=\"noreferrer\">On-demand command reference</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "workflow-steps",
+    "order": 15,
+    "type": "chapter",
+    "title": "Workflow steps and actions",
+    "summary": "Use the Add Step menu, build branches, and map fixed and dynamic field values with the Form Assistant.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-steps",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-steps",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the step that matches the job",
+        "id": "choose-the-step-that-matches-the-job"
+      },
+      {
+        "level": 2,
+        "text": "1. Organize and branch",
+        "id": "1-organize-and-branch"
+      },
+      {
+        "level": 2,
+        "text": "2. Change a record or perform an action",
+        "id": "2-change-a-record-or-perform-an-action"
+      },
+      {
+        "level": 2,
+        "text": "3. Reuse, wait, or stop",
+        "id": "3-reuse-wait-or-stop"
+      },
+      {
+        "level": 2,
+        "text": "Set Properties: fixed value or dynamic value?",
+        "id": "set-properties-fixed-value-or-dynamic-value"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "real-time-workflow",
+    "order": 15,
+    "type": "chapter",
+    "title": "Build a real-time workflow",
+    "summary": "Configure a synchronous create-time check, read the cancellation diagram, and verify that an invalid request isn't saved.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/real-time-workflow",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--real-time-workflow",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you'll build",
+        "id": "what-youll-build"
+      },
+      {
+        "level": 2,
+        "text": "Configure the start and the stop",
+        "id": "configure-the-start-and-the-stop"
+      },
+      {
+        "level": 2,
+        "text": "Test one invalid and one valid create",
+        "id": "test-one-invalid-and-one-valid-create"
+      }
+    ]
+  }
+}

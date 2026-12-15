@@ -66,7 +66,7 @@
   "guideTitle": "Microsoft Dynamics 365",
   "partTitle": "Stage 2 - Configure, Secure and Automate",
   "position": 12,
-  "chapterCount": 28,
+  "chapterCount": 30,
   "parentChapter": {
     "title": "12 - Business rules and validation",
     "route": "#/learn/dynamics-365-crm/business-rules-and-validation"

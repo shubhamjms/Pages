@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="334" viewBox="0 0 760 334" role="img" aria-labelledby="title description">
+  <title id="title">Add Step: change data, send email, or perform a supported action</title>
+  <desc id="description">For Create Record choose a table and values. For Update Record choose an existing target and fields. Assign Record sets an owner, Change Status selects a permitted status, Send Email configures a message, and Perform Action calls a supported Dataverse action.</desc>
+  <rect x="1" y="1" width="758" height="332" rx="14" fill="#f3f7fc" stroke="#a3b6ce"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="24" y="40" font-size="24" font-weight="700" fill="#162944">2. Take an action</text>
+    <text x="24" y="65" font-size="13" fill="#455b73">TEACHING ILLUSTRATION · Select an action, then configure its target</text>
+    <rect x="20" y="82" width="720" height="36" rx="6" fill="#1e3b61"/>
+    <g font-size="16" font-weight="700" fill="#fff">
+      <text x="38" y="106">Add Step</text>
+      <text x="270" y="106">What to select or enter</text>
+    </g>
+    <g fill="#fff">
+      <rect x="20" y="120" width="720" height="33"/>
+      <rect x="20" y="186" width="720" height="33"/>
+      <rect x="20" y="252" width="720" height="33"/>
+    </g>
+    <g font-size="16" fill="#162944">
+      <g font-weight="700">
+        <text x="38" y="143">Create Record</text>
+        <text x="38" y="176">Update Record</text>
+        <text x="38" y="209">Assign Record</text>
+        <text x="38" y="242">Change Status</text>
+        <text x="38" y="275">Send Email</text>
+        <text x="38" y="308">Perform Action</text>
+      </g>
+      <text x="270" y="143">New row's table and field values</text>
+      <text x="270" y="176">Existing target row and only the fields to change</text>
+      <text x="270" y="209">Target row and permitted new owner</text>
+      <text x="270" y="242">Target row and valid status or status reason</text>
+      <text x="270" y="275">Sender, recipients, and message or template</text>
+      <text x="270" y="308">Available Dataverse action and its inputs</text>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 ---
-title: 23 - Data migration and data quality
+title: 25 - Data migration and data quality
 summary: profile and rehearse TRAIN-B01 with exact 10/5/5 source accounting, verified target outcomes, relationship/value checks and a controlled repeat/cutover plan.
 type: chapter
 level: advanced
@@ -32,7 +32,7 @@ flowchart TD
     IMPORT --> REJECT["Rejected rows"]
 ```
 
-**Prerequisites:** Part 22's design review, Parts 09 and 11, approved source data, and an appropriate learning/test target environment.
+**Prerequisites:** Part 24's design review, Parts 09 and 11, approved source data, and an appropriate learning/test target environment.
 
 **Planned topics:**
 
@@ -152,7 +152,7 @@ Have the data owner sign the exceptions report, including actual target rejectio
 
 Before any repeat, inspect the stored result by the approved key and compare intended values. With an active reviewed key and a tool configured for the intended upsert, repeating the same five golden keys must still leave **five unique requests and zero additional created requests**. Record actual matched/updated behavior; do not assume the tool skipped writes.
 
-Standard-table Upsert can execute Create/Update processing. Stable keys prevent duplicate identity; they do not guarantee that flows, approvals, notifications or external effects execute once. Check those effects using Parts 14 and 19's ledgers/contracts.
+Standard-table Upsert can execute Create/Update processing. Stable keys prevent duplicate identity; they do not guarantee that flows, approvals, notifications or external effects execute once. Check those effects using Parts 14 and 21's ledgers/contracts.
 
 For the unknown MIG-004 scenario, establish whether a matching row committed and reconcile it before a permitted retry. A missing/unreadable result is not proof of no commit. Stop/escalate unresolved conflicts; do not change keys, manufacture a new request or blindly replay the whole batch. Observe the actual service's throttling and approved retry budget.
 

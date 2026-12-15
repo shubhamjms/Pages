@@ -106,7 +106,7 @@
   "guideTitle": "Microsoft Dynamics 365",
   "partTitle": "Stage 1 - Understand CRM and the Platform",
   "position": 7,
-  "chapterCount": 28,
+  "chapterCount": 30,
   "parentChapter": {
     "title": "07 - Application components",
     "route": "#/learn/dynamics-365-crm/application-components"

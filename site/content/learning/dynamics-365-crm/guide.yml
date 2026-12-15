@@ -4,7 +4,7 @@ level: "beginner-to-advanced"
 presentation: "roadmap"
 featured: true
 draft: false
-updated: "2026-12-01"
+updated: "2026-12-15"
 parts:
   - key: stage-1
     title: Stage 1 - Understand CRM and the Platform
@@ -19,7 +19,7 @@ parts:
       - application-components
   - key: stage-2
     title: Stage 2 - Configure, Secure and Automate
-    summary: Build the solution-contained service-request application, model its data, configure its interface, and prove agent/manager access. Learn which business rules, guided processes, and cloud flows fit each need, with explicit success and failure checks.
+    summary: Build the solution-contained service-request application, model its data, configure its interface, and prove agent/manager access. Compare business rules, guided processes, cloud flows, and classic Dataverse workflows.
     chapters:
       - solutions-and-customization-foundations
       - dataverse-data-modeling
@@ -28,13 +28,15 @@ parts:
       - business-rules-and-validation
       - business-process-flows
       - power-automate-cloud-flows
+      - classic-workflows
   - key: stage-3
     title: Stage 3 - Develop and Integrate
-    summary: Choose the language and tools needed for your selected extensions, then build and test justified client/server logic and integrations. Compare PCF, Canvas/custom pages, and standard configuration rather than treating every technology as a compulsory build.
+    summary: Choose the language and tools needed for your selected extensions. Build and test client/server logic, distinguish plug-ins from custom workflow activities, and compare integration and optional UI extensions.
     chapters:
       - programming-foundations
       - client-side-customization
       - plug-ins-and-server-side-logic
+      - custom-workflow-activities
       - custom-apis-and-business-operations
       - dataverse-apis-and-external-integration
       - pcf-components
@@ -58,32 +60,32 @@ anchorAliases:
   05-model-driven-application-configuration: 10-model-driven-application-configuration
   06-security-and-administration: 11-security-and-administration
   07-business-processes-and-automation: 12-business-rules-and-validation
-  08-programming-foundations: 15-programming-foundations
-  09-client-side-customization: 16-client-side-customization
-  10-plug-ins-and-custom-apis: 17-plug-ins-and-server-side-logic
-  11-apis-and-external-integration: 19-dataverse-apis-and-external-integration
-  12-pcf-and-additional-app-experiences: 20-pcf-components
-  13-data-migration-and-reporting: 23-data-migration-and-data-quality
-  14-testing-alm-and-deployment: 25-testing-and-quality-assurance
-  15-architecture-operations-and-capstone: 22-solution-architecture-and-design
+  08-programming-foundations: 16-programming-foundations
+  09-client-side-customization: 17-client-side-customization
+  10-plug-ins-and-custom-apis: 18-plug-ins-and-server-side-logic
+  11-apis-and-external-integration: 21-dataverse-apis-and-external-integration
+  12-pcf-and-additional-app-experiences: 22-pcf-components
+  13-data-migration-and-reporting: 25-data-migration-and-data-quality
+  14-testing-alm-and-deployment: 27-testing-and-quality-assurance
+  15-architecture-operations-and-capstone: 24-solution-architecture-and-design
   11-business-processes-and-automation: 12-business-rules-and-validation
-  12-programming-foundations: 15-programming-foundations
-  13-client-side-customization: 16-client-side-customization
-  14-plug-ins-and-custom-apis: 17-plug-ins-and-server-side-logic
-  15-apis-and-external-integration: 19-dataverse-apis-and-external-integration
-  16-pcf-and-additional-app-experiences: 20-pcf-components
-  17-data-migration-and-reporting: 23-data-migration-and-data-quality
-  18-testing-alm-and-deployment: 25-testing-and-quality-assurance
-  19-architecture-operations-and-capstone: 22-solution-architecture-and-design
-  16-plug-ins-and-custom-apis: 17-plug-ins-and-server-side-logic
-  17-apis-and-external-integration: 19-dataverse-apis-and-external-integration
-  18-pcf-and-additional-app-experiences: 20-pcf-components
-  19-data-migration-and-reporting: 23-data-migration-and-data-quality
-  20-testing-alm-and-deployment: 25-testing-and-quality-assurance
-  21-architecture-operations-and-capstone: 22-solution-architecture-and-design
-  21-data-migration-and-reporting: 23-data-migration-and-data-quality
-  22-testing-alm-and-deployment: 25-testing-and-quality-assurance
-  23-architecture-operations-and-capstone: 22-solution-architecture-and-design
+  12-programming-foundations: 16-programming-foundations
+  13-client-side-customization: 17-client-side-customization
+  14-plug-ins-and-custom-apis: 18-plug-ins-and-server-side-logic
+  15-apis-and-external-integration: 21-dataverse-apis-and-external-integration
+  16-pcf-and-additional-app-experiences: 22-pcf-components
+  17-data-migration-and-reporting: 25-data-migration-and-data-quality
+  18-testing-alm-and-deployment: 27-testing-and-quality-assurance
+  19-architecture-operations-and-capstone: 24-solution-architecture-and-design
+  16-plug-ins-and-custom-apis: 18-plug-ins-and-server-side-logic
+  17-apis-and-external-integration: 21-dataverse-apis-and-external-integration
+  18-pcf-and-additional-app-experiences: 22-pcf-components
+  19-data-migration-and-reporting: 25-data-migration-and-data-quality
+  20-testing-alm-and-deployment: 27-testing-and-quality-assurance
+  21-architecture-operations-and-capstone: 24-solution-architecture-and-design
+  21-data-migration-and-reporting: 25-data-migration-and-data-quality
+  22-testing-alm-and-deployment: 27-testing-and-quality-assurance
+  23-architecture-operations-and-capstone: 24-solution-architecture-and-design
   03-accounts-and-environments: 04-accounts-and-environments
   04-what-is-dataverse: 05-what-is-dataverse
   05-data-components: 06-data-components
@@ -95,17 +97,32 @@ anchorAliases:
   11-business-rules-and-validation: 12-business-rules-and-validation
   12-business-process-flows: 13-business-process-flows
   13-power-automate-cloud-flows: 14-power-automate-cloud-flows
-  14-programming-foundations: 15-programming-foundations
-  15-client-side-customization: 16-client-side-customization
-  16-plug-ins-and-server-side-logic: 17-plug-ins-and-server-side-logic
-  17-custom-apis-and-business-operations: 18-custom-apis-and-business-operations
-  18-dataverse-apis-and-external-integration: 19-dataverse-apis-and-external-integration
-  19-pcf-components: 20-pcf-components
-  20-canvas-apps-and-custom-pages: 21-canvas-apps-and-custom-pages
-  21-solution-architecture-and-design: 22-solution-architecture-and-design
-  22-data-migration-and-data-quality: 23-data-migration-and-data-quality
-  23-reporting-and-analytics: 24-reporting-and-analytics
-  24-testing-and-quality-assurance: 25-testing-and-quality-assurance
-  25-alm-deployment-and-releases: 26-alm-deployment-and-releases
-  26-operations-monitoring-and-support: 27-operations-monitoring-and-support
-  27-capstone-documentation-and-handover: 28-capstone-documentation-and-handover
+  14-programming-foundations: 16-programming-foundations
+  15-client-side-customization: 17-client-side-customization
+  16-plug-ins-and-server-side-logic: 18-plug-ins-and-server-side-logic
+  17-custom-apis-and-business-operations: 20-custom-apis-and-business-operations
+  18-dataverse-apis-and-external-integration: 21-dataverse-apis-and-external-integration
+  19-pcf-components: 22-pcf-components
+  20-canvas-apps-and-custom-pages: 23-canvas-apps-and-custom-pages
+  21-solution-architecture-and-design: 24-solution-architecture-and-design
+  22-data-migration-and-data-quality: 25-data-migration-and-data-quality
+  23-reporting-and-analytics: 26-reporting-and-analytics
+  24-testing-and-quality-assurance: 27-testing-and-quality-assurance
+  25-alm-deployment-and-releases: 28-alm-deployment-and-releases
+  26-operations-monitoring-and-support: 29-operations-monitoring-and-support
+  27-capstone-documentation-and-handover: 30-capstone-documentation-and-handover
+  # Former 28-part roadmap bookmarks: keep the original lesson destination.
+  15-programming-foundations: 16-programming-foundations
+  16-client-side-customization: 17-client-side-customization
+  17-plug-ins-and-server-side-logic: 18-plug-ins-and-server-side-logic
+  18-custom-apis-and-business-operations: 20-custom-apis-and-business-operations
+  19-dataverse-apis-and-external-integration: 21-dataverse-apis-and-external-integration
+  20-pcf-components: 22-pcf-components
+  21-canvas-apps-and-custom-pages: 23-canvas-apps-and-custom-pages
+  22-solution-architecture-and-design: 24-solution-architecture-and-design
+  23-data-migration-and-data-quality: 25-data-migration-and-data-quality
+  24-reporting-and-analytics: 26-reporting-and-analytics
+  25-testing-and-quality-assurance: 27-testing-and-quality-assurance
+  26-alm-deployment-and-releases: 28-alm-deployment-and-releases
+  27-operations-monitoring-and-support: 29-operations-monitoring-and-support
+  28-capstone-documentation-and-handover: 30-capstone-documentation-and-handover

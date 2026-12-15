@@ -1,5 +1,5 @@
 ---
-title: 27 - Operations, monitoring, and support
+title: 29 - Operations, monitoring, and support
 summary: prepare and independently rehearse an owned incident/recovery runbook, with correlated evidence, safe replay decisions and exact tabletop RTO/RPO calculations.
 type: chapter
 level: advanced
@@ -32,7 +32,7 @@ flowchart TD
     RECOVER --> VERIFY["Verify and document"]
 ```
 
-**Prerequisites:** knowledge of the deployed components, Part 26 delivery evidence, approved diagnostic access, and identified support/admin owners. Actual backup/restore exercises additionally need an eligible approved environment and authorized administrator participation.
+**Prerequisites:** knowledge of the deployed components, Part 28 delivery evidence, approved diagnostic access, and identified support/admin owners. Actual backup/restore exercises additionally need an eligible approved environment and authorized administrator participation.
 
 **Planned topics:**
 
@@ -104,7 +104,7 @@ Identify everything outside the recovery operation: external receipt service/dat
 
 Before an authorized restore/replay, agree containment, owner approval, impact on unrelated apps/data, recovery point, external-effect reconciliation and the isolated validation plan. Verify connections/endpoints and automation state before allowing a restored test environment to send real outbound work.
 
-Actual restore duration can exceed a day depending on size/scope. Do not promise Part 22's proposed four-hour objective because a tiny tabletop calculation passes.
+Actual restore duration can exceed a day depending on size/scope. Do not promise Part 24's proposed four-hour objective because a tiny tabletop calculation passes.
 
 **Expected result:** an administrator-reviewed recovery scope/eligibility record, or an explicit unsupported/blocked capability with an alternative decision owner.
 

@@ -1,5 +1,5 @@
 ---
-title: 16 - Client-side customization
+title: 17 - Client-side customization
 summary: understand how client-side customization works, learn the web-resource types and upload process, then practice with separate JavaScript labs.
 type: chapter
 level: intermediate
@@ -60,7 +60,7 @@ cases:
     outcome: A browser handler alone cannot enforce the rule for an API write.
 ```
 
-For server-side requirements, see the [C# plug-in comparison](./15-programming-foundations.md#how-this-code-fits-dynamics-365). The hands-on labs come after the reference pages.
+For server-side requirements, see the [C# plug-in comparison](./16-programming-foundations.md#how-this-code-fits-dynamics-365). The hands-on labs come after the reference pages.
 
 ## Decide when client-side code fits
 
@@ -172,4 +172,4 @@ Supported client APIs run with the signed-in user's access. Button visibility is
 - [Debugging JavaScript web resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/debug-javascript-webresources)
 - [Dataverse security](https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds)
 
-**Next in Part 16:** [Web resource types and uploads](#/learn/dynamics-365-crm/client-side-customization/web-resources). Learn which file type to choose and how to connect it before opening the labs.
+**Next in Part 17:** [Web resource types and uploads](#/learn/dynamics-365-crm/client-side-customization/web-resources). Learn which file type to choose and how to connect it before opening the labs.

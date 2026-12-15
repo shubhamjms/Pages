@@ -41,7 +41,7 @@
   "guideTitle": "Microsoft Dynamics 365",
   "partTitle": "Stage 2 - Configure, Secure and Automate",
   "position": 14,
-  "chapterCount": 28,
+  "chapterCount": 30,
   "parentChapter": {
     "title": "14 - Power Automate cloud flows",
     "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"

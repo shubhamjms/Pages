@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "real-time-workflow",
+  "order": 15,
+  "type": "chapter",
+  "title": "Build a real-time workflow",
+  "summary": "Configure a synchronous create-time check, read the cancellation diagram, and verify that an invalid request isn't saved.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/classic-workflows/real-time-workflow",
+  "recordFile": "topic--dynamics-365-crm--classic-workflows--real-time-workflow",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What you'll build",
+      "id": "what-youll-build"
+    },
+    {
+      "level": 2,
+      "text": "Configure the start and the stop",
+      "id": "configure-the-start-and-the-stop"
+    },
+    {
+      "level": 2,
+      "text": "Test one invalid and one valid create",
+      "id": "test-one-invalid-and-one-valid-create"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 15,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "15 - Classic Dataverse workflows",
+    "route": "#/learn/dynamics-365-crm/classic-workflows"
+  },
+  "html": "<h2 id=\"what-youll-build\">What you’ll build</h2>\n<p><strong>Northstar - Require Intake Reference</strong> demonstrates how an <strong>existing classic validation pattern</strong> can stop a create operation. Use an isolated practice table with an optional text field named <strong>Intake Reference</strong>. Keep the field optional in the practice setup so a form-level required setting doesn’t stop the test before it reaches the workflow. Use this example to understand legacy logic; choose a supported table-level business rule or plug-in for new validation when it better fits.</p>\n<h2 id=\"configure-the-start-and-the-stop\">Configure the start and the stop</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Where</th>\n<th>What to set</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Create Workflow</strong></td>\n<td>Choose the practice Service Request table and clear <strong>Run this workflow in the background</strong>.</td>\n</tr>\n<tr>\n<td><strong>General → Start when</strong></td>\n<td><strong>Record is created → After</strong>. Clear other automatic start events. Don’t make this an on-demand or child process.</td>\n</tr>\n<tr>\n<td><strong>General → Scope / Execute as</strong></td>\n<td>Pick the smallest approved automatic scope that includes the test rows. Choose <strong>The user who made changes to the record</strong> for this example and test with the intended user.</td>\n</tr>\n<tr>\n<td><strong>Add Step → Check Condition</strong></td>\n<td>Current request <strong>Intake Reference → Does Not Contain Data</strong>.</td>\n</tr>\n<tr>\n<td><strong>Inside the If branch → Add Step → Stop Workflow</strong></td>\n<td>Choose <strong>Canceled</strong>. Under <strong>Set Properties</strong>, enter <code>Enter an intake reference before creating the request.</code></td>\n</tr>\n<tr>\n<td><strong>Valid path</strong></td>\n<td>Leave it empty. A valid request shouldn’t be rewritten by this workflow.</td>\n</tr>\n</tbody>\n</table></div><p><a href=\"#/learn/dynamics-365-crm/classic-workflows/designer-settings#read-the-general-tab\">See the labeled General tab and timing table</a>. <strong>After</strong> for creation means after the platform performs its create step, not after the transaction commits. The caller waits for the real-time workflow to finish. A supported <strong>Canceled</strong> result can still stop the entire create. An asynchronous workflow could only act after the fact.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How Stop Workflow cancels an invalid create\n    accDescr: The create operation reaches its real-time After workflow before commit. If the reference has no data, Stop Workflow Canceled returns the error and the new row is not saved. Otherwise the workflow allows the operation to continue.\n    SAVE[\"Caller creates a request\"] --&gt; AFTER[\"Real-time workflow&lt;br/&gt;Record is created: After\"]\n    AFTER --&gt; CHECK{\"Intake Reference&lt;br/&gt;contains data?\"}\n    CHECK --&gt;|No| CANCEL[\"Stop Workflow&lt;br/&gt;Status: Canceled\"]\n    CANCEL --&gt; ERROR[\"Business Process Error&lt;br/&gt;New row not saved\"]\n    CHECK --&gt;|Yes| ALLOW[\"Continue the operation&lt;br/&gt;Save if other checks pass\"]\n    classDef stop fill:#fff0ee,stroke:#a1434c,color:#842338;\n    class CANCEL,ERROR stop\n</pre></div><h2 id=\"test-one-invalid-and-one-valid-create\">Test one invalid and one valid create</h2>\n<p>Save and activate only the approved practice process. Use a user and test rows covered by Scope.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>What you should observe</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Create a request without Intake Reference</td>\n<td>The caller sees the configured <strong>Business Process Error</strong>. Search by a unique test title and confirm that no new row was saved.</td>\n</tr>\n<tr>\n<td>Create an otherwise valid request with <code>INTAKE-015</code></td>\n<td>The workflow does not cancel the save. Reopen the row and verify the reference.</td>\n</tr>\n<tr>\n<td>Edit an existing row</td>\n<td>The Create-only workflow doesn’t run on Update. This lab intentionally does not enforce the same rule on later edits.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Don’t confuse stopping with succeeding.</strong> <strong>Stop Workflow → Succeeded</strong> ends the workflow but does not reject the create. <strong>Does Not Contain Data</strong> checks for absence; don’t assume it enforces a policy about whitespace-only text. Run no external writes from this example. If the test fails for a permission reason or another validation rule, it doesn’t prove your real-time workflow ran.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/configure-workflow-steps\" target=\"_blank\" rel=\"noreferrer\">Configure and cancel real-time workflows</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/monitor-manage-processes\" target=\"_blank\" rel=\"noreferrer\">Monitor real-time errors</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "background-workflow",
+    "order": 15,
+    "type": "chapter",
+    "title": "Build a background workflow",
+    "summary": "Fill a blank note on demand, then check the queued job and the result on the request.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/background-workflow",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--background-workflow",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you'll build",
+        "id": "what-youll-build"
+      },
+      {
+        "level": 2,
+        "text": "Add the condition and update",
+        "id": "add-the-condition-and-update"
+      },
+      {
+        "level": 2,
+        "text": "Activate and run on one test row",
+        "id": "activate-and-run-on-one-test-row"
+      },
+      {
+        "level": 2,
+        "text": "Verify the job and the saved record",
+        "id": "verify-the-job-and-the-saved-record"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "troubleshooting-and-migration",
+    "order": 15,
+    "type": "chapter",
+    "title": "Troubleshooting and migration",
+    "summary": "Find the right job or error log, prevent repeated work, and decide whether to keep or replace a classic workflow.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/troubleshooting-and-migration",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--troubleshooting-and-migration",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Look in the right place",
+        "id": "look-in-the-right-place"
+      },
+      {
+        "level": 2,
+        "text": "Prevent a loop before you fix one",
+        "id": "prevent-a-loop-before-you-fix-one"
+      },
+      {
+        "level": 2,
+        "text": "Decide whether to replace it",
+        "id": "decide-whether-to-replace-it"
+      }
+    ]
+  }
+}

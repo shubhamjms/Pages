@@ -1,5 +1,5 @@
 ---
-title: 21 - Canvas apps and custom pages
+title: 23 - Canvas apps and custom pages
 summary: choose and implement the justified Canvas screen or read-only custom-page review, then verify the exact record/context/data/error behavior and eight evidence items under separate environment approval.
 type: chapter
 level: intermediate
@@ -49,7 +49,7 @@ Choose **one** bounded learning path:
 - **Canvas lane:** one screen to browse permitted synthetic requests and edit an existing request's approved text fields using an Edit form.
 - **Custom-page lane:** a read-only review dialog for the saved request supplied by the host. Return to the standard model-driven form for changes.
 
-Do not build both merely to finish the roadmap. Keep the standard app when its forms/views already meet the task. This part does not change system Status, bypass the Part 17 rule, implement a second Resolve operation, or make client formulas an authorization boundary.
+Do not build both merely to finish the roadmap. Keep the standard app when its forms/views already meet the task. This part does not change system Status, bypass the Part 18 rule, implement a second Resolve operation, or make client formulas an authorization boundary.
 
 App/page creation, connections, sharing, commands, publication, record reads/writes and tenant features all require their own approval. Local formula/navigation tests are not evidence that an app has been created or a tenant operation performed.
 
@@ -256,7 +256,7 @@ Bind review labels/display content only when `varLoadState = "Ready"`; otherwise
 
 Do not capture the record only once in App.OnStart. Test A, close, B, blank context, denied row and reopen using the same published page/session. If the actual host's parameter/lifecycle behavior does not update correctly, keep the lane Blocked rather than displaying A for B or using private host APIs.
 
-For a form-command launcher after Part 16, add this reviewed library and pass **PrimaryControl**. It snapshots strings synchronously; it never reuses form context after the dialog promise:
+For a form-command launcher after Part 17, add this reviewed library and pass **PrimaryControl**. It snapshots strings synchronously; it never reuses form context after the dialog promise:
 
 ```javascript
 var LearningTriageNavigation = (function () {
@@ -394,7 +394,7 @@ That action intentionally discards the local draft; explain it in the UX. After 
 
 For the standalone Canvas lane, review App.ConfirmExit / ConfirmExitMessage for unsaved/busy work and test the published player. Do not assume the dialog appears in Studio or every host. **ConfirmExit is not supported in custom pages**, one reason this custom-page example is read-only.
 
-SubmitForm is not a general expected-version/concurrency contract, a multi-record transaction, or a replacement for Part 18. Do not add a second Patch/flow call after it and assume the two actions are atomic. Choices/lookups/required fields and all server-side rules/permissions still need actual tests.
+SubmitForm is not a general expected-version/concurrency contract, a multi-record transaction, or a replacement for Part 20. Do not add a second Patch/flow call after it and assume the two actions are atomic. Choices/lookups/required fields and all server-side rules/permissions still need actual tests.
 
 **Expected result:** one explicit existing-row submit, callback-only success/failure feedback, preserved failed drafts and reviewed discard/recovery behavior without duplicate writes or false success.
 

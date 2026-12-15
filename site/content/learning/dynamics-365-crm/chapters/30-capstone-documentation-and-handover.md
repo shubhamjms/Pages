@@ -1,5 +1,5 @@
 ---
-title: 28 - Capstone, documentation, and handover
+title: 30 - Capstone, documentation, and handover
 summary: complete and defend the selected project, then transfer a traceable eight-section pack through independent user/support exercises and an explicit acceptance decision.
 type: chapter
 level: advanced
@@ -31,7 +31,7 @@ flowchart TD
     EXPLAIN --> HANDOVER["Handover"]
 ```
 
-**Prerequisites:** the relevant core modules, Parts 22-27 delivery evidence, and a defined capstone scope. Optional application/AI branches and every UI technology are not mandatory.
+**Prerequisites:** the relevant core modules, Parts 24-29 delivery evidence, and a defined capstone scope. Optional application/AI branches and every UI technology are not mandatory.
 
 **Planned topics:**
 
@@ -47,7 +47,7 @@ Agree two distinct outcomes: **locally prepared learning pack** and **environmen
 
 ## Step 1 - Freeze the capstone scope and acceptance rubric
 
-Write the selected business scenario, requirement IDs, persona matrix, components, environment/version, dataset, limitations and reviewers on the cover sheet. Link the Part 22 decisions and Parts 25-27 gates.
+Write the selected business scenario, requirement IDs, persona matrix, components, environment/version, dataset, limitations and reviewers on the cover sheet. Link the Part 24 decisions and Parts 27-29 gates.
 
 For each optional integration/API/PCF/Canvas/custom-page/AI branch, state Included or Not selected with an approved reason. A smaller justified solution is better than an untested collection of features. Not selected is not the same as a required component that failed.
 
@@ -96,7 +96,7 @@ Explain the independent ledgers: ten source requests become five eligible plus f
 
 Demonstrate the report population **5 = 3 Open + 2 Resolved**, C001's three/C002's two, the UTC versus agreed local-day boundary and current freshness evidence. For selected Power BI, demonstrate actual consumer/RLS behavior rather than administrator visibility.
 
-For selected automation/integration, explain how stable attempts/keys and receipts are used, what an unknown write outcome means, what is safe to retry, and what is not guaranteed exactly once. Show actual repeat/outage evidence under the selected contract. Do not mix the independent migration/report and Part 19 export fixtures just because both contain five accepted items.
+For selected automation/integration, explain how stable attempts/keys and receipts are used, what an unknown write outcome means, what is safe to retry, and what is not guaranteed exactly once. Show actual repeat/outage evidence under the selected contract. Do not mix the independent migration/report and Part 21 export fixtures just because both contain five accepted items.
 
 **Expected result:** a reviewer can reconcile every population/effect and identify the documented limits of the selected repeat/recovery design.
 
@@ -104,9 +104,9 @@ For selected automation/integration, explain how stable attempts/keys and receip
 
 ## Step 5 - Prove quality and target delivery for the same version
 
-Walk the Part 25 summary: selected mandatory case statuses, denied/invalid paths, fixed and retested defects, real performance/device/accessibility evidence, checker findings and UAT approvers.
+Walk the Part 27 summary: selected mandatory case statuses, denied/invalid paths, fixed and retested defects, real performance/device/accessibility evidence, checker findings and UAT approvers.
 
-Match that evidence to Part 26's source/build, managed artifact/digest, actual target environment/version, configuration/identities, final import history and non-admin smoke tests. If the code/configuration changed after testing, identify affected checks and rerun them.
+Match that evidence to Part 28's source/build, managed artifact/digest, actual target environment/version, configuration/identities, final import history and non-admin smoke tests. If the code/configuration changed after testing, identify affected checks and rerun them.
 
 State pending approvals and recovery gaps explicitly. A locally calculated p95, prepared managed package or tabletop RTO/RPO is not proof of actual target performance, deployment or restore capability. A production release is outside this capstone unless separately authorized.
 
@@ -128,7 +128,7 @@ Revise the guide and repeat the problematic task. Do not hand over the maker's a
 
 ## Step 7 - Transfer support through an independent runbook exercise
 
-Have the named support owner use Part 27's runbook to identify the version/component, inspect permitted diagnostics, correlate a sample incident, explain business impact and choose an authorized action/escalation.
+Have the named support owner use Part 29's runbook to identify the version/component, inspect permitted diagnostics, correlate a sample incident, explain business impact and choose an authorized action/escalation.
 
 Use a labeled tabletop or separately approved test failure. Ask the owner to explain unknown-outcome replay safety, alert thresholds, backup eligibility, the 240/1,440-minute proposed objectives and which actual recovery evidence exists. They must not promise a restore the environment cannot support.
 
@@ -144,7 +144,7 @@ Review every mandatory rubric item with the business, quality, platform/security
 
 Use **Ready for the agreed operational handover** only when mandatory runtime, UAT, release, access and required recovery evidence is complete. Otherwise record **Locally prepared / Operational handover blocked** with specific missing checks, owner and next action. Course reading completion is not a vendor certification, production approval or evidence of environment work.
 
-Create a prioritized improvement backlog with business value, risk and owner. After the core roadmap, select an appropriate existing application or AI branch according to the job and actual entitlements. Specializations remain optional and separate from the 28 core parts.
+Create a prioritized improvement backlog with business value, risk and owner. After the core roadmap, select an appropriate existing application or AI branch according to the job and actual entitlements. Specializations remain optional and separate from the 30 core parts.
 
 **Expected result:** a defensible handover decision, independently usable documentation/support ownership and an honest next-step backlog.
 

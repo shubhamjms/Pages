@@ -1,5 +1,5 @@
 ---
-title: 18 - Custom APIs and business operations
+title: 20 - Custom APIs and business operations
 summary: define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.
 type: chapter
 level: intermediate
@@ -32,7 +32,7 @@ flowchart TD
     OPERATION --> RESPONSE["Response or error"]
 ```
 
-**Prerequisites:** Part 15 C#/HTTP foundations, Part 17 pipeline/registration knowledge for plug-in-backed operations, Part 08 solutions, and Part 11 security.
+**Prerequisites:** Part 16 C#/HTTP foundations, Part 18 pipeline/registration knowledge for plug-in-backed operations, Part 08 solutions, and Part 11 security.
 
 **Planned topics:**
 
@@ -91,7 +91,7 @@ Define behavior before writing code:
 - A stale version on a needed update: conflict, no blind overwrite. The same-state no-write branch deliberately does not require the old version to remain current.
 - Unknown network outcome: inspect permitted stored state before retrying. Do not silently refresh the token and reissue a conflicting business decision.
 
-Verify `IsOptimisticConcurrencyEnabled`, actual In Progress/Resolved numeric Choice values, summary MaxLength, readable/writable columns, and the behavior of Part 17/other Update handlers. The two options must differ.
+Verify `IsOptimisticConcurrencyEnabled`, actual In Progress/Resolved numeric Choice values, summary MaxLength, readable/writable columns, and the behavior of Part 18/other Update handlers. The two options must differ.
 
 This is **bounded same-state repeat handling**, not a durable idempotency key or exactly-once guarantee. A later reopen, another writer, asynchronous automation, or additional external side effects would need a separate lifecycle/deduplication design.
 
@@ -111,9 +111,9 @@ Keep three different checks visible:
 
 For this bounded action, associate the main plug-in through the custom API's **Plugin Type** lookup. Do not add a separate ordinary message-processing step for its main implementation. The handler expects the API message at **MainOperation (30), synchronous**, and refuses to write if its actual context is not transactional.
 
-Choose **Allowed Custom Processing Step Type = None** so other custom steps cannot extend this API message. This does not disable Part 17 or other handlers triggered by the child Update, nor does it mean those handlers cannot fail or change behavior.
+Choose **Allowed Custom Processing Step Type = None** so other custom steps cannot extend this API message. This does not disable Part 18 or other handlers triggered by the child Update, nor does it mean those handlers cannot fail or change behavior.
 
-Use the supported .NET Framework/SDK/package approach from Part 17. Custom API main plug-ins do not receive ordinary step configuration strings; the example therefore keeps verified mappings in the reviewed build. No credentials belong in that source.
+Use the supported .NET Framework/SDK/package approach from Part 18. Custom API main plug-ins do not receive ordinary step configuration strings; the example therefore keeps verified mappings in the reviewed build. No credentials belong in that source.
 
 **Expected result:** an explicit privilege/data/business policy and a correctly associated main handler, without relying on privacy, binding, or identity alone.
 
@@ -329,7 +329,7 @@ Stop without approval. Use the supported PRT custom API designer or solution exp
 | Is Private | False for this discoverable learning contract; never used as the authorization check |
 | Enabled for Workflow | Choose deliberately; not a substitute for testing connector discoverability/invocation |
 
-1. Register the reviewed assembly/package using Part 17's supported framework/dependency process.
+1. Register the reviewed assembly/package using Part 18's supported framework/dependency process.
 2. Create the API in the approved solution and select the main plug-in type. Do not register an extra main-operation processing step.
 3. Add required String parameters `ResolutionSummary` and `ExpectedRowVersion`, and response properties `RequestId` (Guid) and `Outcome` (String).
 4. Verify the implicit bound `Target`, exact casing/types, required flags, API privilege, and all immutable design choices before saving.
@@ -343,7 +343,7 @@ Many settings, including binding/function/extension choices, cannot be edited af
 
 ## Step 6 - Invoke the same contract through the SDK, Web API, or a flow
 
-For a model-driven app caller, the [Part 16 Resolve Request action lab](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action) shows the same contract through `Xrm.WebApi.online.execute`, with a locally testable request and no deployment prerequisite for the mock.
+For a model-driven app caller, the [Part 17 Resolve Request action lab](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action) shows the same contract through `Xrm.WebApi.online.execute`, with a locally testable request and no deployment prerequisite for the mock.
 
 For an approved SDK client, construct the request with this local helper; it creates no connection and does not execute anything:
 

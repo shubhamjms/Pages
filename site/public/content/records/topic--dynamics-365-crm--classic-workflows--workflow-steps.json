@@ -1,0 +1,123 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "workflow-steps",
+  "order": 15,
+  "type": "chapter",
+  "title": "Workflow steps and actions",
+  "summary": "Use the Add Step menu, build branches, and map fixed and dynamic field values with the Form Assistant.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-steps",
+  "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-steps",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the step that matches the job",
+      "id": "choose-the-step-that-matches-the-job"
+    },
+    {
+      "level": 2,
+      "text": "1. Organize and branch",
+      "id": "1-organize-and-branch"
+    },
+    {
+      "level": 2,
+      "text": "2. Change a record or perform an action",
+      "id": "2-change-a-record-or-perform-an-action"
+    },
+    {
+      "level": 2,
+      "text": "3. Reuse, wait, or stop",
+      "id": "3-reuse-wait-or-stop"
+    },
+    {
+      "level": 2,
+      "text": "Set Properties: fixed value or dynamic value?",
+      "id": "set-properties-fixed-value-or-dynamic-value"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 15,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "15 - Classic Dataverse workflows",
+    "route": "#/learn/dynamics-365-crm/classic-workflows"
+  },
+  "html": "<h2 id=\"choose-the-step-that-matches-the-job\">Choose the step that matches the job</h2>\n<p>Select the line or branch where the work belongs, then choose <strong>Add Step</strong>. Check the indentation: a step <em>inside</em> the condition runs only when it matches. A workflow <strong>Stage</strong> can organize the steps in the designer; it isn’t a stage on the form.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-conditions-callouts-f4da025ccc4b.svg\" alt=\"Read a condition and the action inside it with labeled callouts.\" width=\"1871\" height=\"835\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows an older Opportunity workflow with two hierarchical discount checks. Northstar uses Does Not Contain Data on a text field instead. Do not copy the table, scope, or triggers here. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-conditions.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Background mode:</strong> This checked box means the workflow uses a queued job.</li><li><strong>Add Step:</strong> Insert a condition or action at the selected point.</li><li><strong>Check Condition:</strong> The blue condition link opens its field and operator choices.</li><li><strong>Indented action:</strong> Update runs for this branch. Set Properties maps the fields.</li></ul>\n      </figcaption>\n    </figure><p>The labeled illustrations below group the documented <strong>Add Step</strong> options by purpose. They aren’t screenshots of one menu: the selected branch, the workflow mode, and installed components affect what the editor can offer.</p>\n<h2 id=\"1-organize-and-branch\">1. Organize and branch</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part15-workflow-branch-steps.svg\" alt=\"Add Step organization and branching: Stage groups steps; Check Condition introduces If; Conditional Branch adds Otherwise If; Default Action adds Otherwise.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Where to add it and what to choose</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Stage</strong></td>\n<td>Add a named group to organize the process. If you use stages, put the workflow steps inside them. A stage does not change when the workflow starts.</td>\n</tr>\n<tr>\n<td><strong>Check Condition</strong></td>\n<td>Select where the decision belongs. Open the condition link and choose a row, field, operator, and value where required. For Northstar choose <strong>Follow-up Note → Does Not Contain Data</strong>.</td>\n</tr>\n<tr>\n<td><strong>Conditional Branch</strong></td>\n<td>Select an existing check and add <strong>Otherwise, if</strong> with another test. Its steps apply when the earlier branch did not match and the new test does.</td>\n</tr>\n<tr>\n<td><strong>Default Action</strong></td>\n<td>Add <strong>Otherwise</strong> after the preceding check or branch. Use it for the fallback, not for something that should run on every path.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"2-change-a-record-or-perform-an-action\">2. Change a record or perform an action</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part15-workflow-record-steps.svg\" alt=\"Add Step record actions and their settings: Create Record, Update Record, Assign Record, Change Status, Send Email, and Perform Action.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>What to set</th>\n<th>Northstar check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Create Record</strong></td>\n<td>Choose the new record’s table and supply its fields through <strong>Set Properties</strong>.</td>\n<td>A follow-up task would be a new row; check that a retry will not create a duplicate.</td>\n</tr>\n<tr>\n<td><strong>Update Record</strong></td>\n<td>Choose the current row or an eligible related or earlier-created row. Set only the fields you intend to change.</td>\n<td>Fill <strong>Follow-up Note</strong> inside the blank-note branch.</td>\n</tr>\n<tr>\n<td><strong>Assign Record</strong></td>\n<td>Choose the target and a permitted new owner.</td>\n<td>Verify the resulting owner and access. This does not assign a security role.</td>\n</tr>\n<tr>\n<td><strong>Change Status</strong></td>\n<td>Choose the target and a supported status or status reason.</td>\n<td>Check the allowed transition. This isn’t how you set Northstar’s custom <strong>Request Stage</strong> column.</td>\n</tr>\n<tr>\n<td><strong>Send Email</strong></td>\n<td>Configure the sender, recipients, and message or appropriate template.</td>\n<td>Preview with test data only. A later failure does not retract a delivered message.</td>\n</tr>\n<tr>\n<td><strong>Perform Action</strong></td>\n<td>Where offered, choose a compatible Dataverse action and map its inputs.</td>\n<td>Check the action’s table, arguments, and permissions. Installed apps and solutions affect the available choices.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"3-reuse-wait-or-stop\">3. Reuse, wait, or stop</h2>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part15-workflow-control-steps.svg\" alt=\"Add Step process controls: Start Child Workflow; Wait Condition and Parallel Wait Branch for background only; Stop Workflow with Succeeded or Canceled; and any installed custom step.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Where it fits</th>\n<th>What to configure</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Start Child Workflow</strong></td>\n<td>Compatible background or real-time workflows.</td>\n<td>Activate a child with <strong>As a child process</strong> selected. Choose the supported target row and child workflow. Avoid parent-child loops.</td>\n</tr>\n<tr>\n<td><strong>Wait Condition</strong></td>\n<td>Background only.</td>\n<td>Set the condition the job should wait for, such as a review field being filled. The caller isn’t waiting for that job.</td>\n</tr>\n<tr>\n<td><strong>Parallel Wait Branch</strong></td>\n<td>An alternative to an existing background wait.</td>\n<td>Select the wait and add another condition, such as a deadline. This isn’t a way to run unrelated steps concurrently.</td>\n</tr>\n<tr>\n<td><strong>Stop Workflow</strong></td>\n<td>Background or real-time.</td>\n<td>Choose <strong>Succeeded</strong> or <strong>Canceled</strong> and optionally set a message. <strong>Canceled</strong> can block a triggering real-time operation; it cannot undo an already completed save for a background job.</td>\n</tr>\n<tr>\n<td><strong>Custom step</strong></td>\n<td>Only if a compatible custom workflow activity is installed.</td>\n<td>Choose the activity’s group and step, map its inputs, and use any output later in the workflow. See <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities\">Part 19</a>.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Choose a step that works at the selected event timing.</strong> For example, use the <a href=\"#/learn/dynamics-365-crm/classic-workflows/real-time-workflow\">real-time After Create lab</a> to check a newly created row and cancel an invalid create. For a <strong>Before Delete</strong> guard, check the existing row and stop if needed; don’t add a step that tries to update it after deletion.</p>\n<h2 id=\"set-properties-fixed-value-or-dynamic-value\">Set Properties: fixed value or dynamic value?</h2>\n<p>Choose <strong>Update Record</strong>, select the correct target, then choose <strong>Set Properties</strong>. To set a <strong>fixed value</strong>, type directly into the target field. To insert a <strong>dynamic value</strong>, select the target field and use <strong>Form Assistant → Dynamic Values</strong>. Choose the source under <strong>Look for</strong>, select an eligible field or earlier step output, then <strong>Add → OK → Save and Close</strong>. The yellow placeholder is resolved at runtime; it isn’t a literal string.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-map-field-callouts-0aaf62502072.svg\" alt=\"Map a value with Form Assistant with labeled callouts.\" width=\"1069\" height=\"594\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows a sample Account update using an earlier activity's decimal output. In Northstar, type the fixed follow-up note, or select a suitable text value for a dynamic mapping. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-map-field.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Target field and token:</strong> The yellow token points to a value resolved when the workflow runs.</li><li><strong>Look for and source field:</strong> Choose a row or earlier step and a compatible value from it.</li><li><strong>Add:</strong> Add the value before placing it in the target field.</li><li><strong>Default value:</strong> Check the fallback. Do not fill missing data with a misleading default.</li></ul>\n      </figcaption>\n    </figure><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: A condition controls which actions run\n    accDescr: If the existing follow-up note is blank, use Update Record and Set Properties to set the note. Otherwise skip the update and keep the original note.\n    IF{\"Check Condition&lt;br/&gt;Follow-up Note has no data?\"}\n    IF --&gt;|True| UPDATE[\"Update Record&lt;br/&gt;Target: current request\"]\n    UPDATE --&gt; FIELD[\"Set Properties&lt;br/&gt;Map Follow-up Note only\"]\n    IF --&gt;|False| KEEP[\"No update&lt;br/&gt;Existing note stays\"]\n</pre></div><p>For a step that supplies an output to later actions, see <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities\">Part 19 - Custom workflow activities</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/configure-workflow-steps\" target=\"_blank\" rel=\"noreferrer\">Background steps and operators</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/configure-workflow-steps\" target=\"_blank\" rel=\"noreferrer\">Real-time steps and cancellation</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions#when-to-create-a-workflow-extension\" target=\"_blank\" rel=\"noreferrer\">Perform Action and custom steps</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "designer-settings",
+    "order": 15,
+    "type": "chapter",
+    "title": "Designer settings and scope",
+    "summary": "Find the workflow in a solution, read the classic designer, and choose the correct table, triggers, scope, and identity.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/designer-settings",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--designer-settings",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Open or create a Workflow process",
+        "id": "open-or-create-a-workflow-process"
+      },
+      {
+        "level": 2,
+        "text": "Read the General tab",
+        "id": "read-the-general-tab"
+      },
+      {
+        "level": 2,
+        "text": "Compare the four automatic scopes",
+        "id": "compare-the-four-automatic-scopes"
+      },
+      {
+        "level": 2,
+        "text": "Before and After are not background settings",
+        "id": "before-and-after-are-not-background-settings"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "background-workflow",
+    "order": 15,
+    "type": "chapter",
+    "title": "Build a background workflow",
+    "summary": "Fill a blank note on demand, then check the queued job and the result on the request.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/background-workflow",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--background-workflow",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you'll build",
+        "id": "what-youll-build"
+      },
+      {
+        "level": 2,
+        "text": "Add the condition and update",
+        "id": "add-the-condition-and-update"
+      },
+      {
+        "level": 2,
+        "text": "Activate and run on one test row",
+        "id": "activate-and-run-on-one-test-row"
+      },
+      {
+        "level": 2,
+        "text": "Verify the job and the saved record",
+        "id": "verify-the-job-and-the-saved-record"
+      }
+    ]
+  }
+}

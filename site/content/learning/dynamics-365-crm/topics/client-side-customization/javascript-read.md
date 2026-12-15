@@ -114,7 +114,7 @@ window.NorthstarTraining.AccountRead = (function () {
 
 1. **On the form:** `getAttribute` finds the column; `getValue` reads what the form currently holds. A missing column is a setup problem. A present column with no name is a blank value.
 2. **One saved row:** `getId` supplies the ID; `?$select=name` asks for the name rather than all columns. `await` waits for the server result. The function copies the ID before waiting and never uses the form again after the read.
-3. **A list:** `$filter` limits this example to the standard Account **Active** status (`statecode eq 0`); `$orderby` sorts by name and uses ID to break ties. `%20` encodes a space. The third argument `3` is the maximum **per page**; `nextLink` means the list is not complete. This command deliberately does not follow it. See [Part 19](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration) for a complete paged read.
+3. **A list:** `$filter` limits this example to the standard Account **Active** status (`statecode eq 0`); `$orderby` sorts by name and uses ID to break ties. `%20` encodes a space. The third argument `3` is the maximum **per page**; `nextLink` means the list is not complete. This command deliberately does not follow it. See [Part 21](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration) for a complete paged read.
 
 ### Try the two names locally
 

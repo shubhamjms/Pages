@@ -1,5 +1,5 @@
 ---
-title: 20 - PCF components
+title: 22 - PCF components
 summary: justify and locally build/test the read-only stage card, or retain the standard control; only with explicit approval package/import/configure it and verify all eight evidence items.
 type: chapter
 level: intermediate
@@ -31,7 +31,7 @@ flowchart TD
     CONTROL --> CHANGE["Notify changes"]
 ```
 
-**Prerequisites:** Part 15 JavaScript/TypeScript foundations, relevant client/data API knowledge, the project solution, and supported Node.js/npm and Power Platform CLI tooling.
+**Prerequisites:** Part 16 JavaScript/TypeScript foundations, relevant client/data API knowledge, the project solution, and supported Node.js/npm and Power Platform CLI tooling.
 
 **Planned topics:**
 
@@ -43,7 +43,7 @@ flowchart TD
 
 Power Apps component framework (PCF) creates **code components hosted by Power Apps**. It is not a plug-in, form-event library, web resource page, Canvas app, or custom page. PCF is not supported for on-premises environments.
 
-The first example is deliberately a **read-only Request Stage summary** on the approved model-driven custom request form. It displays Open, In Progress or Resolved using verified numeric Choice mappings, and gives explicit missing/setup/unsupported/unavailable feedback. It does not resolve a request, call a service, change a column, or replace Part 17/18 validation and authorization.
+The first example is deliberately a **read-only Request Stage summary** on the approved model-driven custom request form. It displays Open, In Progress or Resolved using verified numeric Choice mappings, and gives explicit missing/setup/unsupported/unavailable feedback. It does not resolve a request, call a service, change a column, or replace Part 18/20 validation and authorization.
 
 Local source generation/builds and synthetic tests need no tenant connection. Importing/pushing components, adding them to a form, configuring environments and testing actual records require explicit approval. Do not treat a successful local harness as deployment or acceptance.
 
@@ -55,11 +55,11 @@ Local source generation/builds and synthetic tests need no tenant connection. Im
 | Field code component | A reusable presentation/editor around one bound value and declared inputs | This lab is a read-only presentation, not an editor |
 | Dataset code component | A collection experience such as a specialized grid/calendar | Requires record/column/loading/paging/selection design |
 | React/platform-library component | Justified richer UI using the supported rendering model | Not required for this small static card |
-| Canvas app/custom page | A separate task/app surface | Part 21; do not build it merely to demonstrate PCF |
+| Canvas app/custom page | A separate task/app surface | Part 23; do not build it merely to demonstrate PCF |
 
 Agree why a compact reusable summary and explicit state feedback help this learning scenario. If the standard control already suffices, record that decision and keep PCF as a local learning exercise instead of adding redundant production UI.
 
-For a dataset variation, use the dataset's records, columns, sorted IDs, loading/error and paging APIs. Do not assume it is a single field or copy Part 19's raw OData continuation loop into a host-managed dataset. Repeated refresh/load calls from every updateView can create loops and performance problems.
+For a dataset variation, use the dataset's records, columns, sorted IDs, loading/error and paging APIs. Do not assume it is a single field or copy Part 21's raw OData continuation loop into a host-managed dataset. Repeated refresh/load calls from every updateView can create loops and performance problems.
 
 This example targets a **model-driven online main form**. Canvas/Power Pages/mobile/offline support and API availability must be checked separately; a component's framework-level availability does not certify every API or host combination. No WebAPI, formContext, browser storage, or external service is needed here.
 
@@ -418,7 +418,7 @@ Obtain approval before push/import/form changes. A local `.pcfproj` build or bun
 5. Save/publish only the intended form/app components and test as approved non-admin personas. Keep a usable standard-control route for actual stage changes; this card intentionally provides no editor.
 6. Verify fresh/empty records, known/unknown stage values, readonly and unreadable columns, record switching, form navigation and actual loaded version.
 
-Prove that loading, rerendering, errors, unmounting and remounting cause **no dirty field, output-driven value clearing or unintended save**. Local `{}` outputs and a callback counter are not a substitute for this actual host check. Existing Part 16 guidance and Part 17/18 rules remain independent.
+Prove that loading, rerendering, errors, unmounting and remounting cause **no dirty field, output-driven value clearing or unintended save**. Local `{}` outputs and a callback counter are not a substitute for this actual host check. Existing Part 17 guidance and Part 18/20 rules remain independent.
 
 Check keyboard navigation past the card, screen-reader name/state/help announcements, 200% zoom, narrow containers, themes/high contrast and any intended device. Multiple instances must not collide or alter neighboring controls. A web-only test does not certify mobile/offline/Canvas/Power Pages.
 
