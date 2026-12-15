@@ -1,0 +1,133 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "action-gallery",
+  "order": 12,
+  "type": "chapter",
+  "title": "Business rule action gallery",
+  "summary": "See the settings and expected result for each of the seven business rule actions, using the same Northstar Service Request.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery",
+  "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--action-gallery",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "How to use the gallery",
+      "id": "how-to-use-the-gallery"
+    },
+    {
+      "level": 2,
+      "text": "Set Field Value",
+      "id": "set-field-value"
+    },
+    {
+      "level": 2,
+      "text": "Set Default Value",
+      "id": "set-default-value"
+    },
+    {
+      "level": 2,
+      "text": "Show Error Message",
+      "id": "show-error-message"
+    },
+    {
+      "level": 2,
+      "text": "Lock or unlock a field",
+      "id": "lock-or-unlock-a-field"
+    },
+    {
+      "level": 2,
+      "text": "Set Visibility",
+      "id": "set-visibility"
+    },
+    {
+      "level": 2,
+      "text": "Set Business Required",
+      "id": "set-business-required"
+    },
+    {
+      "level": 2,
+      "text": "Recommendation",
+      "id": "recommendation"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 12,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "12 - Business rules and validation",
+    "route": "#/learn/dynamics-365-crm/business-rules-and-validation"
+  },
+  "html": "<h2 id=\"how-to-use-the-gallery\">How to use the gallery</h2>\n<p>In the Business Rule Designer, open <strong>Components</strong>, drag an action onto the <strong>✓ Yes</strong> or <strong>× No</strong> branch, select its tile, and edit <strong>Properties</strong>. Select <strong>Apply</strong> to keep the settings. <strong>Apply</strong> does not activate the rule.</p>\n<p>The seven images below are <strong>labeled teaching illustrations</strong>, not live Power Apps captures. They highlight what to look for; the exact layout and labels may vary. For the real UI, see the <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation#b-set-the-name-scope-and-condition\">labeled designer screenshot</a>. The Northstar examples are independent; don’t activate all of them on the same table and expect them to work together.</p>\n<h2 id=\"set-field-value\">Set Field Value</h2>\n<p><strong>Example:</strong> If the request is safety-related, set <strong>Priority</strong> to <strong>High</strong>. On the Yes branch, select <strong>Priority</strong> as the field and <strong>High</strong> as the value.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-set-field-value.svg\" alt=\"Set Field Value properties illustration: Field = Priority, Type = Value, Value = High, then Apply.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> A request with <strong>Normal</strong> priority can change to <strong>High</strong>. This is a write, not just a suggestion; only use it if overwriting an existing value is intended. The <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation#c-add-what-happens-on-yes-and-no\">real branch screenshot</a> shows a <strong>Set Field Value</strong> tile being dragged onto the Yes branch.</p>\n<h2 id=\"set-default-value\">Set Default Value</h2>\n<p><strong>Example:</strong> If the request is a standard request, default <strong>Priority</strong> to <strong>Normal</strong>. On the Yes branch, select the field <strong>Priority</strong> and the default <strong>Normal</strong>.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-set-default-value.svg\" alt=\"Set Default Value properties illustration: Field = Priority, Default = Normal, then Apply.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> Try two standard requests. A blank <strong>Priority</strong> gets <strong>Normal</strong>; a request already marked <strong>High</strong> stays <strong>High</strong>. If every new request should start at <strong>Normal</strong> with no condition, use a <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation/scenarios#scenario-3-no-condition-start-every-new-request-at-normal\">column default instead</a>.</p>\n<h2 id=\"show-error-message\">Show Error Message</h2>\n<p><strong>Example:</strong> If <strong>Request Stage is Resolved AND Resolution Summary is missing</strong>, point the message at <strong>Resolution Summary</strong> and tell the person what to fix.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-show-error-message.svg\" alt=\"Show Error Message properties illustration: Choose Resolution Summary and enter the message telling the user to add a summary before resolving.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> An otherwise valid <strong>Resolved</strong> save without a summary fails. On the form, the person sees the message. With <strong>Entity</strong> scope, a supported server write can also return the error to its caller. See the <a href=\"#/learn/dynamics-365-crm/business-rules-and-validation#step-5-add-supported-table-validation-when-required\">table validation lab</a>.</p>\n<h2 id=\"lock-or-unlock-a-field\">Lock or unlock a field</h2>\n<p><strong>Example:</strong> Lock <strong>Request Reference</strong> when the request is <strong>Resolved</strong>. Configure <strong>Unlock</strong> on the No branch if you want users with write permission to edit it again when the request reopens.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-lock-unlock.svg\" alt=\"Lock/Unlock properties illustration: Field = Request Reference, select Lock for the Yes branch, then Apply.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> The reference is read-only on this form when resolved. Locking the control does not remove permission to edit the column through other entry points.</p>\n<h2 id=\"set-visibility\">Set Visibility</h2>\n<p><strong>Example:</strong> Show <strong>Escalation Reason</strong> when <strong>Escalated</strong> is Yes. Add the opposite action on the No branch so the field hides again if the user switches back.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-set-visibility.svg\" alt=\"Set Visibility properties illustration: Field = Escalation Reason, Visibility = Yes to show it or No to hide it, then Apply.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> Type a reason, switch escalation off, then switch it back on. The original text should still be there. Hiding it did not delete it or secure it.</p>\n<h2 id=\"set-business-required\">Set Business Required</h2>\n<p><strong>Example:</strong> Set <strong>Resolution Summary</strong> to <strong>Business Required</strong> on the Yes branch of <code>Request Stage Equals Resolved</code>. Select <strong>Not Business Required (Optional)</strong> on the No branch for this normally optional field.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-set-business-required.svg\" alt=\"Set Business Required properties illustration: Field = Resolution Summary, Requirement = Business Required. The form displays an asterisk.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> The asterisk appears on <strong>Resolved</strong> and goes away on <strong>In Progress</strong> without clearing the summary. This is form behavior, not server enforcement.</p>\n<h2 id=\"recommendation\">Recommendation</h2>\n<p><strong>Example:</strong> On a safety-related request, suggest <strong>High</strong> priority instead of assigning it automatically. Set the recommendation field to <strong>Priority</strong> and give it a title and message. Open the tile’s <strong>Details</strong> and set up the proposed <strong>Set Field Value</strong> action.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part12-action-recommendation.svg\" alt=\"Recommendation properties illustration: Choose Priority, enter a title and message, then use Details to propose setting Priority to High.\" loading=\"lazy\" /></p>\n<p><strong>Check:</strong> The model-driven form shows a lightbulb. Ignoring it leaves the priority unchanged; accepting the recommendation applies the configured change. See Microsoft’s <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form#frequently-asked-questions-faq\" target=\"_blank\" rel=\"noreferrer\">example of the recommendation on a form</a>.</p>\n<p><a href=\"#/learn/dynamics-365-crm/business-rules-and-validation/scenarios\">Compare when to use each action, and when to choose a different tool →</a></p>\n",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "scenarios",
+    "order": 12,
+    "type": "chapter",
+    "title": "Business rule scenarios and limitations",
+    "summary": "Eight Northstar scenarios show when a business rule fits, when to configure a default without a condition, and when a different tool is needed.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-rules-and-validation/scenarios",
+    "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--scenarios",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the simplest tool that meets the requirement",
+        "id": "choose-the-simplest-tool-that-meets-the-requirement"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 1 - Require a summary only on resolved requests",
+        "id": "scenario-1-require-a-summary-only-on-resolved-requests"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 2 - Set, default, or suggest a priority",
+        "id": "scenario-2-set-default-or-suggest-a-priority"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 3 - No condition: start every new request at Normal",
+        "id": "scenario-3-no-condition-start-every-new-request-at-normal"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 4 - Send an overdue reminder without a save",
+        "id": "scenario-4-send-an-overdue-reminder-without-a-save"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 5 - Check a related row before accepting a save",
+        "id": "scenario-5-check-a-related-row-before-accepting-a-save"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 6 - Protect a sensitive field",
+        "id": "scenario-6-protect-a-sensitive-field"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 7 - Use an unsupported condition column",
+        "id": "scenario-7-use-an-unsupported-condition-column"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 8 - Check a transition, not just a current value",
+        "id": "scenario-8-check-a-transition-not-just-a-current-value"
+      },
+      {
+        "level": 2,
+        "text": "When a suitable form rule still does not run",
+        "id": "when-a-suitable-form-rule-still-does-not-run"
+      }
+    ]
+  }
+}

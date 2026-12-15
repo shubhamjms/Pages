@@ -1238,6 +1238,173 @@ test("Part 10 scenarios pair separate problems with answers, explanations, and c
   }
 });
 
+test("Part 12 preserves its eight bookmarks and teaches separate form and table rules", () => {
+  const chapter = chapters[11];
+  assert.equal(chapter.slug, "business-rules-and-validation");
+  const { html, headings } = record(chapter);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-12"], `${chapter.route}#start-here`);
+  const section = (step) => html.split(`<h2 id="${steps[step - 1].id}">`)[1].split("<h2 ")[0];
+  const form = section(4);
+  assert(form.includes("Resolution Summary Required - Form") && form.includes("actual Main form by name"));
+  assert(form.includes("<strong>Set Business Required</strong>") && form.includes("Not Business Required (Optional)"));
+  assert(form.includes("not what it contains") && !form.includes("<strong>Show Error Message</strong>"));
+  assert(form.includes(`href="${chapter.route}#${steps[5].id}"`));
+  const table = section(5);
+  assert(table.includes("<strong>Entity</strong>") && table.includes("<strong>Request Stage equals Resolved</strong>"));
+  assert(table.includes("<strong>Resolution Summary does not contain data</strong>") && table.includes("<strong>AND</strong>"));
+  assert(table.includes("<strong>Show Error Message</strong>") && table.includes("Leave <strong>× No</strong> empty"));
+  assert(section(6).includes("form rule first"));
+  const testing = section(7);
+  assert(testing.includes("The asterisk goes away. The text stays."));
+  assert(testing.includes("verify the row is unchanged"));
+  assert(testing.includes("Not tested") && testing.includes("text made of spaces"));
+});
+
+test("Part 12 compares the designer tools, seven actions, and evaluation timing", () => {
+  const chapter = chapters[11];
+  const { html, headings } = record(chapter);
+  const ids = ["business-rule-designer-tools", "types-of-business-rule-actions", "when-business-rules-run-triggers"];
+  for (const id of ids) {
+    assert(headings.some((heading) => heading.id === id && heading.level === 3), id);
+    assert(html.includes(`href="${chapter.route}#${id}"`), id);
+  }
+  const [tools, actions, timing] = ids.map((id) => html.split(`<h3 id="${id}">`)[1].split(/<h[23] /)[0]);
+  for (const label of ["Components", "Condition", "✓ Yes", "× No", "Properties → Apply", "Business Rule (Text View)"]) {
+    assert(tools.includes(`<strong>${label}</strong>`), label);
+  }
+  assert(html.includes(`href="${chapter.route}#b-set-the-name-scope-and-condition"`));
+  const actionRows = [...actions.matchAll(/<tr>\s*<td><strong>([^<]+)<\/strong><\/td>([\s\S]*?)<\/tr>/g)];
+  const serverActions = ["Set Field Value", "Set Default Value", "Show Error Message"];
+  const formActions = ["Lock/Unlock", "Set Visibility", "Set Business Required", "Recommendation"];
+  assert.deepEqual(actionRows.map(([, action]) => action), [...serverActions, ...formActions]);
+  for (const [, action, row] of actionRows) {
+    const scope = serverActions.includes(action) ? "Form; also server with <strong>Entity</strong> scope" : "Model-driven form only";
+    assert(row.includes(`<td>${scope}</td>`), action);
+  }
+  assert(actions.includes("without replacing an existing value"));
+  assert(actions.includes("only if the user accepts it"));
+  assert(timing.includes("no Trigger tile or event dropdown"));
+  assert(timing.includes("checks the current value"));
+  for (const label of ["Form opens (form load)", "Relevant field changes (on the form)", "Row is saved (Dataverse server)"]) {
+    assert(timing.includes(`>${label}</p>`), label);
+  }
+  assert(timing.includes("Create or update a request") && timing.includes("before you select Save"));
+  assert(timing.includes("does not scan or fix existing rows in bulk"));
+  assert.equal((timing.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+});
+
+test("Part 12 renders accessible diagrams and keeps the evaluation and save examples expanded", () => {
+  const { html } = record(chapters[11]);
+  const diagrams = [...html.matchAll(/<pre class="mermaid" aria-label="Diagram">([\s\S]*?)<\/pre>/g)].map(([, diagram]) => diagram);
+  assert.equal(diagrams.length, 4);
+  assert(diagrams.every((diagram) => diagram.includes("accTitle:") && diagram.includes("accDescr:")));
+  assert.match(diagrams[0], /Q --&gt;\|Yes\| REQUIRED[\s\S]*Q --&gt;\|No\| OPTIONAL/);
+  assert.match(diagrams[1], /SOL\[[^\n]+\] --&gt; TABLE\[[^\n]+\] --&gt; RULES\[/);
+  assert.match(diagrams[2], /BOTH --&gt;\|Yes\| ERROR[\s\S]*BOTH --&gt;\|No\| PASS/);
+  assert.match(diagrams[3], /V\["1\. Validate[^\n]+ --&gt; S\["2\. Save[^\n]+ --&gt; A\["3\. Activate[^\n]+ --&gt; T\["4\. Test/);
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 5);
+  assert(!html.includes("<details"));
+});
+
+test("Part 12 displays the unchanged Microsoft Learn screens with visible click labels", () => {
+  const { html } = record(chapters[11]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { source, attribution, screenshots } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part12-mslearn-sources.json"), "utf8"));
+  const figures = [...html.matchAll(screenshotCalloutFigures)];
+  const labels = [
+    ["New business rule", "Active-only filter", "Scope", "Referenced columns"],
+    ["Scope menu", "Properties", "Field", "Operator"],
+    ["Yes branch", "No branch"],
+    ["Add a clause", "Choose the field"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  assert(html.includes(`href="${source}"`));
+  assert(html.includes("not a deployed Northstar app"));
+  for (const [index, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[index].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of labels[index]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const calloutSvg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(calloutSvg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 12 sequences a labeled action gallery and a limitations practice page", () => {
+  const chapter = chapters[11];
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), ["action-gallery", "scenarios"]);
+  const [gallery, scenarios] = chapter.topics;
+  const sequence = [chapter, gallery, scenarios, chapters[12]];
+  const records = sequence.map(record);
+  for (let i = 0; i < sequence.length - 1; i++) {
+    assert.equal(records[i].next.route, sequence[i + 1].route);
+    assert.equal(records[i + 1].previous?.route ?? records[i + 1].parentChapter?.route, sequence[i].route);
+  }
+  for (const { route } of chapter.topics) {
+    assert(records[0].html.includes(`href="${route}"`));
+    assert(guide.introductionHtml.includes(`href="${route}"`));
+  }
+
+  const galleryPage = records[1];
+  const imageDir = path.join("learning", guide.slug, "images");
+  const examples = [
+    ["set-field-value", "set-field-value", "Normal can become High"],
+    ["set-default-value", "set-default-value", "High stays High"],
+    ["show-error-message", "show-error-message", "the save stops"],
+    ["lock-or-unlock-a-field", "lock-unlock", "read-only"],
+    ["set-visibility", "set-visibility", "not the data"],
+    ["set-business-required", "set-business-required", "Business Required"],
+    ["recommendation", "recommendation", "if accepted"],
+  ];
+  assert(galleryPage.html.includes("<strong>labeled teaching illustrations</strong>, not live Power Apps captures"));
+  assert.equal((galleryPage.html.match(/<img [^>]*part12-action-/g) ?? []).length, examples.length);
+  for (const [heading, file, label] of examples) {
+    const block = galleryPage.html.split(`<h2 id="${heading}">`)[1]?.split("<h2 ")[0];
+    const asset = `part12-action-${file}.svg`;
+    assert(block?.includes(`/images/${asset}`) && block.includes("<strong>Check:</strong>"), heading);
+    const illustration = fs.readFileSync(path.join(root, "content", imageDir, asset), "utf8");
+    assert.equal(illustration, fs.readFileSync(path.join(root, "public", "content", imageDir, asset), "utf8"));
+    for (const text of ["<title ", "<desc ", "TEACHING ILLUSTRATION", "Apply", label]) assert(illustration.includes(text), asset);
+  }
+
+  const practicePage = records[2];
+  const cases = practicePage.headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  const answers = [
+    "Show Error Message",
+    "Set Default Value",
+    "Default choice",
+    "scheduled Power Automate cloud flow",
+    "synchronous Dataverse plug-in",
+    "Dataverse column-level security",
+    "multi-select Choices",
+    "effective new stage",
+  ];
+  assert.deepEqual(cases.map(({ text }) => Number(text.match(/^Scenario (\d)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const [i, { id }] of cases.entries()) {
+    const block = practicePage.html.split(`<h2 id="${id}">`)[1].split("<h2 ")[0];
+    for (const label of ["Problem", "Answer", "Try it"]) assert(block.includes(`<strong>${label}:</strong>`), id);
+    assert(block.includes(answers[i]), id);
+  }
+  assert.equal((practicePage.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+  assert(!practicePage.html.includes("<details"));
+  for (const page of [galleryPage, practicePage]) {
+    for (const [, route, anchor] of page.html.matchAll(/href="(#\/learn\/dynamics-365-crm\/business-rules-and-validation(?:\/[\w-]+)?)(?:#([^"]+))?"/g)) {
+      const destination = [chapter, ...chapter.topics].find((item) => item.route === route);
+      assert(destination, route);
+      if (anchor) assert(record(destination).headings.some(({ id }) => id === anchor), `${route}#${anchor}`);
+    }
+  }
+});
+
 test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
   const chapter = guide.parts.find(({ key }) => key === "stage-3").chapters[0];
   assert.equal(chapter.slug, "programming-foundations");
@@ -1438,7 +1605,8 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
     assert(credit.includes(`/images/${file}"`), file);
     assert(credit.includes(`href="${source}"`), file);
     assert(credit.includes(`href="${licenseUrl}"`), file);
-    assert(credit.includes("<summary>Read the labels</summary>"), file);
+    assert(!/<(?:details|summary)\b/.test(credit), `${file}: screenshot labels should not be collapsed`);
+    assert.match(credit, /<ul>\s*<li><strong>.+?<\/strong>[\s\S]+<\/ul>/, file);
     const png = fs.readFileSync(path.join(root, "content", imageDir, file));
     assert.equal(createHash("sha256").update(png).digest("hex"), sha256, file);
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], file);
@@ -1448,7 +1616,7 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
   }
 });
 
-test("Part 16 renders an interactive diagram on every page, with named groups and readable outcomes", () => {
+test("Part 16 shows every diagram case and outcome without disclosure controls", () => {
   const chapter = chapters[15];
   const diagrams = [
     ["client-side-customization", [["client-layer", 3, "A browser handler alone cannot enforce"]]],
@@ -1476,11 +1644,11 @@ test("Part 16 renders an interactive diagram on every page, with named groups an
       const [, titleId, block] = blocks[index];
       assert.equal(titleId, `flow-${id}-title`);
       assert(block.includes(`id="${titleId}"`), id);
-      const cases = [...block.matchAll(/<details class="flow-explorer__case" name="([^"]+)"( open="open")?>\s*<summary>([^<]+)<\/summary>\s*<ol class="flow-explorer__path" role="list" aria-label="Flow steps">([\s\S]+?)<\/ol>\s*<p class="flow-explorer__outcome">([\s\S]+?)<\/p>/g)];
+      assert.doesNotMatch(block, /<(?:details|summary)\b|Choose a case to reveal its path/, id);
+      const cases = [...block.matchAll(/<section class="flow-explorer__case flow-explorer__case--expanded" aria-labelledby="([^"]+)">\s*<p class="flow-explorer__case-label" id="\1">[^<]+<\/p>\s*<ol class="flow-explorer__path" role="list" aria-label="Flow steps">([\s\S]+?)<\/ol>\s*<p class="flow-explorer__outcome"><strong>Result:<\/strong> [^<]+<\/p>\s*<\/section>/g)];
       assert.equal(cases.length, count, id);
-      for (const [position, [, group, active, , path]] of cases.entries()) {
-        assert.equal(group, `flow-${id}`);
-        assert.equal(Boolean(active), position === 0, id);
+      for (const [position, [, labelId, path]] of cases.entries()) {
+        assert.equal(labelId, `flow-${id}-case-${position + 1}`);
         const nodes = [...path.matchAll(/<li><strong>([^<]+)<\/strong><span>([^<]+)<\/span><\/li>/g)];
         assert(nodes.length >= 2 && nodes.length <= 4, id);
       }
@@ -2199,6 +2367,7 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
   assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
     "entity-images", "plugin-project-setup", "write-your-first-plugin", "target-entity",
     "plugin-services", "plugin-constructors", "early-bound-and-late-bound", "plugin-registration", "resolution-lab",
+    "plugin-scenarios",
   ]);
   const sequence = [chapter, ...chapter.topics, chapters[17]];
   for (const [position, item] of sequence.slice(0, -1).entries()) {
@@ -2211,7 +2380,7 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
     assert(!/<details\b[^>]*class="flow-explorer__case"/.test(record(item).html),
       `${item.slug}: no collapsed diagram cases`);
   }
-  const advanced = chapter.topics.at(-1);
+  const advanced = chapter.topics.find(({ slug }) => slug === "resolution-lab");
   const steps = record(advanced).headings.filter(({ text }) => /^Step [1-8] - /.test(text));
   assert.equal(steps.length, 8);
   for (const { id } of steps) {
@@ -2219,6 +2388,74 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
     assert.equal(guide.anchorRoutes[id], `${advanced.route}#${id}`);
   }
   assert.equal(guide.anchorRoutes["start-here-17"], `${chapter.route}#start-here`);
+});
+
+test("Part 17 compares stage choices and failure timing visually before the practice questions", () => {
+  const chapter = chapters[16];
+  const topic = chapter.topics.find(({ slug }) => slug === "plugin-scenarios");
+  const { html, headings, hasMermaid } = record(topic);
+  assert.equal(hasMermaid, true);
+  assert.deepEqual(headings.slice(0, 3).map(({ id }) => id), [
+    "how-to-answer-a-stage-question", "compare-the-stages-on-one-save", "the-two-stage-40-modes",
+  ]);
+  const [comparison, postOperation] = html.split('<h2 id="compare-the-stages-on-one-save">')[1]
+    .split('<h2 id="the-two-stage-40-modes">');
+  const diagram = /<pre class="mermaid" aria-label="Diagram">([\s\S]*?)<\/pre>/.exec(comparison)?.[1];
+  assert(diagram);
+  const [before, inTransaction] = diagram.split("subgraph TX");
+  const [during, after] = inTransaction.split(/\n\s+end\n/);
+  assert.match(before, /^flowchart LR$/m);
+  assert.match(before, /CHECK\[.*10 PreValidation.*\] --&gt; EDIT/);
+  assert.match(during, /EDIT\[.*20 PreOperation.*\] --&gt; WRITE\[.*30 MainOperation/);
+  assert.match(during, /WRITE --&gt; TASK\[.*40 PostOperation \(sync\)/);
+  assert.match(after, /TASK --&gt; COMMIT\[.*\][\s\S]*COMMIT -\. .*? \.-&gt; NOTIFY\[.*40 PostOperation \(async\)/);
+  assert(after.includes("class WRITE platformManaged"));
+  assert(comparison.includes("<th>When to use it</th>") && comparison.includes("<th>Simple example and why</th>"));
+  const table = comparison.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+  assert(table);
+  const rows = [...table.matchAll(/<tr>\s*<td><strong>([^<]+)<\/strong><\/td>/g)].map(([, stage]) => stage);
+  assert.deepEqual(rows, [
+    "10 · PreValidation (sync)", "20 · PreOperation (sync)", "30 · MainOperation",
+    "40 · PostOperation (sync)", "40 · PostOperation (async)",
+  ]);
+  const modes = postOperation.split("<h2 ")[0];
+  assert(!modes.includes("<details"), "Both outcomes should be visible without expanding anything");
+  assert.match(modes, /flow-plugin-postoperation-modes-case-1[\s\S]*participating writes in that transaction roll back/);
+  assert.match(modes, /flow-plugin-postoperation-modes-case-2[\s\S]*The saved request stays saved/);
+});
+
+test("Part 17 scenarios teach stage selection with worked answers and distinct failure outcomes", () => {
+  const chapter = chapters[16];
+  const topic = chapter.topics.find(({ slug }) => slug === "plugin-scenarios");
+  const advanced = chapter.topics.find(({ slug }) => slug === "resolution-lab");
+  const page = record(topic);
+  assert.equal(page.previous.route, advanced.route);
+  assert.equal(page.next.route, chapters[17].route);
+  assert(record(advanced).html.includes(`href="${topic.route}"`));
+  const scenarios = page.headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  assert.deepEqual(scenarios.map(({ text }) => Number(text.match(/^Scenario (\d+)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const { id } of scenarios) {
+    const section = page.html.split(`<h2 id="${id}">`)[1]?.split("<h2 ")[0];
+    assert(section, id);
+    let previousLabel = -1;
+    for (const label of ["Question", "Answer", "Why", "Explain it simply", "Verify"]) {
+      const position = section.indexOf(`<strong>${label}:</strong>`);
+      assert(position > previousLabel, `${id}: ${label}`);
+      previousLabel = position;
+    }
+  }
+  const capstone = scenarios.at(-1).id;
+  assert(page.html.includes(`href="${topic.route}#${capstone}"`));
+  const section = page.html.split(`<h2 id="${capstone}">`)[1];
+  assert.match(section, /PreOperation \(20\), synchronous[\s\S]*?PostOperation \(40\), synchronous[\s\S]*?After commit/);
+  for (const [index, outcome] of [
+    [1, "No delivery row is created."],
+    [2, "The request is not resolved and there is nothing for the worker to send."],
+    [3, "The request stays resolved. Delivery is pending or unconfirmed until verified."],
+  ]) {
+    const block = section.match(new RegExp(`<section[^>]*aria-labelledby="flow-plugin-capstone-outcomes-case-${index}">([\\s\\S]*?)</section>`));
+    assert(block?.[1].includes(outcome), outcome);
+  }
 });
 
 test("Part 17 dedicated guides distinguish image timing, Target shapes, service lifetime, and project setup", () => {
@@ -3096,7 +3333,7 @@ test("lesson frontmatter uses string dates and keeps all 224 contextual referenc
   assert.equal(notes, 224);
 });
 
-test("Previous/Next follows core order with the sequenced Part 16 and Part 17 topics", () => {
+test("Previous/Next follows core order with sequenced lesson topics", () => {
   chapters.forEach((chapter, position) => {
     const page = record(chapter);
     const previous = chapters[position - 1];

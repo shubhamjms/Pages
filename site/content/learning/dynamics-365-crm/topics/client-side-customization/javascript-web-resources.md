@@ -23,6 +23,7 @@ A namespace groups related functions under a recognizable name. The library pick
 ```flow-explorer
 id: namespace-path
 title: Follow the function name from file to form
+expanded: true
 cases:
   - label: Global function
     steps:

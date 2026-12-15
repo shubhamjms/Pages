@@ -8,11 +8,12 @@ updated: "2026-12-11"
 
 **Scenario:** The saved Account Name is **Contoso Training**. Casey changes the name to **Contoso Training - draft** without saving. One command should show the draft, another should show the saved name, and a grid command should list only the first page of active Accounts.
 
-**Step 1: choose the source before writing code.** Open a path below and predict the result.
+**Step 1: choose the source before writing code.** Compare the paths below and predict what each one will read.
 
 ```flow-explorer
 id: read-path
 title: Where does the value come from?
+expanded: true
 cases:
   - label: Read the form draft
     steps:
@@ -183,6 +184,7 @@ For the live comparison, only change a dedicated synthetic row if you have verif
 ```flow-explorer
 id: snapshot-path
 title: Which Account does the response belong to?
+expanded: true
 cases:
   - label: Start a read for Account A, then select B
     steps:

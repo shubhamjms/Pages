@@ -17,6 +17,7 @@ Match the **file**, the maker **Type**, and the **consumer** that actually uses 
 ```flow-explorer
 id: resource-path
 title: Which file and consumer go together?
+expanded: true
 cases:
   - label: React when a form opens
     steps:
@@ -78,6 +79,7 @@ image: ../../images/part16-learn-new-web-resource.png
 title: New web resource
 caption: Microsoft Learn screenshot of the modern New web resource pane. The prefix shown is an example. Publish is a separate action after saving.
 learnSource: https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources
+labelsExpanded: true
 callouts:
   - y: 173
     title: Upload file
@@ -112,6 +114,7 @@ image: ../../images/part16-learn-form-library.png
 title: Add the JavaScript library
 caption: Microsoft Learn screenshot of the Add JavaScript Library dialog on an Account form. The existing libraries are examples; choose your own uploaded resource for Service Request.
 learnSource: https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy
+labelsExpanded: true
 callouts:
   - y: 316
     title: Form libraries

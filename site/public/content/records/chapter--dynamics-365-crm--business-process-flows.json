@@ -72,66 +72,66 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-2",
-    "slug": "business-rules-and-validation",
+    "slug": "scenarios",
     "order": 12,
-    "title": "12 - Business rules and validation",
-    "summary": "implement/test the approved form-guidance and table-error examples using actual supported fields, then complete the eight-item evidence pack with explicit coverage limitations.",
     "type": "chapter",
+    "title": "Business rule scenarios and limitations",
+    "summary": "Eight Northstar scenarios show when a business rule fits, when to configure a default without a condition, and when a different tool is needed.",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 9,
-    "route": "#/learn/dynamics-365-crm/business-rules-and-validation",
-    "recordFile": "chapter--dynamics-365-crm--business-rules-and-validation",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-rules-and-validation/scenarios",
+    "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--scenarios",
+    "readingTime": 6,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "Choose the simplest tool that meets the requirement",
+        "id": "choose-the-simplest-tool-that-meets-the-requirement"
       },
       {
         "level": 2,
-        "text": "Step 1 - Choose the correct mechanism",
-        "id": "step-1-choose-the-correct-mechanism"
+        "text": "Scenario 1 - Require a summary only on resolved requests",
+        "id": "scenario-1-require-a-summary-only-on-resolved-requests"
       },
       {
         "level": 2,
-        "text": "Step 2 - Prepare actual fields and acceptance criteria",
-        "id": "step-2-prepare-actual-fields-and-acceptance-criteria"
+        "text": "Scenario 2 - Set, default, or suggest a priority",
+        "id": "scenario-2-set-default-or-suggest-a-priority"
       },
       {
         "level": 2,
-        "text": "Step 3 - Design conditions, branches, and scope",
-        "id": "step-3-design-conditions-branches-and-scope"
+        "text": "Scenario 3 - No condition: start every new request at Normal",
+        "id": "scenario-3-no-condition-start-every-new-request-at-normal"
       },
       {
         "level": 2,
-        "text": "Step 4 - Create the form-guidance rule",
-        "id": "step-4-create-the-form-guidance-rule"
+        "text": "Scenario 4 - Send an overdue reminder without a save",
+        "id": "scenario-4-send-an-overdue-reminder-without-a-save"
       },
       {
         "level": 2,
-        "text": "Step 5 - Add supported table validation when required",
-        "id": "step-5-add-supported-table-validation-when-required"
+        "text": "Scenario 5 - Check a related row before accepting a save",
+        "id": "scenario-5-check-a-related-row-before-accepting-a-save"
       },
       {
         "level": 2,
-        "text": "Step 6 - Validate, save, activate, and verify lifecycle",
-        "id": "step-6-validate-save-activate-and-verify-lifecycle"
+        "text": "Scenario 6 - Protect a sensitive field",
+        "id": "scenario-6-protect-a-sensitive-field"
       },
       {
         "level": 2,
-        "text": "Step 7 - Test normal, negative, and alternate-entry behavior",
-        "id": "step-7-test-normal-negative-and-alternate-entry-behavior"
+        "text": "Scenario 7 - Use an unsupported condition column",
+        "id": "scenario-7-use-an-unsupported-condition-column"
       },
       {
         "level": 2,
-        "text": "Step 8 - Complete the eight-item rule evidence pack",
-        "id": "step-8-complete-the-eight-item-rule-evidence-pack"
+        "text": "Scenario 8 - Check a transition, not just a current value",
+        "id": "scenario-8-check-a-transition-not-just-a-current-value"
       },
       {
         "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "When a suitable form rule still does not run",
+        "id": "when-a-suitable-form-rule-still-does-not-run"
       }
     ]
   },

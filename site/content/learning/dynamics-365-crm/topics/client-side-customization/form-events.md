@@ -21,6 +21,7 @@ image: ../../images/part16-learn-execution-context.png
 title: Read the event settings
 caption: Microsoft Learn screenshot of Configure Event. It shows On Save for illustration. Use On Load for the diagnostic example and select your own library.
 learnSource: https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context
+labelsExpanded: true
 callouts:
   - y: 102
     title: Event Type
@@ -49,6 +50,7 @@ If more than one handler is registered for the event, the displayed order is the
 ```flow-explorer
 id: handler-arguments
 title: What lands in the function's first parameter?
+expanded: true
 cases:
   - label: Form handler with the checkbox checked
     steps:
@@ -120,6 +122,7 @@ With the checkbox cleared and the same extra parameters, `"Training form"` lands
 ```flow-explorer
 id: event-moments
 title: Which event matches the moment?
+expanded: true
 cases:
   - label: Open the form
     steps:

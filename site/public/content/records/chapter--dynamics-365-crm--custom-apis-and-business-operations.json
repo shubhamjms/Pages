@@ -72,66 +72,71 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "resolution-lab",
+    "slug": "plugin-scenarios",
     "order": 17,
     "type": "chapter",
-    "title": "Advanced plug-in lab: validate a resolution",
-    "summary": "Merge sparse Target and pre-image values on Create and Update, then verify registration and server behavior.",
+    "title": "Plug-in scenarios: choose the right stage",
+    "summary": "Eight worked Dataverse plug-in questions about stage selection, images, rollback, concurrency, and work after commit.",
     "level": "intermediate",
-    "updated": "2026-12-11",
-    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab",
-    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--resolution-lab",
-    "readingTime": 16,
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-scenarios",
+    "readingTime": 11,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "How to answer a stage question",
+        "id": "how-to-answer-a-stage-question"
       },
       {
         "level": 2,
-        "text": "Step 1 - Justify the server rule and bound the supported operations",
-        "id": "step-1-justify-the-server-rule-and-bound-the-supported-operations"
+        "text": "Compare the stages on one save",
+        "id": "compare-the-stages-on-one-save"
       },
       {
         "level": 2,
-        "text": "Step 2 - Prepare the project, actual mappings, and execution identity",
-        "id": "step-2-prepare-the-project-actual-mappings-and-execution-identity"
+        "text": "The two stage 40 modes",
+        "id": "the-two-stage-40-modes"
       },
       {
         "level": 2,
-        "text": "Step 3 - Understand pipeline stages, sparse Target values, and images",
-        "id": "step-3-understand-pipeline-stages-sparse-target-values-and-images"
+        "text": "Scenario 1 - Reject an invalid request before it is created",
+        "id": "scenario-1-reject-an-invalid-request-before-it-is-created"
       },
       {
         "level": 2,
-        "text": "Step 4 - Write the independent validation helper",
-        "id": "step-4-write-the-independent-validation-helper"
+        "text": "Scenario 2 - Change the same row without a second save",
+        "id": "scenario-2-change-the-same-row-without-a-second-save"
       },
       {
         "level": 2,
-        "text": "Step 5 - Connect the rule to a stateless IPlugin adapter",
-        "id": "step-5-connect-the-rule-to-a-stateless-iplugin-adapter"
+        "text": "Scenario 3 - Validate a sparse Update after normalization",
+        "id": "scenario-3-validate-a-sparse-update-after-normalization"
       },
       {
         "level": 2,
-        "text": "Step 6 - Register exact steps, minimal images, and solution components",
-        "id": "step-6-register-exact-steps-minimal-images-and-solution-components"
+        "text": "Scenario 4 - Save a required child row in the same transaction",
+        "id": "scenario-4-save-a-required-child-row-in-the-same-transaction"
       },
       {
         "level": 2,
-        "text": "Step 7 - Test the helper, sparse adapter, and actual entry points",
-        "id": "step-7-test-the-helper-sparse-adapter-and-actual-entry-points"
+        "text": "Scenario 5 - Deliver a notification after the save",
+        "id": "scenario-5-deliver-a-notification-after-the-save"
       },
       {
         "level": 2,
-        "text": "Step 8 - Complete the eight-item server-validation evidence pack",
-        "id": "step-8-complete-the-eight-item-server-validation-evidence-pack"
+        "text": "Scenario 6 - Prevent duplicates when two imports run together",
+        "id": "scenario-6-prevent-duplicates-when-two-imports-run-together"
       },
       {
         "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Scenario 7 - Expose a named Resolve Request action",
+        "id": "scenario-7-expose-a-named-resolve-request-action"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 8 - Combine validation, an atomic write, and reliable delivery",
+        "id": "scenario-8-combine-validation-an-atomic-write-and-reliable-delivery"
       }
     ]
   },

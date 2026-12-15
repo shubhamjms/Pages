@@ -1,0 +1,213 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "plugin-scenarios",
+  "order": 17,
+  "type": "chapter",
+  "title": "Plug-in scenarios: choose the right stage",
+  "summary": "Eight worked Dataverse plug-in questions about stage selection, images, rollback, concurrency, and work after commit.",
+  "level": "intermediate",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-scenarios",
+  "readingTime": 11,
+  "headings": [
+    {
+      "level": 2,
+      "text": "How to answer a stage question",
+      "id": "how-to-answer-a-stage-question"
+    },
+    {
+      "level": 2,
+      "text": "Compare the stages on one save",
+      "id": "compare-the-stages-on-one-save"
+    },
+    {
+      "level": 2,
+      "text": "The two stage 40 modes",
+      "id": "the-two-stage-40-modes"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 1 - Reject an invalid request before it is created",
+      "id": "scenario-1-reject-an-invalid-request-before-it-is-created"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 2 - Change the same row without a second save",
+      "id": "scenario-2-change-the-same-row-without-a-second-save"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 3 - Validate a sparse Update after normalization",
+      "id": "scenario-3-validate-a-sparse-update-after-normalization"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 4 - Save a required child row in the same transaction",
+      "id": "scenario-4-save-a-required-child-row-in-the-same-transaction"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 5 - Deliver a notification after the save",
+      "id": "scenario-5-deliver-a-notification-after-the-save"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 6 - Prevent duplicates when two imports run together",
+      "id": "scenario-6-prevent-duplicates-when-two-imports-run-together"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 7 - Expose a named Resolve Request action",
+      "id": "scenario-7-expose-a-named-resolve-request-action"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 8 - Combine validation, an atomic write, and reliable delivery",
+      "id": "scenario-8-combine-validation-an-atomic-write-and-reliable-delivery"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"how-to-answer-a-stage-question\">How to answer a stage question</h2>\n<p>Start with three questions: <strong>Which message and table? Which values do I need? What should happen if my code fails?</strong> For example, on <strong>Create → Service Request</strong>, the answer is different if you need to fix the title, create a required Task, or send a notification.</p>\n<h2 id=\"compare-the-stages-on-one-save\">Compare the stages on one save</h2>\n<p>Casey submits request <code>SR-001</code> with spaces around the title. Follow the save from <strong>check</strong> to <strong>edit</strong> to <strong>write</strong>. The blue box shows which steps share the transaction on a typical initial Create.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: One service request through the Dataverse pipeline\n    accDescr: PreValidation checks the request. PreOperation trims the title. Dataverse creates the row. Synchronous PostOperation creates a required task before commit. Asynchronous PostOperation sends a notification later.\n    CHECK[\"10 PreValidation&lt;br/&gt;Check the request number\"] --&gt; EDIT\n    subgraph TX[\"Same database transaction\"]\n      direction LR\n      EDIT[\"20 PreOperation&lt;br/&gt;Trim the title\"] --&gt; WRITE[\"30 MainOperation&lt;br/&gt;Dataverse creates the row\"]\n      WRITE --&gt; TASK[\"40 PostOperation (sync)&lt;br/&gt;Create the required Task\"]\n    end\n    TASK --&gt; COMMIT[\"Commit&lt;br/&gt;Keep both rows\"]\n    COMMIT -. \"later\" .-&gt; NOTIFY[\"40 PostOperation (async)&lt;br/&gt;Notify the service team\"]\n    style TX fill:#e6f4fb,stroke:#1f7599,stroke-width:2px\n    classDef platformManaged fill:#f1f3f5,stroke:#64748b,stroke-width:2px,stroke-dasharray:6 4,color:#334155;\n    class WRITE platformManaged\n</pre></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Stage</th>\n<th>When to use it</th>\n<th>Simple example and why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>10 · PreValidation (sync)</strong></td>\n<td>Reject bad input when you already have enough information.</td>\n<td>Reject <code>TEST-001</code> instead of an <code>SR-</code> number. You don’t need to create a row to spot the bad format.</td>\n</tr>\n<tr>\n<td><strong>20 · PreOperation (sync)</strong></td>\n<td>Change what the original request will write.</td>\n<td>Trim the title on <code>Target</code> (the submitted row data). The original Create saves the trimmed title; no second Update is needed.</td>\n</tr>\n<tr>\n<td><strong>30 · MainOperation</strong></td>\n<td><strong>Platform-managed.</strong> Not a step you can select for a standard Create or Update.</td>\n<td>Dataverse creates <code>SR-001</code> and produces the row ID. Your plug-in does not replace this operation.</td>\n</tr>\n<tr>\n<td><strong>40 · PostOperation (sync)</strong></td>\n<td>You need the result of the write, and related Dataverse work must succeed or roll back with it.</td>\n<td>Use the new ID to create a <strong>required</strong> Task. If that work fails, the request can roll back too.</td>\n</tr>\n<tr>\n<td><strong>40 · PostOperation (async)</strong></td>\n<td>The work can wait, and its failure should not undo the save.</td>\n<td>Notify the service team after commit. If delivery fails, the request stays saved.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Stage</strong> tells you where the step runs; <strong>mode</strong> tells you whether the caller waits. Initial PreValidation is usually outside the transaction, but a nested request can already be inside one. For a named operation such as <strong>Resolve Request</strong>, see the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios#scenario-7-expose-a-named-resolve-request-action\">Custom API example</a>.</p>\n<h2 id=\"the-two-stage-40-modes\">The two stage 40 modes</h2>\n<p>Both run <strong>after Dataverse creates the row</strong>. Only the asynchronous step runs <strong>after commit</strong>.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-postoperation-modes-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-postoperation-modes-title\">What happens if the work fails?</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-postoperation-modes-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-postoperation-modes-case-1\">Synchronous PostOperation</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Row created</strong><span>Dataverse has the new ID but has not committed the write.</span></li><li><strong>Required Task fails</strong><span>The plug-in reports failure while still inside the transaction.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The request and any participating writes in that transaction roll back.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-postoperation-modes-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-postoperation-modes-case-2\">Asynchronous PostOperation</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Transaction commits</strong><span>The request is saved.</span></li><li><strong>Notification fails later</strong><span>Check the delivery or system job separately.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The notification failed. The saved request stays saved.</p>\n      </section>\n    </div><p>These are practice examples, not live results. Try the questions below, or jump to the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios#scenario-8-combine-validation-an-atomic-write-and-reliable-delivery\">multi-stage resolution scenario</a>. For details, see the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#pipeline-stages\">pipeline reference</a> and <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images\">image guide</a>.</p>\n<h2 id=\"scenario-1-reject-an-invalid-request-before-it-is-created\">Scenario 1 - Reject an invalid request before it is created</h2>\n<p><strong>Question:</strong> Northstar accepts requests from a form and an API. A supplied External Request Number must start with <code>SR-</code> and end in digits. If the value is <code>TEST-001</code>, the row must not be created. Which stage fits?</p>\n<p><strong>Answer:</strong> Use <strong>Create → Service Request → PreValidation (10), synchronous</strong>, if standard validation cannot meet the requirement across those entry points. Read the supplied value from <code>Target</code>. Reject the invalid format with a clear <code>InvalidPluginExecutionException</code>. A Create has no Pre Image.</p>\n<p><strong>Why:</strong> The format check needs only submitted text. It can reject the operation before the main write and normally before the initial transaction starts.</p>\n<p><strong>Explain it simply:</strong> “I can tell the number is invalid before Dataverse tries to create the row.”</p>\n<p><strong>Verify:</strong> <code>SR-001</code> passes this rule, <code>TEST-001</code> fails, and the invalid request leaves no new row. This format check does not prove the number is unique.</p>\n<h2 id=\"scenario-2-change-the-same-row-without-a-second-save\">Scenario 2 - Change the same row without a second save</h2>\n<p><strong>Question:</strong> Casey creates a request with leading and trailing spaces in Request Title. The saved title must be trimmed. A teammate proposes a PostOperation plug-in that calls <code>Update</code> on the row. What would you do instead?</p>\n<p><strong>Answer:</strong> Use <strong>Create → Service Request → PreOperation (20), synchronous</strong>. Trim the submitted title on the incoming <code>Target</code> and let the original Create save it. Do not call <code>service.Update</code> for that change. Leave missing or whitespace-only titles to the existing validation rather than inventing a title.</p>\n<p><strong>Why:</strong> PreOperation can change the input before Dataverse writes the row. A PostOperation <code>Update</code> would start another pipeline for a change that could have been made in the original one.</p>\n<p><strong>Explain it simply:</strong> “Edit the values going into the save, not the row that just came out of it.”</p>\n<p><strong>Verify:</strong> Submit a padded title, reopen the saved record, and check that the stored title is trimmed. Confirm this plug-in makes no separate Update call. See <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin\">the first C# plug-in</a>.</p>\n<h2 id=\"scenario-3-validate-a-sparse-update-after-normalization\">Scenario 3 - Validate a sparse Update after normalization</h2>\n<p><strong>Question:</strong> A resolved request needs a meaningful Resolution Summary. Sometimes <code>Target</code> carries only Request Stage; sometimes it carries only a summary clear. An earlier PreOperation step may normalize the text. How do you check the right values without treating a clear as “keep the old value”?</p>\n<p><strong>Answer:</strong> Use <strong>Update → Service Request → PreOperation (20), synchronous</strong>, after the normalizer in the same stage. For example, if the approved execution ranks are available, give the normalizer rank 10 and the validator rank 20. Filter on <strong>Request Stage and Resolution Summary</strong>, and register a <strong>Pre Image</strong> with both columns. For each column, use the value in <code>Target</code> <strong>if its key is present</strong>, including <code>null</code>; otherwise use <code>Before</code>. Reject a Resolved effective stage with no meaningful summary. Cover Create separately if that entry point also needs the rule.</p>\n<p><strong>Why:</strong> You need the working values after normalization and the old values omitted from the request. That is why this example validates in PreOperation even though simple rejection should happen earlier when possible. Failure rolls back the transaction; review later writers so none can invalidate the check.</p>\n<p><strong>Explain it simply:</strong> “I merge the submitted fields with the old ones after normalization, but a submitted null still means clear.”</p>\n<p><strong>Verify:</strong></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>Expected result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Set Stage to Resolved; omit Summary</td>\n<td>Use the previous summary. Pass this rule only if that text is meaningful.</td>\n</tr>\n<tr>\n<td>Clear Summary on an already resolved request</td>\n<td>Reject; don’t put the old summary back.</td>\n</tr>\n<tr>\n<td>Submit both Stage and a meaningful Summary</td>\n<td>Use both submitted values; allow the operation to continue.</td>\n</tr>\n<tr>\n<td>Change only the title</td>\n<td>The step does not run unless the payload also includes a filtered column. The filter is not a repair mechanism for older invalid rows.</td>\n</tr>\n</tbody>\n</table></div><p>See <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab\">the advanced resolution lab</a> for the full Create/Update contract.</p>\n<h2 id=\"scenario-4-save-a-required-child-row-in-the-same-transaction\">Scenario 4 - Save a required child row in the same transaction</h2>\n<p><strong>Question:</strong> A new request must have a related intake Task. The Task needs the new request’s ID. If Task creation fails, the request must not remain saved on its own. Which stage and mode meet that requirement?</p>\n<p><strong>Answer:</strong> Use <strong>Create → Service Request → PostOperation (40), synchronous</strong>. Read the new row ID from the Create output and create the related Task through the Organization Service. Treat Task creation failure as failure of the parent operation; do not catch it and return success.</p>\n<p><strong>Why:</strong> The core Create has produced the ID, but the transaction has not committed. The related Dataverse Create can join that transaction. If a Task <strong>PreValidation</strong> plug-in runs inside this nested request, it can already be inside the parent’s transaction; check <code>IsInTransaction</code>.</p>\n<p><strong>Explain it simply:</strong> “I need the parent’s ID, but both records must save together, so I run after Create and before commit.”</p>\n<p><strong>Verify:</strong> On success, check the Task points to the new request. In an approved failure test, make the Task fail and confirm neither the parent request nor its Task persists. This rollback applies to writes in the transaction, not to a message already sent outside Dataverse.</p>\n<h2 id=\"scenario-5-deliver-a-notification-after-the-save\">Scenario 5 - Deliver a notification after the save</h2>\n<p><strong>Question:</strong> Whenever a request transitions into High priority, send a notification to a separate system. A downstream outage must not block the save. Should the call run in synchronous PostOperation?</p>\n<p><strong>Answer:</strong> No. Use <strong>Update → Service Request → PostOperation (40), asynchronous</strong>, or a suitable after-commit automation. For the plug-in approach, filter on Priority and register Pre and Post Images with Priority. Send only for the transition into High, not every request that resubmits <code>High</code>. If retries matter, use a stable identifier for that notification and verify receiver-side duplicate handling.</p>\n<p><strong>Why:</strong> A synchronous external call can slow or fail the user’s save, and an external side effect cannot be rolled back by Dataverse. A later job can fail without undoing the original write. Its images describe that Update, not the latest row.</p>\n<p><strong>Explain it simply:</strong> “Save first; deliver the notification separately and handle its failures separately.”</p>\n<p><strong>Verify:</strong> Test Normal → High, High → High, and receiver unavailable. The last test must leave the priority change saved. If the receiver processes a message but the acknowledgement is lost, retries must not send a second business notification if deduplication is required.</p>\n<h2 id=\"scenario-6-prevent-duplicates-when-two-imports-run-together\">Scenario 6 - Prevent duplicates when two imports run together</h2>\n<p><strong>Question:</strong> Two imports can submit <code>SR-001</code> at the same time. Would a query in PreValidation that checks for an existing request guarantee uniqueness?</p>\n<p><strong>Answer:</strong> No. Use an <strong>active alternate key</strong> on the populated External Request Number and define what the caller should do on a duplicate key. A PreValidation lookup can improve feedback, but it does not replace the key.</p>\n<p><strong>Why:</strong> Both requests can check before either one saves and both can see no match. The uniqueness constraint, not the timing of the plug-in, prevents duplicates.</p>\n<p><strong>Explain it simply:</strong> “Checking first isn’t locking the number. The key enforces uniqueness when the row is written.”</p>\n<p><strong>Verify:</strong> Confirm the key is <strong>Active</strong>, then test two approved concurrent Creates with the same populated number. Verify that only one row exists. See <a href=\"#/learn/dynamics-365-crm/dataverse-data-modeling#step-5-distinguish-alternate-keys-from-duplicate-detection-rules\">alternate keys vs. duplicate detection</a>.</p>\n<h2 id=\"scenario-7-expose-a-named-resolve-request-action\">Scenario 7 - Expose a named Resolve Request action</h2>\n<p><strong>Question:</strong> A form button and an integration need to invoke the same operation: Resolve Request. It must accept a summary and a row version, check the allowed transition, and return an outcome. Can you select MainOperation (30) on the standard Update step to implement this?</p>\n<p><strong>Answer:</strong> No. Define a <strong>row-bound Custom API</strong> and associate the implementing plug-in using its <strong>Plugin Type</strong>. That class implements the custom message’s main operation. Keep necessary validation of ordinary writes separate on supported Create or Update steps.</p>\n<p><strong>Why:</strong> MainOperation for a standard Update is owned by Dataverse. The Custom API has its own message and input/output contract. Its implementation must still check authorization, valid state, and the expected version.</p>\n<p><strong>Explain it simply:</strong> “A Custom API adds my own operation. It doesn’t replace Dataverse’s Update.”</p>\n<p><strong>Verify:</strong> Invoke the Custom API with valid input, then test a stale version and a denied caller. Check its response and the stored row. Calling ordinary Update should not be mistaken for invoking the Custom API. See <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract\">the Part 18 contract</a>.</p>\n<h2 id=\"scenario-8-combine-validation-an-atomic-write-and-reliable-delivery\">Scenario 8 - Combine validation, an atomic write, and reliable delivery</h2>\n<p><strong>Question:</strong> Resolving a request requires a valid summary and a saved delivery row for an external system. The request and delivery row must save together, but the external system can be down. A retry after a timeout must not create a second business event. Would you put everything in one plug-in step?</p>\n<p><strong>Answer:</strong> Split the requirement into three responsibilities:</p>\n<ol>\n<li><strong>PreOperation (20), synchronous:</strong> On the supported Update, validate the effective Stage and Summary after normalization, using <code>Target</code> plus <code>Before</code>. Reject invalid resolutions. A version-checked transition, such as the one in Part 18, is needed if this operation must guard against conflicting decisions.</li>\n<li><strong>PostOperation (40), synchronous:</strong> On the same Update message, compare Request Stage in the registered Pre and Post Images to identify a real transition to Resolved. Create a small <strong>Pending Delivery</strong> row in the same Dataverse transaction. If that row can’t be saved, fail the operation. Do not call the external system in this step.</li>\n<li><strong>After commit:</strong> A worker or suitable automation reads committed Pending Delivery rows and sends them. Persist an event ID for each resolution occurrence and reuse it on delivery retries; don’t generate a new ID per attempt or use just the request ID if it can be reopened and resolved again. The receiver must deduplicate by that ID if duplicate effects aren’t acceptable. A repeated Resolve call that doesn’t transition the row must not create a new delivery row.</li>\n</ol>\n<p><strong>Why:</strong> Validation prevents an invalid save, synchronous PostOperation makes the database changes succeed or fail together, and separate delivery keeps an external outage from undoing the save. A durable pending row records the intent to send; it is not a guarantee of exactly-once delivery.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-capstone-outcomes-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-capstone-outcomes-title\">Follow the resolution through the transaction boundary</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-capstone-outcomes-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-capstone-outcomes-case-1\">The summary is invalid</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>PreOperation</strong><span>Effective summary fails validation.</span></li><li><strong>Reject the write</strong><span>The request stays in its previous state.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> No delivery row is created.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-capstone-outcomes-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-capstone-outcomes-case-2\">The delivery row cannot be saved</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Main operation</strong><span>The resolved state is not committed yet.</span></li><li><strong>Synchronous PostOperation</strong><span>Creating the delivery row fails.</span></li><li><strong>Rollback</strong><span>Undo the participating Dataverse writes.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The request is not resolved and there is nothing for the worker to send.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-capstone-outcomes-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-capstone-outcomes-case-3\">The external system is unavailable</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Commit</strong><span>The resolved request and delivery row are saved together.</span></li><li><strong>Async delivery</strong><span>The worker gets a failure or no acknowledgement.</span></li><li><strong>Check and recover</strong><span>Retain the delivery record and reuse its event ID under the retry policy.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The request stays resolved. Delivery is pending or unconfirmed until verified.</p>\n      </section>\n    </div><p><strong>Explain it simply:</strong> “Make the record change and the promise to send atomic. Deliver separately once that promise is saved.”</p>\n<p><strong>Verify:</strong> Test a failed validation, a failed delivery-row Create, an external timeout, and a lost acknowledgement after the receiver has accepted the event. Check both Dataverse rows and the receiver’s receipt. Do not claim delivery from a successful plug-in trace alone.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework#event-execution-pipeline\" target=\"_blank\" rel=\"noreferrer\">Pipeline stages</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions\" target=\"_blank\" rel=\"noreferrer\">exceptions and rollback</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/include-filtering-attributes-plugin-registration\" target=\"_blank\" rel=\"noreferrer\">filtering attributes</a>.</p>\n<p><strong>Next part:</strong> <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#start-here\">Part 18 - Custom APIs and business operations</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "resolution-lab",
+    "order": 17,
+    "type": "chapter",
+    "title": "Advanced plug-in lab: validate a resolution",
+    "summary": "Merge sparse Target and pre-image values on Create and Update, then verify registration and server behavior.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--resolution-lab",
+    "readingTime": 16,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Justify the server rule and bound the supported operations",
+        "id": "step-1-justify-the-server-rule-and-bound-the-supported-operations"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare the project, actual mappings, and execution identity",
+        "id": "step-2-prepare-the-project-actual-mappings-and-execution-identity"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Understand pipeline stages, sparse Target values, and images",
+        "id": "step-3-understand-pipeline-stages-sparse-target-values-and-images"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Write the independent validation helper",
+        "id": "step-4-write-the-independent-validation-helper"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Connect the rule to a stateless IPlugin adapter",
+        "id": "step-5-connect-the-rule-to-a-stateless-iplugin-adapter"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Register exact steps, minimal images, and solution components",
+        "id": "step-6-register-exact-steps-minimal-images-and-solution-components"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test the helper, sparse adapter, and actual entry points",
+        "id": "step-7-test-the-helper-sparse-adapter-and-actual-entry-points"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item server-validation evidence pack",
+        "id": "step-8-complete-the-eight-item-server-validation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-apis-and-business-operations",
+    "order": 18,
+    "title": "18 - Custom APIs and business operations",
+    "summary": "define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 17,
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations",
+    "recordFile": "chapter--dynamics-365-crm--custom-apis-and-business-operations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose an action, binding, and justified business boundary",
+        "id": "step-1-choose-an-action-binding-and-justified-business-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Write the exact request, response, and repeat contract",
+        "id": "step-2-write-the-exact-request-response-and-repeat-contract"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Design authorization and the main-operation association",
+        "id": "step-3-design-authorization-and-the-main-operation-association"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Validate local input and implement the caller-scoped operation",
+        "id": "step-4-validate-local-input-and-implement-the-caller-scoped-operation"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Create the API definition and associate the reviewed build",
+        "id": "step-5-create-the-api-definition-and-associate-the-reviewed-build"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Invoke the same contract through the SDK, Web API, or a flow",
+        "id": "step-6-invoke-the-same-contract-through-the-sdk-web-api-or-a-flow"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test the operation, failures, repeat calls, and concurrency",
+        "id": "step-7-test-the-operation-failures-repeat-calls-and-concurrency"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item custom-operation evidence pack",
+        "id": "step-8-complete-the-eight-item-custom-operation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

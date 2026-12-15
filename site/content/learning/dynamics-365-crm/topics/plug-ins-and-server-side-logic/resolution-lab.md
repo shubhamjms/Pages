@@ -350,3 +350,5 @@ Rollback must be approved and scoped to this customization: review affected user
 **Practice goal:** build/test the pure rule and SDK adapter locally; with explicit approval, register the two reviewed steps and verify selected form/import/API operations plus the eight evidence items.
 
 **Readiness check:** prove the relevant effective-value and explicit-null cases, actual registration/identity/transaction behavior, stored results, and measured performance without recursion, extra writes, guessed defaults/images, or blanket cross-entry-point claims. No environment operations are implied by this authored lesson.
+
+**Next:** [Plug-in scenarios: choose the right stage](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios). Practice explaining the resolution rule and deciding what belongs before or after commit.

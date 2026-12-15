@@ -13,6 +13,7 @@ This lab calls a **Custom API defined as an Action**, not a classic Custom Proce
 ```flow-explorer
 id: resolve-action-path
 title: Trace the Resolve request button
+expanded: true
 cases:
   - label: Confirm a valid saved request
     steps:
