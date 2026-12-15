@@ -1,0 +1,128 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "flow-controls",
+  "order": 14,
+  "type": "chapter",
+  "title": "Flow controls",
+  "summary": "Choose Condition, Switch, loops, Scope, parallel branches, or Terminate and see what each does to one run.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-controls",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the control for the job",
+      "id": "choose-the-control-for-the-job"
+    },
+    {
+      "level": 2,
+      "text": "See a Scope and its properties",
+      "id": "see-a-scope-and-its-properties"
+    },
+    {
+      "level": 2,
+      "text": "See Condition and Apply to each in the designer",
+      "id": "see-condition-and-apply-to-each-in-the-designer"
+    },
+    {
+      "level": 2,
+      "text": "Read the other control settings",
+      "id": "read-the-other-control-settings"
+    },
+    {
+      "level": 2,
+      "text": "Branch on a known result",
+      "id": "branch-on-a-known-result"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<h2 id=\"choose-the-control-for-the-job\">Choose the control for the job</h2>\n<p>In the designer use <strong>+ → Add an action</strong>, then search for the control. <strong>Scope</strong> here means a container of actions. It has nothing to do with the <strong>Dataverse trigger Scope</strong>, which filters rows by ownership.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>What it does</th>\n<th>Northstar example or caution</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Condition</strong></td>\n<td>Checks a true/false expression and runs one branch.</td>\n<td>Does the re-read request still belong to the current approval attempt? If No, stop without sending.</td>\n</tr>\n<tr>\n<td><strong>Switch</strong></td>\n<td>Chooses a case for one exact value; use a <strong>Default</strong> branch for an unmatched value.</td>\n<td>Route the connector’s <code>Approve</code> and <code>Reject</code> outcomes. Default goes to review, not approval.</td>\n</tr>\n<tr>\n<td><strong>Apply to each</strong></td>\n<td>Runs the inner actions for each item in an array.</td>\n<td>Use the <code>value</code> array from <strong>List rows</strong> for a bounded overdue batch. Keep it sequential if order matters or iterations share mutable state.</td>\n</tr>\n<tr>\n<td><strong>Do until</strong></td>\n<td>Repeats until a condition is met or the configured limits end the loop.</td>\n<td>Only poll a service when necessary. Add a pause, set count and timeout limits, then check whether the expected state was reached.</td>\n</tr>\n<tr>\n<td><strong>Scope (Control)</strong></td>\n<td>Groups actions and exposes a combined status for run-after logic.</td>\n<td>Group the reads and business actions inside <strong>Try</strong>. A scope is not a database transaction and won’t roll back a sent message.</td>\n</tr>\n<tr>\n<td><strong>Parallel branch</strong></td>\n<td>Runs independent paths without waiting for each other first.</td>\n<td>Only use this for actions with no ordering or shared-write dependency. Don’t send an “approved” notification in parallel with the update that makes approval official.</td>\n</tr>\n<tr>\n<td><strong>Terminate</strong></td>\n<td>Ends the whole run with a configured status.</td>\n<td>Use Failed for an unhandled technical failure. Don’t mark a normal rejection as a connector failure.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Related tools:</strong> <strong>Delay / Delay until</strong> pause a run; don’t use endless waiting to replace a scheduled flow with stored state. <strong>Run a Child Flow</strong> calls a reusable flow; keep parent and child in the same solution, define explicit inputs/outputs, and check its connection setup. Neither is another way to set <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope#compare-the-four-dataverse-scopes\">Dataverse trigger Scope</a>.</p>\n<h2 id=\"see-a-scope-and-its-properties\">See a Scope and its properties</h2>\n<p>Select <strong>+ → Add an action → Control → Scope</strong>. Use <strong>+ inside</strong> the Scope to group actions. Use <strong>+ outside</strong> it to add a separate action or the next Scope. A Scope has no service connection of its own.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-scope-callouts-61d33cbc82e3.svg\" alt=\"See what belongs inside a Scope with labeled callouts.\" width=\"776\" height=\"450\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference. The outline shows which cards belong to the Scope. The example groups a Dataverse read and a CSV transformation. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-scope.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Scope header:</strong> Select the header to work with the container, not a child card.</li><li><strong>Add inside the Scope:</strong> Use one of the plus signs inside the outline to add an action.</li><li><strong>Actions in this Scope:</strong> List rows reads the data. Create CSV table shapes the result.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Scope property or setting</th>\n<th>What to set or inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Display name</strong></td>\n<td>Use a purpose such as <strong>Try - Process request</strong> or <strong>Catch - Report failure</strong>. A name alone doesn’t change when it runs.</td>\n</tr>\n<tr>\n<td><strong>Actions inside</strong></td>\n<td>Put work that belongs to the same phase inside the outline. Each connector action keeps its own inputs, connection reference, and supported retry/timeout settings.</td>\n</tr>\n<tr>\n<td><strong>Settings → Run after</strong></td>\n<td>Select the <strong>Scope that should run next</strong>, then choose the preceding card and the statuses it must accept. For example, on <strong>Catch</strong>, select <strong>Try</strong> and enable failure/timeout.</td>\n</tr>\n<tr>\n<td><strong>Tracking</strong>, where available</td>\n<td>Optional key/value metadata. Use a short, non-sensitive marker such as <code>phase</code> = <code>catch</code>, not row contents or credentials.</td>\n</tr>\n<tr>\n<td><strong>Run history → Scope status</strong></td>\n<td>The status is a result, not a setting. Expand the Scope to see the individual actions that succeeded, failed, timed out, or were skipped.</td>\n</tr>\n</tbody>\n</table></div><p><a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook#wire-try-catch-and-finally\">See the Catch Settings screen and the labeled Try/Catch/Finally diagram</a>.</p>\n<h2 id=\"see-condition-and-apply-to-each-in-the-designer\">See Condition and Apply to each in the designer</h2>\n<p><strong>Condition → Parameters:</strong> Choose a <strong>left value</strong>, an <strong>operator</strong>, and a <strong>right value</strong>. If there are multiple comparisons, use <strong>AND</strong> when all must pass or <strong>OR</strong> when any can pass. On the canvas, put each action in the <strong>True</strong> or <strong>False</strong> branch. This runs <em>inside</em> the flow; it isn’t a trigger condition.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-condition-callouts-330a4cd9780c.svg\" alt=\"Read the parts of a Condition with labeled callouts.\" width=\"1514\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference uses sample Excel values. For Northstar, compare the current attempt ID with the triggering attempt ID instead. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-condition.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Parameters tab:</strong> Set the comparison here; use the canvas to fill its branches.</li><li><strong>AND or OR group:</strong> OR allows any match. AND requires every comparison to match.</li><li><strong>One comparison row:</strong> Left value, comparison operator, and right value.</li><li><strong>New item:</strong> Add another comparison only when your decision needs one.</li></ul>\n      </figcaption>\n    </figure><p><strong>Apply to each → Parameters:</strong> Choose the <strong>array</strong>, such as <code>value</code> from <strong>List rows</strong>, under <strong>Select an output from previous steps</strong>. Add the repeatable work <strong>inside</strong> the loop and use the <strong>current item</strong> there. With an empty array, the inner actions run zero times. Keep iterations sequential unless the work is independent and you’ve tested connector limits.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-apply-to-each-callouts-080d31b58805.svg\" alt=\"Choose the loop input with labeled callouts.\" width=\"2161\" height=\"445\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the empty Apply to each input. For Northstar, choose the List rows value array, not the whole response or one row ID. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-apply-to-each.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Parameters and Settings:</strong> Choose the array in Parameters. Review loop concurrency in Settings.</li><li><strong>Dynamic content:</strong> Use the lightning icon to find the value array from List rows.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"read-the-other-control-settings\">Read the other control settings</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part14-control-settings-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part14-control-settings-title\">What to configure on each control</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-control-settings-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-control-settings-case-1\">Switch - match one value</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>On: Outcome</strong><span>Use the approval action's outcome output.</span></li><li><strong>Case Equals: Approve or Reject</strong><span>Set one exact value per case. Use Default for anything unexpected.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> One matching case or Default runs.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-control-settings-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-control-settings-case-2\">Do until - repeat with a limit</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Set the exit condition</strong><span>For example</span></li><li><strong>Set Count and Timeout</strong><span>Include a delay for polling and check the final state after the loop.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Reaching a limit is not proof the job finished.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-control-settings-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-control-settings-case-3\">Parallel branch - start independent work</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Split after the shared input</strong><span>Run independent reads on separate branches.</span></li><li><strong>Join after both branches</strong><span>Configure the dependency and accepted statuses for the next action.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The reads can overlap without assuming which one finishes first.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part14-control-settings-case-4\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part14-control-settings-case-4\">Terminate - stop the run</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Status: Failed</strong><span>Use it for an unhandled technical problem after required cleanup.</span></li><li><strong>Code and Message when offered</strong><span>Use a short code and safe message without credentials or raw payloads.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The entire run ends, not just the Scope containing this card.</p>\n      </section>\n    </div><p>The labeled diagrams show the learning example, not additional screenshots from Power Automate.</p>\n<h2 id=\"branch-on-a-known-result\">Branch on a known result</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Condition and Switch solve different decisions\n    accDescr: A Condition checks whether the current attempt can proceed. If no, stop without side effects. If yes, an eventual approval outcome goes through a Switch with Approve, Reject, and Default paths.\n    CHECK{\"Condition&lt;br/&gt;Current attempt is eligible?\"}\n    CHECK --&gt;|No| STOP[\"Stop without side effects\"]\n    CHECK --&gt;|Yes| RESULT[\"After the approved claim&lt;br/&gt;Wait for the approval result\"]\n    RESULT --&gt; CHOICE{\"Switch on exact outcome\"}\n    CHOICE --&gt;|Approve| A[\"Apply the permitted update&lt;br/&gt;Record Approved\"]\n    CHOICE --&gt;|Reject| R[\"Record Rejected\"]\n    CHOICE --&gt;|Default| U[\"Report unexpected result&lt;br/&gt;Never approve by default\"]\n</pre></div><p><strong>Try it safely:</strong> In a manual no-write flow, accept an <strong>Outcome</strong> text input and add a Switch with <code>Approve</code> and <code>Reject</code> cases and a Default branch. Use a different <strong>Compose</strong> message in each. Run all three cases manually and inspect which Compose action ran. In the real approval lab, use the connector’s exact outcome rather than guessing from email text.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/scopes\" target=\"_blank\" rel=\"noreferrer\">Scope controls</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/apply-to-each\" target=\"_blank\" rel=\"noreferrer\">Apply to each</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/create-child-flows\" target=\"_blank\" rel=\"noreferrer\">Child flows</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "trigger-settings-and-scope",
+    "order": 14,
+    "type": "chapter",
+    "title": "Trigger settings and Dataverse scope",
+    "summary": "Configure a Dataverse row trigger, compare the four ownership scopes, and learn which filters run before a flow starts.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--trigger-settings-and-scope",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Read the trigger card",
+        "id": "read-the-trigger-card"
+      },
+      {
+        "level": 2,
+        "text": "Compare the four Dataverse scopes",
+        "id": "compare-the-four-dataverse-scopes"
+      },
+      {
+        "level": 2,
+        "text": "Know when each filter happens",
+        "id": "know-when-each-filter-happens"
+      },
+      {
+        "level": 2,
+        "text": "Add a trigger condition in Settings",
+        "id": "add-a-trigger-condition-in-settings"
+      },
+      {
+        "level": 2,
+        "text": "Settings to check only when needed",
+        "id": "settings-to-check-only-when-needed"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "data-actions-and-expressions",
+    "order": 14,
+    "type": "chapter",
+    "title": "Data actions and expressions",
+    "summary": "Read and update the right Dataverse row, work with arrays, and handle nulls and empty values without guessing.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--data-actions-and-expressions",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the Dataverse action",
+        "id": "choose-the-dataverse-action"
+      },
+      {
+        "level": 2,
+        "text": "Query before you loop",
+        "id": "query-before-you-loop"
+      },
+      {
+        "level": 2,
+        "text": "Choose a data operation",
+        "id": "choose-a-data-operation"
+      },
+      {
+        "level": 2,
+        "text": "Read an expression before pasting it",
+        "id": "read-an-expression-before-pasting-it"
+      }
+    ]
+  }
+}

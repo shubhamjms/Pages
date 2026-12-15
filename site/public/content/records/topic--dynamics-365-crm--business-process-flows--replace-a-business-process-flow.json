@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "replace-a-business-process-flow",
+  "order": 13,
+  "type": "chapter",
+  "title": "Edit, switch, or replace a process",
+  "summary": "Distinguish editing the same definition, switching one request, and rolling out a new version without discarding existing progress.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow",
+  "recordFile": "topic--dynamics-365-crm--business-process-flows--replace-a-business-process-flow",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose what you want to change",
+      "id": "choose-what-you-want-to-change"
+    },
+    {
+      "level": 2,
+      "text": "Edit the same definition",
+      "id": "edit-the-same-definition"
+    },
+    {
+      "level": 2,
+      "text": "Switch one existing request",
+      "id": "switch-one-existing-request"
+    },
+    {
+      "level": 2,
+      "text": "Replace the default without moving old requests",
+      "id": "replace-the-default-without-moving-old-requests"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 13,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "13 - Business process flows",
+    "route": "#/learn/dynamics-365-crm/business-process-flows"
+  },
+  "html": "<h2 id=\"choose-what-you-want-to-change\">Choose what you want to change</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What needs to change?</th>\n<th>Use</th>\n<th>What stays separate?</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Rename a step or make a small change to the process everyone uses</td>\n<td><strong>Edit the existing definition</strong></td>\n<td>Review any effect on work already in progress.</td>\n</tr>\n<tr>\n<td>Show a different available process on one existing request</td>\n<td><strong>Switch Process</strong> on that request</td>\n<td>The request stays the same. The old instance retains its process state and can be switched back to when available.</td>\n</tr>\n<tr>\n<td>Start new requests on a redesigned process without disrupting work already underway</td>\n<td><strong>Create a separate version and set process order</strong></td>\n<td>Changing the order does not move existing instances to the new definition.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"edit-the-same-definition\">Edit the same definition</h2>\n<p>Open <strong>Solutions → your solution → Processes</strong> and open the BPF. Edit the appropriate stage, step, or condition. Select <strong>Apply → Validate</strong>, then <strong>Update</strong> when editing an active definition, or <strong>Save</strong> when working on a draft. Reopen the published app and check one new request and one in-progress request. For major changes, such as removing a stage that agents are using, prefer testing a separate version before changing the existing design.</p>\n<h2 id=\"switch-one-existing-request\">Switch one existing request</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Where to switch the process on a request\n    accDescr: Save the open request. In its Process command choose Switch Process. Select the other eligible process and confirm. Then verify the process name and active stage on the same record.\n    ROW[\"1. Open the request&lt;br/&gt;Save your edits\"] --&gt; MENU[\"2. Process menu&lt;br/&gt;Switch Process\"] --&gt; PICK[\"3. Select the other&lt;br/&gt;available process\"] --&gt; CHECK[\"4. Verify its name&lt;br/&gt;and active stage\"]\n</pre></div><ol>\n<li>Open the saved practice request while signed in as the intended agent. Save or discard unsaved edits before switching.</li>\n<li>In the form’s <strong>Process</strong> command/menu (check <strong>More commands</strong> if needed), choose <strong>Switch Process</strong>. Select the other process and confirm. If it isn’t listed, check activation, app inclusion, and the agent’s process access.</li>\n<li>Check the process name on the bar and its active stage. You are either using an existing instance of the chosen process or starting another one; the old stage is <strong>not copied</strong> into the new definition. Switch back and verify the old progress if both processes are still available.</li>\n</ol>\n<p><strong>Developer note:</strong> For an explicit, user-initiated client switch, <code>formContext.data.process.setActiveProcess</code> takes a <strong>definition ID</strong> and reloads the form, losing unsaved data. To select a specific accessible <strong>instance ID</strong>, see <code>setActiveProcessInstance</code>. Don’t put an unconditional switch in <strong>On Load</strong>: a switch reloads the form and may call On Load again. Don’t use the deprecated <code>SetProcess</code> message or try to switch by writing the old <code>processid</code>/<code>stageid</code> fields on the business record.</p>\n<h2 id=\"replace-the-default-without-moving-old-requests\">Replace the default without moving old requests</h2>\n<p>Example: Northstar splits <strong>Assessment</strong> into two stages in <strong>Northstar Service Request v2</strong>. Keep <strong>v1</strong> available during the pilot so agents can finish requests already on it.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part13-replacement-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part13-replacement-title\">Roll out v2 without overwriting v1 progress</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-replacement-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-replacement-case-1\">A new request</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Activate v2</strong><span>Include it where needed and grant the pilot role process access.</span></li><li><strong>Set process order</strong><span>Put v2 ahead of v1 for eligible users.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Check which definition an ordinary agent actually gets on a new row.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-replacement-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-replacement-case-2\">A request already on v1</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Open it before the change</strong><span>Record the current process and stage.</span></li><li><strong>Reopen after the reorder</strong><span>Verify that the old instance and its progress are still available.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A change to the default does not migrate stage history.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-replacement-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-replacement-case-3\">A request selected for migration</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Agree on the destination</strong><span>Decide what v2 stage is supported and which data needs review.</span></li><li><strong>Test one request</strong><span>Verify permissions</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Move more rows only after the migration plan and pilot are approved.</p>\n      </section>\n    </div><p>Use <strong>Order Process Flow</strong> in the designer command bar. For a new row, the default is chosen from the active processes eligible for the current user and app; process order doesn’t grant permission. To roll back the pilot default, restore the previous order and app availability as appropriate. Review any instances that were started on v2 separately. Retire v1 only once the owners confirm that agents no longer need it. Don’t delete, abandon, or deactivate an old process as a shortcut to migrate its rows.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part13-learn-action-step-callouts-09cd101d142c.svg\" alt=\"Find the process order command with labeled callouts.\" width=\"2547\" height=\"792\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference. The designer command bar shows Order Process Flow for an active Opportunity process. Its order dialog isn't open in this image. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part13-learn-action-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Order Process Flow:</strong> Use this command for the new-row default, not to switch existing rows.</li></ul>\n      </figcaption>\n    </figure><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/create-business-process-flow\" target=\"_blank\" rel=\"noreferrer\">Edit and order processes</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code\" target=\"_blank\" rel=\"noreferrer\">Instance behavior and supported migration APIs</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-data-process/activeprocess/setactiveprocess\" target=\"_blank\" rel=\"noreferrer\">Client switch by definition</a> and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-data-process/setactiveprocessinstance\" target=\"_blank\" rel=\"noreferrer\">by instance</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "process-bar-commands",
+    "order": 13,
+    "type": "chapter",
+    "title": "Process bar buttons",
+    "summary": "See the process bar and distinguish a selected stage, an active stage, and the status of the whole business process.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/process-bar-commands",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--process-bar-commands",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Find the process bar on the Main form",
+        "id": "find-the-process-bar-on-the-main-form"
+      },
+      {
+        "level": 2,
+        "text": "What each command does",
+        "id": "what-each-command-does"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "javascript-events",
+    "order": 13,
+    "type": "chapter",
+    "title": "JavaScript events and registration",
+    "summary": "Register all five supported process events from form On Load. See which events can cancel an operation and try a read-only event tracer.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/javascript-events",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--javascript-events",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the event that matches the moment",
+        "id": "choose-the-event-that-matches-the-moment"
+      },
+      {
+        "level": 2,
+        "text": "Register the hooks from form On Load",
+        "id": "register-the-hooks-from-form-on-load"
+      },
+      {
+        "level": 2,
+        "text": "Try a read-only event tracer",
+        "id": "try-a-read-only-event-tracer"
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "add-a-business-process-flow",
+  "order": 13,
+  "type": "chapter",
+  "title": "Add a business process flow",
+  "summary": "Follow the maker steps to create the Northstar process, add stages and data steps, build a branch, and make the flow available to app users.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-process-flows/add-a-business-process-flow",
+  "recordFile": "topic--dynamics-365-crm--business-process-flows--add-a-business-process-flow",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "1. Create the process inside your solution",
+      "id": "1-create-the-process-inside-your-solution"
+    },
+    {
+      "level": 2,
+      "text": "2. Add stages and data steps",
+      "id": "2-add-stages-and-data-steps"
+    },
+    {
+      "level": 2,
+      "text": "3. Add the optional Specialist Review",
+      "id": "3-add-the-optional-specialist-review"
+    },
+    {
+      "level": 2,
+      "text": "4. Activate and verify in the app",
+      "id": "4-activate-and-verify-in-the-app"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 13,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "13 - Business process flows",
+    "route": "#/learn/dynamics-365-crm/business-process-flows"
+  },
+  "html": "<h2 id=\"1-create-the-process-inside-your-solution\">1. Create the process inside your solution</h2>\n<p>In <a href=\"https://make.powerapps.com/\" target=\"_blank\" rel=\"noreferrer\">Power Apps</a>, choose the approved practice environment. Open <strong>Solutions → your solution → New → Automation → Process → Business process flow</strong>. Set the display name to <strong>Northstar Service Request</strong>, confirm the solution-prefixed unique name, choose <strong>Service Request</strong> as the table, and select <strong>Create</strong>. The designer starts with one stage.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Maker path to create a business process flow\n    accDescr: Open the practice solution, choose New then Automation then Process, and create a Business process flow on Service Request.\n    SOL[\"1. Your solution\"] --&gt; NEW[\"2. New → Automation&lt;br/&gt;→ Process\"] --&gt; BPF[\"3. Business process flow&lt;br/&gt;Table: Service Request\"]\n</pre></div><p>If <strong>Service Request</strong> isn’t offered, check table support, environment, and permissions with your administrator. Don’t enable features on a shared table just to follow the lab. If the process already exists and you only want it packaged in another solution, use <strong>Add existing → Automation → Process</strong> and select the existing component. That doesn’t create a new definition or switch any request.</p>\n<h2 id=\"2-add-stages-and-data-steps\">2. Add stages and data steps</h2>\n<ol>\n<li>Select the first <strong>Stage</strong> tile. In <strong>Properties</strong>, name it <strong>Intake</strong>, then select <strong>Apply</strong>. Use <strong>Components → Stage</strong> and a <strong>+</strong> on the canvas to add <strong>Assessment</strong>, <strong>Work</strong>, and <strong>Resolution</strong>.</li>\n<li>On <strong>Assessment</strong>, open <strong>Details</strong> and drag in a <strong>Data Step</strong> (called <strong>Step</strong> in some versions). Select it, pick <strong>Assessment Summary</strong> as the column, check <strong>Required</strong>, then select <strong>Apply</strong>.</li>\n<li>Add <strong>Service Route</strong> as another Assessment step. Use a single Choice with values <strong>Standard</strong> and <strong>Specialist</strong>; require a choice if staff must explicitly choose a route. Add <strong>Resolution Summary</strong> under <strong>Resolution</strong>. Test the final-stage behavior separately from the Part 12 save rule.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part13-learn-add-data-step-callouts-a9dbeaa8a790.svg\" alt=\"Add a step inside a stage with labeled callouts.\" width=\"823\" height=\"331\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference. The example uses Case. In the lab put Assessment Summary and Service Route in the Assessment stage. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part13-learn-add-data-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Stage Details:</strong> Expand the stage to see the steps and the insertion points.</li><li><strong>Data Step drop area:</strong> Drag a Step into this stage, then choose its column in Properties.</li></ul>\n      </figcaption>\n    </figure><p><strong>What Required does:</strong> It gates supported process progression. It isn’t a universal API or import validation. A required Two Options step expects <strong>Yes</strong>; if either <strong>Yes</strong> or <strong>No</strong> is a valid answer, use an appropriate Choice rather than a required boolean step.</p>\n<h2 id=\"3-add-the-optional-specialist-review\">3. Add the optional Specialist Review</h2>\n<ol>\n<li>Drag <strong>Components → Condition</strong> onto the <strong>+</strong> between <strong>Assessment</strong> and <strong>Work</strong>.</li>\n<li>In <strong>Properties</strong>, set <strong>Service Route Equals Specialist</strong>, then <strong>Apply</strong>. The condition field must be a step in the <strong>immediately preceding stage</strong>. Keep the lab to one condition.</li>\n<li>Put <strong>Specialist Review</strong> on the <strong>✓ Yes</strong> branch. Leave <strong>Standard</strong> on <strong>× No</strong>. Use the designer <strong>Connector</strong> to join the Specialist path to the same <strong>Work</strong> stage so both paths then go to <strong>Resolution</strong>. Validate the result before publishing.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part13-learn-branch-condition-callouts-d56ea5f26feb.svg\" alt=\"Place a condition between stages with labeled callouts.\" width=\"937\" height=\"331\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference. The purple Condition tile splits the paths. The chapter diagram shows the completed Northstar paths and their shared Work stage. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part13-learn-branch-condition.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Condition and Yes path:</strong> Select the purple tile to set the test. The check mark leads to Yes.</li><li><strong>No path:</strong> The X marks the path used when the condition is false.</li></ul>\n      </figcaption>\n    </figure><p><a href=\"#/learn/dynamics-365-crm/business-process-flows\">See the two routes together</a>. Check <strong>Service Route</strong> in the published form rather than assuming that setting a value by script will recalculate a native branch.</p>\n<h2 id=\"4-activate-and-verify-in-the-app\">4. Activate and verify in the app</h2>\n<ol>\n<li>In the designer choose <strong>Validate → Save → Activate</strong>. Fix validation errors before activation. Save by itself leaves the definition as a draft.</li>\n<li>Ask an authorized administrator to use <strong>Edit Security Roles</strong> to grant the intended personas appropriate privileges on the BPF instance table. They still need access to the <strong>app</strong> and the underlying <strong>Service Request</strong> rows and fields.</li>\n<li>Check that the Service Request table and intended <strong>Main</strong> form are in the app and publish any app/form changes. If the app uses a <strong>Business Process Flows</strong> component list (as in the classic app designer), include this BPF in that list. The process is a bar on the form, not a new navigation page.</li>\n<li>Open the <strong>published app</strong> as the practice agent and create a synthetic request. Confirm the bar shows <strong>Northstar Service Request</strong>. Fill the required Assessment field and exercise both routes on separate test rows. If more than one process is available, check <a href=\"#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow\">process order and switching</a>.</li>\n</ol>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Make a business process flow usable\n    accDescr: Validate and save the definition, activate it, grant the relevant process rights and app access, then open the published form as a regular user.\n    DRAFT[\"Validate&lt;br/&gt;Save\"] --&gt; ACTIVE[\"Activate\"] --&gt; ACCESS[\"Check app and&lt;br/&gt;process permissions\"] --&gt; TEST[\"Test published form&lt;br/&gt;as a regular agent\"]\n</pre></div><p><strong>If the bar doesn’t appear:</strong> Confirm the definition is active, open the intended app and Main form, check whether the app limits which processes are included, and verify the user’s BPF-instance and row privileges. Seeing it as an administrator is not proof agents can use it.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/create-business-process-flow\" target=\"_blank\" rel=\"noreferrer\">Create, edit, and secure a BPF</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/enhance-business-process-flows-branching\" target=\"_blank\" rel=\"noreferrer\">Branching and merging</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-edit-app-components\" target=\"_blank\" rel=\"noreferrer\">Add BPF components in the classic app designer</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "designer-actions",
+    "order": 13,
+    "type": "chapter",
+    "title": "Designer components and actions",
+    "summary": "Compare stage and data-step tiles with conditions, user-invoked actions, automatic workflows, and instant cloud flow steps.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/designer-actions",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--designer-actions",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Which component should I add?",
+        "id": "which-component-should-i-add"
+      },
+      {
+        "level": 2,
+        "text": "Add a button the user chooses to run",
+        "id": "add-a-button-the-user-chooses-to-run"
+      },
+      {
+        "level": 2,
+        "text": "Add automation that runs without a stage button",
+        "id": "add-automation-that-runs-without-a-stage-button"
+      },
+      {
+        "level": 2,
+        "text": "Add a user-run instant cloud flow",
+        "id": "add-a-user-run-instant-cloud-flow"
+      }
+    ]
+  }
+}

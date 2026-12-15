@@ -1405,6 +1405,307 @@ test("Part 12 sequences a labeled action gallery and a limitations practice page
   }
 });
 
+test("Part 13 keeps its eight bookmarks and reads in order through five walkthroughs", () => {
+  const chapter = chapters[12];
+  assert.equal(chapter.slug, "business-process-flows");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "add-a-business-process-flow", "designer-actions", "process-bar-commands",
+    "replace-a-business-process-flow", "javascript-events",
+  ]);
+  const { html, headings } = record(chapter);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-13"], `${chapter.route}#start-here`);
+  assert.match(html, /ROUTE --&gt;\|No: Standard\| WORK[\s\S]*ROUTE --&gt;\|Yes: Specialist\| REVIEW[\s\S]*REVIEW --&gt; WORK/);
+  const sequence = [chapter, ...chapter.topics, chapters[13]];
+  const pages = sequence.map(record);
+  for (let i = 0; i < sequence.length - 1; i++) {
+    assert.equal(pages[i].next.route, sequence[i + 1].route);
+    assert.equal(pages[i + 1].previous?.route ?? pages[i + 1].parentChapter?.route, sequence[i].route);
+  }
+  for (const topic of chapter.topics) {
+    assert(html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+  }
+  const [, add, actions, runtime, replace, events] = pages;
+  assert(add.html.includes("immediately preceding stage") && add.html.includes("Validate → Save → Activate"));
+  assert(actions.html.includes("As a Business Process Flow action step") && actions.html.includes("When a row is selected"));
+  assert(actions.html.includes("last-stage exit workflow isn’t a reliable completion trigger"));
+  assert(runtime.html.includes("selected stage") && runtime.html.includes("doesn’t by itself change the active stage"));
+  assert(replace.html.includes("does not migrate stage history") && replace.html.includes("losing unsaved data"));
+  assert(events.html.includes("You don’t add these five event names in the form designer."));
+  for (const page of [actions, replace, events]) {
+    assert.equal((page.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+    assert(!page.html.includes("<details"));
+  }
+});
+
+test("Part 13 follows one request through five labeled stages and shows the Assessment gate", () => {
+  const chapter = chapters[12];
+  const { html, headings } = record(chapter);
+  const anchor = "worked-example-follow-one-service-request";
+  assert(headings.some(({ id, level }) => id === anchor && level === 2));
+  for (const page of [html, guide.introductionHtml]) {
+    assert(page.includes(`href="${chapter.route}#${anchor}"`));
+  }
+  const example = html.split(`<h2 id="${anchor}">`)[1].split("<h2 ")[0];
+  const images = [...example.matchAll(/<img [^>]*src="[^"]*\/(part13-stage-[^"]+\.svg)"[^>]*alt="([^"]+)"/g)];
+  const stages = [
+    ["intake", "Request Title", "Next Stage"],
+    ["assessment", "Assessment Summary", "Blank (required)"],
+    ["specialist-review", "Specialist Review Note", "Specialist route only"],
+    ["work", "Work Notes", "Both routes rejoin here"],
+    ["resolution", "Resolution Summary", "Finish"],
+  ];
+  assert.deepEqual(images.map(([, image]) => image), stages.map(([name]) => `part13-stage-${name}.svg`));
+  const imageDir = path.join("learning", guide.slug, "images");
+  for (const [index, [name, field, label]] of stages.entries()) {
+    const [, image, alt] = images[index];
+    assert(alt.includes("SR-013") && alt.includes(field), name);
+    const asset = fs.readFileSync(path.join(root, "content", imageDir, image), "utf8");
+    assert.equal(asset, fs.readFileSync(path.join(root, "public", "content", imageDir, image), "utf8"));
+    for (const text of ["SR-013", field, label, "ACTIVE STAGE", "TEACHING ILLUSTRATION", "<title ", "<desc "]) {
+      assert(asset.includes(text), `${name}: ${text}`);
+    }
+  }
+  assert.match(example, /COMPLETE --&gt;\|No\| BLOCKED[\s\S]*COMPLETE --&gt;\|Yes\| ROUTE/);
+  assert.match(example, /ROUTE --&gt;\|Standard\| WORK[\s\S]*ROUTE --&gt;\|Specialist\| REVIEW[^\n]+ --&gt; WORK/);
+  assert(example.includes("not captures from a live Northstar app"));
+  assert(example.includes("<td>Finished</td>") && example.includes("<td>Still In Progress unless it is updated separately</td>"));
+  assert(!example.includes("<details"));
+});
+
+test("Part 13 renders seven expanded screenshot figures with unmodified source images", () => {
+  const chapter = chapters[12];
+  const figures = [chapter, ...chapter.topics].map(record).flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part13-mslearn-sources.json"), "utf8"));
+  const expected = [
+    ["part13-learn-runtime-bar.png", "Process bar"],
+    ["part13-learn-add-data-step.png", "Stage Details"],
+    ["part13-learn-branch-condition.png", "No path"],
+    ["part13-learn-action-step.png", "Execute Process"],
+    ["part13-learn-runtime-bar.png", "Next Stage"],
+    ["part13-learn-action-step.png", "Order Process Flow"],
+    ["part16-learn-execution-context.png", "Execution context"],
+  ];
+  assert.equal(figures.length, expected.length);
+  assert.equal(screenshots.length, 4);
+  for (const [index, [name, label]] of expected.entries()) {
+    const { image, credit } = figures[index].groups;
+    assert(credit.includes(`/images/${name}"`) && credit.includes(attribution), name);
+    assert(credit.includes(`<strong>${label}:</strong>`) && !credit.includes("<details"), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, name));
+    const source = screenshots.find(({ file }) => name === file);
+    if (source) {
+      assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, name)));
+      assert.equal(createHash("sha256").update(original).digest("hex"), source.sha256, name);
+      assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [source.width, source.height], name);
+    }
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), name);
+  }
+});
+
+test("Part 13's read-only tracer registers five process hooks once and logs the right event data", () => {
+  const source = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "topics",
+    "business-process-flows", "javascript-events.md"), "utf8");
+  const code = /```javascript\r?\n([\s\S]*?)\r?\n```/.exec(source)?.[1];
+  assert(code);
+  const log = [];
+  const warnings = [];
+  const sandbox = { window: {}, console: { info: (...args) => log.push(args), warn: (text) => warnings.push(text) } };
+  runInNewContext(code, sandbox, { filename: "part13-bpf-event-trace.js" });
+  const { register } = sandbox.NorthstarTraining.BpfEventTrace;
+  const names = ["OnStageSelected", "OnPreStageChange", "OnStageChange", "OnPreProcessStatusChange", "OnProcessStatusChange"];
+  const listeners = new Map(names.map((name) => [name, []]));
+  let status = "active";
+  const process = { getStatus: () => status };
+  for (const event of names) {
+    process[`add${event}`] = (handler) => listeners.get(event).push(handler);
+    process[`remove${event}`] = (handler) => {
+      listeners.set(event, listeners.get(event).filter((entry) => entry !== handler));
+    };
+  }
+  const form = { data: { process } };
+  const context = (args) => ({ getFormContext: () => form, getEventArgs: () => args });
+  assert.throws(() => register(), /Pass execution context as first parameter/);
+  register({ getFormContext: () => ({ data: { process: { ...process, removeOnStageSelected: undefined } } }) });
+  assert.equal(warnings.length, 1);
+  assert(names.every((name) => listeners.get(name).length === 0), "Unsupported forms must not register a partial set");
+  register(context());
+  register(context());
+  for (const name of names) assert.equal(listeners.get(name).length, 1, name);
+  for (const name of names.slice(0, 3)) {
+    listeners.get(name)[0](context({ getStage: () => ({ getName: () => "Work" }), getDirection: () => "Next" }));
+  }
+  listeners.get("OnPreProcessStatusChange")[0](context());
+  status = "finished";
+  listeners.get("OnProcessStatusChange")[0](context());
+  assert.deepEqual(log.map(([, name, data]) => [name, data.direction, data.eventStage, data.processStatus]), [
+    ["OnStageSelected", "Next", "Work", "active"],
+    ["OnPreStageChange", "Next", "Work", "active"],
+    ["OnStageChange", "Next", "Work", "active"],
+    ["OnPreProcessStatusChange", null, null, "active"],
+    ["OnProcessStatusChange", null, null, "finished"],
+  ]);
+});
+
+test("Part 14 keeps the approval lab bookmarks and sequences seven lessons", () => {
+  const chapter = chapters[13];
+  assert.equal(chapter.slug, "power-automate-cloud-flows");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "cloud-flow-basics", "trigger-settings-and-scope", "flow-controls", "data-actions-and-expressions",
+    "connectors-and-connections", "reliability-and-best-practices", "flow-configuration-playbook",
+  ]);
+  const { html, headings } = record(chapter);
+  const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-14"], `${chapter.route}#start-here`);
+  assert(html.includes("Create an approval") && html.includes("Wait for an approval"));
+  const sequence = [chapter, ...chapter.topics, chapters[14]];
+  const pages = sequence.map(record);
+  for (let i = 0; i < sequence.length - 1; i++) {
+    assert.equal(pages[i].next.route, sequence[i + 1].route);
+    assert.equal(pages[i + 1].previous?.route ?? pages[i + 1].parentChapter?.route, sequence[i].route);
+  }
+  for (const { route } of chapter.topics) {
+    assert(html.includes(`href="${route}"`));
+    assert(guide.introductionHtml.includes(`href="${route}"`));
+  }
+});
+
+test("Part 14 distinguishes trigger filters, control scopes, connection identity, and retry safety", () => {
+  const [basics, trigger, controls, data, connectors, reliability] = chapters[13].topics.map(record).map(({ html }) => html);
+  const required = [
+    [basics, ["Manually trigger a flow", "Preview for SR-014", "no email and no Dataverse update"]],
+    [trigger, ["<strong>User</strong>", "<strong>Business Unit</strong>", "<strong>Parent: Child Business Unit</strong>",
+      "<strong>Organization</strong>", "any listed column is present", "ns_approvalstate eq 100000001",
+      "@not(empty(trim(coalesce(", "no run is created", "doesn’t switch Outlook or Teams identity", "Split On"]],
+    [controls, ["Condition", "Switch", "Apply to each", "Do until", "Scope (Control)", "Parallel branch", "Terminate",
+      "A scope is not a database transaction", "Never approve by default"]],
+    [data, ["Get a row by ID", "List rows", "upsert", "Select", "Filter array", "Parse JSON", "explicit <code>null</code>",
+      "checking one page doesn’t prove the job is complete", "does <strong>not</strong> turn an existing empty string"]],
+    [connectors, ["Microsoft Dataverse", "Approvals", "Office 365 Outlook", "Microsoft Teams", "SharePoint",
+      "Excel Online (Business)", "HTTP / custom connector", "connection reference", "environment variables", "Run-only users"]],
+    [reliability, ["Has failed", "Has timed out", "A timeout isn’t proof that nothing happened",
+      "Do not automatically send a second approval", "Flow limits and configuration"]],
+  ];
+  for (const [page, phrases] of required) {
+    for (const phrase of phrases) assert(page.includes(phrase), phrase);
+    assert(!page.includes("<details"));
+  }
+  for (const page of [trigger, reliability]) {
+    assert.equal((page.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+  }
+  for (const page of [basics, controls, data, connectors]) {
+    assert.match(page, /<pre class="mermaid" aria-label="Diagram">[\s\S]+accTitle:[\s\S]+accDescr:/);
+  }
+});
+
+test("Part 14 shows where to enter AND and OR trigger conditions and how to test them", () => {
+  const { html, headings } = record(chapters[13].topics[1]);
+  assert(headings.some(({ id }) => id === "add-a-trigger-condition-in-settings"));
+  assert(html.includes("Settings → Trigger conditions → + Add"));
+  assert(html.includes("<code>@</code>") && html.includes("both must be true"));
+  assert(html.includes("@not(empty(trim(coalesce("));
+  assert(html.includes("@or(equals(triggerBody()?['ns_submissionchannel'], 'Portal'), equals(triggerBody()?['ns_submissionchannel'], 'Agent Desk'))"));
+  for (const sample of ["spaces-only attempt ID", "Draft + valid attempt ID", "repeat of <code>SR-014-A1</code>"]) {
+    assert(html.includes(sample), sample);
+  }
+  for (const label of ["Concurrency control", "Split On", "Secure Inputs / Secure Outputs", "Delay until", "Run as"]) {
+    assert(html.includes(`<strong>${label}</strong>`), label);
+  }
+  assert(html.includes("no-side-effect diagnostic flow"));
+});
+
+test("Part 14's configuration playbook maps references and preserves failures after Finally", () => {
+  const [, , , , connections, reliability, playbook] = chapters[13].topics;
+  const { html, headings } = record(playbook);
+  const sections = ["set-up-and-verify-connection-references", "wire-try-catch-and-finally",
+    "catch-the-failure-you-actually-have", "test-the-wiring-without-sending-anything"];
+  assert.deepEqual(headings.map(({ id }) => id), sections);
+  assert(record(connections).html.includes(`href="${playbook.route}#${sections[0]}"`));
+  assert(record(reliability).html.includes(`href="${playbook.route}#${sections[1]}"`));
+  for (const label of ["target-environment connection", "Check dependent flows before changing a shared reference.",
+    "normal business rejection", "not a guarantee on cancellation", "not-a-number", "not a recursive list",
+    "Terminate → Failed"]) {
+    assert(html.includes(label), label);
+  }
+  const catchRow = /<tr>\s*<td><strong>Catch<\/strong><\/td>([\s\S]*?)<\/tr>/.exec(html)?.[1];
+  assert(catchRow?.includes("<td><strong>Try</strong></td>"));
+  const statuses = "<strong>Is successful</strong>, <strong>Has failed</strong>, <strong>Has timed out</strong>, <strong>Is skipped</strong>";
+  assert(catchRow.includes("<strong>Has failed</strong>, <strong>Has timed out</strong> only"));
+  assert(!catchRow.includes("<strong>Is skipped</strong>"));
+  for (const [card, dependency] of [["Finally", "Catch"], ["Check final status", "Finally"]]) {
+    const row = new RegExp(`<tr>\\s*<td><strong>${card}<\\/strong>[^<]*<\\/td>([\\s\\S]*?)<\\/tr>`).exec(html)?.[1];
+    assert(row?.includes(`<td><strong>${dependency}</strong></td>`) && row.includes(statuses), card);
+  }
+  assert(html.includes("and(equals(actions('Try')?['status'], 'Succeeded'), equals(actions('Finally')?['status'], 'Succeeded'))"));
+  assert.match(html, /CATCH --&gt;\|Succeeded, failed, or timed out\| FINAL[\s\S]*SKIP --&gt;\|Skipped is enabled\| FINAL[\s\S]*CHECK --&gt;\|No\| FAIL/);
+});
+
+test("Part 14 shows Scope properties, control inputs, and separate environment bindings", () => {
+  const chapter = chapters[13];
+  const overview = record(chapter).html;
+  const controls = chapter.topics.find(({ slug }) => slug === "flow-controls");
+  const connections = chapter.topics.find(({ slug }) => slug === "connectors-and-connections");
+  const playbook = chapter.topics.find(({ slug }) => slug === "flow-configuration-playbook");
+  for (const [topic, anchor] of [
+    [controls, "see-a-scope-and-its-properties"],
+    [connections, "configure-and-deploy-a-connection-reference"],
+    [playbook, "wire-try-catch-and-finally"],
+  ]) {
+    assert(record(topic).headings.some(({ id }) => id === anchor), anchor);
+    assert(overview.includes(`href="${topic.route}#${anchor}"`), anchor);
+  }
+  const { html: controlHtml } = record(controls);
+  assert(controlHtml.includes("A Scope has no service connection of its own."));
+  for (const label of ["Display name", "Actions inside", "Settings → Run after", "Tracking", "Run history → Scope status"]) {
+    assert(controlHtml.includes(`<strong>${label}</strong>`), label);
+  }
+  assert.equal((controlHtml.match(/flow-explorer__case--expanded/g) ?? []).length, 4);
+  const { html: connectionHtml } = record(connections);
+  for (const property of ["Display name", "Name", "Description", "Connector", "Connection"]) {
+    assert(connectionHtml.includes(`<td><strong>${property}</strong></td>`), property);
+  }
+  assert.match(connectionHtml, /REF --&gt;\|DEV binding\| DEV[\s\S]*REF --&gt;\|TEST binding\| QA/);
+});
+
+test("Part 14 shows the approved reference screens with their labels expanded", () => {
+  const figures = chapters[13].topics.map(record).flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part14-mslearn-sources.json"), "utf8"));
+  const labels = [
+    ["Change type", "Scope", "Select columns", "Filter rows"],
+    ["Settings tab", "Concurrency control", "Add a condition"],
+    ["Scope header", "Add inside the Scope", "Actions in this Scope"],
+    ["Parameters tab", "AND or OR group", "One comparison row", "New item"],
+    ["Parameters and Settings", "Dynamic content"],
+    ["Display name", "Name", "Description", "Connector", "Connection and Refresh", "Create"],
+    ["Prior action or scope", "Timeout and skipped", "Has failed"],
+    ["Settings on Catch", "Run after", "Try is the dependency", "Has timed out", "Has failed", "Tracked properties"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  for (const [index, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[index].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of labels[index]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
 test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
   const chapter = guide.parts.find(({ key }) => key === "stage-3").chapters[0];
   assert.equal(chapter.slug, "programming-foundations");

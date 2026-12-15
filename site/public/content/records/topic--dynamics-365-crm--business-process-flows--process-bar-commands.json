@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "process-bar-commands",
+  "order": 13,
+  "type": "chapter",
+  "title": "Process bar buttons",
+  "summary": "See the process bar and distinguish a selected stage, an active stage, and the status of the whole business process.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-process-flows/process-bar-commands",
+  "recordFile": "topic--dynamics-365-crm--business-process-flows--process-bar-commands",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Find the process bar on the Main form",
+      "id": "find-the-process-bar-on-the-main-form"
+    },
+    {
+      "level": 2,
+      "text": "What each command does",
+      "id": "what-each-command-does"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 13,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "13 - Business process flows",
+    "route": "#/learn/dynamics-365-crm/business-process-flows"
+  },
+  "html": "<h2 id=\"find-the-process-bar-on-the-main-form\">Find the process bar on the Main form</h2>\n<p>Open a saved practice request in the published model-driven app. The bar names the process and shows its stages. The <strong>active stage</strong> is the saved point of progress. The <strong>selected stage</strong> is what you’re looking at right now; just opening a flyout doesn’t advance anything.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part13-learn-runtime-bar-callouts-ee99d8cbead0.svg\" alt=\"Read the process bar and flyout with labeled callouts.\" width=\"1395\" height=\"500\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference from a Challenge app. Track is the active stage in the example. On a Northstar request you will see names such as Intake and Assessment instead. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part13-learn-runtime-bar.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Active stage:</strong> The emphasized stage is Track. This is the current point of progress.</li><li><strong>Data steps:</strong> Edit the available fields or complete the applicable items here.</li><li><strong>Next Stage:</strong> Try to advance. The left arrow in this example moves back.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"what-each-command-does\">What each command does</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Command</th>\n<th>What it changes</th>\n<th>Try on a practice row</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Select a stage</strong></td>\n<td>Opens that stage’s flyout. It doesn’t by itself change the active stage.</td>\n<td>While Assessment is active, open Intake. Check that Assessment is still active.</td>\n</tr>\n<tr>\n<td><strong>Next Stage</strong></td>\n<td>Attempts to move to the next eligible stage on the active path. Required steps can block it.</td>\n<td>Leave Assessment Summary empty, then fill it and retry.</td>\n</tr>\n<tr>\n<td><strong>Previous Stage</strong></td>\n<td>Moves back where the path permits.</td>\n<td>From Work, move back; verify which prior stage the chosen route used.</td>\n</tr>\n<tr>\n<td><strong>Set Active</strong></td>\n<td>Makes an eligible completed stage active again. It isn’t a shortcut to skip future stages.</td>\n<td>Select a completed stage and look for <strong>Set Active</strong>. Verify the stage instead of assuming a preview changed it.</td>\n</tr>\n<tr>\n<td><strong>Finish</strong></td>\n<td>Completes the process instance when the final stage allows it.</td>\n<td>Finish at Resolution and check <strong>Request Stage</strong> separately. It does not automatically become Resolved.</td>\n</tr>\n<tr>\n<td><strong>Abandon Process / Reactivate Process</strong></td>\n<td>Stops this process instance or resumes one when the command is available and access allows it.</td>\n<td>Abandon a synthetic instance; confirm the Service Request row still exists.</td>\n</tr>\n<tr>\n<td><strong>Switch Process</strong></td>\n<td>Displays another available BPF on the same record.</td>\n<td>Compare the process name and active stage before and after switching.</td>\n</tr>\n</tbody>\n</table></div><p>Command labels and locations can vary with the app and client. Look in the process bar and its flyout or the form’s <strong>Process</strong> command/menu (sometimes under <strong>More commands</strong>). The menu depends on available processes, state, and user access.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Selection, movement, and completion change different things\n    accDescr: Viewing a stage changes the selection, moving changes the active stage, and finishing changes the process-instance status. None of these by themselves changes the custom Request Stage column.\n    INPUT[\"User works in the process bar\"]\n    INPUT --&gt; SELECT[\"Select a stage&lt;br/&gt;Change what is displayed\"]\n    INPUT --&gt; MOVE[\"Next or Previous Stage&lt;br/&gt;Change active stage if allowed\"]\n    INPUT --&gt; FINISH[\"Finish at the last stage&lt;br/&gt;Change process-instance status\"]\n</pre></div><p><strong>Remember:</strong> A process definition is the template. A process instance remembers where one row is in that process. <strong>Request Stage</strong> is a separate business column on the Service Request.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/work-with-business-processes\" target=\"_blank\" rel=\"noreferrer\">Work with business processes on a form</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview\" target=\"_blank\" rel=\"noreferrer\">Process-instance status and switching</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "designer-actions",
+    "order": 13,
+    "type": "chapter",
+    "title": "Designer components and actions",
+    "summary": "Compare stage and data-step tiles with conditions, user-invoked actions, automatic workflows, and instant cloud flow steps.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/designer-actions",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--designer-actions",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Which component should I add?",
+        "id": "which-component-should-i-add"
+      },
+      {
+        "level": 2,
+        "text": "Add a button the user chooses to run",
+        "id": "add-a-button-the-user-chooses-to-run"
+      },
+      {
+        "level": 2,
+        "text": "Add automation that runs without a stage button",
+        "id": "add-automation-that-runs-without-a-stage-button"
+      },
+      {
+        "level": 2,
+        "text": "Add a user-run instant cloud flow",
+        "id": "add-a-user-run-instant-cloud-flow"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "replace-a-business-process-flow",
+    "order": 13,
+    "type": "chapter",
+    "title": "Edit, switch, or replace a process",
+    "summary": "Distinguish editing the same definition, switching one request, and rolling out a new version without discarding existing progress.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--replace-a-business-process-flow",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose what you want to change",
+        "id": "choose-what-you-want-to-change"
+      },
+      {
+        "level": 2,
+        "text": "Edit the same definition",
+        "id": "edit-the-same-definition"
+      },
+      {
+        "level": 2,
+        "text": "Switch one existing request",
+        "id": "switch-one-existing-request"
+      },
+      {
+        "level": 2,
+        "text": "Replace the default without moving old requests",
+        "id": "replace-the-default-without-moving-old-requests"
+      }
+    ]
+  }
+}

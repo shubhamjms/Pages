@@ -1,10 +1,19 @@
 ---
 title: 14 - Power Automate cloud flows
-summary: implement/test the approved request approval and permitted assignment workflow, then complete the eight evidence items with explicit identity, repeat, failure and recovery checks.
+summary: Learn common cloud flow triggers, controls, data actions, and connectors, then apply reliable design habits to a Service Request approval.
 type: chapter
 level: beginner
-updated: "2026-12-01"
+updated: "2026-12-15"
 draft: false
+topics:
+  - cloud-flow-basics
+  - trigger-settings-and-scope
+  - flow-controls
+  - data-actions-and-expressions
+  - connectors-and-connections
+  - reliability-and-best-practices
+  - flow-configuration-playbook
+sequenceTopics: true
 legacyAnchors:
   start-here-14: start-here
   step-1-define-the-event-outcome-and-flow-type: step-1-define-the-event-outcome-and-flow-type
@@ -25,27 +34,34 @@ config:
   flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}
 ---
 flowchart TD
-    accTitle: Cloud flow success and failure paths
-    TRIGGER["Dataverse trigger"] --> CONDITION["Filter and condition"]
-    CONDITION --> ACTION["Action or approval"]
-    ACTION --> SUCCESS["Success"]
-    ACTION --> FAILURE["Failure handling"]
+    accTitle: From a request event to a tracked outcome
+    accDescr: A Dataverse trigger starts a run for an eligible event. The flow re-reads the request, checks and claims the attempt, then tracks the approval and records the correct result.
+    TRIGGER["Dataverse trigger<br/>Approval requested"] --> CHECK["Read current row<br/>Check and claim attempt"]
+    CHECK -->|Stale or duplicate| SKIP["Stop without sending"]
+    CHECK -->|Eligible claim| ACTION["Create approval<br/>Store ID, then wait"]
+    ACTION --> OUTCOME["Approve or Reject<br/>Record business result"]
+    ACTION --> FAILURE["Failure or timeout<br/>Investigate and recover"]
 ```
 
 **Prerequisites:** Parts 08-11, agreed automation requirements, approved connections, and appropriate Power Automate access. Part 13 is needed only when the flow depends on process-stage data.
 
-**Planned topics:**
+**Read in order:**
 
-- **Flow foundations:** automated, instant, and scheduled cloud flows; choose an appropriate trigger for the business event.
-- **Dataverse automation:** row-change triggers, filtering columns/rows, conditions, expressions, and related-record actions.
-- **Business actions:** request assignment, notifications, approvals, and explicit approval/rejection paths.
-- **Connections and identity:** connections, connection references, ownership, execution permissions, least privilege, and solution-aware flows.
-- **Reliable execution:** loop prevention, duplicate processing, repeated updates, concurrency considerations, retries, and timeouts.
-- **Failure handling:** scopes, run-after behavior, meaningful failure notifications, run history, monitoring, and safe recovery.
+1. [Cloud flow basics](#/learn/dynamics-365-crm/power-automate-cloud-flows/cloud-flow-basics) — Choose what starts the flow and build a safe first run.
+2. [Trigger settings and Dataverse scope](#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope) — Configure Change type, Table, Scope, Select columns, Filter rows, and trigger conditions.
+3. [Flow controls](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls) — Decide, repeat, group, run in parallel, or stop.
+4. [Data actions and expressions](#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions) — Read one row or list many, filter and reshape arrays, and handle missing values.
+5. [Connectors and connections](#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections) — Choose common connectors and manage who their actions run as.
+6. [Reliability and best practices](#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices) — Prevent loops and duplicate work, handle failures, and test before enabling.
+7. [Flow configuration playbook](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook) — Map connection references by environment, wire Try/Catch/Finally, and test the failure path without writes.
+
+Then return to the [Northstar approval walkthrough](#/learn/dynamics-365-crm/power-automate-cloud-flows#step-1-define-the-event-outcome-and-flow-type) below to put the pieces together.
+
+**Visual references:** [Scope and control cards](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls#see-a-scope-and-its-properties) · [Connection reference fields](#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections#configure-and-deploy-a-connection-reference) · [Catch Settings and Run after](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook#wire-try-catch-and-finally).
 
 ## Start here
 
-Cloud flows run **background automation through configured identities and connections**. This part uses a bounded, approved request-approval example, not an automatic production deployment or a guarantee of exactly-once processing.
+A cloud flow starts with a **trigger**, then runs **actions**. A **control** decides what runs next; a **connector** provides access to a service such as Dataverse, Outlook, or Teams. Here, an approved request can start a tracked approval. The cloud flow doesn't guide a user through stages like Part 13's business process flow, and it cannot block the original Dataverse save like a synchronous validator.
 
 Connections, flow activation, data changes, assignment, and approval notifications need explicit approval and test recipients. Saving a connected automated flow can make it runnable; prepare the guard conditions and isolated synthetic fixture before saving/enabling side effects.
 

@@ -1,0 +1,123 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "data-actions-and-expressions",
+  "order": 14,
+  "type": "chapter",
+  "title": "Data actions and expressions",
+  "summary": "Read and update the right Dataverse row, work with arrays, and handle nulls and empty values without guessing.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--data-actions-and-expressions",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the Dataverse action",
+      "id": "choose-the-dataverse-action"
+    },
+    {
+      "level": 2,
+      "text": "Query before you loop",
+      "id": "query-before-you-loop"
+    },
+    {
+      "level": 2,
+      "text": "Choose a data operation",
+      "id": "choose-a-data-operation"
+    },
+    {
+      "level": 2,
+      "text": "Read an expression before pasting it",
+      "id": "read-an-expression-before-pasting-it"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<h2 id=\"choose-the-dataverse-action\">Choose the Dataverse action</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Action</th>\n<th>Use it when</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Get a row by ID</strong></td>\n<td>You know the ID and need the current values of one row.</td>\n<td>Use the Service Request <strong>GUID</strong> from the trigger, not the readable reference <code>SR-014</code>. Re-read before checking a queued approval attempt.</td>\n</tr>\n<tr>\n<td><strong>List rows</strong></td>\n<td>You need zero, one, or many rows that match a query.</td>\n<td>Filter on the server first, select only needed columns, and check ordering and paging. The result’s <code>value</code> property is an <strong>array</strong>.</td>\n</tr>\n<tr>\n<td><strong>Add a new row</strong></td>\n<td>The requirement calls for a new record, such as a follow-up task.</td>\n<td>Decide how to detect an existing task for the same attempt before creating another.</td>\n</tr>\n<tr>\n<td><strong>Update a row</strong></td>\n<td>You intend to modify specific fields on a known row.</td>\n<td>Supply the verified existing GUID and only the fields to change. The documented action can <strong>upsert</strong> if the ID doesn’t exist; don’t generate a new GUID for a must-update-only operation.</td>\n</tr>\n<tr>\n<td><strong>Relate rows / Unrelate rows</strong></td>\n<td>You need to link or unlink rows through a supported relationship.</td>\n<td>Use the actual relationship and row IDs; don’t mistake unlinking for deleting.</td>\n</tr>\n<tr>\n<td><strong>Perform a bound/unbound action</strong></td>\n<td>Dataverse exposes a compatible operation for this requirement.</td>\n<td>A bound action needs the target; an unbound action doesn’t. Verify the action’s inputs and privileges before invoking it.</td>\n</tr>\n</tbody>\n</table></div><p>Changing only selected fields is different from clearing them. With <strong>Update a row</strong>, a field left blank on the card is skipped unless you supply an explicit <code>null</code>. To set a lookup, verify the entity set name and the target GUID; for example, <code>contacts(&lt;contact-guid&gt;)</code>. Never substitute the record’s display name.</p>\n<h2 id=\"query-before-you-loop\">Query before you loop</h2>\n<p>For the daily overdue sweep, use <strong>List rows</strong> on <strong>Service Request</strong>. Set <strong>Filter rows</strong> to the verified overdue/status criteria, <strong>Select columns</strong> to the fields the loop actually needs, and <strong>Sort by</strong> to a deterministic order (for example due date, then primary key). Use <strong>Row count</strong> for a deliberate batch size. For a job that must read every match, separately configure and verify pagination or continuation handling; checking one page doesn’t prove the job is complete. Confirm the overflow plan for a batch: where will the next run pick up?</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Filter rows before processing the array\n    accDescr: Ask Dataverse only for the needed rows and columns. List rows returns a value array. Check that array before processing its items.\n    SOURCE[\"Dataverse&lt;br/&gt;Filter rows + Select columns\"] --&gt; ARRAY[\"List rows output&lt;br/&gt;value array\"]\n    ARRAY --&gt;|Empty| SKIP[\"No work this run\"]\n    ARRAY --&gt;|Has items| LOOP[\"Apply to each&lt;br/&gt;Only if each row needs an action\"]\n</pre></div><p><strong>Same label, different job:</strong> <strong>Select columns</strong> on the Dataverse <strong>trigger</strong> checks which columns are present in an update; <strong>Select columns</strong> on <strong>List rows</strong> chooses which fields to return. The <strong>Select</strong> data operation is different from both: it reshapes items in an array you already have.</p>\n<h2 id=\"choose-a-data-operation\">Choose a data operation</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>What it does</th>\n<th>Useful example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Compose</strong></td>\n<td>Produces a named result without a mutable variable.</td>\n<td>Build a preview subject line or hold a normalized attempt ID.</td>\n</tr>\n<tr>\n<td><strong>Variables</strong></td>\n<td>Hold a value you need to change during a run.</td>\n<td>Keep a count when it genuinely needs to change. Don’t rely on shared mutation inside parallel iterations.</td>\n</tr>\n<tr>\n<td><strong>Select</strong></td>\n<td>Maps each array item to another shape.</td>\n<td>Keep just the request reference and due date for a digest.</td>\n</tr>\n<tr>\n<td><strong>Filter array</strong></td>\n<td>Keeps the matching items from an array already in the flow.</td>\n<td>Filter an array returned by a service that can’t do the required filtering itself. Prefer a server query where supported.</td>\n</tr>\n<tr>\n<td><strong>Parse JSON</strong></td>\n<td>Interprets a JSON payload using a schema and exposes properties as tokens.</td>\n<td>Read an approved response body. Also validate business meaning, not just shape.</td>\n</tr>\n<tr>\n<td><strong>Join / Create CSV table</strong></td>\n<td>Builds text from an array.</td>\n<td>Produce a permitted summary without sending an email for every row.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"read-an-expression-before-pasting-it\">Read an expression before pasting it</h2>\n<p>Use the <strong>Expression</strong> editor for these examples. This one reads a text field from the trigger, turns missing or null into an empty string, and removes surrounding spaces:</p>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">trim(coalesce(triggerBody()?['ns_approvalattemptid'], ''))\n</code></pre>\n<p><code>?</code> lets a missing property resolve to null. <code>coalesce</code> picks the first non-null value; it does <strong>not</strong> turn an existing empty string into a different default. Use <code>empty(...)</code> after normalization when an empty value matters. Replace <code>ns_approvalattemptid</code> with the verified logical name from your trigger. Do not use a formatted Choice label where the expression or OData filter expects the numeric value.</p>\n<p>This expression returns the <strong>array</strong> from a <strong>List rows</strong> action. Use its dynamic <strong>value</strong> token if possible; if typing the expression, use the action’s actual internal name.</p>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">body('List_overdue_requests')?['value']\n</code></pre>\n<p><strong>Try it safely:</strong> Feed Compose/Select with two synthetic objects and check the output in Run history. Compare zero rows, one row, and two rows before adding a loop. Don’t call <code>first(...)</code> as if a result exists: check that the array is nonempty and decide what to do if several results matched.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/list-rows\" target=\"_blank\" rel=\"noreferrer\">List rows, filtering, and pagination</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/update\" target=\"_blank\" rel=\"noreferrer\">Update a row and set lookups</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/data-operations\" target=\"_blank\" rel=\"noreferrer\">Data operations</a> · <a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/workflow-definition-language-functions-reference\" target=\"_blank\" rel=\"noreferrer\">Expression functions</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "flow-controls",
+    "order": 14,
+    "type": "chapter",
+    "title": "Flow controls",
+    "summary": "Choose Condition, Switch, loops, Scope, parallel branches, or Terminate and see what each does to one run.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--flow-controls",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the control for the job",
+        "id": "choose-the-control-for-the-job"
+      },
+      {
+        "level": 2,
+        "text": "See a Scope and its properties",
+        "id": "see-a-scope-and-its-properties"
+      },
+      {
+        "level": 2,
+        "text": "See Condition and Apply to each in the designer",
+        "id": "see-condition-and-apply-to-each-in-the-designer"
+      },
+      {
+        "level": 2,
+        "text": "Read the other control settings",
+        "id": "read-the-other-control-settings"
+      },
+      {
+        "level": 2,
+        "text": "Branch on a known result",
+        "id": "branch-on-a-known-result"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "connectors-and-connections",
+    "order": 14,
+    "type": "chapter",
+    "title": "Connectors and connections",
+    "summary": "Choose commonly used connectors and distinguish the service, the signed-in connection, and the reference stored in a solution.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--connectors-and-connections",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the service that owns the work",
+        "id": "choose-the-service-that-owns-the-work"
+      },
+      {
+        "level": 2,
+        "text": "Three terms to keep separate",
+        "id": "three-terms-to-keep-separate"
+      },
+      {
+        "level": 2,
+        "text": "Configure and deploy a connection reference",
+        "id": "configure-and-deploy-a-connection-reference"
+      },
+      {
+        "level": 2,
+        "text": "See what changes between environments",
+        "id": "see-what-changes-between-environments"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. The complete original documentation images are embedded with separate callout rails.",
+  "retrieved": "2026-12-15",
+  "screenshots": [
+    {
+      "file": "part13-learn-add-data-step.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/create-business-process-flow",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/add-step-stage-business-process.png",
+      "width": 303,
+      "height": 130,
+      "sha256": "5870622e3f163e321cb2c4d1176f91ec23414e6eb13383508ee3b0d8e29c6e5a"
+    },
+    {
+      "file": "part13-learn-branch-condition.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/create-business-process-flow",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/add-condition-business-process-flow.png",
+      "width": 417,
+      "height": 57,
+      "sha256": "7e698d91cb1961e8cb221536d7e2aa5c5358bff830fde30b6d292bac01c90114"
+    },
+    {
+      "file": "part13-learn-action-step.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/create-business-process-flow",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/add-action-to-bpf.png",
+      "width": 1897,
+      "height": 792,
+      "sha256": "003db3f50c00d729defc7e1aac30b061b7f294abfbace0fc09ff808f5ed6cfdc"
+    },
+    {
+      "file": "part13-learn-runtime-bar.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/user/work-with-business-processes",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/business-process.png",
+      "width": 875,
+      "height": 418,
+      "sha256": "fb7a94dfcd7a0a0f3b16b297f7ffa90b09c1e0b187ed608981147171351b2e6e"
+    }
+  ]
+}

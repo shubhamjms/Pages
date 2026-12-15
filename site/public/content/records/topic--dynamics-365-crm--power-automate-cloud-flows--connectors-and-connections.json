@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "connectors-and-connections",
+  "order": 14,
+  "type": "chapter",
+  "title": "Connectors and connections",
+  "summary": "Choose commonly used connectors and distinguish the service, the signed-in connection, and the reference stored in a solution.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections",
+  "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--connectors-and-connections",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the service that owns the work",
+      "id": "choose-the-service-that-owns-the-work"
+    },
+    {
+      "level": 2,
+      "text": "Three terms to keep separate",
+      "id": "three-terms-to-keep-separate"
+    },
+    {
+      "level": 2,
+      "text": "Configure and deploy a connection reference",
+      "id": "configure-and-deploy-a-connection-reference"
+    },
+    {
+      "level": 2,
+      "text": "See what changes between environments",
+      "id": "see-what-changes-between-environments"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 14,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "14 - Power Automate cloud flows",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
+  },
+  "html": "<h2 id=\"choose-the-service-that-owns-the-work\">Choose the service that owns the work</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Connector</th>\n<th>Common choices</th>\n<th>Use it for</th>\n<th>Check before use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Microsoft Dataverse</strong></td>\n<td>Row change trigger, Get a row by ID, List rows, Update a row</td>\n<td>Read and update Northstar requests and track an approval attempt.</td>\n<td>Correct environment, target row, table permissions, and connection identity.</td>\n</tr>\n<tr>\n<td><strong>Approvals</strong></td>\n<td>Create an approval, Wait for an approval, Start and wait for an approval</td>\n<td>Request an actual decision and read the outcome.</td>\n<td>Approver, approval type, exact outcomes, and timeout/recovery plan.</td>\n</tr>\n<tr>\n<td><strong>Office 365 Outlook</strong></td>\n<td>Send an email (V2), When a new email arrives (V3)</td>\n<td>Notify the approved mailbox or process incoming messages.</td>\n<td>Sender/shared mailbox rights, recipients, and sensitive content. Sending an email isn’t recording an approval.</td>\n</tr>\n<tr>\n<td><strong>Microsoft Teams</strong></td>\n<td>Post a message in a chat or channel</td>\n<td>Post a short, permitted notification to a working team.</td>\n<td>The team’s audience, supported posting identity, and allowed content.</td>\n</tr>\n<tr>\n<td><strong>SharePoint</strong></td>\n<td>Get items, Create item, Create file</td>\n<td>Store supporting documents or work with an approved list.</td>\n<td>Correct site and library/list, file permissions, and duplicate file behavior.</td>\n</tr>\n<tr>\n<td><strong>Excel Online (Business)</strong></td>\n<td>List rows present in a table</td>\n<td>Import or inspect a small, controlled workbook whose range is formatted as a table.</td>\n<td>File access, table name, and concurrent edits. Don’t use a shared workbook as a transactional request queue.</td>\n</tr>\n<tr>\n<td><strong>HTTP / custom connector</strong></td>\n<td>Approved API request or a named operation defined by your team</td>\n<td>Integrate when a suitable built-in connector is unavailable.</td>\n<td>Approved endpoint, authentication, data policy, licensing, rate limits, and response contract.</td>\n</tr>\n</tbody>\n</table></div><p>Choose the built-in connector when it meets the requirement. Verify the exact action, licensing, environment data policy (DLP), and access before relying on any combination of connectors. <strong>Condition, Scope (Control), and Compose</strong> don’t sign in to a service; they work within the flow.</p>\n<h2 id=\"three-terms-to-keep-separate\">Three terms to keep separate</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: How a solution flow reaches a service\n    accDescr: The cloud flow uses a connection reference. The reference is mapped to an authenticated target-environment connection. The connection uses the connector to reach the service.\n    FLOW[\"1. Flow action&lt;br/&gt;Update Service Request\"] --&gt; REF[\"2. Connection reference&lt;br/&gt;Solution component\"]\n    REF --&gt; CONNECTION[\"3. Connection&lt;br/&gt;Authenticated in this environment\"]\n    CONNECTION --&gt; SERVICE[\"4. Connector and service&lt;br/&gt;Dataverse\"]\n</pre></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>What it answers</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Connector</strong></td>\n<td>“Which service and operations are available?”</td>\n</tr>\n<tr>\n<td><strong>Connection</strong></td>\n<td>“Which account or supported application identity is authenticated to that service?”</td>\n</tr>\n<tr>\n<td><strong>Connection reference</strong></td>\n<td>“Which connection should this solution component use in this environment?” It doesn’t carry your password or an already authenticated session to another environment.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"configure-and-deploy-a-connection-reference\">Configure and deploy a connection reference</h2>\n<p>In the solution, select <strong>New → More → Connection Reference</strong> if the designer hasn’t already created the appropriate reference. Give it a meaningful name, pick the <strong>Connector</strong>, select the approved <strong>Connection</strong>, and select <strong>Create</strong>. In the flow, check which reference each connector card uses.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part14-learn-reference-callouts-b87bf898653d.svg\" alt=\"Create a connection reference with labeled callouts.\" width=\"1040\" height=\"987\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference uses OneDrive for Business with a redacted sample account. For Northstar, choose the approved connector and connection for the action you're configuring. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part14-learn-reference.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Display name:</strong> Name the reference for its service and purpose.</li><li><strong>Name:</strong> The technical reference name includes the publisher prefix.</li><li><strong>Description:</strong> Explain the purpose or where the reference is used.</li><li><strong>Connector:</strong> Pick the service. This example shows OneDrive for Business.</li><li><strong>Connection and Refresh:</strong> Pick the local connection. Refresh the list after creating one.</li><li><strong>Create:</strong> Save the solution component, then check the flow uses it.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Property</th>\n<th>Northstar example</th>\n<th>What it controls</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Display name</strong></td>\n<td><code>Northstar Requests - Dataverse</code></td>\n<td>The readable label you select in the designer. Name it for its purpose, not the current user’s name.</td>\n</tr>\n<tr>\n<td><strong>Name</strong></td>\n<td><code>ns_NorthstarRequestsDataverse</code></td>\n<td>The technical solution component name, including the publisher prefix. It isn’t the connection ID or the sign-in account.</td>\n</tr>\n<tr>\n<td><strong>Description</strong></td>\n<td><code>Read requests and record approval outcomes</code></td>\n<td>Optional documentation. It doesn’t grant those permissions.</td>\n</tr>\n<tr>\n<td><strong>Connector</strong></td>\n<td><code>Microsoft Dataverse</code></td>\n<td>The service type. It determines which connections can be selected.</td>\n</tr>\n<tr>\n<td><strong>Connection</strong></td>\n<td>Approved Dataverse connection in this environment</td>\n<td>The authenticated connection that the reference points to. Choose an existing connection, or create one and <strong>Refresh</strong> the list.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"see-what-changes-between-environments\">See what changes between environments</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: The same reference maps to a local connection in each environment\n    accDescr: The solution carries the flow and the reference name, not a signed-in account. DEV maps the reference to the dev connection. TEST maps it separately to the approved test connection.\n    FLOW[\"Solution flow&lt;br/&gt;Action: Update a row\"] --&gt; REF[\"Connection reference&lt;br/&gt;Northstar Requests - Dataverse\"]\n    REF --&gt;|DEV binding| DEV[\"DEV environment&lt;br/&gt;Approved dev connection\"]\n    REF --&gt;|TEST binding| QA[\"TEST environment&lt;br/&gt;Approved test connection\"]\n    classDef reference fill:#eef3fc,stroke:#4269a1,color:#193c68;\n    class REF reference\n</pre></div><p><strong>On import:</strong> Map references to approved connections in the target environment. Use <strong>environment variables</strong> for settings such as a site URL or test recipient; they aren’t a substitute for authenticating the connector. Check whether import could enable the flow and plan activation so it can’t contact real users before the checks are done.</p>\n<p><strong>Identity check:</strong> The person who modifies a Dataverse row, the flow owner, an instant flow’s run-only user, and a connector’s authenticated identity can be different. For supported instant flows, review <strong>Run-only users</strong> and whether a connection is shared or supplied by the run-only user. For Dataverse impersonation, use the documented <strong>Run as</strong> path only with approved privileges. Do not infer one connector’s identity from another’s.</p>\n<p><strong>Quick exercise:</strong> List the account/identity, required permissions, permitted data, and target mapping for Dataverse and Outlook independently. Confirm that revoking access on one connection would not be masked by a broad personal account on the other.</p>\n<p>For deployment and repair steps, see <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook#set-up-and-verify-connection-references\">the connection reference checklist</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/connectors/\" target=\"_blank\" rel=\"noreferrer\">Connector catalog</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references in solutions</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention\" target=\"_blank\" rel=\"noreferrer\">Power Platform data policies</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Dataverse Run As</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "data-actions-and-expressions",
+    "order": 14,
+    "type": "chapter",
+    "title": "Data actions and expressions",
+    "summary": "Read and update the right Dataverse row, work with arrays, and handle nulls and empty values without guessing.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--data-actions-and-expressions",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the Dataverse action",
+        "id": "choose-the-dataverse-action"
+      },
+      {
+        "level": 2,
+        "text": "Query before you loop",
+        "id": "query-before-you-loop"
+      },
+      {
+        "level": 2,
+        "text": "Choose a data operation",
+        "id": "choose-a-data-operation"
+      },
+      {
+        "level": 2,
+        "text": "Read an expression before pasting it",
+        "id": "read-an-expression-before-pasting-it"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "reliability-and-best-practices",
+    "order": 14,
+    "type": "chapter",
+    "title": "Reliability and best practices",
+    "summary": "Prevent self-triggering loops and duplicate work, handle failure and timeout, and verify the result before rollout.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices",
+    "recordFile": "topic--dynamics-365-crm--power-automate-cloud-flows--reliability-and-best-practices",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Use these defaults for new flows",
+        "id": "use-these-defaults-for-new-flows"
+      },
+      {
+        "level": 2,
+        "text": "Prevent loops and duplicate side effects",
+        "id": "prevent-loops-and-duplicate-side-effects"
+      },
+      {
+        "level": 2,
+        "text": "Configure Run after for failure and timeout",
+        "id": "configure-run-after-for-failure-and-timeout"
+      },
+      {
+        "level": 2,
+        "text": "Run the release checks",
+        "id": "run-the-release-checks"
+      }
+    ]
+  }
+}

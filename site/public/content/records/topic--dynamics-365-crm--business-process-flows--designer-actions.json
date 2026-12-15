@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "designer-actions",
+  "order": 13,
+  "type": "chapter",
+  "title": "Designer components and actions",
+  "summary": "Compare stage and data-step tiles with conditions, user-invoked actions, automatic workflows, and instant cloud flow steps.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/business-process-flows/designer-actions",
+  "recordFile": "topic--dynamics-365-crm--business-process-flows--designer-actions",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Which component should I add?",
+      "id": "which-component-should-i-add"
+    },
+    {
+      "level": 2,
+      "text": "Add a button the user chooses to run",
+      "id": "add-a-button-the-user-chooses-to-run"
+    },
+    {
+      "level": 2,
+      "text": "Add automation that runs without a stage button",
+      "id": "add-automation-that-runs-without-a-stage-button"
+    },
+    {
+      "level": 2,
+      "text": "Add a user-run instant cloud flow",
+      "id": "add-a-user-run-instant-cloud-flow"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 13,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "13 - Business process flows",
+    "route": "#/learn/dynamics-365-crm/business-process-flows"
+  },
+  "html": "<h2 id=\"which-component-should-i-add\">Which component should I add?</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>What starts it?</th>\n<th>Northstar example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Stage</strong></td>\n<td>A user progresses to this milestone.</td>\n<td>Assessment groups the information the agent needs before Work.</td>\n</tr>\n<tr>\n<td><strong>Data Step</strong></td>\n<td>A user views or edits a Dataverse column in the stage flyout.</td>\n<td>Enter Assessment Summary. <strong>Required</strong> can gate progress; it doesn’t execute an action.</td>\n</tr>\n<tr>\n<td><strong>Condition</strong></td>\n<td>The BPF evaluates the branch from fields in the preceding stage.</td>\n<td>Specialist requests visit Specialist Review; Standard requests skip it.</td>\n</tr>\n<tr>\n<td><strong>Action Step</strong></td>\n<td>A user selects <strong>Execute</strong> in an eligible stage.</td>\n<td>An existing supported process action creates a review task.</td>\n</tr>\n<tr>\n<td><strong>Workflow</strong></td>\n<td>A configured stage entry/exit or global process event triggers an eligible classic workflow.</td>\n<td>An existing classic workflow runs on entering Work.</td>\n</tr>\n<tr>\n<td><strong>Flow Step</strong></td>\n<td>A user selects the instant flow in the stage.</td>\n<td>Send a review request with a solution-aware instant cloud flow.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Start without automation.</strong> You only need stages, data steps, and a condition for the basic lab. Add an automation component only when you can say <strong>who starts it</strong> and <strong>what happens if it fails or is repeated</strong>.</p>\n<h2 id=\"add-a-button-the-user-chooses-to-run\">Add a button the user chooses to run</h2>\n<p>For an approved <strong>classic process action</strong> or <strong>on-demand workflow</strong>, first confirm it’s active, compatible with the BPF’s table, and eligible for an Action Step. For a process action, check <strong>As a Business Process Flow action step</strong> in its definition. Global actions and some parameter types aren’t supported; see the eligibility list before assuming a custom action or API will appear.</p>\n<ol>\n<li>Open the process designer, expand the target stage’s <strong>Details</strong>, and add an <strong>Action Step</strong> from <strong>Components</strong>.</li>\n<li>Select the tile. In <strong>Properties</strong>, name the step, select the approved action or workflow under <strong>Execute Process</strong>, configure supported inputs, and select <strong>Apply</strong>.</li>\n<li><strong>Validate</strong> and publish the definition change (<strong>Update</strong> when shown on the active definition). In the app, open the correct stage and select <strong>Execute</strong>. Check the actual task or other result. Pressing Execute is not the same as pressing <strong>Next Stage</strong>.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part13-learn-action-step-callouts-134217c026c0.svg\" alt=\"Configure an Action Step with labeled callouts.\" width=\"2547\" height=\"792\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows an active Opportunity BPF with its sample Ready for review process action. Use only your approved action and matching table. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part13-learn-action-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Designer commands:</strong> Validate and update the active definition after you test the design.</li><li><strong>Execute Process:</strong> Pick the approved action or on-demand workflow for this step.</li><li><strong>Action Step in the stage:</strong> The tile belongs inside Stage Details, below the data steps.</li><li><strong>Apply:</strong> Apply the settings before updating the definition.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"add-automation-that-runs-without-a-stage-button\">Add automation that runs without a stage button</h2>\n<p>In an existing classic design that uses <strong>Workflow</strong>, drag it onto the stage for <strong>entry or exit</strong>, or onto <strong>Global Workflow</strong> for the matching process-level event. Select the trigger and the eligible <strong>active, on-demand workflow</strong> with the matching table, then choose <strong>Apply</strong>, validate, and update. <strong>Finishing or abandoning the last stage is not a stage transition</strong>; a last-stage exit workflow isn’t a reliable completion trigger. Use a supported process-level event when that is the intended trigger and test the exact event.</p>\n<p>For new background work, first consider a <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows\">Power Automate cloud flow</a> with a trigger chosen for the actual requirement. Don’t assume a form must be open for background automation.</p>\n<h2 id=\"add-a-user-run-instant-cloud-flow\">Add a user-run instant cloud flow</h2>\n<p>Create an approved <strong>solution-aware instant flow</strong> using the documented <strong>Dataverse → When a row is selected</strong> pattern for the <strong>BPF instance table</strong>. In the BPF designer, drag <strong>Flow Step</strong> (some versions show <strong>Flow Step (Preview)</strong>) into the stage. Under <strong>Select a Flow</strong>, choose the eligible flow, then <strong>Apply → Validate → Update</strong>. Test the published stage with the intended run permissions and verify the flow result, not just that its button appeared. Don’t send real notifications in a learning environment.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part13-action-moments-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part13-action-moments-title\">Three actions, three ways to start them</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-action-moments-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-action-moments-case-1\">User chooses Execute</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Open the stage</strong><span>Locate the Action Step.</span></li><li><strong>Select Execute</strong><span>Run the specified classic action or on-demand workflow.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The button starts the work; opening the stage alone does not.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-action-moments-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-action-moments-case-2\">Stage or process event</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Trigger the configured event</strong><span>For example</span></li><li><strong>Start the workflow</strong><span>The configured classic workflow runs without an Execute click.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Verify the trigger as well as the workflow result.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part13-action-moments-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part13-action-moments-case-3\">User runs an instant flow</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Open the Flow Step</strong><span>Use the instant flow exposed inside the stage.</span></li><li><strong>Run it</strong><span>Power Automate runs with the configured connections and input.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Check run history and verify the actual outcome.</p>\n      </section>\n    </div><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/create-business-process-flow\" target=\"_blank\" rel=\"noreferrer\">Action Steps, eligibility, and classic workflow placement</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview\" target=\"_blank\" rel=\"noreferrer\">Workflow and process behavior</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/create-instant-flows\" target=\"_blank\" rel=\"noreferrer\">Instant flows in a BPF</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "add-a-business-process-flow",
+    "order": 13,
+    "type": "chapter",
+    "title": "Add a business process flow",
+    "summary": "Follow the maker steps to create the Northstar process, add stages and data steps, build a branch, and make the flow available to app users.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/add-a-business-process-flow",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--add-a-business-process-flow",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "1. Create the process inside your solution",
+        "id": "1-create-the-process-inside-your-solution"
+      },
+      {
+        "level": 2,
+        "text": "2. Add stages and data steps",
+        "id": "2-add-stages-and-data-steps"
+      },
+      {
+        "level": 2,
+        "text": "3. Add the optional Specialist Review",
+        "id": "3-add-the-optional-specialist-review"
+      },
+      {
+        "level": 2,
+        "text": "4. Activate and verify in the app",
+        "id": "4-activate-and-verify-in-the-app"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "process-bar-commands",
+    "order": 13,
+    "type": "chapter",
+    "title": "Process bar buttons",
+    "summary": "See the process bar and distinguish a selected stage, an active stage, and the status of the whole business process.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/business-process-flows/process-bar-commands",
+    "recordFile": "topic--dynamics-365-crm--business-process-flows--process-bar-commands",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Find the process bar on the Main form",
+        "id": "find-the-process-bar-on-the-main-form"
+      },
+      {
+        "level": 2,
+        "text": "What each command does",
+        "id": "what-each-command-does"
+      }
+    ]
+  }
+}

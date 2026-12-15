@@ -135,11 +135,11 @@
     "slug": "business-process-flows",
     "order": 13,
     "title": "13 - Business process flows",
-    "summary": "implement/test the approved four-stage request process with required assessment information and a justified category-informed route, then verify the eight evidence items.",
+    "summary": "Build and publish a guided Service Request process, understand its buttons and actions, replace it safely, and register the five JavaScript process events.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 8,
+    "updated": "2026-12-15",
+    "readingTime": 11,
     "route": "#/learn/dynamics-365-crm/business-process-flows",
     "recordFile": "chapter--dynamics-365-crm--business-process-flows",
     "headings": [
@@ -147,6 +147,36 @@
         "level": 2,
         "text": "Start here",
         "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Worked example - Follow one service request",
+        "id": "worked-example-follow-one-service-request"
+      },
+      {
+        "level": 3,
+        "text": "Intake - capture the request",
+        "id": "intake-capture-the-request"
+      },
+      {
+        "level": 3,
+        "text": "Assessment - test the gate and choose a route",
+        "id": "assessment-test-the-gate-and-choose-a-route"
+      },
+      {
+        "level": 3,
+        "text": "Specialist Review - only on the Specialist route",
+        "id": "specialist-review-only-on-the-specialist-route"
+      },
+      {
+        "level": 3,
+        "text": "Work - carry out the fix",
+        "id": "work-carry-out-the-fix"
+      },
+      {
+        "level": 3,
+        "text": "Resolution - document the result and finish",
+        "id": "resolution-document-the-result-and-finish"
       },
       {
         "level": 2,
@@ -193,6 +223,174 @@
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "add-a-business-process-flow",
+        "order": 13,
+        "type": "chapter",
+        "title": "Add a business process flow",
+        "summary": "Follow the maker steps to create the Northstar process, add stages and data steps, build a branch, and make the flow available to app users.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-process-flows/add-a-business-process-flow",
+        "recordFile": "topic--dynamics-365-crm--business-process-flows--add-a-business-process-flow",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "1. Create the process inside your solution",
+            "id": "1-create-the-process-inside-your-solution"
+          },
+          {
+            "level": 2,
+            "text": "2. Add stages and data steps",
+            "id": "2-add-stages-and-data-steps"
+          },
+          {
+            "level": 2,
+            "text": "3. Add the optional Specialist Review",
+            "id": "3-add-the-optional-specialist-review"
+          },
+          {
+            "level": 2,
+            "text": "4. Activate and verify in the app",
+            "id": "4-activate-and-verify-in-the-app"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "designer-actions",
+        "order": 13,
+        "type": "chapter",
+        "title": "Designer components and actions",
+        "summary": "Compare stage and data-step tiles with conditions, user-invoked actions, automatic workflows, and instant cloud flow steps.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-process-flows/designer-actions",
+        "recordFile": "topic--dynamics-365-crm--business-process-flows--designer-actions",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Which component should I add?",
+            "id": "which-component-should-i-add"
+          },
+          {
+            "level": 2,
+            "text": "Add a button the user chooses to run",
+            "id": "add-a-button-the-user-chooses-to-run"
+          },
+          {
+            "level": 2,
+            "text": "Add automation that runs without a stage button",
+            "id": "add-automation-that-runs-without-a-stage-button"
+          },
+          {
+            "level": 2,
+            "text": "Add a user-run instant cloud flow",
+            "id": "add-a-user-run-instant-cloud-flow"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "process-bar-commands",
+        "order": 13,
+        "type": "chapter",
+        "title": "Process bar buttons",
+        "summary": "See the process bar and distinguish a selected stage, an active stage, and the status of the whole business process.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-process-flows/process-bar-commands",
+        "recordFile": "topic--dynamics-365-crm--business-process-flows--process-bar-commands",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Find the process bar on the Main form",
+            "id": "find-the-process-bar-on-the-main-form"
+          },
+          {
+            "level": 2,
+            "text": "What each command does",
+            "id": "what-each-command-does"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "replace-a-business-process-flow",
+        "order": 13,
+        "type": "chapter",
+        "title": "Edit, switch, or replace a process",
+        "summary": "Distinguish editing the same definition, switching one request, and rolling out a new version without discarding existing progress.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-process-flows/replace-a-business-process-flow",
+        "recordFile": "topic--dynamics-365-crm--business-process-flows--replace-a-business-process-flow",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose what you want to change",
+            "id": "choose-what-you-want-to-change"
+          },
+          {
+            "level": 2,
+            "text": "Edit the same definition",
+            "id": "edit-the-same-definition"
+          },
+          {
+            "level": 2,
+            "text": "Switch one existing request",
+            "id": "switch-one-existing-request"
+          },
+          {
+            "level": 2,
+            "text": "Replace the default without moving old requests",
+            "id": "replace-the-default-without-moving-old-requests"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "javascript-events",
+        "order": 13,
+        "type": "chapter",
+        "title": "JavaScript events and registration",
+        "summary": "Register all five supported process events from form On Load. See which events can cancel an operation and try a read-only event tracer.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-process-flows/javascript-events",
+        "recordFile": "topic--dynamics-365-crm--business-process-flows--javascript-events",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the event that matches the moment",
+            "id": "choose-the-event-that-matches-the-moment"
+          },
+          {
+            "level": 2,
+            "text": "Register the hooks from form On Load",
+            "id": "register-the-hooks-from-form-on-load"
+          },
+          {
+            "level": 2,
+            "text": "Try a read-only event tracer",
+            "id": "try-a-read-only-event-tracer"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }
