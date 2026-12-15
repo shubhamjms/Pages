@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "plugin-services",
+  "order": 17,
+  "type": "chapter",
+  "title": "Get plug-in services",
+  "summary": "See what Dataverse passes to Execute, how to get each SDK service, and which user the organization service runs as.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-services",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What Dataverse passes to Execute",
+      "id": "what-dataverse-passes-to-execute"
+    },
+    {
+      "level": 2,
+      "text": "How to get each service in C",
+      "id": "how-to-get-each-service-in-c"
+    },
+    {
+      "level": 2,
+      "text": "Which identity does the service use?",
+      "id": "which-identity-does-the-service-use"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"what-dataverse-passes-to-execute\">What Dataverse passes to Execute</h2>\n<p>Dataverse calls <code>Execute(IServiceProvider serviceProvider)</code>. Use that provider <strong>during the invocation</strong> to obtain the context and services needed for that operation.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-service-map-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-service-map-title\">From IServiceProvider to the right object</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-service-map-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-service-map-case-1\">Understand the current operation</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>IServiceProvider</strong><span>Ask for IPluginExecutionContext.</span></li><li><strong>Execution context</strong><span>Inspect MessageName and Stage; read InputParameters and the configured images.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The context describes the request. It is not a connection for reading other rows.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-service-map-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-service-map-case-2\">Record what happened</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>IServiceProvider</strong><span>Ask for ITracingService.</span></li><li><strong>Trace</strong><span>Write a short diagnostic with the correlation ID and stage.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Where plug-in tracing is enabled, inspect the trace without exposing customer data or secrets.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-service-map-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-service-map-case-3\">Read a different Dataverse row</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>IServiceProvider</strong><span>Ask for IOrganizationServiceFactory.</span></li><li><strong>Factory</strong><span>Create the organization service with context.UserId.</span></li><li><strong>IOrganizationService</strong><span>Request only the columns needed from the related row.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> This is a separate SDK call made under the reviewed step identity.</p>\n      </section>\n    </div><h2 id=\"how-to-get-each-service-in-c\">How to get each service in C#</h2>\n<p>This example shows service acquisition. Keep only the parts the plug-in actually uses. The <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin\">first title-trimming plug-in</a> needs the context only; it modifies <code>Target</code> without a service write. A registered image is usually the better source if you only need previous values from the same row.</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System;\nusing Microsoft.Xrm.Sdk;\nusing Microsoft.Xrm.Sdk.Query;\n\nnamespace Northstar.Plugins\n{\n    public static class PluginServiceExamples\n    {\n        public static string ReadAccountName(IServiceProvider provider, EntityReference account)\n        {\n            if (account == null || account.LogicalName != \"account\" || account.Id == Guid.Empty)\n                throw new InvalidPluginExecutionException(\"An Account row is required.\");\n\n            var context = provider.GetService(typeof(IPluginExecutionContext)) as IPluginExecutionContext;\n            var tracing = provider.GetService(typeof(ITracingService)) as ITracingService;\n            var factory = provider.GetService(typeof(IOrganizationServiceFactory)) as IOrganizationServiceFactory;\n            if (context == null || tracing == null || factory == null)\n                throw new InvalidPluginExecutionException(\"The plug-in context or required service is missing.\");\n\n            tracing.Trace(\"ReadAccountName: correlation {0}, stage {1}\", context.CorrelationId, context.Stage);\n            IOrganizationService service = factory.CreateOrganizationService(context.UserId);\n            Entity row = service.Retrieve(\"account\", account.Id, new ColumnSet(\"name\"));\n            return row.GetAttributeValue&lt;string&gt;(\"name\");\n        }\n    }\n}\n</code></pre>\n<p>This is a helper example, not a class to register. If the read is denied, treat it as a failure rather than retrying under a more privileged account. Use the platform-supplied SDK service; don’t authenticate again or call the Dataverse Web API from inside the plug-in. Trace output is diagnostic evidence, not proof that the original transaction committed.</p>\n<h2 id=\"which-identity-does-the-service-use\">Which identity does the service use?</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Value</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>context.UserId</code></td>\n<td>The effective execution user from the step configuration. Normally use this explicitly.</td>\n</tr>\n<tr>\n<td><code>context.InitiatingUserId</code></td>\n<td>The user that initiated the operation. Can differ from <code>UserId</code> under impersonation.</td>\n</tr>\n<tr>\n<td><code>CreateOrganizationService(null)</code></td>\n<td>Uses SYSTEM in a plug-in. Do not use it as an override for missing privileges.</td>\n</tr>\n<tr>\n<td><code>CreateOrganizationService(Guid.Empty)</code></td>\n<td>Uses the same user as the execution context’s <code>UserId</code> in a plug-in. The explicit <code>context.UserId</code> is clearer for this lesson.</td>\n</tr>\n</tbody>\n</table></div><p>Keep the provider, context, tracing object, factory, and organization service in <strong>local variables</strong>, not in fields on the plug-in instance. A generated <code>PluginBase</code> may expose these through its local context; the lifetime rule is the same.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors\">Plug-in constructors</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in#services-you-can-use-in-your-code\" target=\"_blank\" rel=\"noreferrer\">Services available to plug-ins</a>, <a href=\"https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.iorganizationservicefactory.createorganizationservice\" target=\"_blank\" rel=\"noreferrer\">service factory identity</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing\" target=\"_blank\" rel=\"noreferrer\">plug-in tracing</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "target-entity",
+    "order": 17,
+    "type": "chapter",
+    "title": "The Target entity",
+    "summary": "Identify the incoming Target, understand its SDK properties and values, and handle missing or explicitly cleared columns.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--target-entity",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What Target contains",
+        "id": "what-target-contains"
+      },
+      {
+        "level": 2,
+        "text": "Read the Entity properties",
+        "id": "read-the-entity-properties"
+      },
+      {
+        "level": 2,
+        "text": "Omitted, null, and supplied are different",
+        "id": "omitted-null-and-supplied-are-different"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-constructors",
+    "order": 17,
+    "type": "chapter",
+    "title": "Plug-in constructors",
+    "summary": "Distinguish constructor configuration from Execute inputs and understand parameterless, unsecure, and secure configuration signatures.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-constructors",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Constructor versus Execute",
+        "id": "constructor-versus-execute"
+      },
+      {
+        "level": 2,
+        "text": "Choose a constructor signature",
+        "id": "choose-a-constructor-signature"
+      },
+      {
+        "level": 2,
+        "text": "Suggested configuration-only example",
+        "id": "suggested-configuration-only-example"
+      }
+    ]
+  }
+}

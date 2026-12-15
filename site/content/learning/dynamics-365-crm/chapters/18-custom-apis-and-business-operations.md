@@ -343,6 +343,8 @@ Many settings, including binding/function/extension choices, cannot be edited af
 
 ## Step 6 - Invoke the same contract through the SDK, Web API, or a flow
 
+For a model-driven app caller, the [Part 16 Resolve Request action lab](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action) shows the same contract through `Xrm.WebApi.online.execute`, with a locally testable request and no deployment prerequisite for the mock.
+
 For an approved SDK client, construct the request with this local helper; it creates no connection and does not execute anything:
 
 ```csharp

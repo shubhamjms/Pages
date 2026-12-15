@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "plugin-constructors",
+  "order": 17,
+  "type": "chapter",
+  "title": "Plug-in constructors",
+  "summary": "Distinguish constructor configuration from Execute inputs and understand parameterless, unsecure, and secure configuration signatures.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-constructors",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Constructor versus Execute",
+      "id": "constructor-versus-execute"
+    },
+    {
+      "level": 2,
+      "text": "Choose a constructor signature",
+      "id": "choose-a-constructor-signature"
+    },
+    {
+      "level": 2,
+      "text": "Suggested configuration-only example",
+      "id": "suggested-configuration-only-example"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"constructor-versus-execute\">Constructor versus Execute</h2>\n<p>The constructor initializes the plug-in instance. Dataverse can cache and reuse that instance, so <strong>a constructor does not run once per message or per row</strong>. <code>Execute</code> receives the context and services for each invocation.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-constructor-lifetime-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-constructor-lifetime-title\">Put each kind of data in the right place</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-constructor-lifetime-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-constructor-lifetime-case-1\">Set up stable configuration</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Registered step</strong><span>PRT stores the optional configuration strings.</span></li><li><strong>Constructor</strong><span>Parse the strings and keep only immutable settings.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The instance can reuse those settings across invocations.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-constructor-lifetime-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-constructor-lifetime-case-2\">Process the current request</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Execute</strong><span>Dataverse passes an IServiceProvider for this call.</span></li><li><strong>Local variables</strong><span>Get the context and read Target or images for this operation.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Do not keep request data or SDK services in the constructor or instance fields.</p>\n      </section>\n    </div><h2 id=\"choose-a-constructor-signature\">Choose a constructor signature</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Signature</th>\n<th>What it receives</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>public MyPlugin()</code></td>\n<td>No step configuration. If you declare no constructor, C# supplies a parameterless one for the simple class used in this lesson.</td>\n</tr>\n<tr>\n<td><code>public MyPlugin(string unsecure)</code></td>\n<td>The step’s unsecure configuration string. Use it for approved non-sensitive settings.</td>\n</tr>\n<tr>\n<td><code>public MyPlugin(string unsecure, string secure)</code></td>\n<td>Unsecure configuration first, secure configuration second. Secure configuration is stored separately and is not included when the step is exported in a solution; provision it separately in the target environment.</td>\n</tr>\n</tbody>\n</table></div><p>Do not pass a row ID, <code>Target</code>, <code>IServiceProvider</code>, or a service connection through the constructor. Do not log either configuration string, use the unsecure box for credentials, or assume securing a string grants permission to an operation.</p>\n<h2 id=\"suggested-configuration-only-example\">Suggested configuration-only example</h2>\n<p>In this example, the step’s <strong>Unsecure Configuration</strong> is an integer threshold such as <code>8</code>. The constructor validates it once when the instance is created; <code>Execute</code> demonstrates using the immutable value. An invalid or empty configuration is a setup error, not a successful no-op. No record is created or edited.</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System;\nusing System.Globalization;\nusing Microsoft.Xrm.Sdk;\n\nnamespace Northstar.Plugins\n{\n    public sealed class TraceConfiguredThreshold : IPlugin\n    {\n        private readonly int threshold;\n\n        public TraceConfiguredThreshold(string unsecure)\n        {\n            if (!int.TryParse(unsecure, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ||\n                value &lt;= 0)\n                throw new InvalidPluginExecutionException(\"Set Unsecure Configuration to a positive integer.\");\n            threshold = value;\n        }\n\n        public void Execute(IServiceProvider provider)\n        {\n            var trace = provider.GetService(typeof(ITracingService)) as ITracingService;\n            if (trace == null)\n                throw new InvalidPluginExecutionException(\"Tracing service is unavailable.\");\n            trace.Trace(\"Configuration is valid; threshold is {0}.\", threshold);\n        }\n    }\n}\n</code></pre>\n<p>This lab-owned integer is safe to show as a diagnostic; do not extend the sample to trace arbitrary configuration. Prefer the parameterless <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin\">title-trimming example</a> for a first registration. For PRT settings, see <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration#register-the-create-step\">Register the Create step</a>.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound\">Early-bound and late-bound C#</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in#pass-configuration-data-to-your-plug-in\" target=\"_blank\" rel=\"noreferrer\">Constructor configuration</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#set-configuration-data\" target=\"_blank\" rel=\"noreferrer\">PRT configuration fields</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/develop-iplugin-implementations-stateless\" target=\"_blank\" rel=\"noreferrer\">stateless plug-in implementations</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-services",
+    "order": 17,
+    "type": "chapter",
+    "title": "Get plug-in services",
+    "summary": "See what Dataverse passes to Execute, how to get each SDK service, and which user the organization service runs as.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-services",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What Dataverse passes to Execute",
+        "id": "what-dataverse-passes-to-execute"
+      },
+      {
+        "level": 2,
+        "text": "How to get each service in C",
+        "id": "how-to-get-each-service-in-c"
+      },
+      {
+        "level": 2,
+        "text": "Which identity does the service use?",
+        "id": "which-identity-does-the-service-use"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "early-bound-and-late-bound",
+    "order": 17,
+    "type": "chapter",
+    "title": "Early-bound and late-bound C#",
+    "summary": "Compare generated properties with Entity attribute keys, and learn what both styles still need to check in a plug-in.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--early-bound-and-late-bound",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Two ways to work with the same row",
+        "id": "two-ways-to-work-with-the-same-row"
+      },
+      {
+        "level": 2,
+        "text": "Compare the C# snippets",
+        "id": "compare-the-c-snippets"
+      },
+      {
+        "level": 2,
+        "text": "Generate an early-bound model",
+        "id": "generate-an-early-bound-model"
+      }
+    ]
+  }
+}

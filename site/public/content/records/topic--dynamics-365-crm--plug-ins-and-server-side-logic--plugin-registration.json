@@ -1,0 +1,153 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "plugin-registration",
+  "order": 17,
+  "type": "chapter",
+  "title": "Use the Plug-in Registration Tool",
+  "summary": "Connect to the approved Dataverse environment, register the assembly and its Create step, and add an image for a separate Update example.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-registration",
+  "readingTime": 7,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What gets registered?",
+      "id": "what-gets-registered"
+    },
+    {
+      "level": 2,
+      "text": "Connect to the approved environment",
+      "id": "connect-to-the-approved-environment"
+    },
+    {
+      "level": 2,
+      "text": "Register the assembly",
+      "id": "register-the-assembly"
+    },
+    {
+      "level": 2,
+      "text": "Register the Create step",
+      "id": "register-the-create-step"
+    },
+    {
+      "level": 2,
+      "text": "Add a pre-image for the advanced Update step",
+      "id": "add-a-pre-image-for-the-advanced-update-step"
+    },
+    {
+      "level": 2,
+      "text": "Include it in the solution and verify",
+      "id": "include-it-in-the-solution-and-verify"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"what-gets-registered\">What gets registered?</h2>\n<p>An <strong>assembly</strong> supplies the compiled code. A <strong>plug-in type</strong> is a class in it. A <strong>step</strong> tells Dataverse when to call that class. An <strong>image</strong> supplies selected snapshot columns to a step that needs them.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-registration-path-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-registration-path-title\">Choose the registration you need</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-registration-path-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-registration-path-case-1\">Install the first Create sample</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Register assembly</strong><span>Upload the signed DLL containing NormalizeRequestTitle.</span></li><li><strong>Register step</strong><span>Select the practice table and synchronous PreOperation Create.</span></li><li><strong>Verify</strong><span>Create a synthetic request and reopen it to check the stored title.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The code runs at its configured event. The Create sample does not need an image.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-registration-path-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-registration-path-case-2\">Supply the previous values to an Update step</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Select the Update step</strong><span>Open the step that runs the resolution validation class.</span></li><li><strong>Register a Pre Image</strong><span>Use alias Before and include only the two policy columns.</span></li><li><strong>Verify</strong><span>Test a payload that omits one of those columns.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The step receives the registered before snapshot separately from Target.</p>\n      </section>\n    </div><h2 id=\"connect-to-the-approved-environment\">Connect to the approved environment</h2>\n<ol>\n<li>On Windows, install the approved <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction\" target=\"_blank\" rel=\"noreferrer\">Power Platform CLI</a> and launch the tool with <code>pac tool prt</code>. Microsoft also documents <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/download-tools-nuget\" target=\"_blank\" rel=\"noreferrer\">installing the Dataverse development tools through NuGet</a>.</li>\n<li>Select <strong>Create New Connection</strong>, sign in to the correct tenant, and select the approved learning environment. Verify the organization name and URL before acting.</li>\n<li>Confirm deployment approval, registration permissions, intended practice table, solution, and rollback plan. The person allowed to register the plug-in is not necessarily the user under whose identity the step runs. If you only have read-only access or an unapproved environment, stop at the walkthrough.</li>\n</ol>\n<h2 id=\"register-the-assembly\">Register the assembly</h2>\n<ol>\n<li>Build the signed <strong>Release DLL</strong> from <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin#step-3-build-and-verify\">Write your first plug-in</a>. This walkthrough is for a standalone assembly. If your project uses a dependent-assembly plug-in package, use the tool’s package workflow instead.</li>\n<li>In PRT, choose <strong>Register → Register New Assembly</strong>. Use <strong>…</strong> to browse to your project DLL, not <code>Microsoft.Xrm.Sdk.dll</code>. Select <strong>Load Assembly</strong> if the dialog has not already analyzed the file. In the type list, verify and select <code>Northstar.Plugins.NormalizeRequestTitle</code>.</li>\n<li>Keep <strong>Sandbox</strong> isolation and <strong>Database</strong> storage for online Dataverse. Select <strong>Register Selected Plugins</strong>. Review the confirmation or log, then refresh the registration tree and confirm the assembly and its plug-in type appear. Stop and investigate any load or registration error; uploading the DLL has not yet registered a runtime step.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part17-learn-prt-register-assembly-callouts-6cde1d344fe7.svg\" alt=\"Load and register the DLL with labeled callouts.\" width=\"1117\" height=\"926\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot showing the BasicPlugin tutorial assembly. For this course choose the signed Release DLL from your own plug-in project. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#register-your-assembly\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part17-learn-prt-register-assembly.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>DLL path:</strong> Browse to the compiled DLL for your project, not the SDK DLL.</li><li><strong>Load Assembly:</strong> Analyze the file to discover the plug-in types it contains.</li><li><strong>Select the type:</strong> Confirm the class you intend to register is in this list.</li><li><strong>Isolation mode:</strong> Use Sandbox for this online Dataverse example.</li><li><strong>Storage location:</strong> Use Database for the online standalone DLL.</li><li><strong>Log:</strong> Check load and registration feedback before creating a step.</li><li><strong>Register Selected Plugins:</strong> Upload the selected code. Register a step separately.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"register-the-create-step\">Register the Create step</h2>\n<p>Right-click <code>Northstar.Plugins.NormalizeRequestTitle</code> → <strong>Register New Step</strong>. Use these settings for the first sample, not the values in the reference screenshot:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>PRT field</th>\n<th>First sample setting and why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Message</strong></td>\n<td><code>Create</code>, because the sample only trims a new row’s title.</td>\n</tr>\n<tr>\n<td><strong>Primary Entity</strong></td>\n<td>The verified logical name of the custom Service Request practice table. Do not leave it blank or select the standard Case table.</td>\n</tr>\n<tr>\n<td><strong>Secondary Entity</strong></td>\n<td>Leave blank for this sample.</td>\n</tr>\n<tr>\n<td><strong>Filtering Attributes</strong></td>\n<td>Not applicable to this Create step. On an Update step, a listed column being <strong>present in the request</strong> triggers the step; it does not prove that the value changed. Do not include the primary key.</td>\n</tr>\n<tr>\n<td><strong>Event Handler</strong></td>\n<td><code>Northstar.Plugins.NormalizeRequestTitle</code>, not another class from the assembly.</td>\n</tr>\n<tr>\n<td><strong>Step Name / Description</strong></td>\n<td>Use a readable name such as <code>Normalize Request Title - Create</code> and record its purpose.</td>\n</tr>\n<tr>\n<td><strong>Run in User’s Context</strong></td>\n<td><strong>Calling User</strong> for this exercise. Do not select a more privileged identity to make a test pass.</td>\n</tr>\n<tr>\n<td><strong>Execution Order</strong></td>\n<td>Review existing steps and choose an approved rank, for example <code>10</code> if appropriate. Lower numbers run first within the stage; do not rely on the relative order of equal ranks.</td>\n</tr>\n<tr>\n<td><strong>Stage / Execution Mode</strong></td>\n<td><strong>PreOperation / Synchronous</strong>. The sample changes <code>Target</code> before the core Create.</td>\n</tr>\n<tr>\n<td><strong>Deployment</strong></td>\n<td><strong>Server</strong> for this online lab; do not infer offline support.</td>\n</tr>\n<tr>\n<td><strong>Unsecure / Secure Configuration</strong></td>\n<td>Leave both empty. The sample has no configuration constructor. See <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors#choose-a-constructor-signature\">constructor signatures</a> for which argument receives each value. Secure configuration is not included with the exported step.</td>\n</tr>\n<tr>\n<td><strong>Delete AsyncOperation if successful</strong></td>\n<td>Not used in this synchronous sample. For an asynchronous step, this controls cleanup of successful System Job records, not deletion of a business row.</td>\n</tr>\n</tbody>\n</table></div><p><strong>MainOperation (30)</strong> is not selectable for a standard Create or Update step. Use <strong>PreOperation</strong> for this sample so the plug-in can change <code>Target</code> before Dataverse performs the Create.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part17-learn-prt-register-step-callouts-c1e2dae63458.svg\" alt=\"Read the Register New Step form with labeled callouts.\" width=\"1517\" height=\"1189\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn screenshot showing an Account Create step in asynchronous PostOperation. It identifies the controls, not the settings for the Service Request sample above. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-crm/images/part17-learn-prt-register-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Message:</strong> Choose the operation that invokes the handler, here Create.</li><li><strong>Primary Entity:</strong> Use the verified logical name of the practice table to scope it.</li><li><strong>Filtering Attributes:</strong> Not used on Create. On Update, check the columns in the payload.</li><li><strong>Event handler:</strong> Pick the C# class that this step should call.</li><li><strong>Identity and order:</strong> Check the calling user and rank relative to other steps.</li><li><strong>Stage and mode:</strong> For this lab choose PreOperation and Synchronous.</li><li><strong>Deployment:</strong> Choose Server. Use the configuration boxes only when required.</li><li><strong>Async job cleanup:</strong> Applies to successful async jobs, not to the underlying row.</li><li><strong>Register New Step:</strong> Review the scope before registering the step.</li></ul>\n      </figcaption>\n    </figure><p>Select <strong>Register New Step</strong> only after review. An enabled registered step can start running without a form or app publish. Refresh the tree, expand the class, and verify that the intended step is present once and enabled.</p>\n<h2 id=\"add-a-pre-image-for-the-advanced-update-step\">Add a pre-image for the advanced Update step</h2>\n<p>The basic Create example never needs a pre-image. For the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab#step-6-register-exact-steps-minimal-images-and-solution-components\">advanced resolution lab’s Update step</a>:</p>\n<ol>\n<li>Right-click that <strong>Update step</strong>, not the assembly or class, and choose <strong>Register New Image</strong>.</li>\n<li>Choose <strong>Pre Image</strong>. Set <strong>Name</strong> to <code>Before</code> and <strong>Entity Alias</strong> to <code>Before</code>. The alias is the key used by <code>context.PreEntityImages[\"Before\"]</code>.</li>\n<li>In <strong>Parameters</strong>, select only the verified logical columns for <strong>Request Stage</strong> and <strong>Resolution Summary</strong>. Do not keep the default selection of all columns. Where the dialog offers a message property, verify it is <strong>Target</strong> for this Update.</li>\n<li>Register the image and inspect it below the correct step. Confirm the type, alias, and columns before testing. If a separate supported PostOperation example needs an <strong>After</strong> image, register a <strong>Post Image</strong> there; it cannot be supplied to the PreOperation step.</li>\n</ol>\n<p>Filtering attributes select <strong>when</strong> a step runs, not which submitted fields remain on <code>Target</code>. Image columns select <strong>which stored values</strong> are snapshotted. See the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images#worked-example-three-fields-and-one-filtering-attribute\">three-field example</a> to compare the two settings.</p>\n<p>See <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images#compare-images-by-event\">image availability by event</a> before registering a second image or changing the message. The <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images#define-and-read-a-pre-image-in-c\">worked Pre Image example</a> shows how the registered alias and selected column are read in C#.</p>\n<h2 id=\"include-it-in-the-solution-and-verify\">Include it in the solution and verify</h2>\n<ol>\n<li>In Power Apps, open the approved unmanaged solution. Use <strong>Add existing → More → Developer</strong> to add the <strong>Plug-in assembly</strong> and each <strong>Plug-in step</strong> as appropriate. Adding the assembly alone does not include its steps. Verify image definitions with the intended steps and include the required schema dependencies.</li>\n<li>With the approved test user, create a synthetic request with surrounding spaces, then reopen it and inspect the saved title. Where permitted, inspect the trace or the step configuration to troubleshoot. Do not enable tracing for unrelated workloads or include real input data in traces.</li>\n<li>To stop execution during approved troubleshooting, disable <strong>only the intended custom step</strong> and retest. To change the binary, update the reviewed assembly/package and verify the existing steps instead of creating duplicates. Removing a component from an unmanaged solution is not the same as unregistering or disabling it.</li>\n</ol>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab\">Advanced resolution lab</a>. Apply this registration process to a real validation decision across both Create and Update.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in\" target=\"_blank\" rel=\"noreferrer\">Register a plug-in</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#register-plug-in\" target=\"_blank\" rel=\"noreferrer\">PRT tutorial</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-update-plug-in#add-an-image\" target=\"_blank\" rel=\"noreferrer\">Add an image</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "early-bound-and-late-bound",
+    "order": 17,
+    "type": "chapter",
+    "title": "Early-bound and late-bound C#",
+    "summary": "Compare generated properties with Entity attribute keys, and learn what both styles still need to check in a plug-in.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--early-bound-and-late-bound",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Two ways to work with the same row",
+        "id": "two-ways-to-work-with-the-same-row"
+      },
+      {
+        "level": 2,
+        "text": "Compare the C# snippets",
+        "id": "compare-the-c-snippets"
+      },
+      {
+        "level": 2,
+        "text": "Generate an early-bound model",
+        "id": "generate-an-early-bound-model"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "resolution-lab",
+    "order": 17,
+    "type": "chapter",
+    "title": "Advanced plug-in lab: validate a resolution",
+    "summary": "Merge sparse Target and pre-image values on Create and Update, then verify registration and server behavior.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--resolution-lab",
+    "readingTime": 16,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Justify the server rule and bound the supported operations",
+        "id": "step-1-justify-the-server-rule-and-bound-the-supported-operations"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare the project, actual mappings, and execution identity",
+        "id": "step-2-prepare-the-project-actual-mappings-and-execution-identity"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Understand pipeline stages, sparse Target values, and images",
+        "id": "step-3-understand-pipeline-stages-sparse-target-values-and-images"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Write the independent validation helper",
+        "id": "step-4-write-the-independent-validation-helper"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Connect the rule to a stateless IPlugin adapter",
+        "id": "step-5-connect-the-rule-to-a-stateless-iplugin-adapter"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Register exact steps, minimal images, and solution components",
+        "id": "step-6-register-exact-steps-minimal-images-and-solution-components"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test the helper, sparse adapter, and actual entry points",
+        "id": "step-7-test-the-helper-sparse-adapter-and-actual-entry-points"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item server-validation evidence pack",
+        "id": "step-8-complete-the-eight-item-server-validation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

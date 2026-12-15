@@ -5,7 +5,7 @@ type: chapter
 level: intermediate
 updated: "2026-12-11"
 draft: false
-topics: [web-resources, javascript-web-resources, form-events, javascript-form, javascript-read, javascript-write]
+topics: [web-resources, javascript-web-resources, form-events, javascript-form, javascript-read, javascript-write, javascript-bpf, javascript-custom-action]
 sequenceTopics: true
 movedAnchors:
   first-javascript-web-resource: "javascript-form#first-javascript-web-resource"

@@ -1946,6 +1946,16 @@ p { text-wrap: pretty; }
 .flow-explorer__case > summary { padding: 0.6rem 0.8rem; color: var(--ink); font-weight: 600; cursor: pointer; }
 .flow-explorer__case[open] > summary { border-bottom: 1px solid var(--line); background: #e8f4fa; }
 .flow-explorer__case > summary:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.flow-explorer__case--expanded { margin-top: 0.75rem; }
+.reader-prose .flow-explorer__case-label {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px 6px 0 0;
+  background: #e8f4fa;
+  color: var(--ink);
+  font-weight: 600;
+}
 
 .reader-prose ol.flow-explorer__path {
   display: flex;
@@ -2169,6 +2179,56 @@ p { text-wrap: pretty; }
 .reader-prose th:last-child,
 .reader-prose td:last-child {
   border-right: 0;
+}
+
+.reader-prose :is(#target-vs-pre-image-vs-post-image, #what-each-source-contains) + .table-scroll :is(th, td):nth-child(2) {
+  background: #fff3dc;
+  color: #60400e;
+}
+
+.reader-prose :is(#target-vs-pre-image-vs-post-image, #what-each-source-contains) + .table-scroll :is(th, td):nth-child(3),
+.reader-prose #image-availability-by-stage + p + .table-scroll th:nth-child(4),
+.reader-prose #create-update-and-delete-at-a-glance + .table-scroll th:nth-child(5) {
+  background: #e5f3fc;
+  color: #174c6b;
+}
+
+.reader-prose :is(#target-vs-pre-image-vs-post-image, #what-each-source-contains) + .table-scroll :is(th, td):nth-child(4),
+.reader-prose #image-availability-by-stage + p + .table-scroll th:nth-child(5),
+.reader-prose #create-update-and-delete-at-a-glance + .table-scroll th:nth-child(6) {
+  background: #e4f4ed;
+  color: #185746;
+}
+
+.reader-prose :is(
+  #image-availability-by-stage + p + .table-scroll td:is(:nth-child(4), :nth-child(5)),
+  #create-update-and-delete-at-a-glance + .table-scroll td:is(:nth-child(5), :nth-child(6))
+) {
+  background: #f0f3f6;
+}
+
+.reader-prose :is(
+  #image-availability-by-stage + p + .table-scroll td:is(:nth-child(4), :nth-child(5)),
+  #create-update-and-delete-at-a-glance + .table-scroll td:is(:nth-child(5), :nth-child(6))
+):has(> strong:only-child) {
+  background: #e7f4e9;
+  color: #215738;
+}
+
+.reader-prose :is(
+  #image-availability-by-stage + p + .table-scroll td:is(:nth-child(4), :nth-child(5)),
+  #create-update-and-delete-at-a-glance + .table-scroll td:is(:nth-child(5), :nth-child(6))
+):has(> em:only-child) {
+  background: #fbe9e7;
+  color: #7d2f29;
+}
+
+.reader-prose :is(
+  #image-availability-by-stage + p + .table-scroll td:is(:nth-child(4), :nth-child(5)),
+  #create-update-and-delete-at-a-glance + .table-scroll td:is(:nth-child(5), :nth-child(6))
+) > em:only-child {
+  font-style: normal;
+  font-weight: 600;
 }
 
 .mermaid-shell {

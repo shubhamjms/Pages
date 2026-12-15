@@ -1,0 +1,26 @@
+[
+  {
+    "file": "part17-learn-prt-register-assembly.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#register-your-assembly",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/tutorial-write-plug-in-register-new-assembly-dialog.png",
+    "copyright": "Microsoft",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "repositoryLicense": "https://github.com/MicrosoftDocs/powerapps-docs/blob/main/LICENSE",
+    "width": 597,
+    "height": 808,
+    "sha256": "b4566016f4e23fa4ebf72bfe180c9d58c7c34bd6df31317478b04c90b588e648"
+  },
+  {
+    "file": "part17-learn-prt-register-step.png",
+    "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework",
+    "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/register-new-step-plug-in.png",
+    "copyright": "Microsoft",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "repositoryLicense": "https://github.com/MicrosoftDocs/powerapps-docs/blob/main/LICENSE",
+    "width": 997,
+    "height": 628,
+    "sha256": "5e319f5637e6eac5b4024bc65ef22229595aaae125ca78a2042b3764a22e1adc"
+  }
+]

@@ -197,3 +197,5 @@ The platform passes context to `onNameChange` automatically. Do not also configu
 1. [Form lab: OnLoad and OnChange](#/learn/dynamics-365-crm/client-side-customization/javascript-form). Start with one message, then wire a resolution reminder.
 2. [Read lab: form and Dataverse](#/learn/dynamics-365-crm/client-side-customization/javascript-read). Read what was typed, what was saved, and what the user can see in a query.
 3. [Write lab: draft, create, and update](#/learn/dynamics-365-crm/client-side-customization/javascript-write). Compare editing a form with writing to the server.
+4. [BPF lab: routes and stage movement](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf). Compare Standard and Specialist routes, then test a forward-only stage check.
+5. [Action lab: Resolve Request](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action). Call a row-bound Dataverse action from a command and interpret the outcome.

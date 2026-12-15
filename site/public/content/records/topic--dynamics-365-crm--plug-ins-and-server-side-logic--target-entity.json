@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "target-entity",
+  "order": 17,
+  "type": "chapter",
+  "title": "The Target entity",
+  "summary": "Identify the incoming Target, understand its SDK properties and values, and handle missing or explicitly cleared columns.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity",
+  "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--target-entity",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What Target contains",
+      "id": "what-target-contains"
+    },
+    {
+      "level": 2,
+      "text": "Read the Entity properties",
+      "id": "read-the-entity-properties"
+    },
+    {
+      "level": 2,
+      "text": "Omitted, null, and supplied are different",
+      "id": "omitted-null-and-supplied-are-different"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 17,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "17 - Plug-ins and server-side logic",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic"
+  },
+  "html": "<h2 id=\"what-target-contains\">What Target contains</h2>\n<p><code>Target</code> is the <strong>message input being processed</strong>, not a copy of the complete row. Read it from <code>context.InputParameters[\"Target\"]</code> after checking the message and the object’s type. The <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin#step-2-write-the-sample\">first plug-in</a> changes the original Create <code>Target</code> in PreOperation so Dataverse saves the trimmed title in the same operation.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-plugin-target-message-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-plugin-target-message-title\">The Target type depends on the message</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-target-message-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-target-message-case-1\">Create</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>InputParameters</strong><span>Target is an Entity.</span></li><li><strong>Entity values</strong><span>LogicalName and the supplied Attributes describe the new row.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The ID can be empty before Create if the caller did not supply it. Do not require an existing row ID.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-target-message-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-target-message-case-2\">Update</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>InputParameters</strong><span>Target is an Entity with row identity and a sparse set of attributes.</span></li><li><strong>Check presence</strong><span>A submitted key is not proof its value actually changed.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Compare against a registered Pre Image if the earlier value matters.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-plugin-target-message-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-plugin-target-message-case-3\">Delete</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>InputParameters</strong><span>Target is an EntityReference.</span></li><li><strong>Row identity</strong><span>Use LogicalName and Id; an EntityReference has no Attributes collection.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> If you need previous column values, use a supported registered Pre Image.</p>\n      </section>\n    </div><h2 id=\"read-the-entity-properties\">Read the Entity properties</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Property</th>\n<th>Meaning in plug-in code</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>LogicalName</code></td>\n<td>The table’s logical name, not the display name.</td>\n</tr>\n<tr>\n<td><code>Id</code></td>\n<td>Record GUID, when known. For the generated Create ID, inspect the supported response in PostOperation.</td>\n</tr>\n<tr>\n<td><code>Attributes</code></td>\n<td>The logical column keys carried by this instance. <code>Target</code>, an image, and a retrieved row can all be <code>Entity</code> instances with different attributes.</td>\n</tr>\n<tr>\n<td><code>KeyAttributes</code></td>\n<td>Alternate-key information when applicable. It is separate from the normal attribute collection.</td>\n</tr>\n<tr>\n<td><code>FormattedValues</code></td>\n<td>Display strings when returned by the service; not raw comparison values and not guaranteed in a request Target.</td>\n</tr>\n<tr>\n<td><code>RowVersion</code></td>\n<td>Concurrency token when supplied by the relevant SDK operation. Do not assume it is present on every Target or manufacture a value.</td>\n</tr>\n<tr>\n<td><code>RelatedEntities</code></td>\n<td>Related Entity collections when explicitly supplied or returned by a supported operation; not an automatic relationship load.</td>\n</tr>\n</tbody>\n</table></div><p>Use the SDK value type that matches the schema: text is <code>string</code>, a Choice is <code>OptionSetValue</code>, Choices is <code>OptionSetValueCollection</code>, lookup is <code>EntityReference</code>, currency is <code>Money</code>, and Yes/No is <code>bool</code>. An absent attribute is not a reliable default: for example, <code>GetAttributeValue&lt;bool&gt;()</code> returns <code>false</code> when absent, and <code>GetAttributeValue&lt;DateTime&gt;()</code> returns <code>DateTime.MinValue</code>. These defaults do not prove the requester supplied a value.</p>\n<h2 id=\"omitted-null-and-supplied-are-different\">Omitted, null, and supplied are different</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Update payload</th>\n<th>What it tells you</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>No summary key</td>\n<td>The request did not supply this column. For a rule that needs the effective value, consult the registered Pre Image.</td>\n</tr>\n<tr>\n<td>Summary key is present with <code>null</code></td>\n<td>The caller supplied a clear. Do not replace it with the older summary.</td>\n</tr>\n<tr>\n<td>Summary key has text</td>\n<td>Use that new value. Compare against the Pre Image if you need to detect a change.</td>\n</tr>\n</tbody>\n</table></div><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">if (!context.InputParameters.TryGetValue(\"Target\", out var input) ||\n    !(input is Entity target))\n    throw new InvalidPluginExecutionException(\"This step expects an Entity Target.\");\n\n// For an Update scoped to the verified table and text column:\nbool supplied = target.Attributes.TryGetValue(summaryLogicalName, out var raw);\n</code></pre>\n<p>Do not reuse this Entity-only example for Delete. Also inspect the message contract for operations with differently named inputs: <code>CreateMultiple</code> and <code>UpdateMultiple</code> use <code>Targets</code> (<code>EntityCollection</code>) when you register on those messages. <code>InputParameters</code> contains request data; <code>OutputParameters</code>, <code>PreEntityImages</code>, and <code>PostEntityImages</code> are separate parts of the execution context.</p>\n<p>An Update step’s filtering attributes control <strong>whether the step runs</strong>. They do not remove other submitted values from <code>Target</code>. See the <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images#worked-example-three-fields-and-one-filtering-attribute\">three-field example</a> to compare the payload with its independently configured images.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services\">Get plug-in services</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context\" target=\"_blank\" rel=\"noreferrer\">Execution context</a>, <a href=\"https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.entity\" target=\"_blank\" rel=\"noreferrer\">Entity SDK type</a>, <a href=\"https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.entity.getattributevalue\" target=\"_blank\" rel=\"noreferrer\">GetAttributeValue</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plugin-multiple-operation#targets-instead-of-target\" target=\"_blank\" rel=\"noreferrer\">multiple-row message inputs</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "write-your-first-plugin",
+    "order": 17,
+    "type": "chapter",
+    "title": "Write your first plug-in",
+    "summary": "Build a small IPlugin class that trims a service-request title during PreOperation Create without a second write.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--write-your-first-plugin",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scenario: Trim the title before the first save",
+        "id": "scenario-trim-the-title-before-the-first-save"
+      },
+      {
+        "level": 2,
+        "text": "Step 1: Prepare a class library",
+        "id": "step-1-prepare-a-class-library"
+      },
+      {
+        "level": 2,
+        "text": "Step 2: Write the sample",
+        "id": "step-2-write-the-sample"
+      },
+      {
+        "level": 2,
+        "text": "Step 3: Build and verify",
+        "id": "step-3-build-and-verify"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-services",
+    "order": 17,
+    "type": "chapter",
+    "title": "Get plug-in services",
+    "summary": "See what Dataverse passes to Execute, how to get each SDK service, and which user the organization service runs as.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-services",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What Dataverse passes to Execute",
+        "id": "what-dataverse-passes-to-execute"
+      },
+      {
+        "level": 2,
+        "text": "How to get each service in C",
+        "id": "how-to-get-each-service-in-c"
+      },
+      {
+        "level": 2,
+        "text": "Which identity does the service use?",
+        "id": "which-identity-does-the-service-use"
+      }
+    ]
+  }
+}

@@ -242,4 +242,4 @@ Completion does not mean merely seeing the button or obtaining a green helper te
 
 **Microsoft Learn:** [Event-handler configuration](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/configure-event-handlers-legacy); [Command actions and publishing](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/use-command-designer); [Web-resource dependency limitations](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources); [Supported customization boundaries](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/supported-customizations).
 
-**Next part:** [Part 17 — Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).
+**Next:** [JavaScript BPF lab](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf). Compare the form edits and writes above with a check that runs before a process moves stages.

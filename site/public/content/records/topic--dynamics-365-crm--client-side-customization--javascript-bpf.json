@@ -1,0 +1,138 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "javascript-bpf",
+  "order": 16,
+  "type": "chapter",
+  "title": "JavaScript BPF lab: routes and stage movement",
+  "summary": "Compare Standard and Specialist routes, then use an OnPreStageChange handler to enforce one form-level check before leaving Specialist Review.",
+  "level": "intermediate",
+  "updated": "2026-12-11",
+  "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-bpf",
+  "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-bpf",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Scenario: Route and review a service request",
+      "id": "scenario-route-and-review-a-service-request"
+    },
+    {
+      "level": 2,
+      "text": "Step 1: Verify the BPF and field",
+      "id": "step-1-verify-the-bpf-and-field"
+    },
+    {
+      "level": 2,
+      "text": "Step 2: Write the suggested solution",
+      "id": "step-2-write-the-suggested-solution"
+    },
+    {
+      "level": 2,
+      "text": "Step 3: Register and verify both routes",
+      "id": "step-3-register-and-verify-both-routes"
+    },
+    {
+      "level": 2,
+      "text": "Check the stage guard locally",
+      "id": "check-the-stage-guard-locally"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 16,
+  "chapterCount": 28,
+  "parentChapter": {
+    "title": "16 - Client-side customization",
+    "route": "#/learn/dynamics-365-crm/client-side-customization"
+  },
+  "html": "<h2 id=\"scenario-route-and-review-a-service-request\">Scenario: Route and review a service request</h2>\n<p>Casey assesses a service request. <strong>Standard</strong> requests go straight to <strong>Work</strong>. <strong>Specialist</strong> requests go through <strong>Specialist Review</strong> first. When a specialist moves forward from review, the form must have a note containing text, not just spaces. Going back to Assessment should still be possible.</p>\n<p>Use the <a href=\"#/learn/dynamics-365-crm/business-process-flows#step-4-configure-required-steps-and-one-justified-branch\">Part 13 branch setup</a> for route selection. Use JavaScript only for the whitespace-aware check if the supported BPF step alone does not meet it. Both routes use the same Service Request table in this lab.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-bpf-stage-cases-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-bpf-stage-cases-title\">Predict what Next Stage and Previous Stage will do</p>\n      <p class=\"flow-explorer__hint\">Choose a case to reveal its path.</p>\n      <details class=\"flow-explorer__case\" name=\"flow-bpf-stage-cases\" open=\"open\">\n        <summary>Standard route from Assessment</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Assessment</strong><span>Service Route is Standard and required steps are complete.</span></li><li><strong>Native BPF condition</strong><span>Follow the configured Standard branch.</span></li><li><strong>Work</strong><span>The specialist-only JavaScript check does not apply.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The process skips Specialist Review.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-bpf-stage-cases\">\n        <summary>Specialist route from Assessment</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Assessment</strong><span>Service Route is Specialist and required steps are complete.</span></li><li><strong>Native BPF condition</strong><span>Follow the configured Specialist branch.</span></li><li><strong>Specialist Review</strong><span>Casey can now enter a review note.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> JavaScript does not choose the branch or block entry into this stage.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-bpf-stage-cases\">\n        <summary>Move forward with a spaces-only note</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Specialist Review</strong><span>Select Next Stage with a blank or spaces-only note.</span></li><li><strong>OnPreStageChange</strong><span>The handler checks the current stage and cancels this navigation.</span></li><li><strong>Show the reason</strong><span>Add a Specialist Review Note before moving forward.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Stay in Specialist Review. This attempt does not save the form.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-bpf-stage-cases\">\n        <summary>Move forward with a valid note</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Specialist Review</strong><span>Enter Checked the adapter and reproduced the fault.</span></li><li><strong>OnPreStageChange</strong><span>The check passes and the handler does not cancel.</span></li><li><strong>Work</strong><span>The native BPF can continue if other requirements pass.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Moving stages does not set the separate Request Stage field to Resolved.</p>\n      </details><details class=\"flow-explorer__case\" name=\"flow-bpf-stage-cases\">\n        <summary>Move back to Assessment</summary>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Specialist Review</strong><span>Select Previous Stage with a blank note.</span></li><li><strong>Direction check</strong><span>The handler does not apply a forward-only rule.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The lab does not block going back. The normal BPF rules still apply.</p>\n      </details>\n    </div><h2 id=\"step-1-verify-the-bpf-and-field\">Step 1: Verify the BPF and field</h2>\n<p>Start with a local mock. For a live run, get approval for the process, Main form, synthetic rows, and user permissions. Moving stages can save form and process data even if the script itself sends no write.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What to map</th>\n<th>How it is used</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Approved active <strong>BPF definition ID</strong></td>\n<td><code>getActiveProcess().getId()</code> scopes the check to the intended definition, not an individual instance.</td>\n</tr>\n<tr>\n<td><strong>Specialist Review stage ID</strong> within that definition</td>\n<td><code>getActiveStage().getId()</code> identifies the stage being <strong>left</strong>. Do not compare the label or the selected stage.</td>\n</tr>\n<tr>\n<td><strong>Specialist Review Note</strong> logical name</td>\n<td>Use an approved text column available on the Main form. This is separate from the Resolution Summary.</td>\n</tr>\n</tbody>\n</table></div><p>Use the GUIDs verified in the target environment from the approved definition or a developer inspection of the intended practice process. The placeholder IDs deliberately prevent registration. Apply and activate the Part 13 branch first; on the form, verify the Standard and Specialist paths and their merge into <strong>Work</strong>.</p>\n<h2 id=\"step-2-write-the-suggested-solution\">Step 2: Write the suggested solution</h2>\n<p>Save this as <code>requestBpf.js</code>. <code>register</code> is public. The callback stays private and uses its <strong>own</strong> stage-change execution context. For this single-table example, the event’s <code>getStage()</code> normally describes the destination. The code checks the current active stage instead, because it is guarding departure from Specialist Review.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">window.NorthstarTraining = window.NorthstarTraining || {};\nwindow.NorthstarTraining.RequestBpf = (function () {\n  \"use strict\";\n  const processId = \"REPLACE_BPF_DEFINITION_ID\";\n  const reviewStageId = \"REPLACE_SPECIALIST_REVIEW_STAGE_ID\";\n  const noteColumn = \"REPLACE_REVIEW_NOTE_LOGICAL_NAME\";\n  const messageId = \"northstar.bpf.review-note\";\n\n  function id(value) {\n    return typeof value === \"string\" ? value.replace(/^\\{|\\}$/g, \"\").toLowerCase() : \"\";\n  }\n\n  function isGuid(value) {\n    return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id(value));\n  }\n\n  function notify(form, message, level) {\n    if (!form.ui.setFormNotification(message, level, messageId)) {\n      console.error(\"NORTHSTAR-BPF-NOTIFICATION-FAILED\", level);\n    }\n  }\n\n  function beforeStageChange(executionContext) {\n    const form = executionContext.getFormContext();\n    const process = form.data.process;\n    const args = executionContext.getEventArgs();\n    form.ui.clearFormNotification(messageId);\n\n    if (args.getDirection() !== \"Next\") return;\n    if (id(process.getActiveProcess()?.getId()) !== id(processId)) return;\n    if (id(process.getActiveStage()?.getId()) !== id(reviewStageId)) return;\n\n    const note = form.getAttribute(noteColumn);\n    const text = note?.getValue();\n    if (!note || (text !== null &amp;&amp; typeof text !== \"string\")) {\n      args.preventDefault();\n      notify(form, \"Specialist Review Note is missing or is not a text column on this form.\", \"ERROR\");\n    } else if (text === null || text.trim() === \"\") {\n      args.preventDefault();\n      notify(form, \"Add a Specialist Review Note before moving forward.\", \"WARNING\");\n    }\n  }\n\n  function register(executionContext) {\n    if (typeof executionContext?.getFormContext !== \"function\") {\n      throw new Error(\"Enable Pass execution context as first parameter for the BPF OnLoad handler.\");\n    }\n    const form = executionContext.getFormContext();\n    const process = form.data?.process;\n    if (!isGuid(processId) || !isGuid(reviewStageId) || !/^[a-z][a-z0-9_]*$/.test(noteColumn)) {\n      notify(form, \"Verify the BPF definition, review stage, and note mappings. No check was registered.\", \"ERROR\");\n      return;\n    }\n    if (typeof process?.addOnPreStageChange !== \"function\" ||\n        typeof process.removeOnPreStageChange !== \"function\") {\n      notify(form, \"The stage-change API is not available on this form. No check was registered.\", \"ERROR\");\n      return;\n    }\n    process.removeOnPreStageChange(beforeStageChange);\n    process.addOnPreStageChange(beforeStageChange);\n  }\n\n  return { register };\n})();\n</code></pre>\n<p>The callback runs synchronously. When it calls <code>preventDefault()</code>, the original stage remains active, the related form save is canceled, and the post-change <code>OnStageChange</code> handler does not run. The user’s unsaved edits may still be on screen. The script does not call <code>moveNext()</code>, <code>setActiveStage()</code>, Save, or a Web API operation. It is not a server-side validation rule or an authorization check.</p>\n<h2 id=\"step-3-register-and-verify-both-routes\">Step 3: Register and verify both routes</h2>\n<ol>\n<li>In the approved solution, <a href=\"#/learn/dynamics-365-crm/client-side-customization/web-resources#upload-a-new-web-resource\">upload and publish</a> <code>requestBpf.js</code> as <strong>Script (JScript)</strong>. Add it as a library on the intended <strong>Service Request Main form</strong> in the online model-driven app.</li>\n<li>Register <code>NorthstarTraining.RequestBpf.register</code> once on form <strong>OnLoad</strong> and enable <strong>Pass execution context as first parameter</strong>. Do not register the private callback separately. The API passes it a new execution context each time stage navigation is attempted. Repeated OnLoad calls remove and re-add the same callback, not a new function on each load.</li>\n<li>Save and publish the approved form. As an approved non-admin learner, test Standard, Specialist, blank/whitespace, valid note, and Previous Stage. For a missing column, expect the setup error only when leaving the scoped review stage. If you switch to another process, verify that this lab does not apply its gate there.</li>\n<li>Record the active <strong>process/stage</strong>, the observed <strong>form-save effect</strong>, and the separate <strong>Request Stage</strong> value. A blocked move must not be reported as a successful save. When the check allows a move, other BPF or platform rules can still block it.</li>\n</ol>\n<h2 id=\"check-the-stage-guard-locally\">Check the stage guard locally</h2>\n<p>Keep the unconfigured snippet as <code>requestBpf.js</code>, save this beside it as <code>requestBpf.test.cjs</code>, and run <code>node --test requestBpf.test.cjs</code>. This simulates the client callback; it does not simulate the BPF designer choosing branches or saving rows.</p>\n<pre aria-label=\"javascript code sample\"><code class=\"language-javascript\">const assert = require(\"node:assert/strict\");\nconst fs = require(\"node:fs\");\nconst path = require(\"node:path\");\nconst { test } = require(\"node:test\");\nconst vm = require(\"node:vm\");\n\ntest(\"the guard only blocks forward movement out of Specialist Review\", () =&gt; {\n  const processId = \"0e09311f-0b23-4f0e-9ef7-41ac49d6e4d1\";\n  const reviewId = \"16df1dcc-07fe-4fdc-bd7d-98eaaa2d41ad\";\n  const source = fs.readFileSync(path.join(__dirname, \"requestBpf.js\"), \"utf8\")\n    .replace(\"REPLACE_BPF_DEFINITION_ID\", processId)\n    .replace(\"REPLACE_SPECIALIST_REVIEW_STAGE_ID\", reviewId)\n    .replace(\"REPLACE_REVIEW_NOTE_LOGICAL_NAME\", \"learn_reviewnote\");\n  const scope = { window: {} };\n  vm.runInNewContext(source, scope);\n  const handlers = new Set();\n  const messages = new Map();\n  let activeStage = reviewId;\n  let note = \" \\t \";\n  const form = {\n    data: { process: {\n      addOnPreStageChange: fn =&gt; handlers.add(fn),\n      removeOnPreStageChange: fn =&gt; handlers.delete(fn),\n      getActiveProcess: () =&gt; ({ getId: () =&gt; processId }),\n      getActiveStage: () =&gt; ({ getId: () =&gt; activeStage })\n    } },\n    getAttribute: () =&gt; ({ getValue: () =&gt; note }),\n    ui: {\n      clearFormNotification: key =&gt; messages.delete(key),\n      setFormNotification: (text, level, key) =&gt; {\n        messages.set(key, level);\n        return true;\n      }\n    }\n  };\n  const context = { getFormContext: () =&gt; form };\n  const { register } = scope.window.NorthstarTraining.RequestBpf;\n  register(context);\n  register(context);\n  assert.equal(handlers.size, 1);\n  const [handler] = handlers;\n  function canceled(direction) {\n    let blocked = false;\n    handler({\n      ...context,\n      getEventArgs: () =&gt; ({ getDirection: () =&gt; direction, preventDefault: () =&gt; { blocked = true; } })\n    });\n    return blocked;\n  }\n  assert.equal(canceled(\"Next\"), true);\n  assert.equal(messages.get(\"northstar.bpf.review-note\"), \"WARNING\");\n  assert.equal(canceled(\"Previous\"), false);\n  activeStage = \"another-stage\";\n  assert.equal(canceled(\"Next\"), false);\n  activeStage = reviewId;\n  note = \"Checked the adapter and reproduced the fault.\";\n  assert.equal(canceled(\"Next\"), false);\n});\n</code></pre>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/enhance-business-process-flows-branching\" target=\"_blank\" rel=\"noreferrer\">BPF branching</a>, <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/onprestagechange\" target=\"_blank\" rel=\"noreferrer\">OnPreStageChange</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-data-process/eventhandlers/addonprestagechange\" target=\"_blank\" rel=\"noreferrer\">register the callback</a>.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action\">Call the Resolve Request action</a> to see a server operation that is deliberately separate from BPF navigation.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-write",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript write lab: draft, create, and update",
+    "summary": "Compare a form-only edit with two explicit Dataverse save commands, using an isolated practice table and synthetic records.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-write",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-write",
+    "readingTime": 8,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose where the change should go",
+        "id": "choose-where-the-change-should-go"
+      },
+      {
+        "level": 2,
+        "text": "Code for the three write commands",
+        "id": "code-for-the-three-write-commands"
+      },
+      {
+        "level": 3,
+        "text": "Read the write code in plain English",
+        "id": "read-the-write-code-in-plain-english"
+      },
+      {
+        "level": 3,
+        "text": "Prove that Cancel sends no write",
+        "id": "prove-that-cancel-sends-no-write"
+      },
+      {
+        "level": 2,
+        "text": "Wire and verify the write commands",
+        "id": "wire-and-verify-the-write-commands"
+      },
+      {
+        "level": 2,
+        "text": "Complete the eight-item evidence pack",
+        "id": "complete-the-eight-item-evidence-pack"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "javascript-custom-action",
+    "order": 16,
+    "type": "chapter",
+    "title": "JavaScript action lab: Resolve Request",
+    "summary": "Call an existing row-bound Dataverse action from a Main-form button and distinguish cancellation, resolution, repeat handling, and uncertain results.",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "route": "#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action",
+    "recordFile": "topic--dynamics-365-crm--client-side-customization--javascript-custom-action",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scenario: Resolve one saved service request",
+        "id": "scenario-resolve-one-saved-service-request"
+      },
+      {
+        "level": 2,
+        "text": "Step 1: Map the published action",
+        "id": "step-1-map-the-published-action"
+      },
+      {
+        "level": 2,
+        "text": "Step 2: Write the suggested solution",
+        "id": "step-2-write-the-suggested-solution"
+      },
+      {
+        "level": 2,
+        "text": "Step 3: Wire the command and verify the outcomes",
+        "id": "step-3-wire-the-command-and-verify-the-outcomes"
+      },
+      {
+        "level": 2,
+        "text": "Check the call locally",
+        "id": "check-the-call-locally"
+      }
+    ]
+  }
+}

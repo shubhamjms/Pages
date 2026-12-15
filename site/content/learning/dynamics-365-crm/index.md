@@ -675,7 +675,7 @@ flowchart TD
 1. **Client-side concepts:** Learn when JavaScript fits, how contexts and events work, and how form edits differ from Dataverse writes.
 2. **[Web-resource types and uploads](#/learn/dynamics-365-crm/client-side-customization/web-resources):** Choose a file type, upload it in a solution, and connect it to the app.
 3. **JavaScript reference:** Learn [libraries and namespace patterns](#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources), then [form events, registration, and context](#/learn/dynamics-365-crm/client-side-customization/form-events).
-4. **JavaScript labs:** Start with [OnLoad and OnChange](#/learn/dynamics-365-crm/client-side-customization/javascript-form), then [read form values and saved rows](#/learn/dynamics-365-crm/client-side-customization/javascript-read), and finish with [draft edits, create, and update](#/learn/dynamics-365-crm/client-side-customization/javascript-write).
+4. **JavaScript labs:** Start with [OnLoad and OnChange](#/learn/dynamics-365-crm/client-side-customization/javascript-form), [read form values and saved rows](#/learn/dynamics-365-crm/client-side-customization/javascript-read), and [practice draft edits, create, and update](#/learn/dynamics-365-crm/client-side-customization/javascript-write). Finish with [BPF stage movement](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf) and [calling the Resolve Request action](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action).
 
 **Lesson:** [Start Part 16 - Client-side customization](#/learn/dynamics-365-crm/client-side-customization#start-here).
 
@@ -696,13 +696,13 @@ flowchart TD
 
 **Prerequisites:** C# foundations, Dataverse modeling, security, and solutions. JavaScript completion is not required.
 
-**Planned topics:**
+**Topics:**
 
-- **Server foundations:** pipeline stages, transactions, execution identity, and supported plug-in tooling.
-- **Validation example:** merge sparse request values with a pre-image, then reject an invalid resolution without issuing another write.
-- **Verification:** precise registrations, local tests, actual form/import/API evidence, tracing, repeats, and performance.
+1. **Server foundations:** trace the pipeline and transaction boundary, then compare [Pre Images and Post Images by event](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/entity-images).
+2. **Project and C#:** [set up the project](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup), [write a first plug-in](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin), then examine [Target](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity), [services](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services), [constructors](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors), and [early-bound and late-bound](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound) code.
+3. **Registration and practice:** load the assembly and set up steps in the [Plug-in Registration Tool](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration), then run the [advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab).
 
-**Lesson:** [Open Part 17 - Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Start Part 17 - Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).
 
 ### 18 - Custom APIs and business operations
 
