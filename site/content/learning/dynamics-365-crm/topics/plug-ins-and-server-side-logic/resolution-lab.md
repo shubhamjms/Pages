@@ -21,10 +21,10 @@ This lesson includes local code/tests and an **approval-gated registration lab**
 | Mechanism | Appropriate question | Limit for this example |
 |---|---|---|
 | Standard configuration/table business rule | Can supported declarative validation meet the complete requirement? | Prefer it when it suffices; review Part 12 rather than duplicate it |
-| Part 16 form reminder | How can the user get immediate guidance? | Browser-only guidance does not enforce imports/API operations |
+| Part 17 form reminder | How can the user get immediate guidance? | Browser-only guidance does not enforce imports/API operations |
 | Cloud flow/asynchronous step | What can happen after the original operation? | A later failure cannot reject an already committed original save |
 | Synchronous plug-in | Must the current supported write fail when the policy is violated? | Requires correct message/table/stage/image configuration and testing |
-| Custom API | Is a named reusable business operation required? | Covered separately in Part 18 |
+| Custom API | Is a named reusable business operation required? | Covered separately in Part 20 |
 
 For this lab, document why whitespace-aware validation and effective values across the selected entry points need code. Do not remove existing business rules or grant broader privileges merely to make the plug-in appear responsible for a result.
 
@@ -45,7 +45,7 @@ Record the environment, solution/publisher, custom table logical name, both colu
 3. Keep the validation helper and adapter in the same plug-in project/namespace; exclude the console test entry point from the deployable project.
 4. Build and review locally before any tenant login, registration, or push.
 
-Current Microsoft guidance supports **.NET Framework 4.6.2 through 4.8** for plug-in assemblies and recommends **.NET Framework 4.8** for new plug-in projects. This is not a modern `.NET`/`.NET Core` plug-in target. Recheck the supported tooling/runtime guidance when building; a Part 15 console application's target is not automatically suitable.
+Current Microsoft guidance supports **.NET Framework 4.6.2 through 4.8** for plug-in assemblies and recommends **.NET Framework 4.8** for new plug-in projects. This is not a modern `.NET`/`.NET Core` plug-in target. Recheck the supported tooling/runtime guidance when building; a Part 16 console application's target is not automatically suitable.
 
 `Microsoft.CrmSdk.CoreAssemblies` supplies SDK references. The platform supplies its core SDK assemblies at runtime; do not upload private copies or use ILMerge as a shortcut. Standalone assembly signing and dependent-assembly packaging have different documented rules. Follow the generated/project packaging approach rather than mixing them.
 

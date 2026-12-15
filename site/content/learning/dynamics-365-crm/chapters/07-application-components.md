@@ -113,21 +113,21 @@ Use these definitions when you spot an unfamiliar component. No coding, registra
 | **Business rule** | Configured logic that applies a condition and action in its supported scope. Use it for supported validation or form behavior. | [12 - Business rules](./12-business-rules-and-validation.md) |
 | **Business process flow** | A stage bar that guides people through work. Use it to show what to collect during Triage; the stage bar does not replace automation. | [13 - Business process flows](./13-business-process-flows.md) |
 | **Power Automate cloud flow** | A trigger followed by actions. Use it to send an approved notification after a qualifying update. | [14 - Cloud flows](./14-power-automate-cloud-flows.md) |
-| **Programming foundations** | The language, tooling and debugging basics behind extensions. Learn these before writing form or server code. | [15 - Programming](./15-programming-foundations.md) |
-| **JavaScript and web resources** | A web resource can store a script used by an app. Use client-side script for a form interaction that standard configuration cannot express. | [16 - Client-side customization](./16-client-side-customization.md) |
-| **Plug-in** | Server-side code registered for a Dataverse operation. Use it when approved logic must run at a particular point in a save or other operation. | [17 - Plug-ins](./17-plug-ins-and-server-side-logic.md) |
-| **Custom API** | A named operation with defined inputs and outputs, which a plug-in can implement. Use it to expose a supported business operation to multiple callers. | [18 - Custom APIs](./18-custom-apis-and-business-operations.md) |
-| **Integration** | An app or service exchanges data through a supported API or connector. Use it when an approved external system needs request data. | [19 - Dataverse APIs and integration](./19-dataverse-apis-and-external-integration.md) |
-| **PCF control** | A reusable coded UI component. Use it when standard controls cannot present or interact with a value as needed. | [20 - PCF components](./20-pcf-components.md) |
-| **Custom page** | A page built with canvas capabilities inside a model-driven app. Use it for a focused task, such as a guided request review. | [21 - Canvas apps and custom pages](./21-canvas-apps-and-custom-pages.md) |
+| **Programming foundations** | The language, tooling and debugging basics behind extensions. Learn these before writing form or server code. | [15 - Programming](./16-programming-foundations.md) |
+| **JavaScript and web resources** | A web resource can store a script used by an app. Use client-side script for a form interaction that standard configuration cannot express. | [16 - Client-side customization](./17-client-side-customization.md) |
+| **Plug-in** | Server-side code registered for a Dataverse operation. Use it when approved logic must run at a particular point in a save or other operation. | [17 - Plug-ins](./18-plug-ins-and-server-side-logic.md) |
+| **Custom API** | A named operation with defined inputs and outputs, which a plug-in can implement. Use it to expose a supported business operation to multiple callers. | [18 - Custom APIs](./20-custom-apis-and-business-operations.md) |
+| **Integration** | An app or service exchanges data through a supported API or connector. Use it when an approved external system needs request data. | [19 - Dataverse APIs and integration](./21-dataverse-apis-and-external-integration.md) |
+| **PCF control** | A reusable coded UI component. Use it when standard controls cannot present or interact with a value as needed. | [20 - PCF components](./22-pcf-components.md) |
+| **Custom page** | A page built with canvas capabilities inside a model-driven app. Use it for a focused task, such as a guided request review. | [21 - Canvas apps and custom pages](./23-canvas-apps-and-custom-pages.md) |
 
 ### Recognize classic workflow components
 
-- **Classic Dataverse workflow:** a background or real-time process defined in the classic designer. You might find one that creates a follow-up when a row changes. It is not a business process flow.
-- **Custom Workflow Activity:** a reusable coded step called from a classic process. For example, a workflow can call a step that calculates a follow-up date. It does not run on its own.
+- **[Classic Dataverse workflow](./15-classic-workflows.md):** a background or real-time process defined in the classic designer. You might find one that creates a follow-up when a row changes. It is not a business process flow.
+- **[Custom Workflow Activity](./19-custom-workflow-activities.md):** a reusable coded step called from a classic process. For example, a workflow can call a step that formats a follow-up note. It does not run on its own.
 - **Custom Process Action:** a named Dataverse operation defined in the classic workflow designer. Existing callers might invoke an operation such as *Escalate request*. This differs from a Custom API even when callers use both as named operations.
 
-Compare these with [cloud flows](./14-power-automate-cloud-flows.md), [server-side plug-ins](./17-plug-ins-and-server-side-logic.md) and [Custom APIs](./18-custom-apis-and-business-operations.md). [Microsoft Learn: Compare Custom Process Actions and Custom APIs](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-actions).
+Compare these with [cloud flows](./14-power-automate-cloud-flows.md), [server-side plug-ins](./18-plug-ins-and-server-side-logic.md) and [Custom APIs](./20-custom-apis-and-business-operations.md). [Microsoft Learn: Compare Custom Process Actions and Custom APIs](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-actions).
 
 ## Questions and answers
 

@@ -1,5 +1,5 @@
 ---
-title: 19 - Dataverse APIs and external integration
+title: 21 - Dataverse APIs and external integration
 summary: build/test the five-row one-way receipt export locally; only with explicit approval connect the real source/receiver, reconcile normal/repeated/failed/unknown outcomes and complete the eight evidence items.
 type: chapter
 level: intermediate
@@ -33,7 +33,7 @@ flowchart TD
     RESPONSE --> ERROR["Error handling"]
 ```
 
-**Prerequisites:** Part 15 HTTP/JSON/authentication foundations, data modeling, and security. Exercises invoking the custom operation built earlier also need Part 18.
+**Prerequisites:** Part 16 HTTP/JSON/authentication foundations, data modeling, and security. Exercises invoking the custom operation built earlier also need Part 20.
 
 **Planned topics:**
 
@@ -364,7 +364,7 @@ For an approved write extension, distinguish:
 
 - **Optimistic concurrency:** PATCH with the actual observed `If-Match` ETag, or SDK RowVersion/IfRowVersionMatches. A 412/conflict needs refresh/review, not an automatic overwrite.
 - **Existence guards:** `If-Match: *` can prevent an unintended create, but is not a comparison with a particular observed version. `If-None-Match: *` has different create-only semantics.
-- **Business operations:** use Part 18's reviewed Resolve action when that operation's policy is needed; do not scatter direct stage updates across integrations.
+- **Business operations:** use Part 20's reviewed Resolve action when that operation's policy is needed; do not scatter direct stage updates across integrations.
 - **Alternate keys/upsert:** verify the actual unique fields, non-null values, active key and standard-versus-elastic table behavior. Upsert does not make downstream emails or repeated event handling exactly-once.
 - **Unknown write outcome:** timeout/connection loss does not prove "nothing happened." Inspect permitted state/correlation/receiver evidence before retrying.
 

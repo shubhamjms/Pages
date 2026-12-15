@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="322" viewBox="0 0 760 322" role="img" aria-labelledby="title description">
+  <title id="title">Add Step: reuse logic, wait, or stop</title>
+  <desc id="description">Start Child Workflow calls a compatible child. Wait Condition and Parallel Wait Branch are for background workflows. Stop Workflow offers Succeeded or Canceled. Registered custom steps depend on the solution.</desc>
+  <rect x="1" y="1" width="758" height="320" rx="14" fill="#f3f7fc" stroke="#a3b6ce"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="24" y="40" font-size="24" font-weight="700" fill="#162944">3. Reuse, wait, or stop</text>
+    <text x="24" y="65" font-size="13" fill="#455b73">TEACHING ILLUSTRATION · Options depend on the workflow mode</text>
+    <g font-size="16" fill="#162944">
+      <rect x="20" y="84" width="720" height="42" rx="6" fill="#fff" stroke="#b3c4db"/>
+      <text x="37" y="111" font-weight="700">Start Child Workflow</text>
+      <text x="276" y="111">Choose a compatible active child.</text>
+      <rect x="20" y="132" width="720" height="86" rx="6" fill="#fff2db" stroke="#c28a49"/>
+      <text x="37" y="156" font-weight="700">Background only</text>
+      <text x="37" y="183" font-weight="700">Wait Condition</text>
+      <text x="276" y="183">Pause until its test is met.</text>
+      <text x="37" y="205" font-weight="700">Parallel Wait Branch</text>
+      <text x="276" y="205">Add an alternative wait, such as a deadline.</text>
+      <rect x="20" y="224" width="720" height="42" rx="6" fill="#fff" stroke="#b3c4db"/>
+      <text x="37" y="251" font-weight="700">Stop Workflow</text>
+      <text x="276" y="251">Select Succeeded or Canceled.</text>
+      <rect x="20" y="272" width="720" height="32" rx="6" fill="#fff" stroke="#b3c4db"/>
+      <text x="37" y="294" font-weight="700">Custom step</text>
+      <text x="276" y="294">Only if a compatible activity is installed.</text>
+    </g>
+  </g>
+</svg>

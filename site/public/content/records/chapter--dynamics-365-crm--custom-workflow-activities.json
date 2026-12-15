@@ -1,0 +1,209 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "custom-workflow-activities",
+  "order": 19,
+  "title": "19 - Custom workflow activities",
+  "summary": "Build a small CodeActivity, register it as a reusable classic process step, and map its inputs and outputs.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-15",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities",
+  "recordFile": "chapter--dynamics-365-crm--custom-workflow-activities",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start here",
+      "id": "start-here"
+    },
+    {
+      "level": 2,
+      "text": "Step 1 - Decide whether code belongs in the workflow",
+      "id": "step-1-decide-whether-code-belongs-in-the-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Step 2 - Define inputs and outputs",
+      "id": "step-2-define-inputs-and-outputs"
+    },
+    {
+      "level": 2,
+      "text": "Step 3 - Set up the project",
+      "id": "step-3-set-up-the-project"
+    },
+    {
+      "level": 2,
+      "text": "Step 4 - Implement the activity",
+      "id": "step-4-implement-the-activity"
+    },
+    {
+      "level": 2,
+      "text": "Step 5 - Sign, build, and register the assembly",
+      "id": "step-5-sign-build-and-register-the-assembly"
+    },
+    {
+      "level": 2,
+      "text": "Step 6 - Call it from a classic workflow",
+      "id": "step-6-call-it-from-a-classic-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Step 7 - Test the caller, not only the DLL",
+      "id": "step-7-test-the-caller-not-only-the-dll"
+    },
+    {
+      "level": 2,
+      "text": "Step 8 - Document callers and release dependencies",
+      "id": "step-8-document-callers-and-release-dependencies"
+    },
+    {
+      "level": 2,
+      "text": "Official references for this part",
+      "id": "official-references-for-this-part"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "html": "<h2 id=\"start-here\">Start here</h2>\n<p>A <strong>custom workflow activity</strong> is C# code that appears as a reusable step in the classic process designer. It runs <strong>because a classic workflow or supported classic process calls it</strong>, not because you registered an event. A <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic\">plug-in</a> implements <code>IPlugin</code> and is typically registered against a Dataverse message and stage. A custom workflow activity derives from <code>CodeActivity</code>.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Northstar passes data into and out of a custom workflow activity\n    accDescr: A classic workflow passes Resolution Summary to the code activity. The activity returns Follow-up Note. A separate workflow step decides whether to write the value.\n    PROCESS[\"Classic workflow&lt;br/&gt;invokes a step\"] --&gt; INPUT[\"Input&lt;br/&gt;Resolution Summary\"]\n    INPUT --&gt; ACTIVITY[\"CodeActivity&lt;br/&gt;Build Follow-up Note\"]\n    ACTIVITY --&gt; OUTPUT[\"Output&lt;br/&gt;Follow-up Note\"]\n    OUTPUT --&gt; WRITE[\"Optional next step&lt;br/&gt;Update Record\"]\n</pre></div><h2 id=\"step-1-decide-whether-code-belongs-in-the-workflow\">Step 1 - Decide whether code belongs in the workflow</h2>\n<p>Start with the built-in steps in <a href=\"#/learn/dynamics-365-crm/classic-workflows\">Part 15</a>. Use a workflow activity when an existing classic process needs reusable logic that built-in steps can’t express. For a new operation called by other apps or cloud flows, also consider a <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations\">Custom API</a>. A cloud flow cannot add this <code>CodeActivity</code> as a native action.</p>\n<h2 id=\"step-2-define-inputs-and-outputs\">Step 2 - Define inputs and outputs</h2>\n<p>Northstar wants an optional coded variant of the follow-up workflow:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Argument</th>\n<th>Type</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Resolution Summary</strong></td>\n<td>Required text input</td>\n<td><code> Replaced the charger. </code></td>\n</tr>\n<tr>\n<td><strong>Follow-up Note</strong></td>\n<td>Text output</td>\n<td><code>Follow up: Replaced the charger.</code></td>\n</tr>\n</tbody>\n</table></div><p>The activity validates and formats the input only. It doesn’t save the request or send anything. The caller decides what to do with its output.</p>\n<h2 id=\"step-3-set-up-the-project\">Step 3 - Set up the project</h2>\n<p>In Visual Studio, create a <strong>Class Library (.NET Framework)</strong> targeting a supported Dataverse version; use <strong>.NET Framework 4.8</strong> for this example. Add the framework reference to <strong>System.Activities</strong> if it is not already present, and install the approved <strong>Microsoft.CrmSdk.Workflow</strong> NuGet package. Check <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions\" target=\"_blank\" rel=\"noreferrer\">supported framework versions</a> before deployment.</p>\n<h2 id=\"step-4-implement-the-activity\">Step 4 - Implement the activity</h2>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Activities;\nusing Microsoft.Xrm.Sdk;\nusing Microsoft.Xrm.Sdk.Workflow;\n\npublic sealed class BuildFollowUpNote : CodeActivity\n{\n    [Input(\"Resolution Summary\")]\n    [RequiredArgument]\n    public InArgument&lt;string&gt; ResolutionSummary { get; set; }\n\n    [Output(\"Follow-up Note\")]\n    public OutArgument&lt;string&gt; FollowUpNote { get; set; }\n\n    protected override void Execute(CodeActivityContext context)\n    {\n        string summary = ResolutionSummary.Get(context);\n        if (string.IsNullOrWhiteSpace(summary))\n            throw new InvalidPluginExecutionException(\"Enter a resolution summary before building the follow-up note.\");\n\n        FollowUpNote.Set(context, \"Follow up: \" + summary.Trim());\n    }\n}\n</code></pre>\n<p><code>[Input]</code> and <code>[Output]</code> label the arguments in the designer. Read input and set output using the current <code>CodeActivityContext</code>. Keep the activity stateless; don’t store per-run data in class fields.</p>\n<h2 id=\"step-5-sign-build-and-register-the-assembly\">Step 5 - Sign, build, and register the assembly</h2>\n<p>Sign the assembly with your approved key and build the Release DLL. In the <strong>Plug-in Registration Tool</strong>, connect to the approved practice environment and use <strong>Register → Register New Assembly</strong>. For this online example, use the standard <strong>Sandbox / Database</strong> registration. Verify the type is listed as a <strong>Workflow Activity</strong>. Do <strong>not</strong> create a Create or Update message step. Set the activity <strong>Name</strong> and <strong>WorkflowActivityGroupName</strong> so users can find it in <strong>Add Step</strong>, and include the registered assembly in the project solution.</p>\n<h2 id=\"step-6-call-it-from-a-classic-workflow\">Step 6 - Call it from a classic workflow</h2>\n<p>Open an isolated copy of the Part 15 workflow. Within the blank-note branch, add the registered activity before <strong>Update Record</strong>. Under <strong>Set Properties</strong>, bind <strong>Resolution Summary</strong> to the request column. In <strong>Update Record</strong>, use the activity’s <strong>Follow-up Note</strong> output as the value for the request’s note. Confirm the target text column can hold the result. If the note already exists, skip both steps.</p>\n<h2 id=\"step-7-test-the-caller-not-only-the-dll\">Step 7 - Test the caller, not only the DLL</h2>\n<p>Check that the type appears, that a summary with surrounding spaces returns the expected text, and that blank or whitespace-only input produces a clear error without saving a note. Verify that an existing note is left alone. Check the background job and the saved request independently. Build and registration are not proof that the workflow mapped the right arguments.</p>\n<h2 id=\"step-8-document-callers-and-release-dependencies\">Step 8 - Document callers and release dependencies</h2>\n<p>Record which workflows or classic actions use the activity, its argument names and types, the assembly version, and the expected and observed results. Don’t remove or rename an activity or change its argument contract without checking those callers. If migrating to Power Automate, explicitly replace or expose the required logic through a supported operation; moving the trigger doesn’t move the coded step.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions\" target=\"_blank\" rel=\"noreferrer\">Create workflow extensions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension\" target=\"_blank\" rel=\"noreferrer\">Tutorial: Create, register, and use a workflow activity</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/replace-workflows-with-flows\" target=\"_blank\" rel=\"noreferrer\">Compare cloud flows with classic workflow capabilities</a></li>\n</ul>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plugin-scenarios",
+    "order": 18,
+    "type": "chapter",
+    "title": "Plug-in scenarios: choose the right stage",
+    "summary": "Eight worked Dataverse plug-in questions about stage selection, images, rollback, concurrency, and work after commit.",
+    "level": "intermediate",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios",
+    "recordFile": "topic--dynamics-365-crm--plug-ins-and-server-side-logic--plugin-scenarios",
+    "readingTime": 11,
+    "headings": [
+      {
+        "level": 2,
+        "text": "How to answer a stage question",
+        "id": "how-to-answer-a-stage-question"
+      },
+      {
+        "level": 2,
+        "text": "Compare the stages on one save",
+        "id": "compare-the-stages-on-one-save"
+      },
+      {
+        "level": 2,
+        "text": "The two stage 40 modes",
+        "id": "the-two-stage-40-modes"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 1 - Reject an invalid request before it is created",
+        "id": "scenario-1-reject-an-invalid-request-before-it-is-created"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 2 - Change the same row without a second save",
+        "id": "scenario-2-change-the-same-row-without-a-second-save"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 3 - Validate a sparse Update after normalization",
+        "id": "scenario-3-validate-a-sparse-update-after-normalization"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 4 - Save a required child row in the same transaction",
+        "id": "scenario-4-save-a-required-child-row-in-the-same-transaction"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 5 - Deliver a notification after the save",
+        "id": "scenario-5-deliver-a-notification-after-the-save"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 6 - Prevent duplicates when two imports run together",
+        "id": "scenario-6-prevent-duplicates-when-two-imports-run-together"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 7 - Expose a named Resolve Request action",
+        "id": "scenario-7-expose-a-named-resolve-request-action"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 8 - Combine validation, an atomic write, and reliable delivery",
+        "id": "scenario-8-combine-validation-an-atomic-write-and-reliable-delivery"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-apis-and-business-operations",
+    "order": 20,
+    "title": "20 - Custom APIs and business operations",
+    "summary": "define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 17,
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations",
+    "recordFile": "chapter--dynamics-365-crm--custom-apis-and-business-operations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose an action, binding, and justified business boundary",
+        "id": "step-1-choose-an-action-binding-and-justified-business-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Write the exact request, response, and repeat contract",
+        "id": "step-2-write-the-exact-request-response-and-repeat-contract"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Design authorization and the main-operation association",
+        "id": "step-3-design-authorization-and-the-main-operation-association"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Validate local input and implement the caller-scoped operation",
+        "id": "step-4-validate-local-input-and-implement-the-caller-scoped-operation"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Create the API definition and associate the reviewed build",
+        "id": "step-5-create-the-api-definition-and-associate-the-reviewed-build"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Invoke the same contract through the SDK, Web API, or a flow",
+        "id": "step-6-invoke-the-same-contract-through-the-sdk-web-api-or-a-flow"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test the operation, failures, repeat calls, and concurrency",
+        "id": "step-7-test-the-operation-failures-repeat-calls-and-concurrency"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item custom-operation evidence pack",
+        "id": "step-8-complete-the-eight-item-custom-operation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

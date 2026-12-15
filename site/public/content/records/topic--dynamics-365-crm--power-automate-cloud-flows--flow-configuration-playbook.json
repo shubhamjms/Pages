@@ -36,7 +36,7 @@
   "guideTitle": "Microsoft Dynamics 365",
   "partTitle": "Stage 2 - Configure, Secure and Automate",
   "position": 14,
-  "chapterCount": 28,
+  "chapterCount": 30,
   "parentChapter": {
     "title": "14 - Power Automate cloud flows",
     "route": "#/learn/dynamics-365-crm/power-automate-cloud-flows"
@@ -81,17 +81,17 @@
   },
   "next": {
     "guideSlug": "dynamics-365-crm",
-    "partKey": "stage-3",
-    "slug": "programming-foundations",
+    "partKey": "stage-2",
+    "slug": "classic-workflows",
     "order": 15,
-    "title": "15 - Programming foundations",
-    "summary": "learn JavaScript and C# with a local service-request lab, then see how a Dynamics 365 form script and a Dataverse plug-in apply the same business rule.",
+    "title": "15 - Classic Dataverse workflows",
+    "summary": "Compare classic workflow types and triggers, read the designer with labeled screenshots, and build background and real-time examples.",
     "type": "chapter",
-    "level": "intermediate",
-    "updated": "2026-12-11",
-    "readingTime": 25,
-    "route": "#/learn/dynamics-365-crm/programming-foundations",
-    "recordFile": "chapter--dynamics-365-crm--programming-foundations",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "readingTime": 4,
+    "route": "#/learn/dynamics-365-crm/classic-workflows",
+    "recordFile": "chapter--dynamics-365-crm--classic-workflows",
     "headings": [
       {
         "level": 2,
@@ -100,134 +100,258 @@
       },
       {
         "level": 2,
-        "text": "Step 1 - Choose the next extension and the language it needs",
-        "id": "step-1-choose-the-next-extension-and-the-language-it-needs"
+        "text": "Step 1 - Choose background or real-time",
+        "id": "step-1-choose-background-or-real-time"
       },
       {
         "level": 2,
-        "text": "How this code fits Dynamics 365",
-        "id": "how-this-code-fits-dynamics-365"
-      },
-      {
-        "level": 3,
-        "text": "JavaScript web resource: show a reminder on the form",
-        "id": "javascript-web-resource-show-a-reminder-on-the-form"
-      },
-      {
-        "level": 3,
-        "text": "C# plug-in: reject an invalid create",
-        "id": "c-plug-in-reject-an-invalid-create"
-      },
-      {
-        "level": 3,
-        "text": "Predict what happens in the app and through the API",
-        "id": "predict-what-happens-in-the-app-and-through-the-api"
+        "text": "Step 2 - Inspect the existing process settings",
+        "id": "step-2-inspect-the-existing-process-settings"
       },
       {
         "level": 2,
-        "text": "Step 2 - Prepare a safe local workspace and record the tools",
-        "id": "step-2-prepare-a-safe-local-workspace-and-record-the-tools"
+        "text": "Step 3 - Create an on-demand practice workflow",
+        "id": "step-3-create-an-on-demand-practice-workflow"
       },
       {
         "level": 2,
-        "text": "Step 3 - Recognize values, types, objects, and collections",
-        "id": "step-3-recognize-values-types-objects-and-collections"
-      },
-      {
-        "level": 3,
-        "text": "Read one request",
-        "id": "read-one-request"
+        "text": "Step 4 - Add a condition and an update",
+        "id": "step-4-add-a-condition-and-an-update"
       },
       {
         "level": 2,
-        "text": "Step 4 - Build one small function with explicit validation",
-        "id": "step-4-build-one-small-function-with-explicit-validation"
-      },
-      {
-        "level": 3,
-        "text": "Trace the decision",
-        "id": "trace-the-decision"
-      },
-      {
-        "level": 3,
-        "text": "Follow the eight-hour case",
-        "id": "follow-the-eight-hour-case"
-      },
-      {
-        "level": 3,
-        "text": "Write the JavaScript function",
-        "id": "write-the-javascript-function"
-      },
-      {
-        "level": 3,
-        "text": "Write the C# method",
-        "id": "write-the-c-method"
+        "text": "Step 5 - Activate only the approved practice copy",
+        "id": "step-5-activate-only-the-approved-practice-copy"
       },
       {
         "level": 2,
-        "text": "Step 5 - Add type contracts and understand their limits",
-        "id": "step-5-add-type-contracts-and-understand-their-limits"
+        "text": "Step 6 - Check both outcomes",
+        "id": "step-6-check-both-outcomes"
       },
       {
         "level": 2,
-        "text": "Step 6 - Debug a failure and await asynchronous work",
-        "id": "step-6-debug-a-failure-and-await-asynchronous-work"
+        "text": "Step 7 - Plan a replacement without running both",
+        "id": "step-7-plan-a-replacement-without-running-both"
       },
       {
         "level": 2,
-        "text": "Step 7 - Read an HTTP/JSON contract without calling a tenant",
-        "id": "step-7-read-an-httpjson-contract-without-calling-a-tenant"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Run the checks and complete the eight-item evidence pack",
-        "id": "step-8-run-the-checks-and-complete-the-eight-item-evidence-pack"
-      },
-      {
-        "level": 3,
-        "text": "Read one test before running it",
-        "id": "read-one-test-before-running-it"
-      },
-      {
-        "level": 3,
-        "text": "Run the JavaScript checks",
-        "id": "run-the-javascript-checks"
-      },
-      {
-        "level": 3,
-        "text": "Run the C# checks",
-        "id": "run-the-c-checks"
-      },
-      {
-        "level": 3,
-        "text": "Record the result",
-        "id": "record-the-result"
-      },
-      {
-        "level": 2,
-        "text": "Questions and answers",
-        "id": "questions-and-answers"
-      },
-      {
-        "level": 4,
-        "text": "Why is a High-priority request with negative hours an error?",
-        "id": "why-is-a-high-priority-request-with-negative-hours-an-error"
-      },
-      {
-        "level": 4,
-        "text": "Why isn't the TypeScript interface enough?",
-        "id": "why-isnt-the-typescript-interface-enough"
-      },
-      {
-        "level": 4,
-        "text": "Where should I go next?",
-        "id": "where-should-i-go-next"
+        "text": "Step 8 - Record the decision",
+        "id": "step-8-record-the-decision"
       },
       {
         "level": 2,
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "workflow-types",
+        "order": 15,
+        "type": "chapter",
+        "title": "Workflow types and triggers",
+        "summary": "Compare background and real-time execution, and distinguish automatic, on-demand, and child workflows.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-types",
+        "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-types",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "First choose when the work happens",
+            "id": "first-choose-when-the-work-happens"
+          },
+          {
+            "level": 2,
+            "text": "Then choose what starts the workflow",
+            "id": "then-choose-what-starts-the-workflow"
+          },
+          {
+            "level": 2,
+            "text": "Choose between older and newer tools",
+            "id": "choose-between-older-and-newer-tools"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "designer-settings",
+        "order": 15,
+        "type": "chapter",
+        "title": "Designer settings and scope",
+        "summary": "Find the workflow in a solution, read the classic designer, and choose the correct table, triggers, scope, and identity.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/classic-workflows/designer-settings",
+        "recordFile": "topic--dynamics-365-crm--classic-workflows--designer-settings",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Open or create a Workflow process",
+            "id": "open-or-create-a-workflow-process"
+          },
+          {
+            "level": 2,
+            "text": "Read the General tab",
+            "id": "read-the-general-tab"
+          },
+          {
+            "level": 2,
+            "text": "Compare the four automatic scopes",
+            "id": "compare-the-four-automatic-scopes"
+          },
+          {
+            "level": 2,
+            "text": "Before and After are not background settings",
+            "id": "before-and-after-are-not-background-settings"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "workflow-steps",
+        "order": 15,
+        "type": "chapter",
+        "title": "Workflow steps and actions",
+        "summary": "Use the Add Step menu, build branches, and map fixed and dynamic field values with the Form Assistant.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-steps",
+        "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-steps",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the step that matches the job",
+            "id": "choose-the-step-that-matches-the-job"
+          },
+          {
+            "level": 2,
+            "text": "1. Organize and branch",
+            "id": "1-organize-and-branch"
+          },
+          {
+            "level": 2,
+            "text": "2. Change a record or perform an action",
+            "id": "2-change-a-record-or-perform-an-action"
+          },
+          {
+            "level": 2,
+            "text": "3. Reuse, wait, or stop",
+            "id": "3-reuse-wait-or-stop"
+          },
+          {
+            "level": 2,
+            "text": "Set Properties: fixed value or dynamic value?",
+            "id": "set-properties-fixed-value-or-dynamic-value"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "background-workflow",
+        "order": 15,
+        "type": "chapter",
+        "title": "Build a background workflow",
+        "summary": "Fill a blank note on demand, then check the queued job and the result on the request.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/classic-workflows/background-workflow",
+        "recordFile": "topic--dynamics-365-crm--classic-workflows--background-workflow",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What you'll build",
+            "id": "what-youll-build"
+          },
+          {
+            "level": 2,
+            "text": "Add the condition and update",
+            "id": "add-the-condition-and-update"
+          },
+          {
+            "level": 2,
+            "text": "Activate and run on one test row",
+            "id": "activate-and-run-on-one-test-row"
+          },
+          {
+            "level": 2,
+            "text": "Verify the job and the saved record",
+            "id": "verify-the-job-and-the-saved-record"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "real-time-workflow",
+        "order": 15,
+        "type": "chapter",
+        "title": "Build a real-time workflow",
+        "summary": "Configure a synchronous create-time check, read the cancellation diagram, and verify that an invalid request isn't saved.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/classic-workflows/real-time-workflow",
+        "recordFile": "topic--dynamics-365-crm--classic-workflows--real-time-workflow",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What you'll build",
+            "id": "what-youll-build"
+          },
+          {
+            "level": 2,
+            "text": "Configure the start and the stop",
+            "id": "configure-the-start-and-the-stop"
+          },
+          {
+            "level": 2,
+            "text": "Test one invalid and one valid create",
+            "id": "test-one-invalid-and-one-valid-create"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "troubleshooting-and-migration",
+        "order": 15,
+        "type": "chapter",
+        "title": "Troubleshooting and migration",
+        "summary": "Find the right job or error log, prevent repeated work, and decide whether to keep or replace a classic workflow.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/classic-workflows/troubleshooting-and-migration",
+        "recordFile": "topic--dynamics-365-crm--classic-workflows--troubleshooting-and-migration",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Look in the right place",
+            "id": "look-in-the-right-place"
+          },
+          {
+            "level": 2,
+            "text": "Prevent a loop before you fix one",
+            "id": "prevent-a-loop-before-you-fix-one"
+          },
+          {
+            "level": 2,
+            "text": "Decide whether to replace it",
+            "id": "decide-whether-to-replace-it"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }

@@ -1,5 +1,5 @@
 ---
-title: 26 - ALM, deployment, and releases
+title: 28 - ALM, deployment, and releases
 summary: deliver one reviewed version to a different approved target, with reproducible source/artifact, target bindings, actual smoke tests and authorized contingencies.
 type: chapter
 level: advanced
@@ -33,7 +33,7 @@ flowchart TD
     APPROVAL --> RELEASE["Approved release"]
 ```
 
-**Prerequisites:** Part 08 solutions, Part 11 security, reviewed architecture, Part 25's test evidence, the components being released, and a second approved environment.
+**Prerequisites:** Part 08 solutions, Part 11 security, reviewed architecture, Part 27's test evidence, the components being released, and a second approved environment.
 
 **Planned topics:**
 
@@ -51,7 +51,7 @@ Use an existing approved development environment and a **different approved test
 
 Record source and target tenant/environment IDs/URLs, type, purpose, region where relevant, platform owner, access, capacity, licensing and release window. Verify them in the current UI immediately before each permitted operation; similar display names are not sufficient.
 
-List the solution unique name, publisher, selected components, current/next versions and Part 25 evidence. Illustrative version **1.2.0.0** is a teaching example, not your actual deployed version.
+List the solution unique name, publisher, selected components, current/next versions and Part 27 evidence. Illustrative version **1.2.0.0** is a teaching example, not your actual deployed version.
 
 Identify who approves, who deploys, who owns each flow/connection, who runs end-user tests and who can recover. Use least privilege; a successful administrator import does not certify the runtime identity.
 
@@ -103,7 +103,7 @@ Use an administrator-approved Power Platform pipeline where prerequisites are me
 
 For pipelines, verify current environment, Managed Environment, licensing, host, delegated-deployment and target-enforcement requirements. Current guidance includes target Managed Environment enforcement; do not enable paid/admin features or rely on an expired grace period without approval. Built-in pipelines do not support cross-tenant delivery; use the documented appropriate approach if that is the actual requirement.
 
-Before deploying, require the intended artifact, reviewed dependency/configuration mapping, Part 25 gate, authorized target approval, permitted data plan, backup/recovery readiness and named smoke-test owner. A pipeline prevalidation success is not end-to-end business acceptance.
+Before deploying, require the intended artifact, reviewed dependency/configuration mapping, Part 27 gate, authorized target approval, permitted data plan, backup/recovery readiness and named smoke-test owner. A pipeline prevalidation success is not end-to-end business acceptance.
 
 **Expected result:** a supported delivery route with explicit artifact, identity, configuration, approval and recovery gates.
 
@@ -119,7 +119,7 @@ Inspect warnings, dependency/configuration failures and solution history. Do not
 
 If prevalidation/import fails, record the exact sanitized fault and state, correct the source/configuration under review and rerun through the gate. Before retrying an ambiguous result, inspect history and installed version/layers; do not assume a timeout means nothing changed.
 
-Business data loading from Part 23 follows its separately approved sequence once target schema is ready. Package import does not automatically migrate the five training requests.
+Business data loading from Part 25 follows its separately approved sequence once target schema is ready. Package import does not automatically migrate the five training requests.
 
 **Expected result:** an inspected successful target deployment or an explicit diagnosed failure/unknown state, never a success-shaped placeholder.
 

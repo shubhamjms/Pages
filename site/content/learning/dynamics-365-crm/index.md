@@ -4,7 +4,7 @@ Start with how a business uses CRM. Learn to configure a secure application befo
 
 **This first path covers Dynamics 365 CRM/customer-engagement apps, Dataverse, and Power Platform.** Finance, Supply Chain Management, Commerce, Human Resources, and Business Central will need separate paths. Start with this overview, then open a part page for its current lesson content and practice. Reading a lesson is not evidence that an environment lab has been completed.
 
-Short outlines for all 28 core parts stay below the diagram, grouped by stage. Choose a numbered box or lesson link to open that part's separate page. The common **Contents** control beside Home/Back lists stages, parts, sections and subsections; section links travel to the relevant heading within a part.
+Short outlines for all 30 core parts stay below the diagram, grouped by stage. Choose a numbered box or lesson link to open that part's separate page. The common **Contents** control beside Home/Back lists stages, parts, sections and subsections; section links travel to the relevant heading within a part.
 
 The nine optional application and AI topics remain click-to-show below the diagram. Select the same optional topic again, use **Close**, or press **Escape** in its details to collapse it.
 
@@ -21,7 +21,7 @@ config:
 ---
 flowchart TD
     accTitle: Microsoft Dynamics 365 beginner-to-advanced roadmap
-    accDescr: Four learning stages each contain seven core parts, giving twenty-eight part outlines below this diagram. Stage one includes Types of Apps: model-driven, canvas, and Power Pages websites. Select a numbered box to open its separate lesson page. The common Contents menu links to parts, sections, and subsections. Six application branches and three AI topics remain optional and open one topic at a time.
+    accDescr: Thirty numbered lessons cover four stages. Stage 1 contains 01 through 07, Stage 2 contains 08 through 15, Stage 3 contains 16 through 23, and Stage 4 contains 24 through 30. Select a numbered box to open its lesson. Six application branches and three AI topics remain optional.
 
     subgraph CORE_PATH[" "]
         direction TB
@@ -45,28 +45,30 @@ flowchart TD
             G["12 - Business rules<br/>and validation"]
             P["13 - Business<br/>process flows"]
             Q["14 - Power Automate<br/>cloud flows"]
-            C --> D --> E --> F --> G --> P --> Q
+            CW["15 - Classic<br/>Dataverse workflows"]
+            C --> D --> E --> F --> G --> P --> Q --> CW
         end
         subgraph DEVELOPMENT["Stage 3 - Develop and Integrate"]
             direction LR
-            H["15 - Programming<br/>foundations"]
-            I["16 - Client-side<br/>customization"]
-            J["17 - Plug-ins and<br/>server-side logic"]
-            R["18 - Custom APIs and<br/>business operations"]
-            K["19 - Dataverse APIs and<br/>external integration"]
-            L["20 - PCF<br/>components"]
-            S["21 - Canvas apps<br/>and custom pages"]
-            H --> I --> J --> R --> K --> L --> S
+            H["16 - Programming<br/>foundations"]
+            I["17 - Client-side<br/>customization"]
+            J["18 - Plug-ins and<br/>server-side logic"]
+            CWA["19 - Custom workflow<br/>activities"]
+            R["20 - Custom APIs and<br/>business operations"]
+            K["21 - Dataverse APIs and<br/>external integration"]
+            L["22 - PCF<br/>components"]
+            S["23 - Canvas apps<br/>and custom pages"]
+            H --> I --> J --> CWA --> R --> K --> L --> S
         end
         subgraph DELIVERY["Stage 4 - Test, Deploy and Design Solutions"]
             direction LR
-            M["22 - Solution architecture<br/>and design"]
-            U["23 - Data migration<br/>and quality"]
-            V["24 - Reporting<br/>and analytics"]
-            N["25 - Testing<br/>and quality assurance"]
-            W["26 - ALM, deployment<br/>and releases"]
-            X["27 - Operations<br/>and support"]
-            O["28 - Capstone<br/>and handover"]
+            M["24 - Solution architecture<br/>and design"]
+            U["25 - Data migration<br/>and quality"]
+            V["26 - Reporting<br/>and analytics"]
+            N["27 - Testing<br/>and quality assurance"]
+            W["28 - ALM, deployment<br/>and releases"]
+            X["29 - Operations<br/>and support"]
+            O["30 - Capstone<br/>and handover"]
             M --> U --> V --> N --> W --> X --> O
         end
         FOUNDATION --> CONFIGURATION
@@ -108,8 +110,8 @@ flowchart TD
     classDef delivery fill:#FEF3C7,stroke:#B45309,color:#78350F;
     classDef optional fill:#F3F4F6,stroke:#64748B,color:#1F2937;
     class B01,B02,BAPP03,B03,B04,B05,B06 foundation;
-    class C,D,E,F,G,P,Q configuration;
-    class H,I,J,R,K,L,S development;
+    class C,D,E,F,G,P,Q,CW configuration;
+    class H,I,J,CWA,R,K,L,S development;
     class M,U,V,N,W,X,O delivery;
     class SALES,SERVICE,FIELD,INSIGHTS,CONTACT,PROJECT,COPILOT,STUDIO,HARNESS,OPTIONAL_BRANCH optional;
     style FOUNDATION fill:#F8FAFC,stroke:#94A3B8,color:#0F172A
@@ -123,7 +125,7 @@ flowchart TD
     style OPTIONAL_PATH fill:none,stroke:none
 ```
 
-Select a numbered box to open its part page, or an optional box to show its overview details here. Use the common Contents menu to navigate lesson sections and subsections. On narrower screens, scroll the diagram sideways. Optional branches are separate from the 28 core parts and are not mandatory gates before development; each topic's prerequisites define the actual dependencies.
+Select a numbered box to open its part page, or an optional box to show its overview details here. Use the common Contents menu to navigate lesson sections and subsections. On narrower screens, scroll the diagram sideways. Optional branches are separate from the 30 core parts and are not mandatory gates before development; each topic's prerequisites define the actual dependencies.
 
 ## 1 - Understand CRM and the Platform
 
@@ -342,7 +344,7 @@ flowchart TD
 - **Start with data:** table types and properties, columns, records, keys and relationships.
 - **Follow the same request through the app:** navigation, views and grids, forms, related records, activities and timeline, commands and record state, charts and dashboards.
 - **Recognize connections:** connectors, authenticated connections, connection references and execution identity.
-- **Recognize what comes later:** solutions, security, rules, processes, workflows, plug-ins, custom operations and other developer extensions. The build exercises stay in Parts 08-21.
+- **Recognize what comes later:** solutions, security, rules, processes, workflows, plug-ins, custom operations and other developer extensions. The build exercises stay in Parts 08-23.
 
 **Lesson:** [Open Part 07 - Application components](#/learn/dynamics-365-crm/application-components). Twelve linked lessons start with Tables; the overview shows the coverage, the SR-001 example and the read-only observation log.
 
@@ -618,6 +620,27 @@ flowchart TD
 
 **Walkthroughs:** [Flow basics](#/learn/dynamics-365-crm/power-automate-cloud-flows/cloud-flow-basics) · [Triggers and scope](#/learn/dynamics-365-crm/power-automate-cloud-flows/trigger-settings-and-scope) · [Controls](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-controls) · [Data and expressions](#/learn/dynamics-365-crm/power-automate-cloud-flows/data-actions-and-expressions) · [Connectors and connections](#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections) · [Best practices](#/learn/dynamics-365-crm/power-automate-cloud-flows/reliability-and-best-practices) · [Configuration playbook](#/learn/dynamics-365-crm/power-automate-cloud-flows/flow-configuration-playbook).
 
+### 15 - Classic Dataverse workflows
+
+```mermaid
+flowchart LR
+    accTitle: How a classic Dataverse workflow runs
+    accDescr: A configured row event or an on-demand command starts the workflow. The process evaluates a condition and runs its configured steps when the condition matches.
+    START["Row event or<br/>on-demand command"] --> CHECK{"Workflow condition"}
+    CHECK -->|Matches| STEP["Run the configured steps"]
+    CHECK -->|Does not match| SKIP["Leave the row unchanged"]
+```
+
+**Prerequisites:** Parts 08, 11, and 14.
+
+- Read a classic workflow's mode, table, scope, trigger, conditions, and steps.
+- Compare background and real-time workflows. Prefer Power Automate for new background automation when it fits; don't replace synchronous behavior without checking the requirement.
+- Trace an on-demand Service Request example and safely assess an existing process before replacing it.
+
+**Lesson:** [Open Part 15 - Classic Dataverse workflows](#/learn/dynamics-365-crm/classic-workflows).
+
+**Visual guides:** [Types and triggers](#/learn/dynamics-365-crm/classic-workflows/workflow-types) · [Designer settings](#/learn/dynamics-365-crm/classic-workflows/designer-settings) · [Steps and actions](#/learn/dynamics-365-crm/classic-workflows/workflow-steps) · [Background lab](#/learn/dynamics-365-crm/classic-workflows/background-workflow) · [Real-time lab](#/learn/dynamics-365-crm/classic-workflows/real-time-workflow) · [Troubleshooting and migration](#/learn/dynamics-365-crm/classic-workflows/troubleshooting-and-migration).
+
 ## Stage 2 completion exercise
 
 Use the approved learning environment, synthetic data, and agent/manager personas. Keep changes in the project solution; do not make production changes or broaden privileges merely to make a test pass.
@@ -629,14 +652,15 @@ Use the approved learning environment, synthetic data, and agent/manager persona
 5. Demonstrate a business rule's two condition branches and explain its scope.
 6. Follow the business process flow, including incomplete steps and a category branch.
 7. Run the assignment/approval flow and demonstrate approval, rejection, a failed action, and a repeated update.
+8. Inspect or diagram a classic workflow: identify what starts it, its execution mode, and whether a cloud-flow replacement would preserve its behavior. Activating a classic workflow is not required for this exercise.
 
-**Completion evidence:** a working solution-contained application, a component inventory, and expected/actual test results. Explain why each rule, process, and cloud flow was chosen before moving to Stage 3 coding.
+**Completion evidence:** a working solution-contained application, a component inventory, and expected/actual test results. Explain why each rule, process, and automation mechanism was chosen before moving to Stage 3 coding.
 
 ## 3 - Develop and Integrate
 
 Choose the language and tools needed for your selected extensions, then build and test justified client/server logic and integrations. Compare PCF, Canvas/custom pages, and standard configuration rather than treating every technology as a compulsory build.
 
-### 15 - Programming foundations
+### 16 - Programming foundations
 
 ```mermaid
 ---
@@ -659,9 +683,9 @@ flowchart LR
 - **Core concepts:** values, functions, models/collections, events, type contracts, asynchronous work, and explicit errors.
 - **Local workflow:** approved tools/versions, debugging, tests, Git, and safe configuration/credentials before later Dynamics operations. Full explanations follow below.
 
-**Lesson:** [Open Part 15 - Programming foundations](#/learn/dynamics-365-crm/programming-foundations). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 16 - Programming foundations](#/learn/dynamics-365-crm/programming-foundations). Sections, examples and exercises are on the lesson page.
 
-### 16 - Client-side customization
+### 17 - Client-side customization
 
 ```mermaid
 ---
@@ -686,9 +710,9 @@ flowchart TD
 3. **JavaScript reference:** Learn [libraries and namespace patterns](#/learn/dynamics-365-crm/client-side-customization/javascript-web-resources), then [form events, registration, and context](#/learn/dynamics-365-crm/client-side-customization/form-events).
 4. **JavaScript labs:** Start with [OnLoad and OnChange](#/learn/dynamics-365-crm/client-side-customization/javascript-form), [read form values and saved rows](#/learn/dynamics-365-crm/client-side-customization/javascript-read), and [practice draft edits, create, and update](#/learn/dynamics-365-crm/client-side-customization/javascript-write). Finish with [BPF stage movement](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf) and [calling the Resolve Request action](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action).
 
-**Lesson:** [Start Part 16 - Client-side customization](#/learn/dynamics-365-crm/client-side-customization#start-here).
+**Lesson:** [Start Part 17 - Client-side customization](#/learn/dynamics-365-crm/client-side-customization#start-here).
 
-### 17 - Plug-ins and server-side logic
+### 18 - Plug-ins and server-side logic
 
 ```mermaid
 ---
@@ -711,9 +735,28 @@ flowchart TD
 2. **Project and C#:** [set up the project](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-project-setup), [write a first plug-in](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin), then examine [Target](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/target-entity), [services](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-services), [constructors](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-constructors), and [early-bound and late-bound](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/early-bound-and-late-bound) code.
 3. **Registration and practice:** load the assembly and set up steps in the [Plug-in Registration Tool](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration), then try the [advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab) and the [stage-choice scenarios](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-scenarios).
 
-**Lesson:** [Start Part 17 - Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).
+**Lesson:** [Start Part 18 - Plug-ins and server-side logic](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#start-here).
 
-### 18 - Custom APIs and business operations
+### 19 - Custom workflow activities
+
+```mermaid
+flowchart LR
+    accTitle: A classic workflow calls a reusable coded step
+    accDescr: The workflow maps an input into a registered CodeActivity, which returns an output that a later workflow step can use.
+    PROCESS["Classic workflow"] --> INPUT["Map input"]
+    INPUT --> ACTIVITY["Registered C#<br/>CodeActivity"]
+    ACTIVITY --> OUTPUT["Return output<br/>to the workflow"]
+```
+
+**Prerequisites:** Part 15 classic workflow basics, Part 16 C#, and Part 18 assembly registration concepts.
+
+- Know why a `CodeActivity` is a reusable designer step, not an `IPlugin` registered on a table event.
+- Define inputs and outputs, build and register a signed assembly, and map the activity in a classic workflow.
+- Check dependencies and plan a supported replacement if the workflow moves to Power Automate.
+
+**Lesson:** [Open Part 19 - Custom workflow activities](#/learn/dynamics-365-crm/custom-workflow-activities).
+
+### 20 - Custom APIs and business operations
 
 ```mermaid
 ---
@@ -729,7 +772,7 @@ flowchart TD
     OPERATION --> RESPONSE["Response or error"]
 ```
 
-**Prerequisites:** Part 15 C#/HTTP foundations, Part 17 pipeline/registration knowledge for plug-in-backed operations, Part 08 solutions, and Part 11 security.
+**Prerequisites:** Part 16 C#/HTTP foundations, Part 18 pipeline/registration knowledge for plug-in-backed operations, Part 08 solutions, and Part 11 security.
 
 **Planned topics:**
 
@@ -737,9 +780,9 @@ flowchart TD
 - **Implementation:** caller-scoped authorization, valid state transitions, conditional updates, and explicit failures.
 - **Verification:** SDK/Web API/flow invocation, repeated calls, stored results, and solution/version boundaries.
 
-**Lesson:** [Open Part 18 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 20 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations). Sections, examples and exercises are on the lesson page.
 
-### 19 - Dataverse APIs and external integration
+### 21 - Dataverse APIs and external integration
 
 ```mermaid
 ---
@@ -756,7 +799,7 @@ flowchart TD
     RESPONSE --> ERROR["Error handling"]
 ```
 
-**Prerequisites:** Part 15 HTTP/JSON/authentication foundations, data modeling, and security. Exercises invoking the custom operation built earlier also need Part 18.
+**Prerequisites:** Part 16 HTTP/JSON/authentication foundations, data modeling, and security. Exercises invoking the custom operation built earlier also need Part 20.
 
 **Planned topics:**
 
@@ -764,9 +807,9 @@ flowchart TD
 - **Reliable movement:** complete paging, conditional writes, bounded retries, stable delivery identities, and explicit unknown outcomes.
 - **Integration choices:** connectors before custom infrastructure; test failures, receipts, and recovery without exposing credentials.
 
-**Lesson:** [Open Part 19 - Dataverse APIs and external integration](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 21 - Dataverse APIs and external integration](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration). Sections, examples and exercises are on the lesson page.
 
-### 20 - PCF components
+### 22 - PCF components
 
 ```mermaid
 ---
@@ -781,7 +824,7 @@ flowchart TD
     CONTROL --> CHANGE["Notify changes"]
 ```
 
-**Prerequisites:** Part 15 JavaScript/TypeScript foundations, relevant client/data API knowledge, the project solution, and supported Node.js/npm and Power Platform CLI tooling.
+**Prerequisites:** Part 16 JavaScript/TypeScript foundations, relevant client/data API knowledge, the project solution, and supported Node.js/npm and Power Platform CLI tooling.
 
 **Planned topics:**
 
@@ -789,9 +832,9 @@ flowchart TD
 - **Build the contract:** manifest, generated types, lifecycle, localized text, safe rendering, and intentional output behavior.
 - **Verify and deliver:** local logic/DOM/harness tests, actual permissions/accessibility, production packaging, and solution dependencies.
 
-**Lesson:** [Open Part 20 - PCF components](#/learn/dynamics-365-crm/pcf-components). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 22 - PCF components](#/learn/dynamics-365-crm/pcf-components). Sections, examples and exercises are on the lesson page.
 
-### 21 - Canvas apps and custom pages
+### 23 - Canvas apps and custom pages
 
 ```mermaid
 ---
@@ -815,7 +858,7 @@ flowchart LR
 - **Build safely:** Power Fx, typed Dataverse records, delegation, validated context, and correct read/save/error behavior.
 - **Verify the real host:** permissions, unsaved work, accessibility, responsive layout, publication and solution dependencies.
 
-**Lesson:** [Open Part 21 - Canvas apps and custom pages](#/learn/dynamics-365-crm/canvas-apps-and-custom-pages). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 23 - Canvas apps and custom pages](#/learn/dynamics-365-crm/canvas-apps-and-custom-pages). Sections, examples and exercises are on the lesson page.
 
 ## Stage 3 completion exercise
 
@@ -836,7 +879,7 @@ Use approved learning environments, synthetic data, and the project solution. Se
 
 Basic requirements and design began earlier in the project. Start this stage with an advanced architecture review before migration and release. Developer tests already belong in Stage 3; this stage adds complete solution acceptance, delivery, and operational evidence.
 
-### 22 - Solution architecture and design
+### 24 - Solution architecture and design
 
 ```mermaid
 ---
@@ -859,9 +902,9 @@ flowchart TD
 - **Defend the design:** data ownership, configuration versus code, boundaries, dependencies and security.
 - **Review delivery risks:** capacity, performance, recovery, cost, environment responsibilities and named owners.
 
-**Lesson:** [Open Part 22 - Solution architecture and design](#/learn/dynamics-365-crm/solution-architecture-and-design). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 24 - Solution architecture and design](#/learn/dynamics-365-crm/solution-architecture-and-design). Sections, examples and exercises are on the lesson page.
 
-### 23 - Data migration and data quality
+### 25 - Data migration and data quality
 
 ```mermaid
 ---
@@ -877,7 +920,7 @@ flowchart TD
     IMPORT --> REJECT["Rejected rows"]
 ```
 
-**Prerequisites:** Part 22's design review, Parts 09 and 11, approved source data, and an appropriate learning/test target environment.
+**Prerequisites:** Part 24's design review, Parts 09 and 11, approved source data, and an appropriate learning/test target environment.
 
 **Planned topics:**
 
@@ -885,9 +928,9 @@ flowchart TD
 - **Account for every row:** separate preflight holds, submissions, accepted/rejected/unknown outcomes and repeat effects.
 - **Rehearse cutover:** freezes, approved identities, reconciliation, recovery, sign-off and retained evidence.
 
-**Lesson:** [Open Part 23 - Data migration and data quality](#/learn/dynamics-365-crm/data-migration-and-data-quality). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 25 - Data migration and data quality](#/learn/dynamics-365-crm/data-migration-and-data-quality). Sections, examples and exercises are on the lesson page.
 
-### 24 - Reporting and analytics
+### 26 - Reporting and analytics
 
 ```mermaid
 ---
@@ -902,7 +945,7 @@ flowchart TD
     REPORT --> ACCESS["Audience access"]
 ```
 
-**Prerequisites:** data modeling, Part 11 security, agreed reporting questions, and appropriate reporting access. Part 23 is needed when the report uses the migrated training dataset.
+**Prerequisites:** data modeling, Part 11 security, agreed reporting questions, and appropriate reporting access. Part 25 is needed when the report uses the migrated training dataset.
 
 **Planned topics:**
 
@@ -910,9 +953,9 @@ flowchart TD
 - **Prove the numbers:** explicit grain, filters, choices, timezone, relationships and freshness.
 - **Prove the audience:** actual consumer access, separate reporting security, exports and publication evidence.
 
-**Lesson:** [Open Part 24 - Reporting and analytics](#/learn/dynamics-365-crm/reporting-and-analytics). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 26 - Reporting and analytics](#/learn/dynamics-365-crm/reporting-and-analytics). Sections, examples and exercises are on the lesson page.
 
-### 25 - Testing and quality assurance
+### 27 - Testing and quality assurance
 
 ```mermaid
 ---
@@ -927,7 +970,7 @@ flowchart TD
     RESULTS --> DECISION["Release decision"]
 ```
 
-**Prerequisites:** the components being tested, approved test personas/data, and measurable acceptance criteria from Part 22.
+**Prerequisites:** the components being tested, approved test personas/data, and measurable acceptance criteria from Part 24.
 
 **Planned topics:**
 
@@ -935,9 +978,9 @@ flowchart TD
 - **Test beyond the happy path:** stored results, denied access, failures, repeats, performance and accessibility.
 - **Make an evidence-based decision:** actual results, defects, retests, UAT approval and explicit release blockers.
 
-**Lesson:** [Open Part 25 - Testing and quality assurance](#/learn/dynamics-365-crm/testing-and-quality-assurance). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 27 - Testing and quality assurance](#/learn/dynamics-365-crm/testing-and-quality-assurance). Sections, examples and exercises are on the lesson page.
 
-### 26 - ALM, deployment, and releases
+### 28 - ALM, deployment, and releases
 
 ```mermaid
 ---
@@ -954,7 +997,7 @@ flowchart TD
     APPROVAL --> RELEASE["Approved release"]
 ```
 
-**Prerequisites:** Part 08 solutions, Part 11 security, reviewed architecture, Part 25's test evidence, the components being released, and a second approved environment.
+**Prerequisites:** Part 08 solutions, Part 11 security, reviewed architecture, Part 27's test evidence, the components being released, and a second approved environment.
 
 **Planned topics:**
 
@@ -962,9 +1005,9 @@ flowchart TD
 - **Configure the actual target:** environments, variables, connections, runtime identities and deployment gates.
 - **Verify and recover safely:** target smoke tests, approvals, failed imports and explicitly authorized contingencies.
 
-**Lesson:** [Open Part 26 - ALM, deployment, and releases](#/learn/dynamics-365-crm/alm-deployment-and-releases). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 28 - ALM, deployment, and releases](#/learn/dynamics-365-crm/alm-deployment-and-releases). Sections, examples and exercises are on the lesson page.
 
-### 27 - Operations, monitoring, and support
+### 29 - Operations, monitoring, and support
 
 ```mermaid
 ---
@@ -980,7 +1023,7 @@ flowchart TD
     RECOVER --> VERIFY["Verify and document"]
 ```
 
-**Prerequisites:** knowledge of the deployed components, Part 26 delivery evidence, approved diagnostic access, and identified support/admin owners. Actual backup/restore exercises additionally need an eligible approved environment and authorized administrator participation.
+**Prerequisites:** knowledge of the deployed components, Part 28 delivery evidence, approved diagnostic access, and identified support/admin owners. Actual backup/restore exercises additionally need an eligible approved environment and authorized administrator participation.
 
 **Planned topics:**
 
@@ -988,9 +1031,9 @@ flowchart TD
 - **Recover with authority:** controlled failures, replay safety, backup limitations and measured recovery objectives.
 - **Operate continuously:** identity/capacity maintenance, runbooks, escalation and tested support ownership.
 
-**Lesson:** [Open Part 27 - Operations, monitoring, and support](#/learn/dynamics-365-crm/operations-monitoring-and-support). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 29 - Operations, monitoring, and support](#/learn/dynamics-365-crm/operations-monitoring-and-support). Sections, examples and exercises are on the lesson page.
 
-### 28 - Capstone, documentation, and handover
+### 30 - Capstone, documentation, and handover
 
 ```mermaid
 ---
@@ -1005,7 +1048,7 @@ flowchart TD
     EXPLAIN --> HANDOVER["Handover"]
 ```
 
-**Prerequisites:** the relevant core modules, Parts 22-27 delivery evidence, and a defined capstone scope. Optional application/AI branches and every UI technology are not mandatory.
+**Prerequisites:** the relevant core modules, Parts 24-29 delivery evidence, and a defined capstone scope. Optional application/AI branches and every UI technology are not mandatory.
 
 **Planned topics:**
 
@@ -1013,7 +1056,7 @@ flowchart TD
 - **Defend the evidence:** design, migration/report accuracy, tests, release and recovery limitations.
 - **Transfer ownership:** usable documentation, independent user/support exercises, approvals and improvement backlog.
 
-**Lesson:** [Open Part 28 - Capstone, documentation, and handover](#/learn/dynamics-365-crm/capstone-documentation-and-handover). Sections, examples and exercises are on the lesson page.
+**Lesson:** [Open Part 30 - Capstone, documentation, and handover](#/learn/dynamics-365-crm/capstone-documentation-and-handover). Sections, examples and exercises are on the lesson page.
 
 ## Stage 4 completion exercise
 

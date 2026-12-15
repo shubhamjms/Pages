@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "designer-settings",
+  "order": 15,
+  "type": "chapter",
+  "title": "Designer settings and scope",
+  "summary": "Find the workflow in a solution, read the classic designer, and choose the correct table, triggers, scope, and identity.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/classic-workflows/designer-settings",
+  "recordFile": "topic--dynamics-365-crm--classic-workflows--designer-settings",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Open or create a Workflow process",
+      "id": "open-or-create-a-workflow-process"
+    },
+    {
+      "level": 2,
+      "text": "Read the General tab",
+      "id": "read-the-general-tab"
+    },
+    {
+      "level": 2,
+      "text": "Compare the four automatic scopes",
+      "id": "compare-the-four-automatic-scopes"
+    },
+    {
+      "level": 2,
+      "text": "Before and After are not background settings",
+      "id": "before-and-after-are-not-background-settings"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 15,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "15 - Classic Dataverse workflows",
+    "route": "#/learn/dynamics-365-crm/classic-workflows"
+  },
+  "html": "<h2 id=\"open-or-create-a-workflow-process\">Open or create a Workflow process</h2>\n<p>In the approved practice environment, open <strong>Power Apps → Solutions → your solution → New → Automation → Process → Workflow</strong>. For an existing workflow, find it under <strong>Processes</strong> and inspect it first. An active workflow must be deactivated before editing; don’t deactivate a shared process to follow the lesson.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-create-callouts-78269943908c.svg\" alt=\"Choose Workflow, table, and mode with labeled callouts.\" width=\"1163\" height=\"688\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the older Create Process dialog. Entity means Table. The sample uses Account and cleared the background box. In the lab use Service Request and choose the appropriate mode. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-create.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Process name:</strong> Give the workflow a name that states what it does.</li><li><strong>Category and Entity:</strong> Pick Workflow and the table it should run on.</li><li><strong>Run in the background:</strong> Check for queued work. Clear for a real-time workflow.</li><li><strong>Blank process or template:</strong> Start blank for the labs. A template creates a copy.</li><li><strong>OK or Create:</strong> Open the workflow designer. This does not activate it.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"read-the-general-tab\">Read the General tab</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-settings-callouts-b779effea362.svg\" alt=\"Read the workflow properties with labeled callouts.\" width=\"1263\" height=\"926\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows an Account real-time workflow. The screenshot does not open the timing dropdowns. Use the labeled timing chart below for the documented options by event. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-settings.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Activate As:</strong> Use Process for an executable workflow, not Process Template.</li><li><strong>Available to Run:</strong> On-demand and child options choose additional ways to start.</li><li><strong>Scope:</strong> This filters rows for automatic starts. It does not grant access.</li><li><strong>Timing and event checkbox:</strong> Check the event you need. Set its timing where the editor allows it.</li><li><strong>Record fields change:</strong> Use Select to choose only the columns that should start it.</li><li><strong>Delete is Before only:</strong> The row still exists when a real-time delete check runs.</li><li><strong>Execute as:</strong> Real-time workflows can use the owner or the modifying user.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting</th>\n<th>Ask this before activation</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Table / Entity</strong></td>\n<td>Is this the primary table the process should run on, not a related table?</td>\n</tr>\n<tr>\n<td><strong>Activate As</strong></td>\n<td>Is it an executable <strong>Process</strong> or a <strong>Process Template</strong> for future copies?</td>\n</tr>\n<tr>\n<td><strong>Available to Run</strong></td>\n<td>Is manual or child execution intended? Clear options you don’t need.</td>\n</tr>\n<tr>\n<td><strong>Start when</strong></td>\n<td>Is the correct automatic event checked? For <strong>Record fields change</strong>, verify the selected fields. Changing the custom <strong>Request Stage</strong> Choice is not the same as a system <strong>Record status changes</strong> event.</td>\n</tr>\n<tr>\n<td><strong>Execute as / Owner</strong></td>\n<td>Real-time workflows expose <strong>Execute as</strong>. Check <strong>Administration</strong> for ownership. An automatic background workflow uses the owner’s context; an on-demand background run is constrained by the user who starts it. Test the actual identity rather than relying on a maker’s access.</td>\n</tr>\n<tr>\n<td><strong>Job or log retention</strong></td>\n<td>Check what the environment keeps. Background jobs and real-time error logs are not the same thing.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"compare-the-four-automatic-scopes\">Compare the four automatic scopes</h2>\n<p>For user/team-owned tables, inspect the ownership of a matching row and use the smallest approved scope. Organization-owned tables offer only <strong>Organization</strong>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Scope</th>\n<th>How far the automatic process applies</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>User</strong></td>\n<td>Rows owned by the workflow owner.</td>\n</tr>\n<tr>\n<td><strong>Business Unit</strong></td>\n<td>Rows in the owner’s business unit.</td>\n</tr>\n<tr>\n<td><strong>Parent: Child Business Units</strong></td>\n<td>Rows in that business unit and its child units.</td>\n</tr>\n<tr>\n<td><strong>Organization</strong></td>\n<td>Eligible rows across the environment’s organization.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Scope is not identity.</strong> Scope determines which automatic events are eligible; execution context determines whose permissions the actions use. Don’t broaden one to work around the other.</p>\n<h2 id=\"before-and-after-are-not-background-settings\">Before and After are not background settings</h2>\n<p>In the <strong>General</strong> tab of a draft real-time workflow, find <strong>Options for Automatic Processes → Start when</strong>. Check the event and set its timing if it offers a choice. For <strong>Record fields change</strong>, select the specific columns too. Some timings are fixed and some older screens display the controls differently. The chart summarizes the documented choices; it is not a screenshot of a single open menu.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part15-workflow-event-timing.svg\" alt=\"Start when options for all five real-time events: Create is After only; status changes, assignment, and field changes offer Before or After; Delete is Before only.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Start when</th>\n<th>Before</th>\n<th>After</th>\n<th>Example of what to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Record is created</strong></td>\n<td>Not available</td>\n<td>Fixed</td>\n<td>Check the new Service Request after the create step runs. See the <a href=\"#/learn/dynamics-365-crm/classic-workflows/real-time-workflow\">create-time validation lab</a>.</td>\n</tr>\n<tr>\n<td><strong>Record status changes</strong></td>\n<td>Available</td>\n<td>Available</td>\n<td>Use Before for a check that should run before the platform applies a status change. Use After if the condition needs the resulting status.</td>\n</tr>\n<tr>\n<td><strong>Record is assigned</strong></td>\n<td>Available</td>\n<td>Available</td>\n<td>Use Before for a guard on the existing record. Use After when the check needs the resulting owner.</td>\n</tr>\n<tr>\n<td><strong>Record fields change</strong></td>\n<td>Available</td>\n<td>Available</td>\n<td>Use <strong>Select</strong> for columns such as Priority. Verify what values your specific condition sees at the chosen timing.</td>\n</tr>\n<tr>\n<td><strong>Record is deleted</strong></td>\n<td>Fixed</td>\n<td>Not available</td>\n<td>Run a check while the row still exists. Do not configure a step that assumes the deleted row can be updated afterwards.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Before and After are relative to the Dataverse operation\n    accDescr: For a supported event, Before runs in PreOperation, the platform performs the operation, and After runs in synchronous PostOperation. Commit comes later if the operation succeeds.\n    subgraph TX[\"Synchronous operation\"]\n        direction LR\n        BEFORE[\"Before&lt;br/&gt;PreOperation\"] --&gt; CORE[\"Dataverse&lt;br/&gt;main operation\"]\n        CORE --&gt; AFTER[\"After&lt;br/&gt;PostOperation\"]\n    end\n    AFTER --&gt;|Operation succeeds| COMMIT[\"Commit\"]\n    BEFORE -. Canceled .-&gt; HALT[\"Operation stopped\"]\n    AFTER -. Canceled .-&gt; HALT\n    classDef stop fill:#fff0ee,stroke:#a1434c,color:#842338;\n    class HALT stop\n</pre></div><p><strong>After does not mean after commit.</strong> A real-time <strong>After</strong> workflow can still cancel a supported operation with <strong>Stop Workflow → Canceled</strong>. A background workflow runs as a queued job and cannot cancel the completed operation. Review triggers, timing, wait steps, and callers before converting a workflow.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/overview-realtime-workflows\" target=\"_blank\" rel=\"noreferrer\">Dataverse real-time workflows</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/configure-workflow-steps\" target=\"_blank\" rel=\"noreferrer\">Synchronous timing and Stop Workflow</a> · <a href=\"https://learn.microsoft.com/en-us/dynamics365/customerengagement/on-premises/customize/workflow-processes?view=op-9-1\" target=\"_blank\" rel=\"noreferrer\">Classic designer properties and security context (on-premises reference)</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "workflow-types",
+    "order": 15,
+    "type": "chapter",
+    "title": "Workflow types and triggers",
+    "summary": "Compare background and real-time execution, and distinguish automatic, on-demand, and child workflows.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-types",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-types",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "First choose when the work happens",
+        "id": "first-choose-when-the-work-happens"
+      },
+      {
+        "level": 2,
+        "text": "Then choose what starts the workflow",
+        "id": "then-choose-what-starts-the-workflow"
+      },
+      {
+        "level": 2,
+        "text": "Choose between older and newer tools",
+        "id": "choose-between-older-and-newer-tools"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "workflow-steps",
+    "order": 15,
+    "type": "chapter",
+    "title": "Workflow steps and actions",
+    "summary": "Use the Add Step menu, build branches, and map fixed and dynamic field values with the Form Assistant.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-steps",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-steps",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the step that matches the job",
+        "id": "choose-the-step-that-matches-the-job"
+      },
+      {
+        "level": 2,
+        "text": "1. Organize and branch",
+        "id": "1-organize-and-branch"
+      },
+      {
+        "level": 2,
+        "text": "2. Change a record or perform an action",
+        "id": "2-change-a-record-or-perform-an-action"
+      },
+      {
+        "level": 2,
+        "text": "3. Reuse, wait, or stop",
+        "id": "3-reuse-wait-or-stop"
+      },
+      {
+        "level": 2,
+        "text": "Set Properties: fixed value or dynamic value?",
+        "id": "set-properties-fixed-value-or-dynamic-value"
+      }
+    ]
+  }
+}

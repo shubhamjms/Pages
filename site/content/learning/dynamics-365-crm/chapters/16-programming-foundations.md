@@ -1,5 +1,5 @@
 ---
-title: 15 - Programming foundations
+title: 16 - Programming foundations
 summary: learn JavaScript and C# with a local service-request lab, then see how a Dynamics 365 form script and a Dataverse plug-in apply the same business rule.
 type: chapter
 level: intermediate
@@ -22,13 +22,13 @@ legacyAnchors:
 
 **Stage 3 starts here.** In Stage 2 you configured screens, business rules, and automation. Now suppose Northstar needs to test a triage decision before deciding where it belongs. Write the rule as a small function you can run and debug on your computer. Connecting that function to Dynamics 365 comes later.
 
-**Choose one language:** start with **JavaScript** for the [form scripting path](./16-client-side-customization.md#start-here) or **C#** for the [plug-in path](./17-plug-ins-and-server-side-logic.md#start-here). No prior programming is assumed. The TypeScript exercise is optional preparation for [PCF](./20-pcf-components.md#start-here). You do not need to complete both languages to move on.
+**Choose one language:** start with **JavaScript** for the [form scripting path](./17-client-side-customization.md#start-here) or **C#** for the [plug-in path](./18-plug-ins-and-server-side-logic.md#start-here). No prior programming is assumed. The TypeScript exercise is optional preparation for [PCF](./22-pcf-components.md#start-here). You do not need to complete both languages to move on.
 
-**What you'll build:** [write one decision](./15-programming-foundations.md#step-4-build-one-small-function-with-explicit-validation), [debug a failure](./15-programming-foundations.md#step-6-debug-a-failure-and-await-asynchronous-work), and [run the local checks](./15-programming-foundations.md#step-8-run-the-checks-and-complete-the-eight-item-evidence-pack). The same rule is used in both languages: review a valid request when priority is **High** or hours open is **8 or more**; otherwise queue it.
+**What you'll build:** [write one decision](./16-programming-foundations.md#step-4-build-one-small-function-with-explicit-validation), [debug a failure](./16-programming-foundations.md#step-6-debug-a-failure-and-await-asynchronous-work), and [run the local checks](./16-programming-foundations.md#step-8-run-the-checks-and-complete-the-eight-item-evidence-pack). The same rule is used in both languages: review a valid request when priority is **High** or hours open is **8 or more**; otherwise queue it.
 
-**New to code?** Start with [how to read one request](./15-programming-foundations.md#read-one-request), then [follow the eight-hour case](./15-programming-foundations.md#follow-the-eight-hour-case) and [read a test](./15-programming-foundations.md#read-one-test-before-running-it). Read the examples in your chosen language first; the other language makes the same decisions.
+**New to code?** Start with [how to read one request](./16-programming-foundations.md#read-one-request), then [follow the eight-hour case](./16-programming-foundations.md#follow-the-eight-hour-case) and [read a test](./16-programming-foundations.md#read-one-test-before-running-it). Read the examples in your chosen language first; the other language makes the same decisions.
 
-**Want to see where the code goes in Dynamics 365?** Compare a [JavaScript web resource and a C# plug-in](./15-programming-foundations.md#how-this-code-fits-dynamics-365) before starting the local lab.
+**Want to see where the code goes in Dynamics 365?** Compare a [JavaScript web resource and a C# plug-in](./16-programming-foundations.md#how-this-code-fits-dynamics-365) before starting the local lab.
 
 The lab uses `LEARN-001`, a fictional request snapshot, not SR-001 from the running story or a Dataverse row GUID. `Normal`, `High`, `Queue`, and `Review` are local strings, not stored Choice IDs or application states. The function doesn't save a row, assign an owner, or enforce security. **No tenant sign-in or live data is needed.**
 
@@ -36,11 +36,11 @@ The lab uses `LEARN-001`, a fictional request snapshot, not SR-001 from the runn
 
 | Selected next topic | Foundation to practice now | Do not assume |
 |---|---|---|
-| Part 16 client customization | JavaScript functions, events, objects, and asynchronous work | Browser code runs on every data-entry path or grants access |
-| Parts 17-18 plug-ins/custom APIs | C# types, methods, classes, validation, and exceptions | A modern console project's target is a supported plug-in target |
-| Part 19 integration | HTTP/JSON, identity/access concepts, and the selected client's language | A successful sign-in proves permission for an operation |
-| Part 20 PCF | JavaScript foundations, TypeScript contracts/compiler feedback, and supported tooling | Every component needs its own framework or service |
-| Part 21 Canvas/custom pages | Shared logic/data/security vocabulary, then relevant Power Fx/app guidance | Every app maker must first finish C#, PCF, and JavaScript |
+| Part 17 client customization | JavaScript functions, events, objects, and asynchronous work | Browser code runs on every data-entry path or grants access |
+| Parts 18-20 plug-ins/custom APIs | C# types, methods, classes, validation, and exceptions | A modern console project's target is a supported plug-in target |
+| Part 21 integration | HTTP/JSON, identity/access concepts, and the selected client's language | A successful sign-in proves permission for an operation |
+| Part 22 PCF | JavaScript foundations, TypeScript contracts/compiler feedback, and supported tooling | Every component needs its own framework or service |
+| Part 23 Canvas/custom pages | Shared logic/data/security vocabulary, then relevant Power Fx/app guidance | Every app maker must first finish C#, PCF, and JavaScript |
 
 1. Name the actual task you want to implement later.
 2. Explain why standard configuration, a rule, or a flow is insufficient before choosing code.
@@ -97,7 +97,7 @@ var Part15RequestForm = {
 2. **Read the values:** `getAttribute()` locates the form column using its logical name. `getValue()` reads the current value. For a single Choice it is a number or `null`; for text it is a string or `null`. A column not on the form is different from a column whose value is blank.
 3. **Show the hint:** `&&` means both conditions must be true. The notification ID lets the script remove only its own warning when the stage changes or the user adds text. It does not save or edit the record.
 
-**How it is connected:** In the approved [Part 16 form scripting lab](#/learn/dynamics-365-crm/client-side-customization/javascript-form#register-the-form-handlers), create a JavaScript web resource in the solution, add the library to the Main form, and add the function to **OnLoad** and **OnChange** for both fields. Use the function name (for this sample, `Part15RequestForm.showReminder`, without parentheses) and select **Pass execution context as first parameter** for each handler. Save and publish the approved form, then change the values in the running app and check that the warning appears and clears.
+**How it is connected:** In the approved [Part 17 form scripting lab](#/learn/dynamics-365-crm/client-side-customization/javascript-form#register-the-form-handlers), create a JavaScript web resource in the solution, add the library to the Main form, and add the function to **OnLoad** and **OnChange** for both fields. Use the function name (for this sample, `Part15RequestForm.showReminder`, without parentheses) and select **Pass execution context as first parameter** for each handler. Save and publish the approved form, then change the values in the running app and check that the warning appears and clears.
 
 ### C# plug-in: reject an invalid create
 
@@ -133,7 +133,7 @@ public sealed class RequireSummaryOnCreate : IPlugin
 2. **Read the values:** C# receives the single Choice in `OptionSetValue`; `.Value` is the stored number. `?.Value` gives `null` if no choice was supplied. `IsNullOrWhiteSpace` treats missing, empty, and spaces-only text as blank.
 3. **Reject or continue:** `throw` with `InvalidPluginExecutionException` rejects the current operation in a synchronous step. If this rule doesn't throw, Dataverse continues processing; that does not guarantee the save will succeed.
 
-**How it is connected:** Build the class in a supported plug-in project, register the assembly, then register a **step**. For this narrow example, that step is **Create → Service Request → PreValidation → Synchronous**, assuming Resolved is not the default and no later logic changes either field. A DLL by itself does not run. On **Update**, `Target` might contain only the changed summary, not the current stage. [Part 17 Target and images](./17-plug-ins-and-server-side-logic.md#target-and-images) explains how to use a **pre-image** (selected values from before the update) and distinguish an omitted field from an explicit clear. The [advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab) registers and tests the complete Create/Update example.
+**How it is connected:** Build the class in a supported plug-in project, register the assembly, then register a **step**. For this narrow example, that step is **Create → Service Request → PreValidation → Synchronous**, assuming Resolved is not the default and no later logic changes either field. A DLL by itself does not run. On **Update**, `Target` might contain only the changed summary, not the current stage. [Part 18 Target and images](./18-plug-ins-and-server-side-logic.md#target-and-images) explains how to use a **pre-image** (selected values from before the update) and distinguish an omitted field from an explicit clear. The [advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab) registers and tests the complete Create/Update example.
 
 ### Predict what happens in the app and through the API
 
@@ -142,7 +142,7 @@ public sealed class RequireSummaryOnCreate : IPlugin
 | On a new request form, choose Resolved and leave summary blank. | Shows the warning. | Rejects Create **if the save reaches the matching step**. |
 | On that same form, type a summary. | Clears the warning. | This rule lets Create continue if the submitted summary contains text. |
 | Create a Resolved request through the Dataverse API with spaces as the summary. | No form was opened, so the script does not run. | Rejects the matching Create. |
-| Clear the summary on an existing Resolved request and save. | Shows the warning on the configured form. | This Create-only step **does not run on Update**. Use the Part 17 example for that case. |
+| Clear the summary on an existing Resolved request and save. | Shows the warning on the configured form. | This Create-only step **does not run on Update**. Use the Part 18 example for that case. |
 
 Read more: [JavaScript web resources](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/script-jscript-web-resources), [form context](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context), and [how plug-in exceptions affect a save](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions).
 
@@ -168,7 +168,7 @@ The editor edits source, a compiler checks/translates it, and a runtime executes
 
 In a Windows terminal, inspect only the tools you need: `node --version`, `npm.cmd --version`, `dotnet --info`, `git --version`, or `pac --version`. A version check is not a reason to install everything or log into a tenant.
 
-Current PCF setup guidance specifies Node.js LTS and Power Platform CLI tooling. Current plug-in guidance targets **.NET Framework**; recheck the supported target when starting Part 17. The C# console example here is a language exercise, not a plug-in project or deployment template.
+Current PCF setup guidance specifies Node.js LTS and Power Platform CLI tooling. Current plug-in guidance targets **.NET Framework**; recheck the supported target when starting Part 18. The C# console example here is a language exercise, not a plug-in project or deployment template.
 
 Use approved installers/package sources and existing project conventions. Do not install an unknown package just because a command is missing. Keep credentials out of source, fixtures, terminal recordings, and screenshots. An ignore rule does not remove a secret already tracked by Git.
 
@@ -203,7 +203,7 @@ Read `const request = { ... }` as “give this group of values the name `request
 | Object/class instance | Related named values | Reference, priority, hours open |
 | Array/collection | A group of values/records; arrays and lists preserve order, but not every collection guarantees it | Several synthetic requests to inspect in a loop |
 | Missing/null value | No usable value has been supplied | Must be distinguished from a valid zero |
-| Event | A notification that an action/change occurred | A form load or field change in Part 16; no handler is registered here |
+| Event | A notification that an action/change occurred | A form load or field change in Part 17; no handler is registered here |
 
 In JavaScript, `const` prevents reassigning the variable; it does not make the object's properties immutable. Prefer strict comparisons and deliberately validate external values rather than relying on automatic conversion.
 
@@ -460,7 +460,7 @@ JavaScript parsing does not prove the object meets the contract. In C#, `Propert
 | 429 | Throttling and documented retry guidance | That unlimited retries or duplicate writes are safe |
 | 500 | Server failure and correlation/diagnostic evidence | Whether a prior side effect completed |
 
-Authentication establishes identity; authorization determines allowed operations. Neither the response fixture nor a local routing label tests Dataverse roles. Real Web API requests use documented endpoints, identifiers, identity/access, and OData conventions in Part 19; this flat example is not a Dataverse wire contract.
+Authentication establishes identity; authorization determines allowed operations. Neither the response fixture nor a local routing label tests Dataverse roles. Real Web API requests use documented endpoints, identifiers, identity/access, and OData conventions in Part 21; this flat example is not a Dataverse wire contract.
 
 **Expected result:** an explained valid response and explicit malformed/missing/wrong-type failures, with authentication and authorization kept distinct.
 
@@ -648,7 +648,7 @@ It catches type mismatches in code you check with the compiler. A JSON response 
 
 #### Where should I go next?
 
-For browser-side guidance, continue to [Part 16 — Client-side customization](./16-client-side-customization.md#start-here). For C# and server-side behavior, go to [Part 17 — Plug-ins and server-side logic](./17-plug-ins-and-server-side-logic.md#start-here). Neither lesson turns the console app into a deployment artifact.
+For browser-side guidance, continue to [Part 17 — Client-side customization](./17-client-side-customization.md#start-here). For C# and server-side behavior, go to [Part 18 — Plug-ins and server-side logic](./18-plug-ins-and-server-side-logic.md#start-here). Neither lesson turns the console app into a deployment artifact.
 
 ## Official references for this part
 

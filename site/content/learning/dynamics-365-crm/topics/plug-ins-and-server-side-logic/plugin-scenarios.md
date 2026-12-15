@@ -157,7 +157,7 @@ See [the advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-s
 
 **Explain it simply:** “A Custom API adds my own operation. It doesn't replace Dataverse's Update.”
 
-**Verify:** Invoke the Custom API with valid input, then test a stale version and a denied caller. Check its response and the stored row. Calling ordinary Update should not be mistaken for invoking the Custom API. See [the Part 18 contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract).
+**Verify:** Invoke the Custom API with valid input, then test a stale version and a denied caller. Check its response and the stored row. Calling ordinary Update should not be mistaken for invoking the Custom API. See [the Part 20 contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract).
 
 ## Scenario 8 - Combine validation, an atomic write, and reliable delivery
 
@@ -165,7 +165,7 @@ See [the advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-s
 
 **Answer:** Split the requirement into three responsibilities:
 
-1. **PreOperation (20), synchronous:** On the supported Update, validate the effective Stage and Summary after normalization, using `Target` plus `Before`. Reject invalid resolutions. A version-checked transition, such as the one in Part 18, is needed if this operation must guard against conflicting decisions.
+1. **PreOperation (20), synchronous:** On the supported Update, validate the effective Stage and Summary after normalization, using `Target` plus `Before`. Reject invalid resolutions. A version-checked transition, such as the one in Part 20, is needed if this operation must guard against conflicting decisions.
 2. **PostOperation (40), synchronous:** On the same Update message, compare Request Stage in the registered Pre and Post Images to identify a real transition to Resolved. Create a small **Pending Delivery** row in the same Dataverse transaction. If that row can't be saved, fail the operation. Do not call the external system in this step.
 3. **After commit:** A worker or suitable automation reads committed Pending Delivery rows and sends them. Persist an event ID for each resolution occurrence and reuse it on delivery retries; don't generate a new ID per attempt or use just the request ID if it can be reopened and resolved again. The receiver must deduplicate by that ID if duplicate effects aren't acceptable. A repeated Resolve call that doesn't transition the row must not create a new delivery row.
 
@@ -201,4 +201,4 @@ cases:
 
 **References:** [Pipeline stages](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework#event-execution-pipeline), [exceptions and rollback](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions), and [filtering attributes](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/include-filtering-attributes-plugin-registration).
 
-**Next part:** [Part 18 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations#start-here).
+**Next part:** [Part 20 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations#start-here).

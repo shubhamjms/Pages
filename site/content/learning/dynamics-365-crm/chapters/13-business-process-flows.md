@@ -301,4 +301,4 @@ Record the actual definition/instance, field values, user, path, and expected/ac
 
 **Readiness check:** verify both paths, actual gate behavior, saved process progress and non-admin access; distinguish process availability/instance permissions from record status, table validation and background automation.
 
-**Later JavaScript practice:** [Part 16 BPF lab](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf) reuses these paths and adds a scoped Specialist Review note check without replacing the native branch.
+**Later JavaScript practice:** [Part 17 BPF lab](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf) reuses these paths and adds a scoped Specialist Review note check without replacing the native branch.

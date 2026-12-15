@@ -38,7 +38,7 @@ cases:
     outcome: Process status is separate from the request's Status or Request Stage.
 ```
 
-**Cancellation:** On a supported model-driven form, call `executionContext.getEventArgs().preventDefault()` synchronously in the matching **pre-event**. This also cancels the form save associated with that operation; unsaved edits can remain and the matching after-event does not run. For cross-table navigation, don't assume the stage argument on `OnPreStageChange` or `OnStageChange` is the destination. Don't infer a proposed status from `getStatus()` during the status pre-event: it reports the current status. For a real forward-only gate, see the [Part 16 Specialist Review lab](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf).
+**Cancellation:** On a supported model-driven form, call `executionContext.getEventArgs().preventDefault()` synchronously in the matching **pre-event**. This also cancels the form save associated with that operation; unsaved edits can remain and the matching after-event does not run. For cross-table navigation, don't assume the stage argument on `OnPreStageChange` or `OnStageChange` is the destination. Don't infer a proposed status from `getStatus()` during the status pre-event: it reports the current status. For a real forward-only gate, see the [Part 17 Specialist Review lab](#/learn/dynamics-365-crm/client-side-customization/javascript-bpf).
 
 ## Register the hooks from form On Load
 

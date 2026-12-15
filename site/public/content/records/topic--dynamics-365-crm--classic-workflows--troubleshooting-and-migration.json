@@ -1,0 +1,223 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "troubleshooting-and-migration",
+  "order": 15,
+  "type": "chapter",
+  "title": "Troubleshooting and migration",
+  "summary": "Find the right job or error log, prevent repeated work, and decide whether to keep or replace a classic workflow.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/classic-workflows/troubleshooting-and-migration",
+  "recordFile": "topic--dynamics-365-crm--classic-workflows--troubleshooting-and-migration",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Look in the right place",
+      "id": "look-in-the-right-place"
+    },
+    {
+      "level": 2,
+      "text": "Prevent a loop before you fix one",
+      "id": "prevent-a-loop-before-you-fix-one"
+    },
+    {
+      "level": 2,
+      "text": "Decide whether to replace it",
+      "id": "decide-whether-to-replace-it"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 15,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "15 - Classic Dataverse workflows",
+    "route": "#/learn/dynamics-365-crm/classic-workflows"
+  },
+  "html": "<h2 id=\"look-in-the-right-place\">Look in the right place</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What you see</th>\n<th>Where to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Background</strong> work is delayed or failed</td>\n<td>Open <strong>System Jobs</strong> and filter to type <strong>Workflow</strong>, or open the definition’s <strong>Process Session</strong> tab. Verify the job’s row, status, and time before changing anything.</td>\n</tr>\n<tr>\n<td><strong>Real-time</strong> save fails</td>\n<td>Read the caller’s <strong>Business Process Error</strong>. Check <strong>Process Session</strong> for errors if <strong>Keep logs for workflow jobs that encountered errors</strong> was enabled. Don’t look for a background job or expect a successful real-time run to be logged.</td>\n</tr>\n<tr>\n<td>A job succeeded but the field didn’t change</td>\n<td>Confirm that the condition matched and the target field and row were correct. A no-op can be a valid success.</td>\n</tr>\n<tr>\n<td>No job appears after an automatic event</td>\n<td>Verify <strong>Active</strong>, the table, mode, Scope, trigger, selected fields, and owner permissions. Also check job-retention settings.</td>\n</tr>\n<tr>\n<td>No workflow appears in the run menu</td>\n<td>Verify <strong>As an on-demand process</strong>, activation, the saved row’s table, and whether that user and app can run it.</td>\n</tr>\n</tbody>\n</table></div><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-job-retention-callouts-8ffe917c4dad.svg\" alt=\"Check background job retention with labeled callouts.\" width=\"1382\" height=\"331\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the background job-retention checkbox. It is not the real-time error-log option. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-job-retention.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Mode is background:</strong> This is a queued workflow. Look for its System Job.</li><li><strong>Delete completed jobs:</strong> Successful jobs can be cleaned up. Check retention before diagnosing.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"prevent-a-loop-before-you-fix-one\">Prevent a loop before you fix one</h2>\n<p>If a workflow starts when <strong>Request Stage</strong> changes, don’t also write <strong>Request Stage</strong> on every run. Limit watched columns to the real event and add a condition that becomes false once the work is done. Look for other workflows or plug-ins that write the same values. A platform loop error is evidence to investigate, not a retry strategy.</p>\n<p><strong>Before retrying:</strong> Check the row and any created tasks, messages, or approvals. A failed or canceled job does not prove that earlier work had no effect. If a job is still waiting, check the wait condition and who owns recovery. Do not pause, delete, or resume live jobs just to test the lesson.</p>\n<h2 id=\"decide-whether-to-replace-it\">Decide whether to replace it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Existing workflow</th>\n<th>What you would do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Queued follow-up, email, or approval</td>\n<td>Consider a <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows\">Power Automate cloud flow</a>. Match event, identity, side effects, and retry behavior before switching.</td>\n</tr>\n<tr>\n<td>Rejects an invalid save immediately</td>\n<td>Preserve synchronous validation. Evaluate a supported table rule or synchronous plug-in. An after-save cloud flow won’t prevent the original write.</td>\n</tr>\n<tr>\n<td>Uses a Wait Condition or calls a child</td>\n<td>Map the wait, deadline, and existing queued work explicitly. Rewrite the caller and reused logic as needed; don’t assume a child workflow is a cloud child flow.</td>\n</tr>\n<tr>\n<td>Uses a CodeActivity</td>\n<td>Inventory the dependency and replace or deliberately expose its logic through a supported operation. A cloud flow cannot add that activity directly.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: A controlled classic workflow cutover\n    accDescr: Document current triggers and side effects, test the replacement in isolation, account for waiting jobs, and switch under an approved plan with a rollback owner.\n    INVENTORY[\"1. Inventory&lt;br/&gt;Triggers, callers, and writes\"] --&gt; TEST[\"2. Test in isolation&lt;br/&gt;Compare actual outcomes\"]\n    TEST --&gt; QUEUE[\"3. Account for queued work&lt;br/&gt;Confirm rollback owner\"]\n    QUEUE --&gt; CUTOVER[\"4. Switch under approval&lt;br/&gt;Avoid duplicate side effects\"]\n</pre></div><p><strong>Before cutover:</strong> Record which automation owns each event. Verify already-running jobs separately from turning off new starts, and run a test with a matching row and a nonmatching row. Hold the change if the replacement doesn’t preserve required timing or data permissions.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/monitor-manage-processes\" target=\"_blank\" rel=\"noreferrer\">Background job monitoring</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/monitor-manage-processes\" target=\"_blank\" rel=\"noreferrer\">Real-time error monitoring</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/best-practices-workflow-processes\" target=\"_blank\" rel=\"noreferrer\">Workflow best practices</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/replace-workflows-with-flows\" target=\"_blank\" rel=\"noreferrer\">Replacement guidance</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "real-time-workflow",
+    "order": 15,
+    "type": "chapter",
+    "title": "Build a real-time workflow",
+    "summary": "Configure a synchronous create-time check, read the cancellation diagram, and verify that an invalid request isn't saved.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/real-time-workflow",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--real-time-workflow",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you'll build",
+        "id": "what-youll-build"
+      },
+      {
+        "level": 2,
+        "text": "Configure the start and the stop",
+        "id": "configure-the-start-and-the-stop"
+      },
+      {
+        "level": 2,
+        "text": "Test one invalid and one valid create",
+        "id": "test-one-invalid-and-one-valid-create"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "programming-foundations",
+    "order": 16,
+    "title": "16 - Programming foundations",
+    "summary": "learn JavaScript and C# with a local service-request lab, then see how a Dynamics 365 form script and a Dataverse plug-in apply the same business rule.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-11",
+    "readingTime": 25,
+    "route": "#/learn/dynamics-365-crm/programming-foundations",
+    "recordFile": "chapter--dynamics-365-crm--programming-foundations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose the next extension and the language it needs",
+        "id": "step-1-choose-the-next-extension-and-the-language-it-needs"
+      },
+      {
+        "level": 2,
+        "text": "How this code fits Dynamics 365",
+        "id": "how-this-code-fits-dynamics-365"
+      },
+      {
+        "level": 3,
+        "text": "JavaScript web resource: show a reminder on the form",
+        "id": "javascript-web-resource-show-a-reminder-on-the-form"
+      },
+      {
+        "level": 3,
+        "text": "C# plug-in: reject an invalid create",
+        "id": "c-plug-in-reject-an-invalid-create"
+      },
+      {
+        "level": 3,
+        "text": "Predict what happens in the app and through the API",
+        "id": "predict-what-happens-in-the-app-and-through-the-api"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare a safe local workspace and record the tools",
+        "id": "step-2-prepare-a-safe-local-workspace-and-record-the-tools"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Recognize values, types, objects, and collections",
+        "id": "step-3-recognize-values-types-objects-and-collections"
+      },
+      {
+        "level": 3,
+        "text": "Read one request",
+        "id": "read-one-request"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Build one small function with explicit validation",
+        "id": "step-4-build-one-small-function-with-explicit-validation"
+      },
+      {
+        "level": 3,
+        "text": "Trace the decision",
+        "id": "trace-the-decision"
+      },
+      {
+        "level": 3,
+        "text": "Follow the eight-hour case",
+        "id": "follow-the-eight-hour-case"
+      },
+      {
+        "level": 3,
+        "text": "Write the JavaScript function",
+        "id": "write-the-javascript-function"
+      },
+      {
+        "level": 3,
+        "text": "Write the C# method",
+        "id": "write-the-c-method"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Add type contracts and understand their limits",
+        "id": "step-5-add-type-contracts-and-understand-their-limits"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Debug a failure and await asynchronous work",
+        "id": "step-6-debug-a-failure-and-await-asynchronous-work"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Read an HTTP/JSON contract without calling a tenant",
+        "id": "step-7-read-an-httpjson-contract-without-calling-a-tenant"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Run the checks and complete the eight-item evidence pack",
+        "id": "step-8-run-the-checks-and-complete-the-eight-item-evidence-pack"
+      },
+      {
+        "level": 3,
+        "text": "Read one test before running it",
+        "id": "read-one-test-before-running-it"
+      },
+      {
+        "level": 3,
+        "text": "Run the JavaScript checks",
+        "id": "run-the-javascript-checks"
+      },
+      {
+        "level": 3,
+        "text": "Run the C# checks",
+        "id": "run-the-c-checks"
+      },
+      {
+        "level": 3,
+        "text": "Record the result",
+        "id": "record-the-result"
+      },
+      {
+        "level": 2,
+        "text": "Questions and answers",
+        "id": "questions-and-answers"
+      },
+      {
+        "level": 4,
+        "text": "Why is a High-priority request with negative hours an error?",
+        "id": "why-is-a-high-priority-request-with-negative-hours-an-error"
+      },
+      {
+        "level": 4,
+        "text": "Why isn't the TypeScript interface enough?",
+        "id": "why-isnt-the-typescript-interface-enough"
+      },
+      {
+        "level": 4,
+        "text": "Where should I go next?",
+        "id": "where-should-i-go-next"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

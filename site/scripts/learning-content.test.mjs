@@ -20,16 +20,63 @@ const index = JSON.parse(match[1]);
 const guide = index.guides.find((item) => item.slug === "dynamics-365-crm");
 assert(guide);
 const chapters = guide.parts.flatMap((part) => part.chapters);
+const chapterFor = (slug) => {
+  const chapter = chapters.find((item) => item.slug === slug);
+  assert(chapter, `Missing chapter: ${slug}`);
+  return chapter;
+};
 const record = (chapter) => JSON.parse(fs.readFileSync(path.join(root, "public", "content", "records", `${chapter.recordFile}.json`), "utf8"));
 
-test("Dynamics starts with an overview and groups 28 separate part pages into four stages", () => {
+test("Dynamics starts with an overview and groups 30 separate part pages into four stages", () => {
   assert.equal(guide.presentation, "roadmap");
   assert.equal(guide.route, "#/learn/dynamics-365-crm");
-  assert.equal(guide.chapterCount, 28);
-  assert.deepEqual(guide.parts.map((part) => part.chapters.length), [7, 7, 7, 7]);
-  assert.equal(new Set(chapters.map((chapter) => chapter.route)).size, 28);
+  assert.equal(guide.chapterCount, 30);
+  assert.deepEqual(guide.parts.map((part) => part.chapters.length), [7, 8, 8, 7]);
+  assert.equal(new Set(chapters.map((chapter) => chapter.route)).size, 30);
   assert(!guide.introductionHtml.includes("Q01 answer:"));
   assert(!guide.introductionHtml.includes("step-1-understand-what-crm-means"));
+});
+
+test("Dynamics renumbers every lesson, outline, and diagram box while retaining old bookmarks", () => {
+  const mainDiagram = guide.introductionHtml.split("</pre>")[0];
+  const diagramLabels = [...mainDiagram.matchAll(/\b\w+\["(\d{2}) - /g)].map(([, number]) => Number(number));
+  const outlineHeadings = guide.headings.filter(({ level, text }) => level === 3 && /^\d{2} - /.test(text));
+  const expectedNumbers = Array.from({ length: 30 }, (_, i) => i + 1);
+  assert.deepEqual(diagramLabels, expectedNumbers);
+  assert.deepEqual(outlineHeadings.map(({ text }) => parseInt(text, 10)), expectedNumbers);
+  assert.deepEqual(chapters.map(({ order }) => order), expectedNumbers);
+  for (const [i, chapter] of chapters.entries()) {
+    const heading = outlineHeadings[i];
+    assert.equal(chapter.title, heading.text);
+    assert.equal(record(chapter).position, i + 1);
+    assert.equal(guide.anchorRoutes[heading.id], chapter.route);
+    if (i >= 15 && chapter.slug !== "custom-workflow-activities") {
+      const oldNumber = chapter.order - (chapter.order <= 18 ? 1 : 2);
+      assert.equal(guide.anchorRoutes[`${oldNumber}-${chapter.slug}`], chapter.route);
+      assert.equal(guide.anchorRoutes[`start-here-${oldNumber}`], `${chapter.route}#start-here`);
+    }
+  }
+  assert.match(mainDiagram, /Q --&gt; CW/);
+  assert.match(mainDiagram, /J --&gt; CWA --&gt; R/);
+});
+
+test("Dynamics places classic workflows in Stage 2 and custom activities just after plug-ins", () => {
+  const classic = chapterFor("classic-workflows");
+  const activity = chapterFor("custom-workflow-activities");
+  const plugins = chapterFor("plug-ins-and-server-side-logic");
+  assert.equal(classic.partKey, "stage-2");
+  assert.equal(classic.order, 15);
+  assert.equal(activity.partKey, "stage-3");
+  assert.equal(activity.order, 19);
+  assert.equal(record(plugins.topics.at(-1)).next.route, activity.route);
+  assert.equal(record(activity).next.route, chapterFor("custom-apis-and-business-operations").route);
+  const classicPage = record(classic);
+  assert(classicPage.html.includes("As an on-demand process") && classicPage.html.includes("System Job"));
+  const activityPage = record(activity);
+  assert(activityPage.html.includes("BuildFollowUpNote : CodeActivity"));
+  assert(activityPage.html.includes("Do <strong>not</strong> create a Create or Update message step."));
+  assert(classicPage.html.includes(`href="${activity.route}"`));
+  assert(activityPage.html.includes(`href="${classic.route}"`));
 });
 
 test("course metadata and each lesson retain the same real, unique heading destinations", () => {
@@ -765,11 +812,16 @@ test("Part 07 lists coverage and all twelve topics first, with Tables at the sta
     assert(example.includes(phrase), phrase);
   }
   assert(later.includes("No coding, registration or deployment is needed"));
-  for (const component of ["Classic Dataverse workflow", "Custom Workflow Activity", "Custom Process Action", "Plug-in", "Custom API", "PCF control", "Custom page"]) {
+  for (const component of ["Custom Process Action", "Plug-in", "Custom API", "PCF control", "Custom page"]) {
     assert(later.includes(`**${component}`), component);
   }
+  for (const [component, slug] of [["Classic Dataverse workflow", "classic-workflows"], ["Custom Workflow Activity", "custom-workflow-activities"]]) {
+    assert(page.html.includes(`<a href="${chapterFor(slug).route}">${component}</a>`), component);
+  }
   assert(page.html.includes(`href="${chapter.route}#covered-in-later-parts"`));
-  for (const linkedPart of chapters.slice(7, 21)) assert(page.html.includes(`href="${linkedPart.route}"`), linkedPart.title);
+  for (const linkedPart of guide.parts.slice(1, 3).flatMap(({ chapters }) => chapters)) {
+    assert(page.html.includes(`href="${linkedPart.route}"`), linkedPart.title);
+  }
   assert(guide.introductionHtml.includes("Twelve linked lessons start with Tables"));
   assert.equal([...questions.matchAll(/^#### .+\?\n\n[^\n]+$/gm)].length, 12);
   assert(questions.includes("Form visibility is presentation, not security."));
@@ -810,7 +862,7 @@ test("all twelve topics teach both user and maker perspectives without adding nu
   parent.topics.forEach((topic, index, topics) => {
     const page = record(topic);
     assert.equal(page.position, 7);
-    assert.equal(page.chapterCount, 28);
+    assert.equal(page.chapterCount, 30);
     assert.equal(page.route, `${parent.route}/${topic.slug}`);
     assert.deepEqual(page.parentChapter, { title: parent.title, route: parent.route });
     assert.deepEqual(topic.headings, page.headings);
@@ -1126,7 +1178,7 @@ test("Part 10 keeps its eight build steps and publishes the scenarios as a child
   assert.equal(page.previous?.route, chapters[8].route);
   assert.equal(page.next?.route, chapters[10].route);
   assert.equal(scenarioPage.position, 10);
-  assert.equal(scenarioPage.chapterCount, 28);
+  assert.equal(scenarioPage.chapterCount, 30);
   assert.deepEqual(scenarioPage.parentChapter, { title: chapter.title, route: chapter.route });
   const steps = page.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
   assert.equal(steps.length, 8);
@@ -1567,7 +1619,7 @@ test("Part 14 keeps the approval lab bookmarks and sequences seven lessons", () 
   for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
   assert.equal(guide.anchorRoutes["start-here-14"], `${chapter.route}#start-here`);
   assert(html.includes("Create an approval") && html.includes("Wait for an approval"));
-  const sequence = [chapter, ...chapter.topics, chapters[14]];
+  const sequence = [chapter, ...chapter.topics, chapterFor("classic-workflows")];
   const pages = sequence.map(record);
   for (let i = 0; i < sequence.length - 1; i++) {
     assert.equal(pages[i].next.route, sequence[i + 1].route);
@@ -1706,10 +1758,117 @@ test("Part 14 shows the approved reference screens with their labels expanded", 
   }
 });
 
-test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
+test("Part 15 sequences six visual guides without adding numbered parts", () => {
+  const chapter = chapterFor("classic-workflows");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "workflow-types", "designer-settings", "workflow-steps",
+    "background-workflow", "real-time-workflow", "troubleshooting-and-migration",
+  ]);
+  const sequence = [chapter, ...chapter.topics, chapterFor("programming-foundations")];
+  const overview = record(chapter);
+  assert.equal(overview.chapterCount, 30);
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    assert.equal(record(page).next.route, sequence[i + 1].route);
+    const following = record(sequence[i + 1]);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    for (const html of [overview.html, guide.introductionHtml]) {
+      assert(html.includes(`href="${topic.route}"`), topic.slug);
+    }
+  }
+});
+
+test("Part 15 distinguishes launch paths, execution modes, scopes, and cancellation results", () => {
+  const [types, settings, steps, background, realtime, troubleshooting] = chapterFor("classic-workflows").topics.map(record);
+  const samples = [
+    [types, ["Background workflow", "Real-time workflow", "As an on-demand process", "As a child process", "process template"]],
+    [settings, ["Parent: Child Business Units", "Scope is not identity.", "After does not mean after commit."]],
+    [steps, ["Conditional Branch", "Default Action", "Parallel Wait Branch", "Start Child Workflow", "Form Assistant"]],
+    [background, ["Clear all automatic event checkboxes", "Does Not Contain Data", "Follow-up Note", "System Job"]],
+    [realtime, ["Record is created → After", "Status: Canceled", "New row not saved", "Create-only workflow", "Intake Reference"]],
+    [troubleshooting, ["Process Session", "Business Process Error", "does not prove that earlier work had no effect", "Account for queued work"]],
+  ];
+  for (const [{ html }, phrases] of samples) {
+    for (const phrase of phrases) assert(html.includes(phrase), phrase);
+    assert(!html.includes("<details"));
+  }
+  for (const { html } of [types, background]) {
+    assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  }
+  for (const { html } of [steps, realtime, troubleshooting]) {
+    assert.match(html, /<pre class="mermaid" aria-label="Diagram">[\s\S]+accTitle:[\s\S]+accDescr:/);
+  }
+});
+
+test("Part 15 illustrates each real-time event and groups the Add Step choices", () => {
+  const [, settings, steps] = chapterFor("classic-workflows").topics.map(record);
+  const events = [
+    ["Record is created", "Not available", "Fixed"],
+    ["Record status changes", "Available", "Available"],
+    ["Record is assigned", "Available", "Available"],
+    ["Record fields change", "Available", "Available"],
+    ["Record is deleted", "Fixed", "Not available"],
+  ];
+  assert(settings.headings.some(({ id }) => id === "before-and-after-are-not-background-settings"));
+  for (const [event, before, after] of events) {
+    assert(settings.html.includes(`<td><strong>${event}</strong></td>\n<td>${before}</td>\n<td>${after}</td>`), event);
+  }
+  assert.match(settings.html, /BEFORE\["Before&lt;br\/&gt;PreOperation"\] --&gt; CORE[\s\S]+CORE --&gt; AFTER\["After&lt;br\/&gt;PostOperation"\][\s\S]+AFTER --&gt;\|Operation succeeds\| COMMIT/);
+  const panels = [
+    [settings, "event-timing", ["Before", "After", ...events.map(([event]) => event)]],
+    [steps, "branch-steps", ["Stage", "Check Condition", "Conditional Branch", "Default Action"]],
+    [steps, "record-steps", ["Create Record", "Update Record", "Assign Record", "Change Status", "Send Email", "Perform Action"]],
+    [steps, "control-steps", ["Start Child Workflow", "Wait Condition", "Parallel Wait Branch", "Stop Workflow", "Custom step"]],
+  ];
+  const images = path.join("learning", guide.slug, "images");
+  for (const [page, name, labels] of panels) {
+    const file = `part15-workflow-${name}.svg`;
+    assert(new RegExp(`<img src="[^"]+/${file}" alt="[^"]+"`).test(page.html), file);
+    const original = fs.readFileSync(path.join(root, "content", images, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", images, file)));
+    const illustration = original.toString("utf8");
+    for (const label of labels) assert(illustration.includes(`>${label}</text>`), label);
+    assert(illustration.includes("TEACHING ILLUSTRATION"));
+  }
+  assert.match(steps.html, /<strong>Wait Condition<\/strong><\/td>\n<td>Background only\./);
+  assert.match(steps.html, /<strong>Perform Action<\/strong><\/td>\n<td>Where offered/);
+});
+
+test("Part 15 renders seven unchanged designer screenshots with readable callouts", () => {
+  const pages = chapterFor("classic-workflows").topics.map(record);
+  const figures = pages.flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part15-mslearn-sources.json"), "utf8"));
+  const labels = [
+    ["Category and Entity", "Run in the background"],
+    ["Available to Run", "Scope", "Timing and event checkbox", "Record fields change", "Delete is Before only", "Execute as"],
+    ["Add Step", "Check Condition", "Indented action"],
+    ["Target field and token", "Look for and source field", "Default value"],
+    ["Target and Set Properties"],
+    ["Flow menu", "Run Workflow section"],
+    ["Delete completed jobs"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    for (const label of labels[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 16 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
   const chapter = guide.parts.find(({ key }) => key === "stage-3").chapters[0];
   assert.equal(chapter.slug, "programming-foundations");
-  assert.equal(chapter.order, 15);
+  assert.equal(chapter.order, 16);
   const { html, headings } = record(chapter);
   const steps = headings.filter(({ text }) => /^Step [1-8] - /.test(text));
   assert.equal(steps.length, 8);
@@ -1719,7 +1878,7 @@ test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks"
   for (const id of ["trace-the-decision", "run-the-javascript-checks", "run-the-c-checks", "questions-and-answers"]) {
     assert(headings.some((heading) => heading.id === id), id);
   }
-  for (const next of [chapters[15], chapters[16], chapters[19]]) {
+  for (const next of [chapterFor("client-side-customization"), chapterFor("plug-ins-and-server-side-logic"), chapterFor("pcf-components")]) {
     assert(html.includes(`href="${next.route}#start-here"`), next.slug);
   }
   assert.match(html, /<img [^>]+part15-request-routing\.svg"[^>]+alt="The request is validated first/);
@@ -1727,8 +1886,8 @@ test("Part 15 opens Stage 3 with a local lab and keeps its eight step bookmarks"
   assert.match(html, /<td>Normal<\/td>\s*<td[^>]*>8<\/td>\s*<td><code>Review<\/code><\/td>/);
 });
 
-test("Part 15 walks beginners through the same request, routing boundary, and test result", () => {
-  const chapter = chapters[14];
+test("Part 16 walks beginners through the same request, routing boundary, and test result", () => {
+  const chapter = chapterFor("programming-foundations");
   const { html, headings } = record(chapter);
   for (const id of ["read-one-request", "follow-the-eight-hour-case", "read-one-test-before-running-it"]) {
     assert(headings.some((heading) => heading.id === id && heading.level === 3), id);
@@ -1743,8 +1902,8 @@ test("Part 15 walks beginners through the same request, routing boundary, and te
   assert(testWalkthrough.includes("the actual answer would be <code>Queue</code>"));
 });
 
-test("Part 15's four JavaScript blocks form a runnable local lab", () => {
-  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "15-programming-foundations.md"), "utf8");
+test("Part 16's four JavaScript blocks form a runnable local lab", () => {
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "16-programming-foundations.md"), "utf8");
   const blocks = [...lesson.matchAll(/^```javascript foundations\.test\.cjs\r?\n([\s\S]*?)^```\r?$/gm)];
   assert.equal(blocks.length, 4);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pages-part15-"));
@@ -1768,8 +1927,8 @@ test("Part 15's four JavaScript blocks form a runnable local lab", () => {
   }
 });
 
-test("Part 15 connects the form reminder and Create-only plug-in to their Dynamics 365 labs", () => {
-  const chapter = chapters[14];
+test("Part 16 connects the form reminder and Create-only plug-in to their Dynamics 365 labs", () => {
+  const chapter = chapterFor("programming-foundations");
   const { html, headings } = record(chapter);
   for (const id of [
     "how-this-code-fits-dynamics-365",
@@ -1780,8 +1939,8 @@ test("Part 15 connects the form reminder and Create-only plug-in to their Dynami
   }
   assert(html.includes(`href="${chapter.route}#how-this-code-fits-dynamics-365"`));
   for (const [next, anchor] of [
-    [chapters[15].topics.find(({ slug }) => slug === "javascript-form"), "register-the-form-handlers"],
-    [chapters[16], "target-and-images"],
+    [chapterFor("client-side-customization").topics.find(({ slug }) => slug === "javascript-form"), "register-the-form-handlers"],
+    [chapterFor("plug-ins-and-server-side-logic"), "target-and-images"],
   ]) {
     assert(record(next).headings.some(({ id }) => id === anchor), anchor);
     assert(html.includes(`href="${next.route}#${anchor}"`), anchor);
@@ -1790,8 +1949,8 @@ test("Part 15 connects the form reminder and Create-only plug-in to their Dynami
   assert(html.includes("<strong>does not run on Update</strong>"));
 });
 
-test("Part 15's JavaScript web resource warns and clears on a simulated form", () => {
-  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "15-programming-foundations.md"), "utf8");
+test("Part 16's JavaScript web resource warns and clears on a simulated form", () => {
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "16-programming-foundations.md"), "utf8");
   const [, code] = lesson.match(/^```javascript request-form-reminder\.js\r?\n([\s\S]*?)^```\r?$/m) ?? [];
   assert(code, "Missing the web-resource code sample.");
   const sandbox = {};
@@ -1829,8 +1988,8 @@ test("Part 15's JavaScript web resource warns and clears on a simulated form", (
   assert.throws(() => showReminder(context), /Add Request Stage and Resolution Summary/);
 });
 
-test("Part 16 teaches concepts, web resources, namespaces, and form events before the labs", () => {
-  const chapter = chapters[15];
+test("Part 17 teaches concepts, web resources, namespaces, and form events before the labs", () => {
+  const chapter = chapterFor("client-side-customization");
   assert.equal(chapter.slug, "client-side-customization");
   assert.equal(chapter.sequenceTopics, true);
   assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
@@ -1843,16 +2002,16 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
   assert(!page.html.includes('class="language-javascript"'), "Runnable samples should be in the labs");
   assert(!upload.html.includes('class="language-javascript"'), "Only resource-type examples belong in the resource guide");
   assert(page.headings.some(({ id }) => id === "understand-reads-and-writes"));
-  const sequence = [chapter, ...chapter.topics, chapters[16]];
-  assert.equal(record(chapter).previous.route, chapters[14].route);
+  const sequence = [chapter, ...chapter.topics, chapterFor("plug-ins-and-server-side-logic")];
+  assert.equal(record(chapter).previous.route, chapterFor("programming-foundations").route);
   for (const [position, item] of sequence.entries()) {
-    if (item !== chapters[16]) assert.equal(record(item).next.route, sequence[position + 1].route);
+    if (item !== chapterFor("plug-ins-and-server-side-logic")) assert.equal(record(item).next.route, sequence[position + 1].route);
     if (position >= 2) assert.equal(record(item).previous.route, sequence[position - 1].route);
   }
   assert.equal(upload.previous, null, "The first topic uses the Part overview link");
   for (const item of chapter.topics) {
     const topicPage = record(item);
-    assert.equal(topicPage.position, 16);
+    assert.equal(topicPage.position, 17);
     assert.deepEqual(topicPage.parentChapter, { title: chapter.title, route: chapter.route });
   }
   assert(guide.introductionHtml.includes(`href="${topic.route}"`));
@@ -1872,9 +2031,9 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
     prevPosition = position;
   }
   assert(record(chapters[12]).html.includes(`href="${bpf.route}"`));
-  assert(record(chapters[17]).html.includes(`href="${action.route}"`));
+  assert(record(chapterFor("custom-apis-and-business-operations")).html.includes(`href="${action.route}"`));
   assert(record(bpf).html.includes(`href="${chapters[12].route}#step-4-configure-required-steps-and-one-justified-branch"`));
-  assert(record(action).html.includes(`href="${chapters[17].route}#step-2-write-the-exact-request-response-and-repeat-contract"`));
+  assert(record(action).html.includes(`href="${chapterFor("custom-apis-and-business-operations").route}#step-2-write-the-exact-request-response-and-repeat-contract"`));
   assert(record(form).html.includes(`href="${topic.route}#upload-a-new-web-resource"`));
   assert(upload.headings.findIndex(({ id }) => id === "before-choosing-a-type") <
     upload.headings.findIndex(({ id }) => id === "choose-the-right-file-type"));
@@ -1917,8 +2076,8 @@ test("Part 16 teaches concepts, web resources, namespaces, and form events befor
   }
 });
 
-test("Part 16 shows every diagram case and outcome without disclosure controls", () => {
-  const chapter = chapters[15];
+test("Part 17 shows every diagram case and outcome without disclosure controls", () => {
+  const chapter = chapterFor("client-side-customization");
   const diagrams = [
     ["client-side-customization", [["client-layer", 3, "A browser handler alone cannot enforce"]]],
     ["web-resources", [["resource-path", 4, "look up a translated message by key"]]],
@@ -1980,8 +2139,8 @@ test("flow explorer validates case structure and renders authored labels as text
   assert.throws(() => renderFlowExplorer({ ...data, cases: [{ ...data.cases[0], steps: [] }, data.cases[1]] }, "fixture.md"), /requires two to four steps/);
 });
 
-test("Part 16 routes old step and exercise bookmarks to the relocated content", () => {
-  const chapter = chapters[15];
+test("Part 17 routes old step and exercise bookmarks to the relocated content", () => {
+  const chapter = chapterFor("client-side-customization");
   const [, , , form, read, write] = chapter.topics;
   const destinations = [
     ["step-1-decide-whether-configuration-can-meet-the-requirement", chapter, "decide-when-client-side-code-fits"],
@@ -2014,7 +2173,7 @@ function part16Example(filename, topic) {
   return matches[0][2];
 }
 
-test("Part 16 namespace patterns expose the intended form handler and preserve unrelated libraries", () => {
+test("Part 17 namespace patterns expose the intended form handler and preserve unrelated libraries", () => {
   const context = { getFormContext: () => ({ data: { entity: { getId: () => "synthetic-row-id" } } }) };
   const topic = "javascript-web-resources";
   const global = {};
@@ -2037,7 +2196,7 @@ test("Part 16 namespace patterns expose the intended form handler and preserve u
   assert.equal(window.NorthstarTraining.Account, account);
 });
 
-test("Part 16 form-event examples distinguish configured parameters from automatically passed context", () => {
+test("Part 17 form-event examples distinguish configured parameters from automatically passed context", () => {
   const messages = [];
   const scope = { window: {}, console: { info: (text) => messages.push(text) } };
   const topic = "form-events";
@@ -2070,7 +2229,7 @@ test("Part 16 form-event examples distinguish configured parameters from automat
   assert.throws(() => register({ getFormContext: () => ({ getAttribute: () => null }) }), /Add Account Name/);
 });
 
-test("Part 16's OnLoad example runs with one owned notification and needs no form columns", () => {
+test("Part 17's OnLoad example runs with one owned notification and needs no form columns", () => {
   const sandbox = { window: {} };
   runInNewContext(part16Example("clientHello.js", "javascript-form"), sandbox, { timeout: 1000 });
   const { onLoad } = sandbox.window.NorthstarTraining.FormHello;
@@ -2091,7 +2250,7 @@ test("Part 16's OnLoad example runs with one owned notification and needs no for
   assert.throws(() => onLoad(context), /learning message could not be displayed/);
 });
 
-test("Part 16's form reminder reacts to blank summary or changed stage without writing", () => {
+test("Part 17's form reminder reacts to blank summary or changed stage without writing", () => {
   const diagnostics = [];
   const sandbox = { window: {}, console: { error: (text) => diagnostics.push(text) } };
   const source = part16Example("requestGuidance.js", "javascript-form");
@@ -2150,7 +2309,7 @@ test("Part 16's form reminder reacts to blank summary or changed stage without w
   assert.match(diagnostics.at(-1), /Configure the numeric Resolved option/);
 });
 
-test("Part 16's Account command reads only the original selection and reports denied reads", async () => {
+test("Part 17's Account command reads only the original selection and reports denied reads", async () => {
   const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
   const reads = [];
   const dialogs = [];
@@ -2207,15 +2366,15 @@ test("Part 16's Account command reads only the original selection and reports de
   assert.deepEqual(diagnostics.at(-1), ["LEARN-ACCOUNT-READ-FAILED", 403]);
 });
 
-test("Part 16 gives read and write scenarios separate linked pages and code blocks", () => {
-  const chapter = chapters[15];
+test("Part 17 gives read and write scenarios separate linked pages and code blocks", () => {
+  const chapter = chapterFor("client-side-customization");
   const [, , events, , read, write] = chapter.topics;
   for (const [topic, sibling, apiNames] of [
     [read, write, ["getValue", "retrieveRecord", "retrieveMultipleRecords"]],
     [write, read, ["setValue", "createRecord", "updateRecord"]],
   ]) {
     const page = record(topic);
-    assert.equal(page.position, 16);
+    assert.equal(page.position, 17);
     assert.deepEqual(page.parentChapter, { title: chapter.title, route: chapter.route });
     for (const html of [record(events).html, guide.introductionHtml]) {
       assert(html.includes(`href="${topic.route}"`), topic.slug);
@@ -2227,7 +2386,7 @@ test("Part 16 gives read and write scenarios separate linked pages and code bloc
   }
 });
 
-test("Part 16 Read lab distinguishes form values, saved values, and an incomplete page", async () => {
+test("Part 17 Read lab distinguishes form values, saved values, and an incomplete page", async () => {
   const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
   const calls = [];
   const alerts = [];
@@ -2288,7 +2447,7 @@ test("Part 16 Read lab distinguishes form values, saved values, and an incomplet
   assert.deepEqual(errors, [["LEARN-ACCOUNT-READ", 2147746611]]);
 });
 
-test("Part 16 Write lab keeps drafts local and sends only a confirmed, scoped create or update", async () => {
+test("Part 17 Write lab keeps drafts local and sends only a confirmed, scoped create or update", async () => {
   const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
   const otherId = "d430b74c-b42e-4d2c-97c1-68367a7d57ef";
   const table = "learn_handoffpractice";
@@ -2396,7 +2555,7 @@ test("Part 16 Write lab keeps drafts local and sends only a confirmed, scoped cr
   assert.deepEqual(errors, [["LEARN-HANDOFF-CONFIRM", 7], ["LEARN-HANDOFF-WRITE", 99]]);
 });
 
-test("Part 16 lab libraries coexist and expose exactly the handlers named in the maker instructions", () => {
+test("Part 17 lab libraries coexist and expose exactly the handlers named in the maker instructions", () => {
   const scenarios = [
     ["javascript-form", "clientHello.js", "FormHello", ["onLoad"]],
     ["javascript-form", "requestGuidance.js", "RequestGuidance", ["refresh"]],
@@ -2416,7 +2575,7 @@ test("Part 16 lab libraries coexist and expose exactly the handlers named in the
   assert.equal(namespace.Diagnostics, seededModule);
   assert.deepEqual(Object.keys(namespace), ["Diagnostics", ...scenarios.map(([, , module]) => module)]);
   for (const [topic, , module, handlers] of scenarios) {
-    const { html } = record(chapters[15].topics.find(({ slug }) => slug === topic));
+    const { html } = record(chapterFor("client-side-customization").topics.find(({ slug }) => slug === topic));
     assert.deepEqual(Object.keys(namespace[module]), handlers, module);
     for (const handler of handlers) {
       assert.equal(typeof namespace[module][handler], "function");
@@ -2425,7 +2584,7 @@ test("Part 16 lab libraries coexist and expose exactly the handlers named in the
   }
 });
 
-test("Part 16 runs all five standalone mock tests exactly as written in the labs", () => {
+test("Part 17 runs all five standalone mock tests exactly as written in the labs", () => {
   const sources = [
     ["javascript-form", "requestGuidance"],
     ["javascript-read", "accountReadLab"],
@@ -2456,7 +2615,7 @@ test("Part 16 runs all five standalone mock tests exactly as written in the labs
   }
 });
 
-test("Part 16 BPF guard scopes cancellation to forward moves from the review stage", () => {
+test("Part 17 BPF guard scopes cancellation to forward moves from the review stage", () => {
   const processId = "0e09311f-0b23-4f0e-9ef7-41ac49d6e4d1";
   const reviewId = "16df1dcc-07fe-4fdc-bd7d-98eaaa2d41ad";
   const assessmentId = "59fc39dc-2a56-46c5-be37-24cea1213a86";
@@ -2536,7 +2695,7 @@ test("Part 16 BPF guard scopes cancellation to forward moves from the review sta
   assert.deepEqual([...messages], [["another-message", "INFO"]]);
 });
 
-test("Part 16 Resolve action uses a pinned bound request and never retries an unconfirmed outcome", async () => {
+test("Part 17 Resolve action uses a pinned bound request and never retries an unconfirmed outcome", async () => {
   const id = "e72be0d4-39ad-4764-b9f9-5dc182cff331";
   const otherId = "59fc39dc-2a56-46c5-be37-24cea1213a86";
   const table = "learn_servicerequest";
@@ -2636,8 +2795,8 @@ test("Part 16 Resolve action uses a pinned bound request and never retries an un
   assert.equal(writes.length, 4, "One action per confirmation, including failures");
 });
 
-test("Part 17 explains plug-ins, the pipeline, transactions, and images before the ordered practice topics", () => {
-  const chapter = chapters[16];
+test("Part 18 explains plug-ins, the pipeline, transactions, and images before the ordered practice topics", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   assert.equal(chapter.slug, "plug-ins-and-server-side-logic");
   assert.equal(chapter.sequenceTopics, true);
   const overview = record(chapter);
@@ -2670,7 +2829,7 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
     "plugin-services", "plugin-constructors", "early-bound-and-late-bound", "plugin-registration", "resolution-lab",
     "plugin-scenarios",
   ]);
-  const sequence = [chapter, ...chapter.topics, chapters[17]];
+  const sequence = [chapter, ...chapter.topics, chapterFor("custom-workflow-activities")];
   for (const [position, item] of sequence.slice(0, -1).entries()) {
     assert.equal(record(item).next.route, sequence[position + 1].route);
     if (item !== chapter) {
@@ -2691,8 +2850,8 @@ test("Part 17 explains plug-ins, the pipeline, transactions, and images before t
   assert.equal(guide.anchorRoutes["start-here-17"], `${chapter.route}#start-here`);
 });
 
-test("Part 17 compares stage choices and failure timing visually before the practice questions", () => {
-  const chapter = chapters[16];
+test("Part 18 compares stage choices and failure timing visually before the practice questions", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const topic = chapter.topics.find(({ slug }) => slug === "plugin-scenarios");
   const { html, headings, hasMermaid } = record(topic);
   assert.equal(hasMermaid, true);
@@ -2725,13 +2884,13 @@ test("Part 17 compares stage choices and failure timing visually before the prac
   assert.match(modes, /flow-plugin-postoperation-modes-case-2[\s\S]*The saved request stays saved/);
 });
 
-test("Part 17 scenarios teach stage selection with worked answers and distinct failure outcomes", () => {
-  const chapter = chapters[16];
+test("Part 18 scenarios teach stage selection with worked answers and distinct failure outcomes", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const topic = chapter.topics.find(({ slug }) => slug === "plugin-scenarios");
   const advanced = chapter.topics.find(({ slug }) => slug === "resolution-lab");
   const page = record(topic);
   assert.equal(page.previous.route, advanced.route);
-  assert.equal(page.next.route, chapters[17].route);
+  assert.equal(page.next.route, chapterFor("custom-workflow-activities").route);
   assert(record(advanced).html.includes(`href="${topic.route}"`));
   const scenarios = page.headings.filter(({ text }) => /^Scenario \d - /.test(text));
   assert.deepEqual(scenarios.map(({ text }) => Number(text.match(/^Scenario (\d+)/)[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
@@ -2759,8 +2918,8 @@ test("Part 17 scenarios teach stage selection with worked answers and distinct f
   }
 });
 
-test("Part 17 dedicated guides distinguish image timing, Target shapes, service lifetime, and project setup", () => {
-  const [images, setup, , target, services, constructors] = chapters[16].topics.map(record);
+test("Part 18 dedicated guides distinguish image timing, Target shapes, service lifetime, and project setup", () => {
+  const [images, setup, , target, services, constructors] = chapterFor("plug-ins-and-server-side-logic").topics.map(record);
   assert.equal(images.hasMermaid, true);
   const imageDiagrams = [...images.html.matchAll(/<pre class="mermaid" aria-label="Diagram">([\s\S]*?)<\/pre>/g)]
     .map(([, diagram]) => diagram);
@@ -2794,8 +2953,8 @@ test("Part 17 dedicated guides distinguish image timing, Target shapes, service 
   assert(constructors.html.includes("private readonly int threshold"));
 });
 
-test("Part 17 project setup shows the Visual Studio steps and a matching build diagram", () => {
-  const chapter = chapters[16];
+test("Part 18 project setup shows the Visual Studio steps and a matching build diagram", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const setup = record(chapter.topics.find(({ slug }) => slug === "plugin-project-setup"));
   const firstPlugin = chapter.topics.find(({ slug }) => slug === "write-your-first-plugin");
   assert.equal(setup.hasMermaid, true);
@@ -2827,8 +2986,8 @@ test("Part 17 project setup shows the Visual Studio steps and a matching build d
   assert(html.includes("Building locally does not register anything in Dataverse."));
 });
 
-test("Part 17 Visual Studio setup distinguishes both solution paths and labels the original screenshots", () => {
-  const chapter = chapters[16];
+test("Part 18 Visual Studio setup distinguishes both solution paths and labels the original screenshots", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const { html } = record(chapter.topics.find(({ slug }) => slug === "plugin-project-setup"));
   const fresh = html.split('<h3 id="a-start-a-new-solution">')[1].split("<h3 ")[0];
   const existing = html.split('<h3 id="b-add-to-an-existing-solution">')[1].split("<h2 ")[0];
@@ -2865,8 +3024,8 @@ test("Part 17 Visual Studio setup distinguishes both solution paths and labels t
   }
 });
 
-test("Part 17 ends the image guide with a matching PRT definition and C# Pre Image read", () => {
-  const chapter = chapters[16];
+test("Part 18 ends the image guide with a matching PRT definition and C# Pre Image read", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const images = record(chapter.topics.find(({ slug }) => slug === "entity-images"));
   const registration = record(chapter.topics.find(({ slug }) => slug === "plugin-registration"));
   const anchor = "define-and-read-a-pre-image-in-c";
@@ -2884,8 +3043,8 @@ test("Part 17 ends the image guide with a matching PRT definition and C# Pre Ima
   assert(registration.html.includes(`href="${images.route}#${anchor}"`));
 });
 
-test("Part 17 image tables distinguish supported PreValidation images and the two PostOperation modes", () => {
-  const { html } = record(chapters[16].topics.find(({ slug }) => slug === "entity-images"));
+test("Part 18 image tables distinguish supported PreValidation images and the two PostOperation modes", () => {
+  const { html } = record(chapterFor("plug-ins-and-server-side-logic").topics.find(({ slug }) => slug === "entity-images"));
   const byStage = html.split('<h2 id="image-availability-by-stage">')[1]?.split("<h2 ")[0];
   assert(byStage?.includes("tutorial-update-plug-in#add-an-image"));
   assert.match(byStage, /PreValidation<\/td>[\s\S]*?<td><strong>Yes, for supported existing-row operations<\/strong><\/td>\s*<td><em>No<\/em><\/td>/);
@@ -2913,8 +3072,8 @@ test("Part 17 image tables distinguish supported PreValidation images and the tw
   ]);
 });
 
-test("Part 17 explains why a one-column Update filter retains three submitted fields", () => {
-  const chapter = chapters[16];
+test("Part 18 explains why a one-column Update filter retains three submitted fields", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const images = record(chapter.topics.find(({ slug }) => slug === "entity-images"));
   const [comparison] = images.html.split('<h2 id="target-vs-pre-image-vs-post-image">')[1].split("<h2 ");
   assert(comparison.includes('context.InputParameters["Target"]'));
@@ -2944,8 +3103,8 @@ test("Part 17 explains why a one-column Update filter retains three submitted fi
   }
 });
 
-test("Part 17 image diagrams put labeled callouts above and below the correct pipeline arrows", () => {
-  const images = record(chapters[16].topics.find(({ slug }) => slug === "entity-images"));
+test("Part 18 image diagrams put labeled callouts above and below the correct pipeline arrows", () => {
+  const images = record(chapterFor("plug-ins-and-server-side-logic").topics.find(({ slug }) => slug === "entity-images"));
   const assets = path.join("learning", guide.slug, "images");
   const rects = (markup) => [...markup.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)]
     .map(([, x, y, width, height]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height) }));
@@ -3006,8 +3165,8 @@ test("Part 17 image diagrams put labeled callouts above and below the correct pi
   }
 });
 
-test("Part 17 first sample and the PRT guide agree on the Create step and its image boundary", () => {
-  const chapter = chapters[16];
+test("Part 18 first sample and the PRT guide agree on the Create step and its image boundary", () => {
+  const chapter = chapterFor("plug-ins-and-server-side-logic");
   const [, , first, , , , bound, registration, advanced] = chapter.topics.map(record);
   assert(first.html.includes("NormalizeRequestTitle : IPlugin"));
   assert(first.html.includes("WriteTrimmedTitle(target, TitleColumn)"));

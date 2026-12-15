@@ -1,0 +1,78 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "workflow-types",
+  "order": 15,
+  "type": "chapter",
+  "title": "Workflow types and triggers",
+  "summary": "Compare background and real-time execution, and distinguish automatic, on-demand, and child workflows.",
+  "level": "beginner",
+  "updated": "2026-12-15",
+  "route": "#/learn/dynamics-365-crm/classic-workflows/workflow-types",
+  "recordFile": "topic--dynamics-365-crm--classic-workflows--workflow-types",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "First choose when the work happens",
+      "id": "first-choose-when-the-work-happens"
+    },
+    {
+      "level": 2,
+      "text": "Then choose what starts the workflow",
+      "id": "then-choose-what-starts-the-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Choose between older and newer tools",
+      "id": "choose-between-older-and-newer-tools"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 15,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "15 - Classic Dataverse workflows",
+    "route": "#/learn/dynamics-365-crm/classic-workflows"
+  },
+  "html": "<h2 id=\"first-choose-when-the-work-happens\">First choose when the work happens</h2>\n<p>The background checkbox controls <strong>execution mode</strong>. The caller either waits for the workflow or continues while a job is queued. It does not tell you what starts the workflow.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Question</th>\n<th>Background workflow</th>\n<th>Real-time workflow</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>What does the caller wait for?</td>\n<td>The original operation, not the queued workflow.</td>\n<td>The synchronous operation, including the workflow.</td>\n</tr>\n<tr>\n<td>Can this workflow stop the original save?</td>\n<td><strong>No.</strong> The queued job runs separately.</td>\n<td><strong>Yes</strong>, for a supported synchronous event using <strong>Stop Workflow → Canceled</strong>. Simply being real-time does not cancel anything.</td>\n</tr>\n<tr>\n<td>Can it use a Wait Condition?</td>\n<td>Yes, for a supported condition; plan how to handle jobs that stay waiting.</td>\n<td>No. Remove wait steps before considering a conversion.</td>\n</tr>\n<tr>\n<td>Where do I look when it fails?</td>\n<td><strong>System Jobs</strong> or the workflow’s <strong>Process Session</strong> tab.</td>\n<td>The caller sees the error; use <strong>Process Session</strong> for logged errors if retention was enabled.</td>\n</tr>\n<tr>\n<td>Northstar example</td>\n<td>Fill an optional follow-up note after someone runs the workflow.</td>\n<td>Reject a new request with no intake reference during the create operation.</td>\n</tr>\n</tbody>\n</table></div><div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-classic-workflow-modes-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-classic-workflow-modes-title\">Follow the caller and the workflow</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-classic-workflow-modes-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-classic-workflow-modes-case-1\">Background - the caller does not wait</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Save or run on demand</strong><span>The configured trigger or command submits the work.</span></li><li><strong>Dataverse queues a System Job</strong><span>The workflow evaluates its condition when the job runs.</span></li><li><strong>Verify the field after the job</strong><span>Reopen the request and compare the stored note.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The workflow cannot undo the original completed operation.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-classic-workflow-modes-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-classic-workflow-modes-case-2\">Real-time - the caller waits</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Create a request</strong><span>The configured synchronous workflow runs before the operation finishes.</span></li><li><strong>Check the intake reference</strong><span>An invalid request reaches Stop Workflow with status Canceled.</span></li><li><strong>Confirm the result</strong><span>The caller gets the message and the invalid row is not saved.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use this only when the operation must wait for the outcome.</p>\n      </section>\n    </div><h2 id=\"then-choose-what-starts-the-workflow\">Then choose what starts the workflow</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>How it starts</th>\n<th>Where to configure it</th>\n<th>Northstar example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Automatic</strong></td>\n<td><strong>Start when</strong>: choose supported create, status change, assignment, field change, or delete events. For field changes, use <strong>Select</strong> to narrow the fields.</td>\n<td>Evaluate a new request at creation.</td>\n</tr>\n<tr>\n<td><strong>On demand</strong></td>\n<td><strong>Available to Run → As an on-demand process</strong>. The workflow must be active and available to the user on the correct table.</td>\n<td>An agent runs <strong>Fill Follow-up Note</strong> on one saved request.</td>\n</tr>\n<tr>\n<td><strong>Child</strong></td>\n<td>Enable <strong>As a child process</strong> on the child. In the parent, add <strong>Start Child Workflow</strong> and select an eligible active workflow for the intended record and mode.</td>\n<td>Two classic processes call the same reusable note logic, rather than copying all its steps.</td>\n</tr>\n</tbody>\n</table></div><p>These are launch paths, not three execution modes. An on-demand-only process should have its automatic event boxes cleared. A <strong>process template</strong> is also not a fourth launch path: it is a starting point for creating a copy. Editing a template does not update workflows already created from it.</p>\n<h2 id=\"choose-between-older-and-newer-tools\">Choose between older and newer tools</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Need</th>\n<th>Start with</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Guide someone through stages in an app</td>\n<td><strong>Business process flow</strong>, Part 13.</td>\n</tr>\n<tr>\n<td>Build new background automation, approvals, or service-to-service notifications</td>\n<td><strong>Power Automate cloud flow</strong>, Part 14, when it can meet the requirement.</td>\n</tr>\n<tr>\n<td>Understand a synchronous or queued process already installed in Dynamics 365</td>\n<td>Inspect the <strong>classic workflow</strong>. Identify timing and side effects before changing it.</td>\n</tr>\n<tr>\n<td>Add a no-code validation on supported fields</td>\n<td>Try an appropriate <strong>business rule</strong> first. For more complex server validation, see <strong>plug-ins</strong>, Part 18.</td>\n</tr>\n<tr>\n<td>Extend an existing classic workflow’s <strong>Add Step</strong> menu with C#</td>\n<td><strong>Custom workflow activity</strong>, Part 19. It is called by the workflow, not registered against a row event.</td>\n</tr>\n</tbody>\n</table></div><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/workflow-processes\" target=\"_blank\" rel=\"noreferrer\">Background workflow overview</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/overview-realtime-workflows\" target=\"_blank\" rel=\"noreferrer\">Real-time workflows</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/replace-workflows-with-flows\" target=\"_blank\" rel=\"noreferrer\">Compare classic workflows and Power Automate</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "designer-settings",
+    "order": 15,
+    "type": "chapter",
+    "title": "Designer settings and scope",
+    "summary": "Find the workflow in a solution, read the classic designer, and choose the correct table, triggers, scope, and identity.",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "route": "#/learn/dynamics-365-crm/classic-workflows/designer-settings",
+    "recordFile": "topic--dynamics-365-crm--classic-workflows--designer-settings",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Open or create a Workflow process",
+        "id": "open-or-create-a-workflow-process"
+      },
+      {
+        "level": 2,
+        "text": "Read the General tab",
+        "id": "read-the-general-tab"
+      },
+      {
+        "level": 2,
+        "text": "Compare the four automatic scopes",
+        "id": "compare-the-four-automatic-scopes"
+      },
+      {
+        "level": 2,
+        "text": "Before and After are not background settings",
+        "id": "before-and-after-are-not-background-settings"
+      }
+    ]
+  }
+}

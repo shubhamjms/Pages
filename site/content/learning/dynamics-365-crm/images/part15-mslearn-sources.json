@@ -1,0 +1,65 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. Complete original documentation images with separate callout rails.",
+  "retrieved": "2026-12-15",
+  "screenshots": [
+    {
+      "file": "part15-learn-workflow-create.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/media/tutorial-create-workflow-activity-test-activity-process.png",
+      "width": 643,
+      "height": 482,
+      "sha256": "879a68462f9b1dce0ba1ab48f97eb2a1e889f736b46d43a857599581faf631af"
+    },
+    {
+      "file": "part15-learn-workflow-settings.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/media/tutorial-create-workflow-activity-configuration-test-workflow.png",
+      "width": 743,
+      "height": 465,
+      "sha256": "07a8784d28ddeac75984a7c512370a908c89037af20b3603134e82a5301d9e28"
+    },
+    {
+      "file": "part15-learn-workflow-conditions.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/configure-workflow-steps",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/wfp-under-not-under.png",
+      "width": 1221,
+      "height": 835,
+      "sha256": "ad271535cf95a45211d15e337d8dad4413da26db481522d20f55b229771dec2e"
+    },
+    {
+      "file": "part15-learn-workflow-map-field.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/media/tutorial-create-workflow-activity-set-credit-limit.png",
+      "width": 549,
+      "height": 426,
+      "sha256": "4723dcaf6aa0694a0e7a5ee48ea58b4536faaac24e5b6e8306fb4ab017eabdca"
+    },
+    {
+      "file": "part15-learn-workflow-add-step.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/media/tutorial-create-workflow-activity-add-update-record-step.png",
+      "width": 377,
+      "height": 71,
+      "sha256": "c31dced5da18c2e471cf516b80de68d12f398b63d890122fa43a27f468978204"
+    },
+    {
+      "file": "part15-learn-workflow-run-workflow.png",
+      "source": "https://learn.microsoft.com/en-us/dynamics365/customerengagement/on-premises/customize/workflow-processes?view=op-9-1",
+      "originalImage": "https://learn.microsoft.com/en-us/dynamics365/customerengagement/on-premises/customize/media/run-workflow.png",
+      "width": 1280,
+      "height": 234,
+      "sha256": "a4976d1c67b5fafe417a8c60eeeac669309169937088d9224c6590af16f55cee"
+    },
+    {
+      "file": "part15-learn-workflow-job-retention.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/best-practices-workflow-processes",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/workflow-job-retention.png",
+      "width": 862,
+      "height": 317,
+      "sha256": "70c920cfe019984ce42b9c5f812109489b802231efa136c85e4680c49c5a39c4"
+    }
+  ]
+}

@@ -26,7 +26,7 @@
   "guideTitle": "Microsoft Dynamics 365",
   "partTitle": "Stage 2 - Configure, Secure and Automate",
   "position": 13,
-  "chapterCount": 28,
+  "chapterCount": 30,
   "parentChapter": {
     "title": "13 - Business process flows",
     "route": "#/learn/dynamics-365-crm/business-process-flows"

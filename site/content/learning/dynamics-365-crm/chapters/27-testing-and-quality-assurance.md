@@ -1,5 +1,5 @@
 ---
-title: 25 - Testing and quality assurance
+title: 27 - Testing and quality assurance
 summary: execute the selected solution-level test/UAT pack with exact expected outcomes, meaningful failures, performance calculations and a defensible release recommendation.
 type: chapter
 level: advanced
@@ -31,7 +31,7 @@ flowchart TD
     RESULTS --> DECISION["Release decision"]
 ```
 
-**Prerequisites:** the components being tested, approved test personas/data, and measurable acceptance criteria from Part 22.
+**Prerequisites:** the components being tested, approved test personas/data, and measurable acceptance criteria from Part 24.
 
 **Planned topics:**
 
@@ -47,7 +47,7 @@ Create a test workbook with case ID, requirement, build/environment, persona, pr
 
 ## Step 1 - Agree scope, risks and release gates
 
-Copy Part 22's selected requirements and component inventory. Build a coverage matrix across each approved entry point: model-driven UI, selected Canvas/custom page, imports, flows, selected server operations and integration. Do not assume a form test covers an API or a code unit test covers actual registration.
+Copy Part 24's selected requirements and component inventory. Build a coverage matrix across each approved entry point: model-driven UI, selected Canvas/custom page, imports, flows, selected server operations and integration. Do not assume a form test covers an API or a code unit test covers actual registration.
 
 Prioritize cross-team access, invalid resolution, unknown write outcome, repeated delivery, wrong environment/configuration, inaccurate reporting and recovery. Identify who can authorize test data, failures, load, diagnostic access and reset procedures.
 
@@ -59,7 +59,7 @@ For the training release, require every mandatory selected case to pass, zero un
 
 ## Step 2 - Choose the right evidence layer and supported tools
 
-Reuse relevant language, SDK, Power Fx and DOM tests from Parts 15-21 as developer evidence. Preserve their limits: mocks do not validate actual Dataverse metadata, authentication, delegation, transactions or persistence.
+Reuse relevant language, SDK, Power Fx and DOM tests from Parts 16-23 as developer evidence. Preserve their limits: mocks do not validate actual Dataverse metadata, authentication, delegation, transactions or persistence.
 
 Run solution checker on the reviewed exportable unmanaged solution when authorized; triage every relevant finding. It performs static analysis, not a live UAT, security-permission or full runtime test. A clean report does not replace the rest of this lesson.
 
@@ -92,7 +92,7 @@ Adapt this minimum matrix to the selected scope; attach the actual steps and sto
 | QA-03 | Other-team persona attempts restricted read/write | Access is denied according to platform behavior; no restricted values leak |
 | QA-04 | Missing input, pending request or failed UI save | Correct validation/error state; no fabricated success or silent draft loss |
 | QA-05 | Selected approval succeeds, rejects, fails and repeats | Actual outcome/attempt identity is recorded; duplicate effects are accounted for |
-| QA-06 | Selected custom API gets invalid/unauthorized/stale/repeated input | Contract, caller checks, conflict behavior and stored result match Part 18 |
+| QA-06 | Selected custom API gets invalid/unauthorized/stale/repeated input | Contract, caller checks, conflict behavior and stored result match Part 20 |
 | QA-07 | Selected export delivers five fixtures, repeats and loses a response | Receipts/ledger reconcile; no unbounded retry or assumed exactly-once behavior |
 | QA-08 | Migration golden and rejected/unknown scenarios | Separate 10/5/5 preflight accounting and exact submitted-outcome equations |
 | QA-09 | Reporting filters, timezone, freshness and audience | Expected 5/3/2 totals and applicable allowed/denied consumer results |
@@ -165,7 +165,7 @@ A lower-risk exception needs an authorized owner, reason, mitigation and expiry/
 
 Summarize selected cases by Pass/Fail/Blocked/Not run/reviewed exclusion, requirement coverage, persona/entry-point coverage, checker findings, performance/device/accessibility results, defects and UAT decisions. Count statuses against the agreed denominator; a high pass percentage cannot hide one mandatory failed case.
 
-Attach exact build/environment and evidence references, named reviewers and a **Recommend release** or **Blocked** decision. Part 26 still requires target-specific validation and release approval; this report cannot authorize production changes by itself.
+Attach exact build/environment and evidence references, named reviewers and a **Recommend release** or **Blocked** decision. Part 28 still requires target-specific validation and release approval; this report cannot authorize production changes by itself.
 
 Without tenant execution, retain the prepared test plan and local fixture/developer results as such. Do not fill the Actual column with the expected text or infer approval from missing feedback.
 

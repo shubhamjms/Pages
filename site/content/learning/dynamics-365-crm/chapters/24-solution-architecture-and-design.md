@@ -1,5 +1,5 @@
 ---
-title: 22 - Solution architecture and design
+title: 24 - Solution architecture and design
 summary: defend a requirement-led architecture with alternatives, boundaries, permissions, measurable targets and owned risks before migration/release.
 type: chapter
 level: advanced
@@ -41,7 +41,7 @@ flowchart TD
 
 ## Start here
 
-Architecture is the explanation of how the selected parts work together, not a requirement to use every technology in Parts 15-21. Keep the Customer Onboarding and Service-Request App as one bounded workload. Basic requirements already exist; this is the review before migration and release.
+Architecture is the explanation of how the selected parts work together, not a requirement to use every technology in Parts 16-23. Keep the Customer Onboarding and Service-Request App as one bounded workload. Basic requirements already exist; this is the review before migration and release.
 
 Prepare a design workbook, not a new tenant. Diagrams, estimates and proposed targets can be completed locally. Connections, environment changes, security configuration, data access, load tests and deployments need separate approval. An approved design is not evidence that the solution has passed runtime acceptance.
 
@@ -63,11 +63,11 @@ Give requirements stable IDs and distinguish a business requirement from a sugge
 
 | Requirement | Acceptance evidence | Likely component and later evidence |
 |---|---|---|
-| REQ-01: staff work only with permitted requests | Allowed work succeeds; another team's restricted record cannot be read or changed | Model-driven forms/views plus actual role, team and row access; Parts 11 and 25 |
-| REQ-02: resolution has a meaningful summary | Valid resolution persists; blank/whitespace resolution is rejected through every approved write path | Reviewed server rule; selected Part 17/18 implementation and entry-point tests |
-| REQ-03: external delivery, only if justified | The five selected fixtures have accepted/duplicate receipts; failure is explicit | Part 19's bounded export and receiver contract |
-| REQ-04: migrated training data supports the report | Part 23's ten source requests become five eligible and five held; the five accepted requests reconcile to three open and two resolved | Approved keys/mapping, migration evidence and Part 24 report |
-| REQ-05: another person can release and support the app | Versioned target smoke tests, recovery evidence and independent handover | Parts 25-28 |
+| REQ-01: staff work only with permitted requests | Allowed work succeeds; another team's restricted record cannot be read or changed | Model-driven forms/views plus actual role, team and row access; Parts 11 and 27 |
+| REQ-02: resolution has a meaningful summary | Valid resolution persists; blank/whitespace resolution is rejected through every approved write path | Reviewed server rule; selected Part 18/20 implementation and entry-point tests |
+| REQ-03: external delivery, only if justified | The five selected fixtures have accepted/duplicate receipts; failure is explicit | Part 21's bounded export and receiver contract |
+| REQ-04: migrated training data supports the report | Part 25's ten source requests become five eligible and five held; the five accepted requests reconcile to three open and two resolved | Approved keys/mapping, migration evidence and Part 26 report |
+| REQ-05: another person can release and support the app | Versioned target smoke tests, recovery evidence and independent handover | Parts 27-30 |
 
 Add test IDs, owner, risk and evidence location to each row. Link only selected requirements to the capstone. Removing an integration requirement needs business approval; marking a required but untested component "not applicable" is not a pass.
 
@@ -91,9 +91,9 @@ For each crossing, answer: what starts it, what transaction contains it, what ca
 
 Write a short architecture decision record (ADR): ID/date, requirement, options, chosen option, reason, consequences, dependencies, owner and a condition that would make you revisit it.
 
-For example, ADR-01 keeps the standard model-driven form because its supported fields/views meet the task. ADR-02 chooses server validation only where the rule must protect approved non-form writes; record the actual registration, bypass/concurrency limitations and tests from Part 17. A custom API is justified only when a named operation and contract are needed, not because every project must have one.
+For example, ADR-01 keeps the standard model-driven form because its supported fields/views meet the task. ADR-02 chooses server validation only where the rule must protect approved non-form writes; record the actual registration, bypass/concurrency limitations and tests from Part 18. A custom API is justified only when a named operation and contract are needed, not because every project must have one.
 
-Use the same reasoning for flows versus synchronous logic, integration versus a manual task, and PCF versus Canvas/custom pages versus no extra UI. Preserve Parts 14 and 18-21's limits: neither a trigger filter, an optimistic update, a delivery key nor client-side validation creates universal exactly-once processing or authorization.
+Use the same reasoning for flows versus synchronous logic, integration versus a manual task, and PCF versus Canvas/custom pages versus no extra UI. Preserve Parts 14 and 20-23's limits: neither a trigger filter, an optimistic update, a delivery key nor client-side validation creates universal exactly-once processing or authorization.
 
 **Expected result:** at least three reviewed decisions, including one deliberately rejected customization and one documented failure/consistency trade-off.
 
@@ -115,7 +115,7 @@ Check actual licensing, capacity, host support and tenant policies with the resp
 
 Record expected rows now/after a year, peak users, request rate, payload size, attachments, audit/log growth, reporting refresh and dependency latency. Distinguish storage capacity, licensed request entitlements, service-protection limits and the user's performance target.
 
-For a small approved training exercise, propose 30 measured operations at an agreed dataset size and concurrency, zero failures, and nearest-rank p95 at most 2,000 ms. Part 25 explains the exact calculation. These are project learning targets, not a Microsoft SLA or evidence that five fixtures represent production scale.
+For a small approved training exercise, propose 30 measured operations at an agreed dataset size and concurrency, zero failures, and nearest-rank p95 at most 2,000 ms. Part 27 explains the exact calculation. These are project learning targets, not a Microsoft SLA or evidence that five fixtures represent production scale.
 
 Name the measured operation and start/end boundaries; separate cold/warm runs and browser/network/server time where possible. Record the planned tools, maximum test load, owner and stop conditions before any live measurement. Scale estimates are assumptions until representative testing validates them.
 
@@ -127,7 +127,7 @@ Name the measured operation and start/end boundaries; separate cold/warm runs an
 
 List dependency outage, expired connection, denied permission, partial migration, repeated flow/integration delivery, stale report and bad release as separate risks. Record detection, containment, authorized recovery, verification, communication and owner for each. Never prescribe blind replay of a write whose outcome is unknown.
 
-Define RTO as the maximum acceptable time to restore the agreed service, including verification, and RPO as the acceptable recoverable-data loss window. Parts 27-28 use proposed training objectives of **240 minutes RTO** and **1,440 minutes RPO**. The platform owner must confirm feasibility; a diagram or backup icon does not establish either objective.
+Define RTO as the maximum acceptable time to restore the agreed service, including verification, and RPO as the acceptable recoverable-data loss window. Parts 29-30 use proposed training objectives of **240 minutes RTO** and **1,440 minutes RPO**. The platform owner must confirm feasibility; a diagram or backup icon does not establish either objective.
 
 Check the actual environment's backup eligibility, retention, capacity and restore destinations. Identify external data/effects and components outside the recovery scope. Capture risks as Open, Mitigated or Accepted with an authorized decision, owner and date; unknown recovery capability remains a release blocker where required.
 
@@ -141,7 +141,7 @@ Walk the charter, traceability, boundary diagram, schema, ADRs, access matrix, b
 
 Record the design version/date, attendees, decisions, dependencies, actions and a clear **Ready for the next rehearsal** or **Blocked** result. Conditional design agreement must name its conditions; it is not release or production approval. Missing tenant access can leave a well-prepared design with host validation pending.
 
-Hand Parts 23-28 the same requirement IDs, selected scope and proposed targets. A later scope/identity/schema change must update affected decisions and tests instead of silently invalidating the approved design.
+Hand Parts 25-30 the same requirement IDs, selected scope and proposed targets. A later scope/identity/schema change must update affected decisions and tests instead of silently invalidating the approved design.
 
 **Expected result:** a versioned design pack with explicit decisions, owners and prerequisites for migration, testing and release.
 
