@@ -1,61 +1,162 @@
 ---
 title: Set up a plug-in project
-summary: Create the Visual Studio solution and class library, choose a supported target and SDK package, sign the assembly, and locate the Release output.
-updated: "2026-12-11"
+summary: Follow the Visual Studio menus to create a .NET Framework 4.8 class library, install the Dataverse SDK, sign it, and build a Release DLL.
+updated: "2026-12-15"
 ---
+
+Set up the project in **Visual Studio on Windows**. The goal is to build a standalone plug-in DLL on your computer. You don't need to sign in to Dataverse yet.
+
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart LR
+    accTitle: From a new Visual Studio project to a Release DLL
+    accDescr: Create a .NET Framework 4.8 class library, install Microsoft.CrmSdk.CoreAssemblies, sign the assembly in Project Properties, then build in Release.
+    PROJECT["New Project<br/>Class Library (.NET Framework)<br/>Choose 4.8"] --> SDK["Manage NuGet Packages<br/>Add the Dataverse SDK"]
+    SDK --> SIGN["Project Properties → Signing<br/>Sign the assembly"]
+    SIGN --> BUILD["Build in Release<br/>Northstar.Plugins.dll"]
+    classDef output fill:#e4f4ed,stroke:#42917e,color:#185746;
+    class BUILD output
+```
 
 ## Know which solution you are setting up
 
-```flow-explorer
-id: plugin-project-containers
-title: Two solutions serve different purposes
-expanded: true
-cases:
-  - label: Visual Studio solution
-    steps:
-      - { label: Northstar.Plugins.sln, detail: Organizes the local source and test projects. }
-      - { label: C# plug-in project, detail: Compiles the plug-in into a Release DLL. }
-    outcome: The solution file is a development container. You do not upload it to Dataverse.
-  - label: Dataverse solution
-    steps:
-      - { label: Unmanaged development solution, detail: Use the approved publisher and practice environment. }
-      - { label: Solution components, detail: Include the registered assembly or package plus the required steps and dependencies. }
-    outcome: The Dataverse solution transports the customization. It does not compile C#.
-```
+**Starting from scratch? Create the project first.** If no solution is open, Visual Studio creates a solution for the new project automatically. You don't need to create a blank solution first.
+
+- **Visual Studio solution** (for example, `Northstar.Plugins.sln`): organizes one or more projects. The C# project file (`Northstar.Plugins.csproj`) holds the build settings and produces the DLL.
+- **Dataverse solution**: holds the registered plug-in and its steps. Use this later when you follow the [registration guide](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/plugin-registration).
 
 ## Step 1: Create the local class library
 
-1. Install the approved Visual Studio version with the **.NET desktop development** workload and **.NET Framework 4.8 targeting pack**. Create a **Class Library (.NET Framework)**, for example `Northstar.Plugins`, in a local solution. Do not select the similarly named modern .NET Class Library or Console App template.
-2. Select **.NET Framework 4.8** and verify the project target (`net48` in an SDK-style project or `v4.8` in a classic project). Microsoft currently documents **.NET Framework 4.6.2 through 4.8** for Dataverse plug-ins and recommends 4.8 for new projects. A modern .NET SDK can drive some builds, but `net9.0` or `net10.0` is not a supported plug-in assembly target under that guidance.
-3. Keep test code separate from the deployable project. Prefer a local project with fake inputs for practice. If you start with `pac plugin init` or the Power Platform Tools template, inspect the generated target, signing, and output type before following the relevant registration workflow.
+### A. Start a new solution
+
+1. In Visual Studio, go to **File → New → Project**.
+2. Choose the C# **Class Library (.NET Framework)** template, not **Class Library** or **Console App**. Select **Next** if your version shows that button.
+3. Enter `Northstar.Plugins` for the project name and choose a local practice folder. If **Solution name** appears, you can leave it as `Northstar.Plugins`; it names the container, not the DLL.
+4. Choose **.NET Framework 4.8**, then select **Create** (or **OK** in the older dialog below).
+
+```screenshot-callouts
+image: ../../images/part17-learn-vs-new-project.png
+title: Create the class library
+caption: Microsoft Learn shows an older Visual Studio dialog with BasicPlugin and .NET Framework 4.6.2. For this lesson use Northstar.Plugins and choose .NET Framework 4.8.
+labelsExpanded: true
+callouts:
+  - y: 272
+    title: Select the C# template
+    detail: Pick Class Library (.NET Framework), not .NET Standard.
+  - y: 540
+    title: Project name and folder
+    detail: Name the project Northstar.Plugins and choose a local folder.
+  - y: 578
+    title: Solution name
+    detail: When starting fresh, Visual Studio creates this container for the project.
+  - y: 603
+    title: Target framework
+    detail: Choose .NET Framework 4.8, not the older version shown here.
+  - y: 633
+    title: Create the project
+    detail: Select OK in this dialog, or Create in newer Visual Studio.
+```
+
+### B. Add to an existing solution
+
+1. Open the intended solution. In **Solution Explorer**, right-click the top **Solution** node, not a project beneath it.
+2. Choose **Add → New Project**, then select the same **Class Library (.NET Framework)** template and version **4.8**. The project is added to that solution.
+
+If you want an empty container first, choose **File → New → Project → Blank Solution**, then follow the same **Add → New Project** steps. That's optional for this lab.
+
+```screenshot-callouts
+image: ../../images/part17-learn-vs-solution-explorer.png
+title: Find the solution node
+caption: Microsoft Learn shows a Visual Studio solution with two projects. The menu is not open; the label identifies the row to right-click.
+labelsExpanded: true
+callouts:
+  - y: 143
+    title: Solution node
+    detail: Right-click this top row and choose Add, then New Project.
+  - y: 174
+    title: Project node
+    detail: Right-click your individual plug-in project for NuGet and project properties.
+```
+
+**Check:** In **Solution Explorer → right-click the project → Properties → Application**, confirm **Target framework** is **.NET Framework 4.8**. If the template or 4.8 option is missing, use **Visual Studio Installer → Modify** to add **.NET desktop development** and the **.NET Framework 4.8 targeting pack**.
 
 ## Step 2: Add the SDK reference
 
-In **Manage NuGet Packages** for the plug-in project, install **Microsoft.CrmSdk.CoreAssemblies** from an approved source. This supplies types such as `IPlugin`, `Entity`, and `IPluginExecutionContext` through `Microsoft.Xrm.Sdk`. For reproducibility, pin an approved version; `9.0.2.60` is the example used to check the first sample, **not** a claim that it is the latest.
+1. In **Solution Explorer**, right-click the **project** `Northstar.Plugins` (not the solution) and choose **Manage NuGet Packages**.
+2. On **Browse**, find **Microsoft.CrmSdk.CoreAssemblies** in the approved feed. Select the approved stable version and choose **Install**. Leave **Include prerelease** off for this lab. The course sample was checked with `9.0.2.60`.
 
-| Check | What to record |
-|---|---|
-| Package version | The exact reviewed version restored by the project. |
-| Target framework | `.NET Framework 4.8` for this walkthrough, checked against current platform guidance. |
-| Runtime references | SDK assemblies are supplied by the Dataverse sandbox. Do not attempt to register `Microsoft.Xrm.Sdk.dll` itself. |
-| Additional dependencies | The first sample has no extra dependencies. For other required DLLs, use the supported dependent-assembly plug-in package workflow; do not merge SDK assemblies into your code. |
+```screenshot-callouts
+image: ../../images/part17-learn-vs-manage-nuget.png
+title: Open NuGet for the project
+caption: Microsoft Learn shows the project context menu. Right-click your Northstar.Plugins project in place of BasicPlugin.
+labelsExpanded: true
+callouts:
+  - y: 107
+    title: Right-click the project
+    detail: Select the project row under Solution, not the solution itself.
+  - y: 280
+    title: Manage NuGet Packages
+    detail: Open the package manager for this project.
+```
+
+```screenshot-callouts
+image: ../../images/part17-learn-vs-install-sdk.png
+title: Find and install the SDK
+caption: Microsoft Learn shows an older package version and prerelease browsing enabled. Use your approved stable version and leave Include prerelease off.
+labelsExpanded: true
+callouts:
+  - y: 46
+    title: Browse
+    detail: Use Browse to find the package. Installed is for checking it later.
+  - y: 85
+    title: Search by package name
+    detail: Look for Microsoft.CrmSdk.CoreAssemblies.
+  - y: 190
+    title: Version and Install
+    detail: Select your approved stable version, then click Install.
+```
+
+**Check:** The package appears on **Installed** for the plug-in project. It gives your code access to SDK types such as `IPlugin` and `Entity`.
 
 ## Step 3: Sign and build the right output
 
-1. For the **standalone DLL** walkthrough, open the project's **Signing** settings, enable **Sign the assembly**, and use the team's approved strong-name key or create a permitted learning key. Keep private keys out of a public source repository. Strong-name signing identifies the assembly; it is not Dataverse authorization.
-2. Select **Release**, build, and confirm the output is **your** `Northstar.Plugins.dll`. Look under `bin\Release` in a classic project or `bin\Release\net48` in a typical SDK-style project. Check the actual build output instead of assuming the path.
-3. If your project is designed for **plug-in packages**, use its `.nupkg` and platform package workflow instead of registering a loose DLL. Microsoft's dependent-assembly workflow does not require strong-name signing; do not mix the two procedures.
+1. Open **Project Properties → Signing**. Check **Sign the assembly**, then select an approved strong-name key or use **New** to create a permitted practice key. Keep private keys out of source control.
+2. Set the build configuration in the Visual Studio toolbar to **Release**, then choose **Build → Build Solution**.
+
+```screenshot-callouts
+image: ../../images/part17-learn-vs-sign-assembly.png
+title: Sign the standalone DLL
+caption: Microsoft Learn shows the Signing page for a classic .NET Framework project.
+labelsExpanded: true
+callouts:
+  - y: 241
+    title: Signing tab
+    detail: Open Signing in the plug-in project's Properties.
+  - y: 380
+    title: Sign the assembly
+    detail: Check this box for the standalone DLL.
+  - y: 436
+    title: Strong-name key file
+    detail: Choose your approved key or create a permitted practice key.
+```
+
+**Check:** The **Output** window reports a successful build. Find `Northstar.Plugins.dll` in the project's `bin\Release` folder or at the path shown in **Output**. That's your assembly, not `Microsoft.Xrm.Sdk.dll`.
+
+This is the standalone DLL path. If your project builds a plug-in package (`.nupkg`), follow the [package workflow](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package) instead.
 
 ## Step 4: Keep versions separate
 
 | Version | Example | What it controls |
 |---|---|---|
-| Dataverse solution version | `1.0.0.0` | The release of the solution delivered between environments. |
-| Assembly version | `1.0.0.0` in the project or assembly metadata | Part of the compiled assembly identity; review changes before updating a registered assembly. |
-| SDK NuGet version | `9.0.2.60` | The SDK reference resolved by your build. It does not determine the target framework. |
+| Dataverse solution version | `1.0.0.0` | The solution release you move between environments. |
+| Assembly version | `1.0.0.0` | Part of the compiled DLL's identity. |
+| SDK NuGet version | `9.0.2.60` | The version of the SDK package you installed. |
 
-For managed solution updates, Microsoft documents that a **build or revision** change can update the existing assembly in place. A **major or minor** assembly-version change can introduce a different assembly identity; steps can remain on the old assembly until explicitly remapped. Review the release plan and exact step associations rather than changing version numbers just to force an upload.
+You don't need to change these versions to finish the setup exercise.
 
-**Next:** [Write your first plug-in](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin). Build and test locally first; nothing on this setup page registers an assembly.
+**Next:** [Write your first plug-in](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/write-your-first-plugin). Add the C# class and rebuild before registration. Building locally does not register anything in Dataverse.
 
-**References:** [Project and signing walkthrough](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in), [supported frameworks](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions), [build and packaging](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package), [assembly versioning](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#assembly-versioning), and [Dataverse solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview).
+**References and screenshot sources:** [Visual Studio projects and solutions](https://learn.microsoft.com/en-us/visualstudio/get-started/tutorial-projects-solutions?view=vs-2022), [create and sign a plug-in project](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in), [supported frameworks](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions), and [assembly versioning](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#assembly-versioning).

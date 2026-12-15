@@ -2256,6 +2256,77 @@ test("Part 17 dedicated guides distinguish image timing, Target shapes, service 
   assert(constructors.html.includes("private readonly int threshold"));
 });
 
+test("Part 17 project setup shows the Visual Studio steps and a matching build diagram", () => {
+  const chapter = chapters[16];
+  const setup = record(chapter.topics.find(({ slug }) => slug === "plugin-project-setup"));
+  const firstPlugin = chapter.topics.find(({ slug }) => slug === "write-your-first-plugin");
+  assert.equal(setup.hasMermaid, true);
+  const { html, headings } = setup;
+  const sections = headings.filter(({ level }) => level === 2);
+  assert.deepEqual(sections.map(({ id }) => id), [
+    "know-which-solution-you-are-setting-up",
+    "step-1-create-the-local-class-library",
+    "step-2-add-the-sdk-reference",
+    "step-3-sign-and-build-the-right-output",
+    "step-4-keep-versions-separate",
+  ]);
+  const diagram = /<pre class="mermaid" aria-label="Diagram">([\s\S]*?)<\/pre>/.exec(html)?.[1];
+  assert(diagram);
+  assert.match(diagram, /PROJECT\[[^\n]+\] --&gt; SDK\[/);
+  assert.match(diagram, /SDK --&gt; SIGN\[/);
+  assert.match(diagram, /SIGN --&gt; BUILD\[/);
+  for (const [step, text] of [
+    [1, ["File → New → Project", "Class Library (.NET Framework)", "Target framework"]],
+    [2, ["Manage NuGet Packages", "Microsoft.CrmSdk.CoreAssemblies", "Installed"]],
+    [3, ["Project Properties → Signing", "Sign the assembly", "Build → Build Solution", "Northstar.Plugins.dll"]],
+  ]) {
+    const section = html.split(`<h2 id="${sections[step].id}">`)[1].split("<h2 ")[0];
+    for (const label of text) assert(section.includes(label), label);
+    assert(section.includes("<strong>Check:</strong>"), `Step ${step} needs a way to verify it`);
+  }
+  assert(html.includes(`href="${firstPlugin.route}"`));
+  assert.equal(setup.next.route, firstPlugin.route);
+  assert(html.includes("Building locally does not register anything in Dataverse."));
+});
+
+test("Part 17 Visual Studio setup distinguishes both solution paths and labels the original screenshots", () => {
+  const chapter = chapters[16];
+  const { html } = record(chapter.topics.find(({ slug }) => slug === "plugin-project-setup"));
+  const fresh = html.split('<h3 id="a-start-a-new-solution">')[1].split("<h3 ")[0];
+  const existing = html.split('<h3 id="b-add-to-an-existing-solution">')[1].split("<h2 ")[0];
+  assert(html.includes("If no solution is open, Visual Studio creates a solution for the new project automatically."));
+  assert(fresh.includes("<strong>Solution name</strong>"));
+  assert(fresh.includes(".NET Framework 4.6.2") && fresh.includes("choose .NET Framework 4.8"));
+  assert(existing.includes("<strong>Add → New Project</strong>"));
+  assert(existing.includes("<strong>File → New → Project → Blank Solution</strong>"));
+  assert(existing.includes("right-click the top <strong>Solution</strong> node, not a project beneath it"));
+
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part17-visual-studio-sources.json"), "utf8"));
+  const figures = [...html.matchAll(screenshotCalloutFigures)];
+  assert.equal(figures.length, 5);
+  assert.equal(screenshots.length, figures.length);
+  const labels = [
+    ["Select the C# template", "Solution name", "Target framework"],
+    ["Solution node", "Project node"],
+    ["Right-click the project", "Manage NuGet Packages"],
+    ["Browse", "Search by package name", "Version and Install"],
+    ["Signing tab", "Sign the assembly", "Strong-name key file"],
+  ];
+  for (const [index, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[index].groups;
+    assert(credit.includes(`/images/${file}"`), file);
+    assert(credit.includes("Used with permission from Microsoft.") && !credit.includes("<details"), file);
+    for (const label of labels[index]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    assert(fs.readFileSync(path.join(root, "public", "content", image), "utf8")
+      .includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
 test("Part 17 ends the image guide with a matching PRT definition and C# Pre Image read", () => {
   const chapter = chapters[16];
   const images = record(chapter.topics.find(({ slug }) => slug === "entity-images"));
