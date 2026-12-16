@@ -150,11 +150,11 @@
     "slug": "custom-workflow-activities",
     "order": 19,
     "title": "19 - Custom workflow activities",
-    "summary": "Build a small CodeActivity, register it as a reusable classic process step, and map its inputs and outputs.",
+    "summary": "Build a reusable C# workflow step, register it with labeled screenshots, and use it in a classic Dataverse workflow.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-15",
-    "readingTime": 3,
+    "updated": "2026-12-16",
+    "readingTime": 5,
     "route": "#/learn/dynamics-365-crm/custom-workflow-activities",
     "recordFile": "chapter--dynamics-365-crm--custom-workflow-activities",
     "headings": [
@@ -208,6 +208,231 @@
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "how-it-works",
+        "order": 19,
+        "type": "chapter",
+        "title": "How a custom workflow activity works",
+        "summary": "Follow a request from Run Workflow to the background job, the C# calculation, and the separate Update Record step.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/how-it-works",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--how-it-works",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What starts the activity?",
+            "id": "what-starts-the-activity"
+          },
+          {
+            "level": 2,
+            "text": "See the two steps in the designer",
+            "id": "see-the-two-steps-in-the-designer"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "plug-in-vs-workflow-activity",
+        "order": 19,
+        "type": "chapter",
+        "title": "Plug-in vs. custom workflow activity",
+        "summary": "See what starts each kind of C# code, compare their strengths and trade-offs, and choose the right option for Northstar.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--plug-in-vs-workflow-activity",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What starts the code?",
+            "id": "what-starts-the-code"
+          },
+          {
+            "level": 2,
+            "text": "Compare them side by side",
+            "id": "compare-them-side-by-side"
+          },
+          {
+            "level": 2,
+            "text": "Where each one has an advantage",
+            "id": "where-each-one-has-an-advantage"
+          },
+          {
+            "level": 2,
+            "text": "Choose for a real requirement",
+            "id": "choose-for-a-real-requirement"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "input-and-output-parameters",
+        "order": 19,
+        "type": "chapter",
+        "title": "Input and output parameters",
+        "summary": "Tell input from output, map each to the right source or destination, and learn what RequiredArgument and supported types mean.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--input-and-output-parameters",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Follow one value in and one value out",
+            "id": "follow-one-value-in-and-one-value-out"
+          },
+          {
+            "level": 2,
+            "text": "Match the code to Set Properties",
+            "id": "match-the-code-to-set-properties"
+          },
+          {
+            "level": 2,
+            "text": "Pick a compatible type",
+            "id": "pick-a-compatible-type"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "build-the-activity",
+        "order": 19,
+        "type": "chapter",
+        "title": "Build the C# activity",
+        "summary": "Set up a .NET Framework project, declare the activity's arguments, and build a signed DLL.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--build-the-activity",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Set up the project",
+            "id": "set-up-the-project"
+          },
+          {
+            "level": 2,
+            "text": "Write the activity",
+            "id": "write-the-activity"
+          },
+          {
+            "level": 2,
+            "text": "Sign and build the DLL",
+            "id": "sign-and-build-the-dll"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "register-the-assembly",
+        "order": 19,
+        "type": "chapter",
+        "title": "Register the assembly",
+        "summary": "Load the signed DLL, verify the Workflow Activity type, and set its display names in the Plug-in Registration Tool.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--register-the-assembly",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Load and register the Workflow Activity",
+            "id": "load-and-register-the-workflow-activity"
+          },
+          {
+            "level": 2,
+            "text": "Set the labels shown in Add Step",
+            "id": "set-the-labels-shown-in-add-step"
+          },
+          {
+            "level": 2,
+            "text": "Include it in the solution",
+            "id": "include-it-in-the-solution"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "use-it-in-a-workflow",
+        "order": 19,
+        "type": "chapter",
+        "title": "Call it from a classic workflow",
+        "summary": "Add Build Follow-up Note to a guarded workflow, map the input from the request, and save the activity's output in a separate step.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--use-it-in-a-workflow",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Set up the parent workflow",
+            "id": "set-up-the-parent-workflow"
+          },
+          {
+            "level": 2,
+            "text": "Map the input into the activity",
+            "id": "map-the-input-into-the-activity"
+          },
+          {
+            "level": 2,
+            "text": "Save the activity output on the request",
+            "id": "save-the-activity-output-on-the-request"
+          },
+          {
+            "level": 2,
+            "text": "Run the parent workflow",
+            "id": "run-the-parent-workflow"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "test-and-troubleshoot",
+        "order": 19,
+        "type": "chapter",
+        "title": "Test and troubleshoot",
+        "summary": "Verify the code, the designer mappings, and the saved record separately. Diagnose missing steps, errors, or success without a write.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot",
+        "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--test-and-troubleshoot",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Test the workflow and the row",
+            "id": "test-the-workflow-and-the-row"
+          },
+          {
+            "level": 2,
+            "text": "Diagnose the first missing link",
+            "id": "diagnose-the-first-missing-link"
+          },
+          {
+            "level": 2,
+            "text": "Change it safely",
+            "id": "change-it-safely"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }

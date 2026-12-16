@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="366" viewBox="0 0 900 366" role="img" aria-labelledby="title description">
+  <title id="title">Map a workflow input and use the returned output</title>
+  <desc id="description">Resolution Summary from the Service Request goes into the C# activity. The activity returns Follow-up Note. Update Record, not the activity, saves it.</desc>
+  <rect x="1" y="1" width="898" height="364" rx="14" fill="#f3f7fc" stroke="#9eb4cd"/>
+  <g font-family="system-ui, sans-serif" fill="#162944">
+    <text x="24" y="39" font-size="24" font-weight="700">Input and output: where the text goes</text>
+    <text x="24" y="63" font-size="14" fill="#455b73">TEACHING ILLUSTRATION · Northstar Service Request</text>
+
+    <rect x="24" y="84" width="256" height="162" rx="8" fill="#fff" stroke="#97b1cb"/>
+    <rect x="322" y="84" width="256" height="162" rx="8" fill="#e5f1fb" stroke="#6b9dc3"/>
+    <rect x="620" y="84" width="256" height="162" rx="8" fill="#fff" stroke="#97b1cb"/>
+    <g font-size="16" font-weight="700">
+      <text x="39" y="114">1. INPUT</text>
+      <text x="337" y="114">2. CODE ACTIVITY</text>
+      <text x="635" y="114">3. OUTPUT</text>
+    </g>
+    <g font-size="17">
+      <text x="39" y="146" font-weight="700">Resolution Summary</text>
+      <text x="39" y="174">From the current request</text>
+      <text x="39" y="215" fill="#234f79">Replaced the charger.</text>
+      <text x="337" y="146" font-weight="700">Build Follow-up Note</text>
+      <text x="337" y="174">Read with Get(context)</text>
+      <text x="337" y="198">Trim and add the prefix</text>
+      <text x="337" y="222">Return with Set(context, value)</text>
+      <text x="635" y="146" font-weight="700">Follow-up Note</text>
+      <text x="635" y="174">From the custom step</text>
+      <text x="635" y="211" fill="#234f79">Follow up:</text>
+      <text x="635" y="233" fill="#234f79">Replaced the charger.</text>
+    </g>
+    <path d="M288 162h23m-7-7 7 7-7 7m282-7h23m-7-7 7 7-7 7m146 90v23m-7-7 7 7 7-7" fill="none" stroke="#2b658d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="24" y="287" width="852" height="58" rx="8" fill="#e7f5ed" stroke="#74a78f"/>
+    <text x="42" y="312" font-size="16" font-weight="700" fill="#204b3a">4. UPDATE RECORD</text>
+    <text x="42" y="333" font-size="16" fill="#204b3a">The workflow maps the returned text to the request's Follow-up Note column and saves it.</text>
+  </g>
+</svg>

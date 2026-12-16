@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "input-and-output-parameters",
+  "order": 19,
+  "type": "chapter",
+  "title": "Input and output parameters",
+  "summary": "Tell input from output, map each to the right source or destination, and learn what RequiredArgument and supported types mean.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--input-and-output-parameters",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Follow one value in and one value out",
+      "id": "follow-one-value-in-and-one-value-out"
+    },
+    {
+      "level": 2,
+      "text": "Match the code to Set Properties",
+      "id": "match-the-code-to-set-properties"
+    },
+    {
+      "level": 2,
+      "text": "Pick a compatible type",
+      "id": "pick-a-compatible-type"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"follow-one-value-in-and-one-value-out\">Follow one value in and one value out</h2>\n<p>An <strong>input</strong> is a value supplied to the activity before it runs. An <strong>output</strong> is a value the activity gives back to the workflow. A <strong>mapping</strong> connects an argument in the activity with a field or an earlier step in the workflow.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part19-workflow-arguments.svg\" alt=\"Labeled Northstar example: Resolution Summary on the current request is mapped into the activity's text input. The activity returns Follow-up Note text. A separate Update Record step saves it into the note column.\" loading=\"lazy\" /></p>\n<p><em>Teaching illustration using Northstar values. The workflow designer screens are in the <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow#map-the-input-into-the-activity\">input mapping</a> and <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow#save-the-activity-output-on-the-request\">output mapping</a> steps.</em></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Direction</th>\n<th>Where you set the mapping</th>\n<th>Value in this example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Input → C#</strong></td>\n<td>On <strong>Build note from summary → Set Properties</strong>, use the current request’s <strong>Resolution Summary</strong> field token.</td>\n<td><code>Replaced the charger.</code></td>\n</tr>\n<tr>\n<td><strong>C# → output</strong></td>\n<td>The activity sets its <strong>Follow-up Note</strong> output in <code>Execute</code>. The next step can use it as dynamic content.</td>\n<td><code>Follow up: Replaced the charger.</code></td>\n</tr>\n<tr>\n<td><strong>Output → Dataverse column</strong></td>\n<td>On <strong>Update Record → Set Properties</strong>, choose the <strong>activity step</strong> as the source, then its <strong>Follow-up Note</strong> output.</td>\n<td>The current request’s <strong>Follow-up Note</strong> is saved with the returned text.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Two things are named Follow-up Note.</strong> One is the temporary <strong>activity output</strong>. The other is the <strong>table column</strong>. In the Update Record step, the destination is the column, but the source is the output of <strong>Build note from summary</strong>. Choosing the current request as the source would read the old column value instead.</p>\n<h2 id=\"match-the-code-to-set-properties\">Match the code to Set Properties</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>In C#</th>\n<th>What it means</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>[Input(\"Resolution Summary\")]</code> and <code>InArgument&lt;string&gt;</code></td>\n<td>Show a text input labeled <strong>Resolution Summary</strong>. The activity reads it with <code>Get(context)</code>.</td>\n</tr>\n<tr>\n<td><code>[RequiredArgument]</code></td>\n<td>Require an input binding. It <strong>does not make the Dataverse column required</strong> and doesn’t guarantee that the mapped row contains text.</td>\n</tr>\n<tr>\n<td><code>[Output(\"Follow-up Note\")]</code> and <code>OutArgument&lt;string&gt;</code></td>\n<td>Expose a text result labeled <strong>Follow-up Note</strong>. The activity fills it with <code>Set(context, value)</code>.</td>\n</tr>\n<tr>\n<td><code>[Default(\"…\")]</code></td>\n<td>Supply a default where appropriate. This sample intentionally has no default, so a missing resolution summary is reported rather than silently replaced.</td>\n</tr>\n<tr>\n<td><code>InOutArgument&lt;T&gt;</code></td>\n<td>A supported argument that accepts a value and can give back a value. The Northstar example uses separate input and output properties to make the data flow clear.</td>\n</tr>\n</tbody>\n</table></div><p>Use the <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity#write-the-activity\">complete C# example</a> to see these declarations in context.</p>\n<h2 id=\"pick-a-compatible-type\">Pick a compatible type</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the workflow passes</th>\n<th>Supported C# argument value type</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Text</td>\n<td><code>string</code></td>\n<td>The summary and note in this lab are text. Check the destination column length before writing the result.</td>\n</tr>\n<tr>\n<td>Whole number, decimal, or floating-point value</td>\n<td><code>int</code>, <code>decimal</code>, or <code>double</code></td>\n<td>Match the source column’s type; don’t map a formatted number as text.</td>\n</tr>\n<tr>\n<td>Yes/No or date/time</td>\n<td><code>bool</code> or <code>DateTime</code></td>\n<td>Check the actual Boolean value or date/time behavior, not just its display label.</td>\n</tr>\n<tr>\n<td>Currency</td>\n<td><code>Money</code></td>\n<td>This is a Dataverse currency value, not a string with a currency symbol.</td>\n</tr>\n<tr>\n<td>Lookup</td>\n<td><code>EntityReference</code></td>\n<td>Use <code>[ReferenceTarget(\"account\")]</code> for an Account reference, or the appropriate table logical name. Pass the lookup, not its display name.</td>\n</tr>\n<tr>\n<td>Single Choice</td>\n<td><code>OptionSetValue</code></td>\n<td>Use <code>[AttributeTarget(\"account\", \"industrycode\")]</code> for this Account Choice example, or the logical names for the actual source column.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Quick check:</strong> Suppose the binding is correct but the request’s summary is empty. The designer still has a binding, but the activity gets a missing value at run time. The activity reports the validation error and supplies no output to update the row.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions#add-parameters\" target=\"_blank\" rel=\"noreferrer\">Workflow argument types, attributes, and defaults</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plug-in-vs-workflow-activity",
+    "order": 19,
+    "type": "chapter",
+    "title": "Plug-in vs. custom workflow activity",
+    "summary": "See what starts each kind of C# code, compare their strengths and trade-offs, and choose the right option for Northstar.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--plug-in-vs-workflow-activity",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What starts the code?",
+        "id": "what-starts-the-code"
+      },
+      {
+        "level": 2,
+        "text": "Compare them side by side",
+        "id": "compare-them-side-by-side"
+      },
+      {
+        "level": 2,
+        "text": "Where each one has an advantage",
+        "id": "where-each-one-has-an-advantage"
+      },
+      {
+        "level": 2,
+        "text": "Choose for a real requirement",
+        "id": "choose-for-a-real-requirement"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "build-the-activity",
+    "order": 19,
+    "type": "chapter",
+    "title": "Build the C# activity",
+    "summary": "Set up a .NET Framework project, declare the activity's arguments, and build a signed DLL.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--build-the-activity",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Set up the project",
+        "id": "set-up-the-project"
+      },
+      {
+        "level": 2,
+        "text": "Write the activity",
+        "id": "write-the-activity"
+      },
+      {
+        "level": 2,
+        "text": "Sign and build the DLL",
+        "id": "sign-and-build-the-dll"
+      }
+    ]
+  }
+}

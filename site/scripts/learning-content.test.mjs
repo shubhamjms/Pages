@@ -69,11 +69,12 @@ test("Dynamics places classic workflows in Stage 2 and custom activities just af
   assert.equal(activity.partKey, "stage-3");
   assert.equal(activity.order, 19);
   assert.equal(record(plugins.topics.at(-1)).next.route, activity.route);
-  assert.equal(record(activity).next.route, chapterFor("custom-apis-and-business-operations").route);
+  assert.equal(record(activity.topics.at(-1)).next.route, chapterFor("custom-apis-and-business-operations").route);
   const classicPage = record(classic);
   assert(classicPage.html.includes("As an on-demand process") && classicPage.html.includes("System Job"));
   const activityPage = record(activity);
-  assert(activityPage.html.includes("BuildFollowUpNote : CodeActivity"));
+  const buildTopic = activity.topics.find(({ slug }) => slug === "build-the-activity");
+  assert(record(buildTopic).html.includes("BuildFollowUpNote : CodeActivity"));
   assert(activityPage.html.includes("Do <strong>not</strong> create a Create or Update message step."));
   assert(classicPage.html.includes(`href="${activity.route}"`));
   assert(activityPage.html.includes(`href="${classic.route}"`));
@@ -1862,6 +1863,116 @@ test("Part 15 renders seven unchanged designer screenshots with readable callout
     assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
     const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
     assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 19 sequences seven lessons before Custom APIs and preserves section links", () => {
+  const chapter = chapterFor("custom-workflow-activities");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "how-it-works", "plug-in-vs-workflow-activity", "input-and-output-parameters", "build-the-activity",
+    "register-the-assembly", "use-it-in-a-workflow", "test-and-troubleshoot",
+  ]);
+  const overview = record(chapter);
+  const sequence = [chapter, ...chapter.topics, chapterFor("custom-apis-and-business-operations")];
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    const following = record(sequence[i + 1]);
+    assert.equal(record(page).next.route, following.route);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    assert(overview.html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+  }
+  const pages = new Map(guide.parts.flatMap(({ chapters }) => chapters)
+    .flatMap((page) => [page, ...(page.topics ?? [])]).map((page) => [page.route, page]));
+  for (const page of [chapter, ...chapter.topics].map(record)) {
+    for (const [, route, anchor] of page.html.matchAll(/href="(#\/learn\/dynamics-365-crm\/[^"#]+)(?:#([^"]+))?"/g)) {
+      const target = pages.get(route);
+      assert(target, route);
+      if (anchor) assert(target.headings.some(({ id }) => id === anchor) || target.sectionRoutes?.[anchor], `${route}#${anchor}`);
+    }
+  }
+});
+
+test("Part 19 keeps the activity output separate from the guarded workflow write", () => {
+  const [execution, , parameters, build, registration, usage, testing] = chapterFor("custom-workflow-activities").topics.map(record);
+  for (const [page, terms] of [
+    [execution, ["does not start the activity automatically", "Dataverse supplies the mapped input", "background job", "What if the parent is real-time?"]],
+    [parameters, ["part19-workflow-arguments.svg", "InArgument&lt;string&gt;", "OutArgument&lt;string&gt;",
+      "InOutArgument&lt;T&gt;", "RequiredArgument", "does not make the Dataverse column required",
+      "ReferenceTarget", "AttributeTarget", "EntityReference", "OptionSetValue", "Money"]],
+    [build, [".NET Framework 4.8", "System.Activities", "Microsoft.CrmSdk.Workflow", "[RequiredArgument]",
+      "ResolutionSummary.Get(context)", "string.IsNullOrWhiteSpace(summary)", "FollowUpNote.Set(context", "Sign the assembly"]],
+    [registration, ["Sandbox / Database", "Register Selected Plugins", "Do not register an SDK message step.",
+      "WorkflowActivityGroupName", "Add existing → Other → Plug-in assembly"]],
+    [usage, ["As an on-demand process", "Clear all automatic start events", "Does Not Contain Data",
+      "Northstar → Build Follow-up Note", "preceding activity step", "Skip both steps", "Flow → Run Workflow"]],
+    [testing, ["Process Session", "System Jobs", "Failed with the activity", "Same note.", "Returning an output does not save it."]],
+  ]) {
+    for (const term of terms) assert(page.html.includes(term), `${page.slug}: ${term}`);
+    assert(!page.html.includes("<details"), page.slug);
+  }
+  assert.match(execution.html, /CLICK\["[^"]+"\] --&gt; JOB[\s\S]+JOB --&gt; CHECK[\s\S]+CHECK --&gt;\|Yes\| CODE[\s\S]+CODE --&gt;\|Returns note text\| WRITE/);
+  assert.match(usage.html, /GUARD\{[^}]+} --&gt;\|Yes\| INPUT[\s\S]+INPUT --&gt; ACTIVITY[\s\S]+ACTIVITY --&gt;\|Returned text\| OUTPUT[\s\S]+GUARD --&gt;\|No\| SKIP/);
+  assert.equal((testing.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+});
+
+test("Part 19 compares plug-in and workflow-activity triggers and shows when neither fits", () => {
+  const page = chapterFor("custom-workflow-activities").topics.find(({ slug }) => slug === "plug-in-vs-workflow-activity");
+  assert(page);
+  assert(record(chapterFor("plug-ins-and-server-side-logic")).html.includes(`href="${page.route}"`));
+  const { html, headings } = record(page);
+  assert(headings.some(({ id }) => id === "where-each-one-has-an-advantage"));
+  for (const text of [
+    "Dataverse calls the code", "the workflow calls the code", "no SDK message step",
+    "cannot reject the original save", "does not write to the row", "Power Automate cloud flow", "Custom API",
+  ]) {
+    assert(html.includes(text), text);
+  }
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  assert.match(html, /START --&gt;\|Yes\| BUILTIN[\s\S]+WHEN --&gt;\|A Dataverse operation\| PLUGIN[\s\S]+WHEN --&gt;\|An existing classic process step\| ACTIVITY/);
+});
+
+test("Part 19 embeds unchanged Visual Studio and CRM screenshots and a labeled parameter illustration", () => {
+  const figures = chapterFor("custom-workflow-activities").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part19-mslearn-sources.json"), "utf8"));
+  const expected = [
+    ["Add Step", "1. Call the activity", "2. Update the record"],
+    ["Search templates", "C# .NET Framework template", "Next"],
+    ["Application tab", "Assembly name", "Framework and output type"],
+    ["Browse for the package", "Verify the package", "Version and Install"],
+    ["Signing tab", "Sign the assembly", "Strong-name key file"],
+    ["Browse for the DLL", "Workflow Activity type", "Sandbox", "Database"],
+    ["Select the activity type", "Name", "WorkflowActivityGroupName"],
+    ["Add existing", "Other", "Plug-in assembly"],
+    ["Group and step name"],
+    ["Input value cell", "Look for and field"],
+    ["Destination field", "Look for and output"],
+    ["Save and Activate"],
+    ["Flow menu", "Run Workflow section"],
+  ];
+  assert.equal(figures.length, expected.length);
+  assert.equal(screenshots.length, expected.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of expected[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+  const diagram = "part19-workflow-arguments.svg";
+  const source = fs.readFileSync(path.join(root, "content", imageDir, diagram), "utf8");
+  assert.equal(fs.readFileSync(path.join(root, "public", "content", imageDir, diagram), "utf8"), source);
+  for (const label of ["1. INPUT", "2. CODE ACTIVITY", "3. OUTPUT", "4. UPDATE RECORD"]) {
+    assert(source.includes(`>${label}</text>`), label);
   }
 });
 

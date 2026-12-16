@@ -44,6 +44,8 @@ A **Dataverse plug-in** is compiled C# code that runs on the Dataverse server wh
 
 Prefer standard configuration when it meets the requirement. Use a plug-in when the logic belongs on the server and needs to run for the approved operations. [Part 16 C# basics](./16-programming-foundations.md#start-here) are enough to start; no JavaScript is required.
 
+If the code is a reusable step in an existing classic process rather than a rule for a Dataverse operation, see [Plug-in vs. custom workflow activity](#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity).
+
 ## Pipeline stages
 
 The **pipeline** is the order in which Dataverse handles a message. The shaded box shows the transaction boundary for a **typical initial write**.

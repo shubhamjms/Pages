@@ -72,66 +72,31 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "custom-workflow-activities",
+    "slug": "test-and-troubleshoot",
     "order": 19,
-    "title": "19 - Custom workflow activities",
-    "summary": "Build a small CodeActivity, register it as a reusable classic process step, and map its inputs and outputs.",
     "type": "chapter",
+    "title": "Test and troubleshoot",
+    "summary": "Verify the code, the designer mappings, and the saved record separately. Diagnose missing steps, errors, or success without a write.",
     "level": "intermediate",
-    "updated": "2026-12-15",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--test-and-troubleshoot",
     "readingTime": 3,
-    "route": "#/learn/dynamics-365-crm/custom-workflow-activities",
-    "recordFile": "chapter--dynamics-365-crm--custom-workflow-activities",
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "Test the workflow and the row",
+        "id": "test-the-workflow-and-the-row"
       },
       {
         "level": 2,
-        "text": "Step 1 - Decide whether code belongs in the workflow",
-        "id": "step-1-decide-whether-code-belongs-in-the-workflow"
+        "text": "Diagnose the first missing link",
+        "id": "diagnose-the-first-missing-link"
       },
       {
         "level": 2,
-        "text": "Step 2 - Define inputs and outputs",
-        "id": "step-2-define-inputs-and-outputs"
-      },
-      {
-        "level": 2,
-        "text": "Step 3 - Set up the project",
-        "id": "step-3-set-up-the-project"
-      },
-      {
-        "level": 2,
-        "text": "Step 4 - Implement the activity",
-        "id": "step-4-implement-the-activity"
-      },
-      {
-        "level": 2,
-        "text": "Step 5 - Sign, build, and register the assembly",
-        "id": "step-5-sign-build-and-register-the-assembly"
-      },
-      {
-        "level": 2,
-        "text": "Step 6 - Call it from a classic workflow",
-        "id": "step-6-call-it-from-a-classic-workflow"
-      },
-      {
-        "level": 2,
-        "text": "Step 7 - Test the caller, not only the DLL",
-        "id": "step-7-test-the-caller-not-only-the-dll"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Document callers and release dependencies",
-        "id": "step-8-document-callers-and-release-dependencies"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Change it safely",
+        "id": "change-it-safely"
       }
     ]
   },

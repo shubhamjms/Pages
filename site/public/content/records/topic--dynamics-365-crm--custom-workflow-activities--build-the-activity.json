@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "build-the-activity",
+  "order": 19,
+  "type": "chapter",
+  "title": "Build the C# activity",
+  "summary": "Set up a .NET Framework project, declare the activity's arguments, and build a signed DLL.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--build-the-activity",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Set up the project",
+      "id": "set-up-the-project"
+    },
+    {
+      "level": 2,
+      "text": "Write the activity",
+      "id": "write-the-activity"
+    },
+    {
+      "level": 2,
+      "text": "Sign and build the DLL",
+      "id": "sign-and-build-the-dll"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"set-up-the-project\">Set up the project</h2>\n<p>You can build the DLL without signing in to Dataverse. In Visual Studio on Windows:</p>\n<ol>\n<li>Select <strong>File → New → Project → Class Library (.NET Framework)</strong>. Name it <code>Northstar.WorkflowActivities</code> and target <strong>.NET Framework 4.8</strong>, not modern .NET or .NET Standard. If the framework option is missing, install the 4.8 targeting pack through Visual Studio Installer.</li>\n<li>In Solution Explorer, right-click the <strong>project</strong> and choose <strong>Manage NuGet Packages</strong>. Install <strong>Microsoft.CrmSdk.Workflow</strong> from your approved feed. It brings in the Dataverse SDK dependency.</li>\n<li>If missing, use <strong>References → Add Reference → Assemblies → Framework</strong> to add <strong>System.Activities</strong>. It provides <code>CodeActivity</code>, <code>CodeActivityContext</code>, and the argument types.</li>\n<li>Rename <code>Class1.cs</code> to <code>BuildFollowUpNote.cs</code>. Replace its contents with the example below.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-project-callouts-05bdcce67571.svg\" alt=\"Select the C# class library template with labeled callouts.\" width=\"1667\" height=\"710\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the Visual Studio project picker. On the next screen name your project Northstar.WorkflowActivities and choose .NET Framework 4.8. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-project.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Search templates:</strong> Search for Class Library.</li><li><strong>C# .NET Framework template:</strong> Select the C# Class Library for .NET Framework, not .NET Standard.</li><li><strong>Next:</strong> Continue to the project name and framework settings.</li></ul>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-framework-callouts-b7f2c91896ec.svg\" alt=\"Confirm the project settings with labeled callouts.\" width=\"1374\" height=\"562\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows an older workflow activity project. Check these settings in your project after creation. For this lab use Northstar.WorkflowActivities and .NET Framework 4.8, not the 4.6.2 shown here. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-framework.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Application tab:</strong> Open the project's Properties and select Application.</li><li><strong>Assembly name:</strong> Use Northstar.WorkflowActivities. This names the output DLL.</li><li><strong>Framework and output type:</strong> Verify .NET Framework 4.8 and Class Library for this lab.</li></ul>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-nuget-callouts-54109145fc9d.svg\" alt=\"Find the Workflow SDK package with labeled callouts.\" width=\"1374\" height=\"475\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the correct package in an older version of NuGet Package Manager. Use an approved stable version rather than copying the version shown. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-nuget.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Browse for the package:</strong> Search for Microsoft.CrmSdk.Workflow, not a similarly named package.</li><li><strong>Verify the package:</strong> Select Microsoft.CrmSdk.Workflow published by Microsoft.</li><li><strong>Version and Install:</strong> Choose an approved stable version and select Install.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"write-the-activity\">Write the activity</h2>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Activities;\nusing Microsoft.Xrm.Sdk;\nusing Microsoft.Xrm.Sdk.Workflow;\n\nnamespace Northstar.WorkflowActivities\n{\n    public sealed class BuildFollowUpNote : CodeActivity\n    {\n        [Input(\"Resolution Summary\")]\n        [RequiredArgument]\n        public InArgument&lt;string&gt; ResolutionSummary { get; set; }\n\n        [Output(\"Follow-up Note\")]\n        public OutArgument&lt;string&gt; FollowUpNote { get; set; }\n\n        protected override void Execute(CodeActivityContext context)\n        {\n            string summary = ResolutionSummary.Get(context);\n            if (string.IsNullOrWhiteSpace(summary))\n            {\n                throw new InvalidPluginExecutionException(\n                    \"Enter a resolution summary before building the follow-up note.\");\n            }\n\n            FollowUpNote.Set(context, \"Follow up: \" + summary.Trim());\n        }\n    }\n}\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Code</th>\n<th>What it means in the designer</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>[Input(\"Resolution Summary\")]</code> and <code>InArgument&lt;string&gt;</code></td>\n<td><strong>Set Properties</strong> can supply a text value, such as a column from the current row.</td>\n</tr>\n<tr>\n<td><code>[RequiredArgument]</code></td>\n<td>A mapping is required. The mapped column can still be blank on a particular row, so <code>Execute</code> validates the actual text.</td>\n</tr>\n<tr>\n<td><code>ResolutionSummary.Get(context)</code></td>\n<td>Read the value supplied for this run. This does not read Dataverse directly.</td>\n</tr>\n<tr>\n<td><code>[Output(\"Follow-up Note\")]</code> and <code>FollowUpNote.Set(context, …)</code></td>\n<td>Give the result to the next workflow step. This does <strong>not</strong> write to the table.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: What Execute does with the mapped text\n    accDescr: Read Resolution Summary. Blank or whitespace-only text raises an error. Otherwise trim it, add the prefix, and return the note without writing a record.\n    GET[\"1. Read the input with Get\"] --&gt; CHECK{\"2. Missing or spaces only?\"}\n    CHECK --&gt;|Yes| ERROR[\"Raise a clear error&lt;br/&gt;Do not return a note\"]\n    CHECK --&gt;|No| SET[\"3. Trim and add the prefix&lt;br/&gt;Return the output with Set\"]\n</pre></div><p><strong>Keep it stateless.</strong> Dataverse can reuse an activity instance. Use local variables for values from a run; don’t keep them in instance or static fields. This activity does not need <code>IWorkflowContext</code> or an organization service, because everything it needs is passed in. For activities that really need execution metadata or data access, use the documented <code>CodeActivityContext.GetExtension&lt;T&gt;()</code> approach and review the service identity explicitly.</p>\n<p>For other types, defaults, and the difference between binding a field and validating its value, see <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters\">Input and output parameters</a>.</p>\n<h2 id=\"sign-and-build-the-dll\">Sign and build the DLL</h2>\n<ol>\n<li>In <strong>Project Properties → Signing</strong>, select <strong>Sign the assembly</strong> and use an approved strong-name key. Don’t commit private keys.</li>\n<li>Choose <strong>Release → Build Solution</strong>. Find <code>Northstar.WorkflowActivities.dll</code> in <code>bin\\Release</code> (or its framework subfolder).</li>\n<li><a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly\">Register the assembly</a> only when you’re ready to use an authorized practice environment. A build does not publish or register anything.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part17-learn-vs-sign-assembly-callouts-e78e080c76ce.svg\" alt=\"Sign the workflow activity assembly with labeled callouts.\" width=\"980\" height=\"462\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows the Signing tab for a sample plug-in project. Open the same tab on Northstar.WorkflowActivities. Sign the assembly, not the ClickOnce manifests. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part17-learn-vs-sign-assembly.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Signing tab:</strong> Open Signing in the workflow activity project's Properties.</li><li><strong>Sign the assembly:</strong> Check this box before building the Release DLL.</li><li><strong>Strong-name key file:</strong> Select the approved key for this project.</li></ul>\n      </figcaption>\n    </figure><p><strong>Check the output:</strong> Confirm the build succeeded. Inside the Release folder, use <strong>Northstar.WorkflowActivities.dll</strong>, not one of the SDK DLLs copied next to it.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions\" target=\"_blank\" rel=\"noreferrer\">Workflow extensions and argument metadata</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions\" target=\"_blank\" rel=\"noreferrer\">Supported .NET Framework targets</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "input-and-output-parameters",
+    "order": 19,
+    "type": "chapter",
+    "title": "Input and output parameters",
+    "summary": "Tell input from output, map each to the right source or destination, and learn what RequiredArgument and supported types mean.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--input-and-output-parameters",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Follow one value in and one value out",
+        "id": "follow-one-value-in-and-one-value-out"
+      },
+      {
+        "level": 2,
+        "text": "Match the code to Set Properties",
+        "id": "match-the-code-to-set-properties"
+      },
+      {
+        "level": 2,
+        "text": "Pick a compatible type",
+        "id": "pick-a-compatible-type"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "register-the-assembly",
+    "order": 19,
+    "type": "chapter",
+    "title": "Register the assembly",
+    "summary": "Load the signed DLL, verify the Workflow Activity type, and set its display names in the Plug-in Registration Tool.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--register-the-assembly",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Load and register the Workflow Activity",
+        "id": "load-and-register-the-workflow-activity"
+      },
+      {
+        "level": 2,
+        "text": "Set the labels shown in Add Step",
+        "id": "set-the-labels-shown-in-add-step"
+      },
+      {
+        "level": 2,
+        "text": "Include it in the solution",
+        "id": "include-it-in-the-solution"
+      }
+    ]
+  }
+}

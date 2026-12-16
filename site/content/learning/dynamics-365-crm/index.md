@@ -756,6 +756,8 @@ flowchart LR
 
 **Lesson:** [Open Part 19 - Custom workflow activities](#/learn/dynamics-365-crm/custom-workflow-activities).
 
+**Walkthroughs:** [How it works](#/learn/dynamics-365-crm/custom-workflow-activities/how-it-works) · [Plug-in vs. custom workflow activity](#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity) · [Input and output parameters](#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters) · [Build the C# activity](#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity) · [Register the assembly](#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly) · [Call it from a classic workflow](#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow) · [Test and troubleshoot](#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot).
+
 ### 20 - Custom APIs and business operations
 
 ```mermaid

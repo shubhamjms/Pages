@@ -1,0 +1,73 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "how-it-works",
+  "order": 19,
+  "type": "chapter",
+  "title": "How a custom workflow activity works",
+  "summary": "Follow a request from Run Workflow to the background job, the C# calculation, and the separate Update Record step.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/how-it-works",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--how-it-works",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What starts the activity?",
+      "id": "what-starts-the-activity"
+    },
+    {
+      "level": 2,
+      "text": "See the two steps in the designer",
+      "id": "see-the-two-steps-in-the-designer"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"what-starts-the-activity\">What starts the activity?</h2>\n<p>Think of a <strong>custom workflow activity</strong> as a reusable C# step in the classic workflow designer. Registering the DLL makes the step available under <strong>Add Step</strong>. It does not start the activity automatically, and it does not add a button for users to run the DLL directly.</p>\n<p>In the Northstar lab, the user selects <strong>Run Workflow</strong> on a saved request. The <strong>parent workflow</strong> runs in the background. When it reaches the custom step, Dataverse supplies the mapped input and calls <code>Execute</code>. The activity returns a note. Only the next workflow step, <strong>Update Record</strong>, writes it back to the row.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: What runs when the user selects Run Workflow\n    accDescr: The user's command queues the parent workflow. If the note is blank, the workflow calls the activity, receives the output, and updates the row. Otherwise it skips both steps.\n    CLICK[\"1. User chooses Run Workflow&lt;br/&gt;on the saved request\"] --&gt; JOB[\"2. Dataverse runs&lt;br/&gt;the background job\"]\n    JOB --&gt; CHECK{\"Follow-up Note blank?\"}\n    CHECK --&gt;|Yes| CODE[\"3. Custom step calls Execute&lt;br/&gt;Input: Resolution Summary\"]\n    CODE --&gt;|Returns note text| WRITE[\"4. Update Record&lt;br/&gt;Save Follow-up Note\"]\n    CHECK --&gt;|No| SKIP[\"Skip the activity and the update\"]\n    classDef code fill:#e6f4fb,stroke:#1f7599,color:#173b57;\n    class CODE code\n</pre></div><h2 id=\"see-the-two-steps-in-the-designer\">See the two steps in the designer</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-two-steps-callouts-3c882c924a35.svg\" alt=\"One step calculates; the next step saves with labeled callouts.\" width=\"880\" height=\"450\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference uses a decimal calculation on Account. Its first step returns a value; the second saves it. Northstar uses the same two-step pattern on a Service Request. The sample screenshot does not show the Northstar blank-note branch. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-two-steps.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Add Step:</strong> Add the custom step before the Update Record step.</li><li><strong>1. Call the activity:</strong> Set Properties supplies the value the C# needs.</li><li><strong>2. Update the record:</strong> Set Properties maps the earlier output onto the target row.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Who does what?</th>\n<th>In the Northstar example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Parent workflow</strong></td>\n<td>Decides when to run, checks for a blank note, and passes the current row’s summary to the activity.</td>\n</tr>\n<tr>\n<td><strong>C# activity</strong></td>\n<td>Trims the input, adds the <code>Follow up: </code> prefix, and returns it. If the input is blank, the activity reports an error instead.</td>\n</tr>\n<tr>\n<td><strong>Update Record</strong></td>\n<td>Takes the activity’s output and saves it. If you leave this step out, the output is not saved by this activity.</td>\n</tr>\n</tbody>\n</table></div><p><strong>What if the parent is real-time?</strong> The activity runs as part of the calling process, not according to its own schedule. Our example uses a background workflow, so errors are checked in the <strong>System Job</strong>. A real-time caller can surface an error to the user during the operation. Don’t infer the execution mode from the C# class.</p>\n<p>Next, <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters\">see what the input and output parameters mean</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions\" target=\"_blank\" rel=\"noreferrer\">How custom activities are invoked</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension#test-your-assembly\" target=\"_blank\" rel=\"noreferrer\">Microsoft’s two-step workflow example</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "plug-in-vs-workflow-activity",
+    "order": 19,
+    "type": "chapter",
+    "title": "Plug-in vs. custom workflow activity",
+    "summary": "See what starts each kind of C# code, compare their strengths and trade-offs, and choose the right option for Northstar.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--plug-in-vs-workflow-activity",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What starts the code?",
+        "id": "what-starts-the-code"
+      },
+      {
+        "level": 2,
+        "text": "Compare them side by side",
+        "id": "compare-them-side-by-side"
+      },
+      {
+        "level": 2,
+        "text": "Where each one has an advantage",
+        "id": "where-each-one-has-an-advantage"
+      },
+      {
+        "level": 2,
+        "text": "Choose for a real requirement",
+        "id": "choose-for-a-real-requirement"
+      }
+    ]
+  }
+}

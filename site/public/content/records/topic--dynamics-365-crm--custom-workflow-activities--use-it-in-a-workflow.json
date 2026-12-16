@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "use-it-in-a-workflow",
+  "order": 19,
+  "type": "chapter",
+  "title": "Call it from a classic workflow",
+  "summary": "Add Build Follow-up Note to a guarded workflow, map the input from the request, and save the activity's output in a separate step.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--use-it-in-a-workflow",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Set up the parent workflow",
+      "id": "set-up-the-parent-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Map the input into the activity",
+      "id": "map-the-input-into-the-activity"
+    },
+    {
+      "level": 2,
+      "text": "Save the activity output on the request",
+      "id": "save-the-activity-output-on-the-request"
+    },
+    {
+      "level": 2,
+      "text": "Run the parent workflow",
+      "id": "run-the-parent-workflow"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"set-up-the-parent-workflow\">Set up the parent workflow</h2>\n<p>Use an isolated copy of the <a href=\"#/learn/dynamics-365-crm/classic-workflows/background-workflow\">Part 15 on-demand background workflow</a>. Name it <strong>Northstar - Build Follow-up Note</strong> so it isn’t confused with the earlier fixed-text version. Use the same practice <strong>Service Request</strong> table, a text <strong>Resolution Summary</strong> input, and optional text <strong>Follow-up Note</strong> output column. Confirm that the note column can hold the summary plus the <code>Follow up: </code> prefix.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Parent setting</th>\n<th>What to use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Mode</strong></td>\n<td>Background. The caller does not wait for the calculation and update.</td>\n</tr>\n<tr>\n<td><strong>Available to Run</strong></td>\n<td>Enable <strong>As an on-demand process</strong>.</td>\n</tr>\n<tr>\n<td><strong>Start when</strong></td>\n<td>Clear all automatic start events.</td>\n</tr>\n<tr>\n<td><strong>Check Condition</strong></td>\n<td>Current request <strong>Follow-up Note → Does Not Contain Data</strong>. Put both the activity and the update inside this branch.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"map-the-input-into-the-activity\">Map the input into the activity</h2>\n<p>If you’re unsure why the activity output and destination column are both called <strong>Follow-up Note</strong>, start with the <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters#follow-one-value-in-and-one-value-out\">labeled parameter diagram</a>.</p>\n<ol>\n<li>Inside the blank-note branch, select <strong>Add Step → Northstar → Build Follow-up Note</strong>. Give the step a clear description, such as <strong>Build note from summary</strong>.</li>\n<li>Select <strong>Set Properties</strong>, then click the value cell for <strong>Resolution Summary</strong>. In the <strong>Form Assistant</strong>, choose <strong>Look for → Service Request → Resolution Summary</strong>, then <strong>Add → OK</strong>. Save the input properties.</li>\n<li>Check that the value contains a <strong>dynamic token</strong> for the current request, not the words <code>Resolution Summary</code> typed as fixed text. Leave the fallback empty so a missing summary is not hidden.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-add-step-callouts-bb85217afecf.svg\" alt=\"Choose the registered activity with labeled callouts.\" width=\"1063\" height=\"212\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows Sample → Increment By 10. After registration, look for Northstar → Build Follow-up Note. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-add-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Group and step name:</strong> The left menu opens the group. The right item adds the activity.</li></ul>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-map-input-callouts-4947d5f8fdcf.svg\" alt=\"Map a custom step input with labeled callouts.\" width=\"1370\" height=\"453\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference maps Account Credit Limit to a decimal input. In the Northstar lab use the text Resolution Summary from the current Service Request. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-map-input.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Input value cell:</strong> Select the input you want to fill with a dynamic value.</li><li><strong>Look for and field:</strong> Choose the current request, then its Resolution Summary column.</li><li><strong>Add the value:</strong> Add the source to the list, then confirm with OK.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"save-the-activity-output-on-the-request\">Save the activity output on the request</h2>\n<p>Under the activity <strong>in the same If branch</strong>, add or reuse <strong>Update Record</strong> targeting the <strong>current Service Request</strong>. Open <strong>Set Properties</strong> and select the target <strong>Follow-up Note</strong> column. In <strong>Form Assistant → Dynamic Values</strong>, choose the <strong>preceding activity step</strong> under <strong>Look for</strong>, then its <strong>Follow-up Note</strong> output. Choose <strong>Add → OK</strong> and save. If you reuse the Part 15 step, remove the old fixed-text mapping first.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-map-field-callouts-6cf79166f331.svg\" alt=\"Use the earlier step's output with labeled callouts.\" width=\"1069\" height=\"450\" loading=\"lazy\" />\n      <figcaption>Reused Microsoft Learn reference shows a decimal output mapped to Credit Limit. For Northstar choose Build note from summary → Follow-up Note and map it to the request's text column. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-map-field.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Destination field:</strong> Put the workflow output in the request's Follow-up Note field.</li><li><strong>Look for and output:</strong> Choose the activity step, not the current request, as the source.</li><li><strong>Confirm the mapping:</strong> Choose OK, then save the Update Record properties.</li></ul>\n      </figcaption>\n    </figure><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How Northstar maps the input and saves the output\n    accDescr: If the request has no follow-up note, map Resolution Summary into the activity, then map its output into Update Record on the current request. Otherwise skip both steps.\n    GUARD{\"Follow-up Note is blank?\"} --&gt;|Yes| INPUT[\"1. Current row's Resolution Summary\"]\n    INPUT --&gt; ACTIVITY[\"2. Build Follow-up Note\"]\n    ACTIVITY --&gt;|Returned text| OUTPUT[\"3. Update Record&lt;br/&gt;Save Follow-up Note on the current row\"]\n    GUARD --&gt;|No| SKIP[\"Keep the existing note&lt;br/&gt;Skip both steps\"]\n</pre></div><h2 id=\"run-the-parent-workflow\">Run the parent workflow</h2>\n<ol>\n<li>Save and activate only the approved practice copy. If you choose <strong>Save and Close</strong>, reopen the workflow before selecting <strong>Activate</strong>.</li>\n<li>Select one saved synthetic request with a filled <strong>Resolution Summary</strong> and an empty <strong>Follow-up Note</strong>. Use <strong>Flow → Run Workflow</strong> where the app exposes that command, then choose <strong>Northstar - Build Follow-up Note</strong>. Select the workflow, not the name of the DLL or its C# step.</li>\n<li>Use the <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot\">test and troubleshooting guide</a> to verify the <strong>System Job</strong> and the saved value.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-activate-callouts-4905afc200fc.svg\" alt=\"Activate the parent workflow with labeled callouts.\" width=\"868\" height=\"237\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows the classic editor toolbar. Save the workflow definition, then activate it so it can be run on demand. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-activate.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Save and Activate:</strong> Use Save to keep the definition. Activate makes it available to run.</li></ul>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-run-workflow-callouts-8bb8254d64df.svg\" alt=\"Find Run Workflow in the CRM app with labeled callouts.\" width=\"1930\" height=\"414\" loading=\"lazy\" />\n      <figcaption>This older Dynamics 365 Sales Hub screenshot is a Microsoft Learn reference. It shows sample leads and a sample workflow. In the Northstar lab select one saved Service Request and choose Northstar - Build Follow-up Note instead. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part15-learn-workflow-run-workflow.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Flow menu:</strong> Open this menu in the app's command bar if it is available.</li><li><strong>Run Workflow section:</strong> Choose the active on-demand workflow, not a cloud flow.</li></ul>\n      </figcaption>\n    </figure><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension#test-your-assembly\" target=\"_blank\" rel=\"noreferrer\">Select the activity and map its arguments</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "register-the-assembly",
+    "order": 19,
+    "type": "chapter",
+    "title": "Register the assembly",
+    "summary": "Load the signed DLL, verify the Workflow Activity type, and set its display names in the Plug-in Registration Tool.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--register-the-assembly",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Load and register the Workflow Activity",
+        "id": "load-and-register-the-workflow-activity"
+      },
+      {
+        "level": 2,
+        "text": "Set the labels shown in Add Step",
+        "id": "set-the-labels-shown-in-add-step"
+      },
+      {
+        "level": 2,
+        "text": "Include it in the solution",
+        "id": "include-it-in-the-solution"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "test-and-troubleshoot",
+    "order": 19,
+    "type": "chapter",
+    "title": "Test and troubleshoot",
+    "summary": "Verify the code, the designer mappings, and the saved record separately. Diagnose missing steps, errors, or success without a write.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--test-and-troubleshoot",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Test the workflow and the row",
+        "id": "test-the-workflow-and-the-row"
+      },
+      {
+        "level": 2,
+        "text": "Diagnose the first missing link",
+        "id": "diagnose-the-first-missing-link"
+      },
+      {
+        "level": 2,
+        "text": "Change it safely",
+        "id": "change-it-safely"
+      }
+    ]
+  }
+}
