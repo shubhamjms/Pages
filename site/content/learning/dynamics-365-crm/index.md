@@ -784,6 +784,8 @@ flowchart TD
 
 **Lesson:** [Open Part 20 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations). Sections, examples and exercises are on the lesson page.
 
+**Walkthroughs:** [What is a Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in) · [Custom API vs. Custom Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) · [Design the contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract) · [Create the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) · [Implement the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) · [Connect the handler](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) · [End-to-end C# lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) · [Call the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api) · [Compare workflows, plug-ins, and Custom APIs](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api).
+
 ### 21 - Dataverse APIs and external integration
 
 ```mermaid

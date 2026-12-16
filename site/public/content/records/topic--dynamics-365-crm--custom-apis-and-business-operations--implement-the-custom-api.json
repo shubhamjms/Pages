@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "implement-the-custom-api",
+  "order": 20,
+  "type": "chapter",
+  "title": "Implement the Custom API",
+  "summary": "Walk through the Resolve Request C# handler from input validation to a version-checked write and a typed response.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--implement-the-custom-api",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What goes in the C# project?",
+      "id": "what-goes-in-the-c-project"
+    },
+    {
+      "level": 2,
+      "text": "1. Read and validate the inputs",
+      "id": "1-read-and-validate-the-inputs"
+    },
+    {
+      "level": 2,
+      "text": "2. Check who can act and what is saved",
+      "id": "2-check-who-can-act-and-what-is-saved"
+    },
+    {
+      "level": 2,
+      "text": "3. Write only when needed and verify the result",
+      "id": "3-write-only-when-needed-and-verify-the-result"
+    },
+    {
+      "level": 2,
+      "text": "4. Return the declared outputs",
+      "id": "4-return-the-declared-outputs"
+    },
+    {
+      "level": 2,
+      "text": "Build, attach, and test",
+      "id": "build-attach-and-test"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"what-goes-in-the-c-project\">What goes in the C# project?</h2>\n<p>The <strong>Custom API definition</strong> tells Dataverse what callers can send and receive. The <strong>handler</strong> is an <code>IPlugin</code> class that runs when someone calls that API. In the Northstar example, <code>Learning.Plugins.ResolveRequest</code> changes an <strong>In Progress</strong> Service Request to <strong>Resolved</strong> and saves the resolution summary.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>File</th>\n<th>What it owns</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"./content/labs/resolve-request/ResolveRequest.cs\">ResolveRequest.cs</a></td>\n<td>Reads the API request in <code>Execute</code>, checks the caller and row, performs the allowed write, and sets the response.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/resolve-request/ResolutionInput.cs\">ResolutionInput.cs</a></td>\n<td>Trims the summary, rejects blank or oversized text, and checks the version string’s format.</td>\n</tr>\n</tbody>\n</table></div><p>These are the two files for the plug-in assembly. The caller and console runner are separate. The excerpts below show where to focus in the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-4-validate-local-input-and-implement-the-caller-scoped-operation\">full handler listing</a>; they are not a second implementation to paste over it.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: The Resolve Request handler from inputs to outputs\n    accDescr: The main plug-in reads and validates the input parameters, checks access and the saved request, then either verifies a needed update or rules that no write is needed. Only successful paths set output parameters.\n    INPUT[\"1. Read InputParameters&lt;br/&gt;Target, summary, version\"] --&gt; CHECK[\"2. Check the caller and saved row\"]\n    CHECK --&gt;|In Progress| WRITE[\"3. Update with version check&lt;br/&gt;Re-read the saved fields\"]\n    CHECK --&gt;|Already resolved with same summary| REPEAT[\"Skip the write\"]\n    CHECK --&gt;|Invalid input, access, or state| ERROR[\"Return an error\"]\n    WRITE --&gt;|Verified| OUTPUT[\"4. Set OutputParameters&lt;br/&gt;RequestId and Outcome\"]\n    WRITE --&gt;|Conflict or failure| ERROR\n    REPEAT --&gt; OUTPUT\n</pre></div><h2 id=\"1-read-and-validate-the-inputs\">1. Read and validate the inputs</h2>\n<p>Dataverse calls <code>Execute</code> at the Custom API’s <strong>MainOperation (30)</strong>. The handler checks that the message matches and that this is a synchronous, transactional call. It reads the values Dataverse supplied:</p>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">var inputs = context.InputParameters;\nvar target = inputs.Contains(\"Target\") ? inputs[\"Target\"] as EntityReference : null;\n</code></pre>\n<p><code>Target</code> is the row reference supplied by <strong>Entity</strong> binding. The handler rejects a missing target, an empty ID, or the wrong table. It also reads <code>ResolutionSummary</code> and <code>ExpectedRowVersion</code> by their exact keys. A required string can still contain only spaces, so the input helper trims it and checks for meaningful text. Checking the version’s format does <strong>not</strong> prove it’s current; Dataverse checks that at the write.</p>\n<h2 id=\"2-check-who-can-act-and-what-is-saved\">2. Check who can act and what is saved</h2>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">var factory = serviceProvider.GetService(typeof(IOrganizationServiceFactory)) as IOrganizationServiceFactory;\nvar service = factory == null ? null : factory.CreateOrganizationService(context.UserId);\n</code></pre>\n<p>The service uses the <strong>execution user</strong>, not a user ID supplied by the caller. The API’s execution privilege controls who can call the message; the handler separately checks <strong>Read and Write</strong> access to the request before reading its stage and summary. Dataverse still applies column permissions to reads and writes.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the handler finds</th>\n<th>What it does</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request is <strong>In Progress</strong></td>\n<td>Try the version-checked transition to Resolved.</td>\n</tr>\n<tr>\n<td>Already <strong>Resolved</strong> with the same saved summary</td>\n<td>Return <code>AlreadyResolved</code> without writing again, but only after checking access.</td>\n</tr>\n<tr>\n<td>Already <strong>Resolved</strong> with a different summary, or another stage</td>\n<td>Return an error. This API is not a correction or reopen command.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"3-write-only-when-needed-and-verify-the-result\">3. Write only when needed and verify the result</h2>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">var change = new Entity(TableName, target.Id) { RowVersion = version };\nchange[StageColumn] = new OptionSetValue(ResolvedValue.Value);\nchange[SummaryColumn] = summary;\nservice.Execute(new UpdateRequest\n{\n    Target = change,\n    ConcurrencyBehavior = ConcurrencyBehavior.IfRowVersionMatches\n});\n</code></pre>\n<p>This sends <strong>only two fields</strong> with the version the caller saw. A stale version on a needed write produces a conflict, not a blind overwrite or automatic retry. After the write, the handler re-reads both fields and fails if they don’t match the intended result.</p>\n<h2 id=\"4-return-the-declared-outputs\">4. Return the declared outputs</h2>\n<pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">context.OutputParameters[\"RequestId\"] = target.Id;\ncontext.OutputParameters[\"Outcome\"] = outcome;\n</code></pre>\n<p>Dataverse uses these values in the response. <code>RequestId</code> is a <code>Guid</code>; <code>Outcome</code> is either <code>Resolved</code> or <code>AlreadyResolved</code>. The handler sets them only after a successful branch. On failure it returns an error rather than a success-shaped response.</p>\n<h2 id=\"build-attach-and-test\">Build, attach, and test</h2>\n<ol>\n<li>Put the two files in a signed <strong>.NET Framework 4.8</strong> class library referenced to the Dataverse SDK. Use the actual API name, table and column logical names, Choice values, and summary length in the deployment configuration. Do not define <code>RESOLVE_REQUEST_OFFLINE_LAB</code> in that project.</li>\n<li>With environment approval, register the Release assembly. On the API definition, select <code>Learning.Plugins.ResolveRequest</code> in <strong>Plug-in Type</strong>. Do <strong>not</strong> register an extra message step for the main handler. See the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler#attach-the-class-to-the-message\">labeled setup screens</a>.</li>\n<li>Before testing against Dataverse, run the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code\">end-to-end C# lab</a>. It checks success, repeat calls, and failures with a local fixture. Live permissions, stored results, and rollback need separate environment tests.</li>\n</ol>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "create-the-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Create the API and its parameters",
+    "summary": "Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--create-the-api",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Open the Custom API designer",
+        "id": "open-the-custom-api-designer"
+      },
+      {
+        "level": 2,
+        "text": "Add the request parameters",
+        "id": "add-the-request-parameters"
+      },
+      {
+        "level": 2,
+        "text": "Add the response properties",
+        "id": "add-the-response-properties"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "connect-the-handler",
+    "order": 20,
+    "type": "chapter",
+    "title": "Connect the main plug-in",
+    "summary": "Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--connect-the-handler",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Attach the class to the message",
+        "id": "attach-the-class-to-the-message"
+      },
+      {
+        "level": 2,
+        "text": "Follow the values through Execute",
+        "id": "follow-the-values-through-execute"
+      }
+    ]
+  }
+}

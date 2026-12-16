@@ -80,11 +80,11 @@
     "slug": "custom-apis-and-business-operations",
     "order": 20,
     "title": "20 - Custom APIs and business operations",
-    "summary": "define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.",
+    "summary": "Design, create, and call a named Dataverse operation with labeled screens, then compare it with plug-ins and classic workflows.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 17,
+    "updated": "2026-12-16",
+    "readingTime": 18,
     "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations",
     "recordFile": "chapter--dynamics-365-crm--custom-apis-and-business-operations",
     "headings": [
@@ -138,6 +138,308 @@
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "custom-api-vs-plug-in",
+        "order": 20,
+        "type": "chapter",
+        "title": "What is a Custom API? How is it different from a plug-in?",
+        "summary": "Compare calling a named Dataverse operation with running a plug-in on a standard operation, using one Service Request example.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-plug-in",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What is a Custom API?",
+            "id": "what-is-a-custom-api"
+          },
+          {
+            "level": 2,
+            "text": "Follow the same request two ways",
+            "id": "follow-the-same-request-two-ways"
+          },
+          {
+            "level": 2,
+            "text": "How they work together",
+            "id": "how-they-work-together"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "custom-api-vs-custom-action",
+        "order": 20,
+        "type": "chapter",
+        "title": "Custom API vs. Custom Action",
+        "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What does Action mean here?",
+            "id": "what-does-action-mean-here"
+          },
+          {
+            "level": 2,
+            "text": "Same business operation, two implementations",
+            "id": "same-business-operation-two-implementations"
+          },
+          {
+            "level": 2,
+            "text": "When to use each",
+            "id": "when-to-use-each"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "design-the-contract",
+        "order": 20,
+        "type": "chapter",
+        "title": "Design the Custom API contract",
+        "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What is a Custom API?",
+            "id": "what-is-a-custom-api"
+          },
+          {
+            "level": 2,
+            "text": "Choose Action or Function",
+            "id": "choose-action-or-function"
+          },
+          {
+            "level": 2,
+            "text": "Choose what the call targets",
+            "id": "choose-what-the-call-targets"
+          },
+          {
+            "level": 2,
+            "text": "Write the exact request and response",
+            "id": "write-the-exact-request-and-response"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "create-the-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Create the API and its parameters",
+        "summary": "Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--create-the-api",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Open the Custom API designer",
+            "id": "open-the-custom-api-designer"
+          },
+          {
+            "level": 2,
+            "text": "Add the request parameters",
+            "id": "add-the-request-parameters"
+          },
+          {
+            "level": 2,
+            "text": "Add the response properties",
+            "id": "add-the-response-properties"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "implement-the-custom-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Implement the Custom API",
+        "summary": "Walk through the Resolve Request C# handler from input validation to a version-checked write and a typed response.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--implement-the-custom-api",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What goes in the C# project?",
+            "id": "what-goes-in-the-c-project"
+          },
+          {
+            "level": 2,
+            "text": "1. Read and validate the inputs",
+            "id": "1-read-and-validate-the-inputs"
+          },
+          {
+            "level": 2,
+            "text": "2. Check who can act and what is saved",
+            "id": "2-check-who-can-act-and-what-is-saved"
+          },
+          {
+            "level": 2,
+            "text": "3. Write only when needed and verify the result",
+            "id": "3-write-only-when-needed-and-verify-the-result"
+          },
+          {
+            "level": 2,
+            "text": "4. Return the declared outputs",
+            "id": "4-return-the-declared-outputs"
+          },
+          {
+            "level": 2,
+            "text": "Build, attach, and test",
+            "id": "build-attach-and-test"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "connect-the-handler",
+        "order": 20,
+        "type": "chapter",
+        "title": "Connect the main plug-in",
+        "summary": "Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--connect-the-handler",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Attach the class to the message",
+            "id": "attach-the-class-to-the-message"
+          },
+          {
+            "level": 2,
+            "text": "Follow the values through Execute",
+            "id": "follow-the-values-through-execute"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "end-to-end-code",
+        "order": 20,
+        "type": "chapter",
+        "title": "End-to-end C# lab",
+        "summary": "Run the Resolve Request SDK caller and main plug-in locally, then see how to wire the same code to a Dataverse Custom API.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--end-to-end-code",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What you'll build",
+            "id": "what-youll-build"
+          },
+          {
+            "level": 2,
+            "text": "Save and run the five files",
+            "id": "save-and-run-the-five-files"
+          },
+          {
+            "level": 2,
+            "text": "Connect the code to a real Custom API after approval",
+            "id": "connect-the-code-to-a-real-custom-api-after-approval"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "call-the-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Call and verify the Custom API",
+        "summary": "See where to enter the row ID and inputs in Power Automate, the Web API, and the .NET SDK, then verify the result.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--call-the-api",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Send one request to the same operation",
+            "id": "send-one-request-to-the-same-operation"
+          },
+          {
+            "level": 2,
+            "text": "Call it from Power Automate",
+            "id": "call-it-from-power-automate"
+          },
+          {
+            "level": 2,
+            "text": "Call it from the Web API or .NET SDK",
+            "id": "call-it-from-the-web-api-or-net-sdk"
+          },
+          {
+            "level": 2,
+            "text": "Check the result, not just the success status",
+            "id": "check-the-result-not-just-the-success-status"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "workflow-plugin-or-custom-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Workflow, plug-in, or Custom API?",
+        "summary": "Choose between a classic process, a reusable workflow activity, and a named operation, and learn when a classic workflow can call a Custom API.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--workflow-plugin-or-custom-api",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Start with what should call the logic",
+            "id": "start-with-what-should-call-the-logic"
+          },
+          {
+            "level": 2,
+            "text": "Call a Custom API from a classic workflow",
+            "id": "call-a-custom-api-from-a-classic-workflow"
+          },
+          {
+            "level": 2,
+            "text": "Custom API or classic Custom Process Action?",
+            "id": "custom-api-or-classic-custom-process-action"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }

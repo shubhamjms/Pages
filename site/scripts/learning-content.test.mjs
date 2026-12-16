@@ -1976,6 +1976,162 @@ test("Part 19 embeds unchanged Visual Studio and CRM screenshots and a labeled p
   }
 });
 
+test("Part 20 sequences the visual guides and end-to-end code after the original lab", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "custom-api-vs-plug-in", "custom-api-vs-custom-action", "design-the-contract", "create-the-api", "implement-the-custom-api",
+    "connect-the-handler", "end-to-end-code", "call-the-api", "workflow-plugin-or-custom-api",
+  ]);
+  const overview = record(chapter);
+  const steps = overview.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  const sequence = [chapter, ...chapter.topics, chapterFor("dataverse-apis-and-external-integration")];
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    const following = record(sequence[i + 1]);
+    assert.equal(record(page).next.route, following.route);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    assert(overview.html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+  }
+  const pages = new Map(guide.parts.flatMap(({ chapters }) => chapters)
+    .flatMap((page) => [page, ...(page.topics ?? [])]).map((page) => [page.route, page]));
+  for (const page of chapter.topics.map(record)) {
+    for (const [, route, anchor] of page.html.matchAll(/href="(#\/learn\/dynamics-365-crm\/[^"#]+)(?:#([^"]+))?"/g)) {
+      const target = pages.get(route);
+      assert(target, route);
+      if (anchor) assert(target.headings.some(({ id }) => id === anchor) || target.sectionRoutes?.[anchor], `${route}#${anchor}`);
+    }
+  }
+});
+
+test("Part 20 explains the same bound Action contract across callers and distinguishes classic workflow support", () => {
+  const { "design-the-contract": design, "create-the-api": create, "connect-the-handler": handler, "call-the-api": call,
+    "workflow-plugin-or-custom-api": comparison } = Object.fromEntries(
+    chapterFor("custom-apis-and-business-operations").topics.map((topic) => [topic.slug, record(topic)]),
+  );
+  for (const [page, terms] of [
+    [design, ["EntityCollection", "implicit <code>Target</code>", "ResolutionSummary", "ExpectedRowVersion", "RequestId", "AlreadyResolved"]],
+    [create, ["Register → Register New Custom API", "Is Optional", "Do not add <code>Target</code>", "RequestId", "Guid"]],
+    [handler, ["MainOperation (30)", "Do <strong>not</strong> register an extra SDK message step", "InputParameters", "OutputParameters", "default output values"]],
+    [call, ["Perform a bound action", "Row ID", "Microsoft.Dynamics.CRM.[ApiUniqueName]", "OrganizationRequest.Parameters",
+      "Do not send another <code>Target</code>", "it is not the switch for this connector card"]],
+    [comparison, ["Custom workflow activity", "Classic Custom Process Action", "Direct Update does not call this API automatically.",
+      "Enabled for Workflow", "cannot be changed after save", "Perform Action", "StringArray"]],
+  ]) {
+    for (const term of terms) assert(page.html.includes(term), `${page.slug}: ${term}`);
+    assert(!page.html.includes("<details"), page.slug);
+  }
+  assert.match(handler.html, /STATE --&gt;\|Resolved with matching summary\| REPEAT[\s\S]+STATE --&gt;\|In Progress\| UPDATE[\s\S]+UPDATE --&gt;\|Conflict or failure\| ERROR/);
+  assert.equal((comparison.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+});
+
+test("Part 20 introduces the Custom API contract before comparing the two plug-in paths", () => {
+  const intro = chapterFor("custom-apis-and-business-operations").topics[0];
+  assert.equal(intro.slug, "custom-api-vs-plug-in");
+  assert(record(chapterFor("plug-ins-and-server-side-logic")).html.includes(`href="${intro.route}"`));
+  const { html } = record(intro);
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  for (const text of [
+    "Direct save - plug-in on Update", "Explicit call - Custom API",
+    "Saving does not call that Custom API automatically.",
+    "No separate SDK message step is needed for the main handler.",
+    "Matching plug-in steps can run",
+  ]) {
+    assert(html.includes(text), text);
+  }
+  assert.match(html, /API --&gt; MAIN\[[^\n]+\][\s\S]*MAIN --&gt;\|If it issues Update\| UPDATE/);
+});
+
+test("Part 20 distinguishes a classic Custom Process Action from a Custom API exposed as an Action", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  const topic = chapter.topics.find(({ slug }) => slug === "custom-api-vs-custom-action");
+  const { html } = record(topic);
+  for (const text of [
+    "A Custom API is an Action when <strong>Is Function = No</strong>",
+    "invoked with <code>POST</code>",
+    "called with <code>GET</code> and should not change data",
+    "Run the classic process", "Run the main plug-in",
+    "does <strong>not</strong> make a Custom API a drop-in replacement",
+  ]) {
+    assert(html.includes(text), text);
+  }
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  for (const slug of ["design-the-contract", "workflow-plugin-or-custom-api"]) {
+    const related = chapter.topics.find((page) => page.slug === slug);
+    assert(record(related).html.includes(`href="${topic.route}"`));
+  }
+});
+
+test("Part 20's implementation page explains the handler with excerpts from the actual lab code", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  const topic = chapter.topics.find(({ slug }) => slug === "implement-the-custom-api");
+  const page = record(topic);
+  const doc = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "topics", chapter.slug, `${topic.slug}.md`), "utf8")
+    .replaceAll("\r\n", "\n");
+  const handler = fs.readFileSync(path.join(root, "public", "content", "labs", "resolve-request", "ResolveRequest.cs"), "utf8");
+  const stripIndent = (text) => text.replace(/^[ \t]+/gm, "").trim();
+  const excerpts = [...doc.matchAll(/^```csharp\n([\s\S]*?)^```$/gm)];
+  assert.equal(excerpts.length, 4);
+  for (const [, excerpt] of excerpts) assert(stripIndent(handler).includes(stripIndent(excerpt)), excerpt);
+  assert(page.html.includes("ConcurrencyBehavior.IfRowVersionMatches"));
+  assert(page.html.includes("Return <code>AlreadyResolved</code> without writing again"));
+  assert(page.html.includes("Do <strong>not</strong> register an extra message step"));
+  assert.match(page.html, /CHECK --&gt;\|In Progress\| WRITE[\s\S]+REPEAT --&gt; OUTPUT/);
+});
+
+test("Part 20 publishes the exact teaching snippets and separate offline runner files", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  const lab = record(chapter.topics.find(({ slug }) => slug === "end-to-end-code"));
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "20-custom-apis-and-business-operations.md"), "utf8")
+    .replaceAll("\r\n", "\n");
+  const publishedLab = path.join(root, "public", "content", "labs", "resolve-request");
+  const snippets = new Map([...lesson.matchAll(/^```csharp (\w+\.cs)\n([\s\S]*?)^```$/gm)].map(([, file, source]) => [file, source]));
+  assert.deepEqual([...snippets.keys()], ["ResolutionInput.cs", "ResolveRequest.cs", "ResolveRequestCall.cs"]);
+  for (const [file, source] of snippets) assert.equal(fs.readFileSync(path.join(publishedLab, file), "utf8"), source, file);
+  for (const file of ["ResolveRequestLab.csproj", "Program.cs"]) {
+    assert.deepEqual(fs.readFileSync(path.join(publishedLab, file)), fs.readFileSync(path.join(root, "labs", "resolve-request", file)), file);
+  }
+  for (const file of [...snippets.keys(), "ResolveRequestLab.csproj", "Program.cs"]) {
+    assert(lab.html.includes(`href="./content/labs/resolve-request/${file}"`), file);
+  }
+  assert.match(snippets.get("ResolveRequest.cs"), /#if RESOLVE_REQUEST_OFFLINE_LAB[\s\S]+#else[\s\S]+REPLACE_API_UNIQUE_NAME[\s\S]+#endif/);
+  assert(lab.html.includes("The fake does not model rollback."));
+  assert(lab.html.includes("Do <strong>not</strong> register the console executable"));
+});
+
+test("Part 20 embeds six unmodified Microsoft Learn screenshots with visible callouts", () => {
+  const figures = chapterFor("custom-apis-and-business-operations").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part20-mslearn-sources.json"), "utf8"));
+  const labels = [
+    ["Solution and unique name", "Plug-in type", "Binding type", "Register"],
+    ["Unique Name", "Type", "Is Optional", "Add"],
+    ["Unique Name", "Response type", "Add"],
+    ["Plug-in Type lookup", "Registered class"],
+    ["Table name", "Action Name", "Row ID", "Action-specific inputs"],
+    ["Workflow trigger", "Add Step", "Action and Set Properties"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of labels[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
 test("Part 16 opens Stage 3 with a local lab and keeps its eight step bookmarks", () => {
   const chapter = guide.parts.find(({ key }) => key === "stage-3").chapters[0];
   assert.equal(chapter.slug, "programming-foundations");

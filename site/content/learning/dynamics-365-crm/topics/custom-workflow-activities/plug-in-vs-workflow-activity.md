@@ -73,6 +73,8 @@ flowchart TD
 
 **Remember:** *Enforce a rule during the save* and *calculate a value for a workflow* are different jobs. The first can call for a plug-in; the second is where a custom workflow activity fits.
 
+For an explicit named operation instead, see [Workflow, plug-in, or Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api).
+
 **Continue learning:** [Part 18: Plug-in stages and timing](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#pipeline-stages) · [Part 19: Input and output parameters](#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters) · [Part 20: Custom APIs](#/learn/dynamics-365-crm/custom-apis-and-business-operations).
 
 **References:** [Dataverse plug-ins and when to use them](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/plug-ins) · [Workflow extensions, arguments, and registration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions) · [Classic workflows vs. cloud flows](https://learn.microsoft.com/en-us/power-automate/replace-workflows-with-flows).

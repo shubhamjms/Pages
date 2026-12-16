@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "call-the-api",
+  "order": 20,
+  "type": "chapter",
+  "title": "Call and verify the Custom API",
+  "summary": "See where to enter the row ID and inputs in Power Automate, the Web API, and the .NET SDK, then verify the result.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--call-the-api",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Send one request to the same operation",
+      "id": "send-one-request-to-the-same-operation"
+    },
+    {
+      "level": 2,
+      "text": "Call it from Power Automate",
+      "id": "call-it-from-power-automate"
+    },
+    {
+      "level": 2,
+      "text": "Call it from the Web API or .NET SDK",
+      "id": "call-it-from-the-web-api-or-net-sdk"
+    },
+    {
+      "level": 2,
+      "text": "Check the result, not just the success status",
+      "id": "check-the-result-not-just-the-success-status"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"send-one-request-to-the-same-operation\">Send one request to the same operation</h2>\n<p>The app, integration, or flow chooses <strong>when</strong> to call <strong>Resolve Request</strong>. Dataverse runs the same handler for the same named message. What changes is <strong>how the caller passes the target row</strong>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Caller</th>\n<th>Where the target goes</th>\n<th>Where the two strings go</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Power Automate</strong></td>\n<td><strong>Row ID</strong> on <strong>Perform a bound action</strong></td>\n<td>In the selected Action’s parameter fields.</td>\n</tr>\n<tr>\n<td><strong>Web API</strong></td>\n<td>The entity set and row GUID in the URL</td>\n<td>In the JSON body. Do not send another <code>Target</code> in that body.</td>\n</tr>\n<tr>\n<td><strong>.NET SDK</strong></td>\n<td><code>Target</code> as an <code>EntityReference</code></td>\n<td>In <code>OrganizationRequest.Parameters</code> under the exact keys.</td>\n</tr>\n<tr>\n<td><strong>Model-driven app JavaScript</strong></td>\n<td>The bound <code>entity</code> in the execute request</td>\n<td>In the request object, with matching metadata. See the <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action\">Part 17 JavaScript example</a>.</td>\n</tr>\n</tbody>\n</table></div><p>Use the approved name, real GUID of a synthetic request, and the version observed for that same row. The diagrams and examples don’t call an environment on their own.</p>\n<h2 id=\"call-it-from-power-automate\">Call it from Power Automate</h2>\n<ol>\n<li>In a practice flow, add <strong>Microsoft Dataverse → Perform a bound action</strong>. Don’t choose <strong>Perform an unbound action</strong> for this example.</li>\n<li>Select your <strong>Service Request</strong> table, the exact <strong>Resolve Request</strong> action, and the request’s <strong>Row ID</strong>. Use the actual GUID, not a display reference such as <code>SR-001</code>.</li>\n<li>Map <code>ResolutionSummary</code> and <code>ExpectedRowVersion</code> from approved earlier inputs or a verified read. The fields appear according to the action’s metadata. Do not substitute the run time or a made-up version.</li>\n<li>Review the connection identity, permission, and retry settings before running it. The connector does not automatically use the identity of whoever last edited the row.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-api-bound-action-callouts-0b49b19aa10b.svg\" alt=\"Find the target and inputs in Power Automate with labeled callouts.\" width=\"1402\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows a built-in Predict action on AI Models. Use the same card for Northstar, but choose Service Request, your Resolve Request action, and its own inputs. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-api-bound-action.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Table name:</strong> Pick the custom Service Request table used in the API binding.</li><li><strong>Action Name:</strong> Choose the registered Resolve Request action, not Predict.</li><li><strong>Row ID:</strong> Pass the GUID of the same request you read.</li><li><strong>Action-specific inputs:</strong> Map ResolutionSummary and ExpectedRowVersion for this lab.</li></ul>\n      </figcaption>\n    </figure><p>If the action is missing, verify the environment, table, <strong>Entity</strong> binding, Action/Function setting, and discoverable metadata. Recheck the connector card after selecting the right table. <strong>Enabled for Workflow</strong> is for the <em>classic Dataverse workflow designer</em>; it is not the switch for this connector card.</p>\n<h2 id=\"call-it-from-the-web-api-or-net-sdk\">Call it from the Web API or .NET SDK</h2>\n<p>For the Web API, use an approved authenticated client against the learning environment. This is a template, not a runnable URL:</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">POST [Org URI]/api/data/v9.2/[EntitySet]([RowGuid])/Microsoft.Dynamics.CRM.[ApiUniqueName]\nContent-Type: application/json\n\n{\n  \"ResolutionSummary\": \"Replaced the charger.\",\n  \"ExpectedRowVersion\": \"[ObservedVersionDigits]\"\n}\n</code></pre>\n<p>Use the actual <strong>entity-set name</strong> and the fully qualified bound Action. When the observed version comes from a Dataverse ETag in the form <code>W/\"digits\"</code>, pass the digits required by this contract, not the wrapper. For .NET, build an <code>OrganizationRequest</code> with the unique name, put the <code>EntityReference</code> in <code>Target</code>, and call <code>Execute</code> on the approved service. See the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-6-invoke-the-same-contract-through-the-sdk-web-api-or-a-flow\">complete SDK request builder and Web API example</a>.</p>\n<h2 id=\"check-the-result-not-just-the-success-status\">Check the result, not just the success status</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the caller gets</th>\n<th>What to verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>Resolved</code></td>\n<td>The ID matches the request. A permitted re-read confirms the saved stage and summary.</td>\n</tr>\n<tr>\n<td><code>AlreadyResolved</code></td>\n<td>The stored summary already matches. This path does not write again.</td>\n</tr>\n<tr>\n<td>Permission error or conflict</td>\n<td>Do not treat it as success. Check access or the current row and get a new business decision if needed.</td>\n</tr>\n<tr>\n<td>No response after a timeout</td>\n<td>The write might have happened. Inspect the permitted stored state before considering a retry.</td>\n</tr>\n</tbody>\n</table></div><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/bound-unbound\" target=\"_blank\" rel=\"noreferrer\">Perform a bound Dataverse action in a flow</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api#invoking-custom-apis\" target=\"_blank\" rel=\"noreferrer\">Invoke Custom APIs through the Web API or SDK</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "end-to-end-code",
+    "order": 20,
+    "type": "chapter",
+    "title": "End-to-end C# lab",
+    "summary": "Run the Resolve Request SDK caller and main plug-in locally, then see how to wire the same code to a Dataverse Custom API.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--end-to-end-code",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you'll build",
+        "id": "what-youll-build"
+      },
+      {
+        "level": 2,
+        "text": "Save and run the five files",
+        "id": "save-and-run-the-five-files"
+      },
+      {
+        "level": 2,
+        "text": "Connect the code to a real Custom API after approval",
+        "id": "connect-the-code-to-a-real-custom-api-after-approval"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "workflow-plugin-or-custom-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Workflow, plug-in, or Custom API?",
+    "summary": "Choose between a classic process, a reusable workflow activity, and a named operation, and learn when a classic workflow can call a Custom API.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--workflow-plugin-or-custom-api",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start with what should call the logic",
+        "id": "start-with-what-should-call-the-logic"
+      },
+      {
+        "level": 2,
+        "text": "Call a Custom API from a classic workflow",
+        "id": "call-a-custom-api-from-a-classic-workflow"
+      },
+      {
+        "level": 2,
+        "text": "Custom API or classic Custom Process Action?",
+        "id": "custom-api-or-classic-custom-process-action"
+      }
+    ]
+  }
+}

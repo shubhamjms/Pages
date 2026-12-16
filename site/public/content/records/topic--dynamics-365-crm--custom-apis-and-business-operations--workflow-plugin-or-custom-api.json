@@ -1,0 +1,143 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "workflow-plugin-or-custom-api",
+  "order": 20,
+  "type": "chapter",
+  "title": "Workflow, plug-in, or Custom API?",
+  "summary": "Choose between a classic process, a reusable workflow activity, and a named operation, and learn when a classic workflow can call a Custom API.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--workflow-plugin-or-custom-api",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start with what should call the logic",
+      "id": "start-with-what-should-call-the-logic"
+    },
+    {
+      "level": 2,
+      "text": "Call a Custom API from a classic workflow",
+      "id": "call-a-custom-api-from-a-classic-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Custom API or classic Custom Process Action?",
+      "id": "custom-api-or-classic-custom-process-action"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"start-with-what-should-call-the-logic\">Start with what should call the logic</h2>\n<p><strong>A workflow decides what happens next. A Custom API gives callers one named operation to ask for.</strong> A plug-in is code that can run on a Dataverse operation or implement a Custom API. These tools can work together; they are not interchangeable.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Option</th>\n<th>What starts it</th>\n<th>Use it when</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Classic workflow</strong></td>\n<td>A configured event, an on-demand command, or a parent workflow starts the process. Its conditions decide which steps run.</td>\n<td>You are maintaining an existing classic process and need to branch, update records, or call steps.</td>\n</tr>\n<tr>\n<td><strong>Custom workflow activity</strong></td>\n<td>A classic workflow or supported classic process reaches a <code>CodeActivity</code> step.</td>\n<td>Several classic processes need the same calculation with mapped inputs and outputs, such as building a follow-up note.</td>\n</tr>\n<tr>\n<td><strong>Plug-in on a standard event</strong></td>\n<td>A supported Dataverse message matches its registered step.</td>\n<td>A rule must apply to the operation, such as validating a save from a form or integration.</td>\n</tr>\n<tr>\n<td><strong>Classic Custom Process Action</strong></td>\n<td>A caller asks for a named Dataverse Action.</td>\n<td>An existing named action already has business logic in the classic workflow designer. It can reuse a custom workflow activity.</td>\n</tr>\n<tr>\n<td><strong>Custom API</strong></td>\n<td>A caller invokes its named Action or Function.</td>\n<td>An app, flow, or integration needs a shared, typed operation, typically with a plug-in as the main handler.</td>\n</tr>\n<tr>\n<td><strong>Power Automate cloud flow</strong></td>\n<td>A trigger or explicit call starts a flow.</td>\n<td>You need orchestration across systems, such as sending a Teams notification after the request is resolved.</td>\n</tr>\n</tbody>\n</table></div><div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part20-who-calls-the-logic-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part20-who-calls-the-logic-title\">Three different reasons for code to run</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-who-calls-the-logic-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-who-calls-the-logic-case-1\">Plug-in reacts to Update</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Save the row</strong><span>Dataverse receives a matching Update operation.</span></li><li><strong>Run the registered step</strong><span>Synchronous validation can reject the save.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The caller doesn't need to know a separate operation name.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-who-calls-the-logic-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-who-calls-the-logic-case-2\">Workflow activity calculates a note</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Reach the custom step</strong><span>The parent workflow supplies the row's summary.</span></li><li><strong>Return the text</strong><span>A later workflow step decides whether to save it.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The activity does not run unless its parent reaches it.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-who-calls-the-logic-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-who-calls-the-logic-case-3\">Custom API resolves a request</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Call Resolve Request</strong><span>The client explicitly asks Dataverse for this named operation.</span></li><li><strong>Execute its main handler</strong><span>The API checks the request and returns an outcome or error.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Direct Update does not call this API automatically.</p>\n      </section>\n    </div><p><strong>What fits best for Northstar?</strong> Use the <strong>Custom API</strong> to give supported callers one Resolve Request contract. If a separate rule must also hold when callers update the table directly, enforce it on the supported write paths; naming a Custom API does not prevent an authorized direct update. Keep the existing workflow activity when all you need is a reusable calculation in a classic workflow.</p>\n<h2 id=\"call-a-custom-api-from-a-classic-workflow\">Call a Custom API from a classic workflow</h2>\n<p>If the requirement is specifically to call a <strong>Custom API</strong> from the classic workflow designer, plan for it before the API is saved:</p>\n<ol>\n<li>Use a creation method that exposes <strong>Enabled for Workflow</strong>, such as the Power Apps creation form, and set it to <strong>Yes</strong>. The PRT designer does not expose it, and it cannot be changed after save.</li>\n<li>Use an <strong>Action</strong> (<code>Is Function = No</code>). The argument types must be supported by classic workflow. For example, <code>String</code> and <code>Guid</code> are supported; <code>Entity</code>, <code>EntityCollection</code>, and <code>StringArray</code> are not. <code>EntityReference</code> arguments require Entity binding.</li>\n<li>Verify that the approved action appears under <strong>Add Step → Perform Action</strong> in the eligible classic workflow. Choose the action and use <strong>Set Properties</strong> to map the target and required inputs. Test the actual caller identity and results. The main Northstar lab calls from an app, SDK, or cloud flow; it does not require this classic workflow variant.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-api-classic-action-callouts-a8c69f2eeae1.svg\" alt=\"See how the classic workflow calls an action with labeled callouts.\" width=\"1440\" height=\"561\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows a classic workflow calling Approval Process, a Custom Process Action. It shows where the Action choice and Set Properties appear; it is not a screenshot of the Northstar API. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-api-classic-action.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Workflow trigger:</strong> The parent workflow decides when it starts.</li><li><strong>Add Step:</strong> Add a Perform Action step where the call belongs.</li><li><strong>Action and Set Properties:</strong> Choose the eligible action and map its arguments here.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"custom-api-or-classic-custom-process-action\">Custom API or classic Custom Process Action?</h2>\n<ul>\n<li><strong>Classic Custom Process Action:</strong> Use the classic designer to define a named Action with workflow steps and optional custom workflow activities. It cannot define an OData Function.</li>\n<li><strong>Custom API:</strong> Define the message and typed contract directly. For a coded operation, associate the main plug-in through <strong>Plug-in Type</strong>. It supports Action or Function and can require an existing execution privilege.</li>\n</ul>\n<p>Do not replace an existing action just to change its label. Compare its callers, inputs, outputs, authorization, side effects, and expected errors before migrating. The <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action\">Custom API vs. Custom Action guide</a> shows both implementations side by side.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-actions#compare-custom-process-action-and-custom-api\" target=\"_blank\" rel=\"noreferrer\">Compare Custom Process Actions and Custom APIs</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api#use-a-custom-api-in-a-workflow\" target=\"_blank\" rel=\"noreferrer\">Enable a Custom API for classic workflow</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/invoke-custom-actions-workflow-dialog\" target=\"_blank\" rel=\"noreferrer\">See the classic Perform Action step</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "call-the-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Call and verify the Custom API",
+    "summary": "See where to enter the row ID and inputs in Power Automate, the Web API, and the .NET SDK, then verify the result.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--call-the-api",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Send one request to the same operation",
+        "id": "send-one-request-to-the-same-operation"
+      },
+      {
+        "level": 2,
+        "text": "Call it from Power Automate",
+        "id": "call-it-from-power-automate"
+      },
+      {
+        "level": 2,
+        "text": "Call it from the Web API or .NET SDK",
+        "id": "call-it-from-the-web-api-or-net-sdk"
+      },
+      {
+        "level": 2,
+        "text": "Check the result, not just the success status",
+        "id": "check-the-result-not-just-the-success-status"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "dataverse-apis-and-external-integration",
+    "order": 21,
+    "title": "21 - Dataverse APIs and external integration",
+    "summary": "build/test the five-row one-way receipt export locally; only with explicit approval connect the real source/receiver, reconcile normal/repeated/failed/unknown outcomes and complete the eight evidence items.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 17,
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration",
+    "recordFile": "chapter--dynamics-365-crm--dataverse-apis-and-external-integration",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Agree the integration direction, contract, and simplest architecture",
+        "id": "step-1-agree-the-integration-direction-contract-and-simplest-architecture"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Separate authentication, application users, and data authorization",
+        "id": "step-2-separate-authentication-application-users-and-data-authorization"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Read actual metadata and choose supported data operations",
+        "id": "step-3-read-actual-metadata-and-choose-supported-data-operations"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Collect all pages with an explicit read-only retry budget",
+        "id": "step-4-collect-all-pages-with-an-explicit-read-only-retry-budget"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Project minimal data and require stable, verified receipts",
+        "id": "step-5-project-minimal-data-and-require-stable-verified-receipts"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Design writes, conflicts, and event-driven extensions separately",
+        "id": "step-6-design-writes-conflicts-and-event-driven-extensions-separately"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Run offline tests, then verify the approved real connections",
+        "id": "step-7-run-offline-tests-then-verify-the-approved-real-connections"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item integration evidence pack",
+        "id": "step-8-complete-the-eight-item-integration-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

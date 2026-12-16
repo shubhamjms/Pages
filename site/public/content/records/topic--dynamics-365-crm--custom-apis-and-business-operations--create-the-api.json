@@ -1,0 +1,123 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "create-the-api",
+  "order": 20,
+  "type": "chapter",
+  "title": "Create the API and its parameters",
+  "summary": "Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--create-the-api",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Open the Custom API designer",
+      "id": "open-the-custom-api-designer"
+    },
+    {
+      "level": 2,
+      "text": "Add the request parameters",
+      "id": "add-the-request-parameters"
+    },
+    {
+      "level": 2,
+      "text": "Add the response properties",
+      "id": "add-the-response-properties"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"open-the-custom-api-designer\">Open the Custom API designer</h2>\n<p>In the authorized practice environment, open <strong>Plug-in Registration Tool</strong> (<code>pac tool prt</code>), sign in, and verify the environment. Select <strong>Register → Register New Custom API</strong>. This command creates the named message. It is not <strong>Register New Step</strong>.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-api-prt-callouts-ddc74028e096.svg\" alt=\"Create a named Custom API in PRT with labeled callouts.\" width=\"1373\" height=\"832\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows a Global example. For Resolve Request choose Entity binding and the actual Service Request table instead. Use the field table below; do not copy the screenshot values. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-api-prt.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Solution and unique name:</strong> Pick your solution and confirm its publisher prefix.</li><li><strong>Plug-in type:</strong> Choose the registered class that implements this operation.</li><li><strong>Binding type:</strong> Choose Entity and enter the request table's logical name below it.</li><li><strong>Function option:</strong> Leave Function unchecked. Resolve Request is an Action.</li><li><strong>Add Response Parameter:</strong> Add response properties before registering the API.</li><li><strong>Register:</strong> Check all names and fixed settings before saving.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>What to choose for Northstar</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Display Name / Name</strong></td>\n<td>Use <strong>Resolve Request</strong> for a readable label and name. <strong>Unique Name</strong> is what callers use, for example <code>learn_ResolveRequest</code> with the verified prefix.</td>\n</tr>\n<tr>\n<td><strong>Solution</strong></td>\n<td>Your approved practice solution. Add the definition and its dependencies to this solution.</td>\n</tr>\n<tr>\n<td><strong>Binding Type / Bound Entity Logical Name</strong></td>\n<td><strong>Entity</strong> and the actual logical name of the custom Service Request table. A display name or Web API entity-set name is not the logical name.</td>\n</tr>\n<tr>\n<td><strong>Allowed Custom Processing Step Type</strong></td>\n<td><strong>None</strong> for this lab. The main plug-in still runs. This setting does not stop plug-ins on the Update operation the handler calls.</td>\n</tr>\n<tr>\n<td><strong>Assembly / Plugin</strong></td>\n<td>Select the registered assembly and <code>Learning.Plugins.ResolveRequest</code>. If you define the API first, <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler\">connect the handler</a> before testing business behavior.</td>\n</tr>\n<tr>\n<td><strong>Execute Privilege Name</strong></td>\n<td>Use the approved existing privilege. This is separate from row and column access.</td>\n</tr>\n<tr>\n<td><strong>Function / Private</strong></td>\n<td>Leave both unchecked in this lab: an Action with discoverable metadata. <strong>Private is not a security setting.</strong></td>\n</tr>\n</tbody>\n</table></div><p><strong>Using Power Apps instead?</strong> In your solution, choose <strong>New → More → Other → Custom API</strong>. Add the <strong>Custom API Request Parameter</strong> and <strong>Custom API Response Property</strong> records under the same menu and select your API in each lookup. Use a creation method that exposes <strong>Enabled for Workflow</strong> if a classic workflow must call the API; the PRT designer does not expose that setting. The default Northstar lab doesn’t require it.</p>\n<h2 id=\"add-the-request-parameters\">Add the request parameters</h2>\n<p>Select <strong>+ Add Request Parameter</strong> twice, once for <code>ResolutionSummary</code> and once for <code>ExpectedRowVersion</code>. For both, choose <strong>String</strong> and leave <strong>Is Optional</strong> unchecked. The display name is a label, while <strong>Unique Name</strong> is the exact key the caller sends. You can use <code>&lt;API Unique Name&gt;.&lt;Parameter Unique Name&gt;</code> for the internal <strong>Name</strong> to keep records easy to recognize.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-api-input-callouts-d284b3426468.svg\" alt=\"Add a required input with labeled callouts.\" width=\"1124\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference uses an input called Input. Repeat the form for ResolutionSummary and ExpectedRowVersion. Both are required strings in Northstar. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-api-input.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Unique Name:</strong> Enter the exact input key here, including its casing.</li><li><strong>Type:</strong> Select String. No Logical Entity Name is needed for it.</li><li><strong>Is Optional:</strong> Leave unchecked so this input must be supplied.</li><li><strong>Add:</strong> Add the input and repeat for the other required parameter.</li></ul>\n      </figcaption>\n    </figure><p><strong>Do not add <code>Target</code>.</strong> Entity binding already defines it. Required metadata checks the presence of the input; the handler still has to reject blank text or an invalid version.</p>\n<h2 id=\"add-the-response-properties\">Add the response properties</h2>\n<p>Select <strong>+ Add Response Parameter</strong> for each result: <code>RequestId</code> as <strong>Guid</strong> and <code>Outcome</code> as <strong>String</strong>. The API definition names the outputs. The plug-in has to set their values.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-api-output-callouts-65db3d6482fe.svg\" alt=\"Add a response property with labeled callouts.\" width=\"1124\" height=\"454\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows a String output named Output. For Northstar add RequestId as Guid and Outcome as String. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-api-output.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Unique Name:</strong> Enter RequestId or Outcome exactly as the handler returns it.</li><li><strong>Response type:</strong> Choose Guid for RequestId, or String for Outcome.</li><li><strong>Add:</strong> Add the output and check both entries before saving the API.</li></ul>\n      </figcaption>\n    </figure><p><strong>Before saving:</strong> Recheck the unique name, binding, Action/Function choice, allowed processing steps, argument types, and required flags. Many are locked after creation. Review callers and dependencies before changing a published contract; don’t delete and recreate a used API as a shortcut.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt\" target=\"_blank\" rel=\"noreferrer\">PRT Custom API designer</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal\" target=\"_blank\" rel=\"noreferrer\">Create an API in Power Apps</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "design-the-contract",
+    "order": 20,
+    "type": "chapter",
+    "title": "Design the Custom API contract",
+    "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is a Custom API?",
+        "id": "what-is-a-custom-api"
+      },
+      {
+        "level": 2,
+        "text": "Choose Action or Function",
+        "id": "choose-action-or-function"
+      },
+      {
+        "level": 2,
+        "text": "Choose what the call targets",
+        "id": "choose-what-the-call-targets"
+      },
+      {
+        "level": 2,
+        "text": "Write the exact request and response",
+        "id": "write-the-exact-request-and-response"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "implement-the-custom-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Implement the Custom API",
+    "summary": "Walk through the Resolve Request C# handler from input validation to a version-checked write and a typed response.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--implement-the-custom-api",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What goes in the C# project?",
+        "id": "what-goes-in-the-c-project"
+      },
+      {
+        "level": 2,
+        "text": "1. Read and validate the inputs",
+        "id": "1-read-and-validate-the-inputs"
+      },
+      {
+        "level": 2,
+        "text": "2. Check who can act and what is saved",
+        "id": "2-check-who-can-act-and-what-is-saved"
+      },
+      {
+        "level": 2,
+        "text": "3. Write only when needed and verify the result",
+        "id": "3-write-only-when-needed-and-verify-the-result"
+      },
+      {
+        "level": 2,
+        "text": "4. Return the declared outputs",
+        "id": "4-return-the-declared-outputs"
+      },
+      {
+        "level": 2,
+        "text": "Build, attach, and test",
+        "id": "build-attach-and-test"
+      }
+    ]
+  }
+}

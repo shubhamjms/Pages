@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "custom-api-vs-custom-action",
+  "order": 20,
+  "type": "chapter",
+  "title": "Custom API vs. Custom Action",
+  "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What does Action mean here?",
+      "id": "what-does-action-mean-here"
+    },
+    {
+      "level": 2,
+      "text": "Same business operation, two implementations",
+      "id": "same-business-operation-two-implementations"
+    },
+    {
+      "level": 2,
+      "text": "When to use each",
+      "id": "when-to-use-each"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"what-does-action-mean-here\">What does Action mean here?</h2>\n<p><strong>Both a classic Custom Process Action and a Custom API can add a named operation to Dataverse.</strong> The difference is how you define and implement that operation.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>What it means</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Custom Process Action</strong> (often called <strong>Custom Action</strong>)</td>\n<td>The classic way to define a named Dataverse operation. Its main logic is a process you build in the classic workflow designer.</td>\n</tr>\n<tr>\n<td><strong>Custom API</strong></td>\n<td>The code-first way to define a named Dataverse operation and its typed inputs and outputs. A plug-in can implement the main logic.</td>\n</tr>\n<tr>\n<td><strong>Action</strong> in the Dataverse Web API</td>\n<td>An operation invoked with <code>POST</code> that <strong>can</strong> change data. A classic Custom Process Action is always an Action. A Custom API is an Action when <strong>Is Function = No</strong>; otherwise it is a Function.</td>\n</tr>\n</tbody>\n</table></div><p>An OData <strong>Function</strong> is called with <code>GET</code> and should not change data. And in Power Automate, an <strong>action card</strong> is just a flow step. The Dataverse <strong>Perform a bound action</strong> card can invoke a compatible Dataverse Action; it does not tell you how that Action was built.</p>\n<h2 id=\"same-business-operation-two-implementations\">Same business operation, two implementations</h2>\n<p>Imagine Northstar needs a named operation, <strong>Resolve Request</strong>. Here are two alternative designs, not two steps of the same operation.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part20-custom-action-vs-api-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part20-custom-action-vs-api-title\">The caller asks for a named operation in both designs</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-custom-action-vs-api-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-custom-action-vs-api-case-1\">Classic Custom Process Action</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Call Resolve Request</strong><span>The caller sends the declared inputs to the named Action.</span></li><li><strong>Run the classic process</strong><span>Workflow designer steps check the request and perform the allowed updates.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The classic process definition owns the main logic.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-custom-action-vs-api-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-custom-action-vs-api-case-2\">Custom API configured as an Action</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Call Resolve Request</strong><span>The caller sends the declared inputs to the named Action.</span></li><li><strong>Run the main plug-in</strong><span>The class selected in Plug-in Type checks the request and performs the allowed updates.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The associated plug-in owns the main logic in this design.</p>\n      </section>\n    </div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Question</th>\n<th>Classic Custom Process Action</th>\n<th>Custom API</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Where do you define it?</strong></td>\n<td>In a classic process with category <strong>Action</strong>.</td>\n<td>In a <strong>Custom API</strong> definition, with request parameters and response properties as needed.</td>\n</tr>\n<tr>\n<td><strong>Where does the main logic live?</strong></td>\n<td>In classic workflow steps. A custom workflow activity can add reusable C# logic without moving the whole process into code.</td>\n<td>In the associated plug-in for an operation like Resolve Request. No separate message step is needed for that main handler.</td>\n</tr>\n<tr>\n<td><strong>What can it expose?</strong></td>\n<td>An Action only. It can be unbound or bound to one row.</td>\n<td>An Action or Function. It can be unbound, bound to one row, or bound to a table collection.</td>\n</tr>\n<tr>\n<td><strong>Can you require a specific privilege to call it?</strong></td>\n<td>There is no equivalent <strong>Execute Privilege Name</strong> setting on the action definition. This does not bypass Dataverse security.</td>\n<td>You can require an existing privilege through <strong>Execute Privilege Name</strong>. Still check permissions for the data the operation uses.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"when-to-use-each\">When to use each</h2>\n<ul>\n<li><strong>Keep a working classic Custom Process Action</strong> when an existing system relies on its workflow steps and it still meets the requirement. Don’t replace it just because the name sounds older.</li>\n<li><strong>Choose a Custom API for a new code-first operation</strong> when different callers need the same rules and result. Northstar uses one for <strong>Resolve Request</strong> because the handler checks the allowed status change, verifies the caller’s row version before a needed write, and returns a defined outcome.</li>\n<li><strong>Use a Custom API as a Function</strong> when callers need a read-only operation, such as <strong>Get Resolution Readiness</strong>. If the operation is called using the Dataverse connector’s standard <strong>Perform Action</strong> cards, it must be an Action.</li>\n</ul>\n<p>Before replacing a classic action, compare its callers, binding, inputs, outputs, permissions, and behavior on errors. A matching display name does <strong>not</strong> make a Custom API a drop-in replacement.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract#choose-action-or-function\">Choose Action or Function</a> · <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api#call-a-custom-api-from-a-classic-workflow\">See the classic Perform Action screen and compatibility notes</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-actions#compare-custom-process-action-and-custom-api\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn: Compare Custom Process Actions and Custom APIs</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Microsoft Learn: Create and use Custom APIs</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-api-vs-plug-in",
+    "order": 20,
+    "type": "chapter",
+    "title": "What is a Custom API? How is it different from a plug-in?",
+    "summary": "Compare calling a named Dataverse operation with running a plug-in on a standard operation, using one Service Request example.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-plug-in",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is a Custom API?",
+        "id": "what-is-a-custom-api"
+      },
+      {
+        "level": 2,
+        "text": "Follow the same request two ways",
+        "id": "follow-the-same-request-two-ways"
+      },
+      {
+        "level": 2,
+        "text": "How they work together",
+        "id": "how-they-work-together"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "design-the-contract",
+    "order": 20,
+    "type": "chapter",
+    "title": "Design the Custom API contract",
+    "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is a Custom API?",
+        "id": "what-is-a-custom-api"
+      },
+      {
+        "level": 2,
+        "text": "Choose Action or Function",
+        "id": "choose-action-or-function"
+      },
+      {
+        "level": 2,
+        "text": "Choose what the call targets",
+        "id": "choose-what-the-call-targets"
+      },
+      {
+        "level": 2,
+        "text": "Write the exact request and response",
+        "id": "write-the-exact-request-and-response"
+      }
+    ]
+  }
+}

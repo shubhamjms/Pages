@@ -1,0 +1,57 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. Complete original documentation images with separate callout rails.",
+  "retrieved": "2026-12-16",
+  "screenshots": [
+    {
+      "file": "part20-learn-api-prt.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt#create-a-custom-api",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/create-custom-api-prt.png",
+      "width": 853,
+      "height": 583,
+      "sha256": "13351a1c116a9216a9670b3f76f1f8832d9014dda6a9b9a15d84bdeba130da86"
+    },
+    {
+      "file": "part20-learn-api-input.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt#create-custom-api-request-parameters",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/custom-api-request-parameter-create-form.png",
+      "width": 604,
+      "height": 454,
+      "sha256": "52f298a8181b225f944ca7453eb056400ae404eeed0ccc9bc2cf17298a179dce"
+    },
+    {
+      "file": "part20-learn-api-output.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt#create-custom-api-response-properties",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/custom-api-response-property-create-form.png",
+      "width": 604,
+      "height": 454,
+      "sha256": "91bce5870f5ffe097b0f1ff251eca95970bfd114edc78e77a4f5f38fba76e213"
+    },
+    {
+      "file": "part20-learn-api-plugin-type.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal#update-the-custom-api-plug-in-type",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/set-custom-api-type.png",
+      "width": 919,
+      "height": 201,
+      "sha256": "68f41e1f0aaaa791fc64652c2893e790109f280b8d338951b773b639d10933df"
+    },
+    {
+      "file": "part20-learn-api-bound-action.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/dataverse/bound-unbound#bound-actions",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/media/dataverse-how-tos/bound-complete.png",
+      "width": 882,
+      "height": 435,
+      "sha256": "b47b59bae06c0e66afb4ae8732e9c9f89159246f31e3969af02753221db0c43a"
+    },
+    {
+      "file": "part20-learn-api-classic-action.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/invoke-custom-actions-workflow-dialog#invoke-a-custom-process-action-from-a-workflow",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/media/enable-custom-action-from-workflow.png",
+      "width": 920,
+      "height": 561,
+      "sha256": "619f58ad11fbb6baed1aefe731c927f49788a743cd051e1eb379de826e6558a6"
+    }
+  ]
+}

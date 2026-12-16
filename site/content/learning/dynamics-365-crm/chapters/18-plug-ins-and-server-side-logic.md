@@ -46,6 +46,8 @@ Prefer standard configuration when it meets the requirement. Use a plug-in when 
 
 If the code is a reusable step in an existing classic process rather than a rule for a Dataverse operation, see [Plug-in vs. custom workflow activity](#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity).
 
+If callers need to ask for a named operation instead of triggering code with a standard save, see [Custom API vs. plug-in](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in).
+
 ## Pipeline stages
 
 The **pipeline** is the order in which Dataverse handles a message. The shaded box shows the transaction boundary for a **typical initial write**.
