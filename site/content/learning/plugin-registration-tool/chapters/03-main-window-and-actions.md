@@ -36,6 +36,30 @@ flowchart TD
 
 Select a node before you use a command. **Register New Step** and **Register New Image** need a parent. Registering from the wrong node attaches the new record to that parent.
 
+```screenshot-callouts
+image: ../images/prt-tree.png
+title: Read the connected tree
+caption: Microsoft Learn tree for one organization. Expand an assembly to reach its types, then a type to reach its steps. Select the node before you register, update, or unregister.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in
+labelsExpanded: true
+callouts:
+  - y: 52
+    title: Register
+    detail: Open this menu only after the correct organization tab is selected.
+  - y: 108
+    title: Plug-in assemblies
+    detail: This group holds assemblies, types, steps, and images.
+  - y: 155
+    title: Assembly node
+    detail: Expand it to see plug-in types. A type is not a step.
+  - y: 469
+    title: Data source
+    detail: A virtual-table provider. It is not a plug-in step.
+  - y: 530
+    title: Properties
+    detail: Read the selected node here before you change it.
+```
+
 ## Register menu
 
 | Action | Use it when | Do not use it when |
@@ -44,9 +68,34 @@ Select a node before you use a command. **Register New Step** and **Register New
 | **Register New Step** | The handler already exists and you need to say when it runs. | You have not loaded the assembly, endpoint, or webhook yet. |
 | **Register New Image** | A step needs selected before or after columns. | The message does not support images, or you are about to select every column. |
 | **Register New Service Endpoint** | Dataverse should post the execution context to Azure Service Bus or Event Hubs. | You only need to call an HTTPS URL you host. That is a webhook. |
-| **Register New Web Hook** | Dataverse should post the execution context to an HTTPS endpoint. The documented shortcut is Ctrl+W. | You are trying to register the C# class. A webhook has no plug-in type. |
+| **Register New Web Hook** | Dataverse should post the execution context to an HTTP or HTTPS endpoint. The documented shortcut is Ctrl+W. | You are trying to register the C# class. A webhook has no plug-in type. |
+| **Register New Data Provider** | You already registered a virtual-table provider assembly and need its data provider and data source table. | You want an ordinary step, a Service Bus endpoint, or a webhook. This command is not on the older menu image below. |
 
-The same commands are also on the context menu of the node they apply to. Use the context menu when you want the parent to be obvious: right-click the plug-in type, then **Register New Step**.
+The same commands are also on the context menu of the node they apply to. Use the context menu when you want the parent to be obvious: right-click the plug-in type, then **Register New Step**. The labeled menu below is the older documented menu. It stops at **Register New Web Hook**, so it does not show **Register New Data Provider** or **Register New Custom API**.
+
+```screenshot-callouts
+image: ../images/prt-webhook-menu.png
+title: Choose the Register command
+caption: Microsoft Learn Register menu. The highlighted command is Register New Web Hook. Use the command that matches the thing you are creating, not the nearest shortcut.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook
+labelsExpanded: true
+callouts:
+  - y: 214
+    title: New Assembly
+    detail: One signed DLL. Do not use this for a plug-in package.
+  - y: 252
+    title: New Step
+    detail: Says when an existing handler runs. It does not upload code.
+  - y: 292
+    title: New Image
+    detail: Adds a before or after snapshot to a step.
+  - y: 332
+    title: Service Endpoint
+    detail: Azure Service Bus or Event Hubs. Not an HTTPS URL you host.
+  - y: 371
+    title: Web Hook
+    detail: Posts the execution context to an HTTPS endpoint.
+```
 
 ## Other actions
 

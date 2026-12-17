@@ -4,23 +4,28 @@
   "slug": "webhooks",
   "order": 8,
   "title": "08 - Webhooks",
-  "summary": "Register an HTTPS webhook, choose its authentication, and then register the step that posts the execution context.",
+  "summary": "Register the webhook first, choose a supported authentication type, and then register the step that posts the execution context.",
   "type": "chapter",
   "level": "intermediate",
   "updated": "2026-12-17",
-  "readingTime": 3,
+  "readingTime": 5,
   "route": "#/learn/plugin-registration-tool/webhooks",
   "recordFile": "chapter--plugin-registration-tool--webhooks",
   "headings": [
     {
       "level": 2,
-      "text": "What a webhook registration is",
-      "id": "what-a-webhook-registration-is"
+      "text": "Register the webhook first",
+      "id": "register-the-webhook-first"
     },
     {
       "level": 2,
-      "text": "Webhook fields",
-      "id": "webhook-fields"
+      "text": "What can be registered as a webhook",
+      "id": "what-can-be-registered-as-a-webhook"
+    },
+    {
+      "level": 2,
+      "text": "Supported authentication types",
+      "id": "supported-authentication-types"
     },
     {
       "level": 2,
@@ -29,15 +34,15 @@
     },
     {
       "level": 2,
-      "text": "Capture later",
-      "id": "capture-later"
+      "text": "Still to capture",
+      "id": "still-to-capture"
     }
   ],
   "guideTitle": "Plug-in Registration Tool",
   "partTitle": "Endpoints, actions, and follow-up",
   "position": 8,
   "chapterCount": 10,
-  "html": "<h2 id=\"what-a-webhook-registration-is\">What a webhook registration is</h2>\n<p>A webhook is a service endpoint with contract <code>8</code>. Dataverse posts the execution context to the <strong>Endpoint URL</strong>. The endpoint must accept that post and must validate the authentication value. The Plug-in Registration Tool stores the registration. It does not host the endpoint.</p>\n<p>Select <strong>Register &gt; Register New Web Hook</strong>. The documented shortcut is Ctrl+W.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Webhook registration\n    accDescr: Register the webhook with a name, HTTPS endpoint, and one authentication option. Then register a step. Asynchronous delivery creates a system job. Synchronous delivery cannot be recalled after the remote post is sent.\n    URL[\"HTTPS endpoint you control\"] --&gt; REG[\"Register New Web Hook\"]\n    REG --&gt; AUTH{\"Which authentication does the endpoint expect?\"}\n    AUTH --&gt; HEADER[\"HttpHeader\"]\n    AUTH --&gt; KEY[\"WebhookKey\"]\n    AUTH --&gt; QUERY[\"HttpQueryString\"]\n    HEADER --&gt; STEP[\"Register New Step\"]\n    KEY --&gt; STEP\n    QUERY --&gt; STEP\n    STEP --&gt; MODE{\"Execution mode\"}\n    MODE --&gt;|Asynchronous| JOB[\"System job records success or failure\"]\n    MODE --&gt;|Synchronous| NOW[\"Post happens immediately and cannot be recalled\"]\n</pre></div><h2 id=\"webhook-fields\">Webhook fields</h2>\n<p>Microsoft requires three pieces of information:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>What to enter</th>\n<th>How the tool uses it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Name</strong></td>\n<td>A unique description of this webhook.</td>\n<td>Identifies the registration and its system job.</td>\n</tr>\n<tr>\n<td><strong>Endpoint URL</strong></td>\n<td>The URL that receives the execution context.</td>\n<td>Must be reachable on port 80 for HTTP or port 443 for HTTPS. No other port is supported.</td>\n</tr>\n<tr>\n<td><strong>Authentication</strong></td>\n<td><code>HttpHeader</code>, <code>WebhookKey</code>, or <code>HttpQueryString</code>.</td>\n<td>Selects where the proof of origin is placed. The endpoint owner decides which one is valid.</td>\n</tr>\n</tbody>\n</table></div><p>The value area changes with the authentication type. Its on-screen caption will be labeled from the captured dialog. What you type is not the same for every type:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Authentication</th>\n<th>What you enter</th>\n<th>What Dataverse sends</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>HttpHeader</strong></td>\n<td>One or more header pairs, such as a key and value on separate lines.</td>\n<td>Those headers on the HTTP request.</td>\n</tr>\n<tr>\n<td><strong>WebhookKey</strong></td>\n<td>Only the secret value. Do not type <code>?code=</code> or the key name.</td>\n<td>A query string <code>?code=</code> plus that value. This matches Azure Functions, which expect the key name <code>code</code>.</td>\n</tr>\n<tr>\n<td><strong>HttpQueryString</strong></td>\n<td>One or more query pairs.</td>\n<td>Those pairs on the URL.</td>\n</tr>\n</tbody>\n</table></div><p>The stored authentication value can be set here, but it cannot be read back from the registration. If you lose it, set a new value. Do not include the value in a screenshot.</p>\n<p>Any request that does not carry the expected authentication should fail at the endpoint. Dataverse does not check your business rules. The endpoint does.</p>\n<h2 id=\"register-the-webhook-step\">Register the webhook step</h2>\n<p>Registering the step is like registering a plug-in step, with two differences:</p>\n<ul>\n<li>You cannot enter secure or unsecure configuration.</li>\n<li>The handler is the webhook, not a C# class.</li>\n</ul>\n<p>You still choose the message, table, filtering attributes, stage, execution mode, and whether a successful asynchronous system job is deleted. If the message supports filtering attributes and you leave them empty, the tool prompts you to set them. Set them. An unfiltered Update step posts every update of that table.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Mode</th>\n<th>What you can learn from it</th>\n<th>Limit</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Asynchronous</strong></td>\n<td>A system job records success or failure. Review it under <strong>Settings &gt; System &gt; System Jobs</strong>. Delete successful jobs only to save space.</td>\n<td>The original Dataverse operation can already have committed.</td>\n</tr>\n<tr>\n<td><strong>Synchronous</strong></td>\n<td>The post happens immediately, so the operation waits.</td>\n<td>If the remote endpoint accepts the post and the Dataverse operation later rolls back, the remote post cannot be recalled.</td>\n</tr>\n</tbody>\n</table></div><p>A webhook can also be called by plug-in or workflow code without a registered step. That is a different design. This dialog only creates the endpoint registration.</p>\n<h2 id=\"capture-later\">Capture later</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Screenshot</th>\n<th>Labels to place</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Register menu</td>\n<td>Register New Web Hook and the Ctrl+W shortcut</td>\n</tr>\n<tr>\n<td>Webhook dialog with <strong>WebhookKey</strong> selected</td>\n<td>Name; Endpoint URL; Authentication; value area, with the secret cropped out</td>\n</tr>\n<tr>\n<td>Same dialog with <strong>HttpHeader</strong> selected</td>\n<td>Header value area, so the label difference is visible</td>\n</tr>\n<tr>\n<td>Webhook step dialog</td>\n<td>Message; Primary Entity; Filtering Attributes; no configuration boxes; Synchronous; Asynchronous; Delete AsyncOperation if successful</td>\n</tr>\n</tbody>\n</table></div><p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noreferrer\">Register a WebHook</a> and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Use webhooks</a>.</p>\n",
+  "html": "<h2 id=\"register-the-webhook-first\">Register the webhook first</h2>\n<p>A webhook is a service endpoint with contract <code>8</code>. Register the webhook before you register its step. Dataverse posts the execution context to the <strong>Endpoint URL</strong> only after both records exist. The Plug-in Registration Tool stores the registration. It does not host the endpoint.</p>\n<p>The endpoint owner must already know which of the three authentication options the URL expects. Do not invent a fourth option in the dialog.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Register a webhook before its step\n    accDescr: Confirm the URL and its authentication, register the webhook, and only then register the step that posts the execution context.\n    READY[\"URL on port 80 or 443\"] --&gt; AUTH[\"Owner names the authentication type\"]\n    AUTH --&gt; REG[\"Register New Web Hook\"]\n    REG --&gt; SAVE[\"Save the webhook\"]\n    SAVE --&gt; STEP[\"Register New Step on that webhook\"]\n</pre></div><ol>\n<li>Confirm the URL. HTTP must use port 80. HTTPS must use port 443. No other port can be registered.</li>\n<li>Ask the endpoint owner which authentication it validates: <strong>HttpHeader</strong>, <strong>WebhookKey</strong>, or <strong>HttpQueryString</strong>.</li>\n<li>In the connected tool, select <strong>Register &gt; Register New Web Hook</strong>. The documented shortcut is Ctrl+W.</li>\n<li>Enter <strong>Name</strong>, <strong>Endpoint URL</strong>, and the authentication value. The value area changes with the authentication type.</li>\n<li>Save the webhook. It appears in the tree and still receives nothing.</li>\n<li>Select that webhook and use <strong>Register New Step</strong>. The step says which message and table post to it.</li>\n</ol>\n<h2 id=\"what-can-be-registered-as-a-webhook\">What can be registered as a webhook</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Can be registered here</th>\n<th>Condition</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>An HTTP endpoint you control</td>\n<td>Port 80 only, and it must accept the posted execution context.</td>\n</tr>\n<tr>\n<td>An HTTPS endpoint you control</td>\n<td>Port 443 only, and it must reject a request that lacks the expected authentication.</td>\n</tr>\n<tr>\n<td>An Azure Function</td>\n<td>Use <strong>WebhookKey</strong> and enter only the secret value. The function expects the query name <code>code</code>.</td>\n</tr>\n<tr>\n<td>Any of the three authentication schemes</td>\n<td>The endpoint must validate the value Dataverse sends. Dataverse does not apply your business rules.</td>\n</tr>\n</tbody>\n</table></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Cannot be registered here</th>\n<th>Use instead</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Azure Service Bus queue, topic, relay, or event hub</td>\n<td><strong>Register New Service Endpoint</strong></td>\n</tr>\n<tr>\n<td>A compiled plug-in class</td>\n<td><strong>Register New Assembly</strong>, then a step on that type</td>\n</tr>\n<tr>\n<td>A virtual-table external database</td>\n<td><strong>Register New Data Provider</strong></td>\n</tr>\n<tr>\n<td>A URL on a port other than 80 or 443</td>\n<td>Change the endpoint. The registration cannot store another port.</td>\n</tr>\n<tr>\n<td>An authentication scheme that is not a header, a <code>code</code> query value, or query pairs</td>\n<td>The endpoint must accept one of the three supported types.</td>\n</tr>\n<tr>\n<td>The step itself</td>\n<td>Save the webhook first. The step is the next dialog.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"supported-authentication-types\">Supported authentication types</h2>\n<p>There are three supported types. The endpoint must allow the one you select. Microsoft requires the same three pieces of information for every type:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>What to enter</th>\n<th>How the tool uses it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Name</strong></td>\n<td>A unique description of this webhook.</td>\n<td>Identifies the registration and its system job.</td>\n</tr>\n<tr>\n<td><strong>Endpoint URL</strong></td>\n<td>The URL that receives the execution context.</td>\n<td>Must be reachable on port 80 for HTTP or port 443 for HTTPS. No other port is supported.</td>\n</tr>\n<tr>\n<td><strong>Authentication</strong></td>\n<td><code>HttpHeader</code>, <code>WebhookKey</code>, or <code>HttpQueryString</code>.</td>\n<td>Selects where the proof of origin is placed. The endpoint owner decides which one is valid.</td>\n</tr>\n</tbody>\n</table></div><p>The value area changes with the authentication type. Its on-screen caption will be labeled from the captured dialog. What you type is not the same for every type:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Authentication</th>\n<th>What you enter</th>\n<th>What Dataverse sends</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>HttpHeader</strong></td>\n<td>One or more header pairs, such as a key and value on separate lines.</td>\n<td>Those headers on the HTTP request.</td>\n</tr>\n<tr>\n<td><strong>WebhookKey</strong></td>\n<td>Only the secret value. Do not type <code>?code=</code> or the key name.</td>\n<td>A query string <code>?code=</code> plus that value. This matches Azure Functions, which expect the key name <code>code</code>.</td>\n</tr>\n<tr>\n<td><strong>HttpQueryString</strong></td>\n<td>One or more query pairs.</td>\n<td>Those pairs on the URL.</td>\n</tr>\n</tbody>\n</table></div><p>The stored authentication value can be set here, but it cannot be read back from the registration. If you lose it, set a new value. Do not include the value in a screenshot.</p>\n<p>Any request that does not carry the expected authentication should fail at the endpoint. Dataverse does not check your business rules. The endpoint does.</p>\n<h2 id=\"register-the-webhook-step\">Register the webhook step</h2>\n<p>Registering the step is like registering a plug-in step, with two differences:</p>\n<ul>\n<li>You cannot enter secure or unsecure configuration.</li>\n<li>The handler is the webhook, not a C# class.</li>\n</ul>\n<p>You still choose the message, table, filtering attributes, stage, execution mode, and whether a successful asynchronous system job is deleted. If the message supports filtering attributes and you leave them empty, the tool prompts you to set them. Set them. An unfiltered Update step posts every update of that table.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Mode</th>\n<th>What you can learn from it</th>\n<th>Limit</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Asynchronous</strong></td>\n<td>A system job records success or failure. Review it under <strong>Settings &gt; System &gt; System Jobs</strong>. Delete successful jobs only to save space.</td>\n<td>The original Dataverse operation can already have committed.</td>\n</tr>\n<tr>\n<td><strong>Synchronous</strong></td>\n<td>The post happens immediately, so the operation waits.</td>\n<td>If the remote endpoint accepts the post and the Dataverse operation later rolls back, the remote post cannot be recalled.</td>\n</tr>\n</tbody>\n</table></div><p>A webhook can also be called by plug-in or workflow code without a registered step. That is a different design. This dialog only creates the endpoint registration.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/plugin-registration-tool/images/prt-webhook-step-callouts-e06ccb52bf5c.svg\" alt=\"Step on a webhook with labeled callouts.\" width=\"1396\" height=\"807\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn webhook step. The handler is the webhook. Filtering attributes limit which updates are posted. Do not copy the contact example unless that is your table. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/plugin-registration-tool/images/prt-webhook-step.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Message:</strong> Choose the operation that posts the execution context.</li><li><strong>Filtering Attributes:</strong> On Update, list the columns that should trigger the post.</li><li><strong>Webhook handler:</strong> The handler is the webhook, not a C# class.</li><li><strong>Stage and mode:</strong> Asynchronous records a system job. Synchronous waits.</li><li><strong>Delete successful jobs:</strong> Removes successful system jobs. It does not delete the row.</li><li><strong>Register New Step:</strong> Register after the message, table, and filters are set.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"still-to-capture\">Still to capture</h2>\n<p>The Register menu and webhook step above are labeled. The webhook registration dialog is not. Capture it with the secret cropped:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Screenshot</th>\n<th>Labels to place</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Webhook dialog with <strong>WebhookKey</strong> selected</td>\n<td>Name; Endpoint URL; Authentication; value area, with the secret cropped out</td>\n</tr>\n<tr>\n<td>Same dialog with <strong>HttpHeader</strong> selected</td>\n<td>Header value area, so the label difference is visible</td>\n</tr>\n</tbody>\n</table></div><p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noreferrer\">Register a WebHook</a> and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Use webhooks</a>.</p>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "plugin-registration-tool",
@@ -45,28 +50,28 @@
     "slug": "service-endpoints",
     "order": 7,
     "title": "07 - Service endpoints",
-    "summary": "Register an Azure Service Bus or Event Hubs endpoint, then attach the step that posts the execution context.",
+    "summary": "Register the Azure endpoint first, choose a supported contract, and only then attach the step that posts the execution context.",
     "type": "chapter",
     "level": "intermediate",
     "updated": "2026-12-17",
-    "readingTime": 4,
+    "readingTime": 8,
     "route": "#/learn/plugin-registration-tool/service-endpoints",
     "recordFile": "chapter--plugin-registration-tool--service-endpoints",
     "headings": [
       {
         "level": 2,
-        "text": "What this action does",
-        "id": "what-this-action-does"
+        "text": "Register the endpoint first",
+        "id": "register-the-endpoint-first"
       },
       {
         "level": 2,
-        "text": "Before you open the dialog",
-        "id": "before-you-open-the-dialog"
+        "text": "Supported types",
+        "id": "supported-types"
       },
       {
         "level": 2,
-        "text": "Endpoint fields",
-        "id": "endpoint-fields"
+        "text": "What can be registered as an endpoint",
+        "id": "what-can-be-registered-as-an-endpoint"
       },
       {
         "level": 2,
@@ -75,8 +80,8 @@
       },
       {
         "level": 2,
-        "text": "Capture later",
-        "id": "capture-later"
+        "text": "Still to capture",
+        "id": "still-to-capture"
       }
     ]
   },
@@ -86,11 +91,11 @@
     "slug": "actions-packages-and-activities",
     "order": 9,
     "title": "09 - Actions, packages, and activities",
-    "summary": "Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data provider.",
+    "summary": "Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data source provider.",
     "type": "chapter",
     "level": "intermediate",
     "updated": "2026-12-17",
-    "readingTime": 4,
+    "readingTime": 7,
     "route": "#/learn/plugin-registration-tool/actions-packages-and-activities",
     "recordFile": "chapter--plugin-registration-tool--actions-packages-and-activities",
     "headings": [
@@ -121,13 +126,13 @@
       },
       {
         "level": 2,
-        "text": "Data provider",
-        "id": "data-provider"
+        "text": "Register a data provider and its data source",
+        "id": "register-a-data-provider-and-its-data-source"
       },
       {
         "level": 2,
-        "text": "Capture later",
-        "id": "capture-later"
+        "text": "Still to capture",
+        "id": "still-to-capture"
       }
     ]
   }

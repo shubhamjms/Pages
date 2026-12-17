@@ -44,7 +44,7 @@ flowchart TD
 | **Webhook** | An HTTPS endpoint. It is stored as a service endpoint with webhook contract `8`. | **Register New Web Hook**. |
 | **Custom workflow activity** | A `CodeActivity` inside an assembly. A classic workflow uses it. It is not a plug-in step. | Appears when that assembly is registered. Do not add a Create or Update step for it. |
 | **Plug-in package** | A NuGet package used when the plug-in depends on other assemblies. | The tool's package import command. The file is the `.nupkg`, not only the DLL. |
-| **Data provider** | The registration used by a virtual table provider. It is visible in the same tool, but it is not a plug-in step. | Separate data-provider registration. Leave it alone unless you are building a virtual table. |
+| **Data provider and data source** | A custom virtual-table provider plus the data source table that holds its configuration. | **Register New Data Provider**, after the provider assembly is registered. The app then creates the data source record that points at the external system. |
 
 A **classic action** and a **custom API** are named operations. The tool can register a step on the resulting message, but the action or API itself is normally created as a solution component. [Actions, packages, and activities](09-actions-packages-and-activities.md) separates those paths.
 
@@ -64,7 +64,7 @@ config:
 ---
 flowchart TD
     accTitle: Choose the Plug-in Registration Tool action
-    accDescr: Use an assembly and step for server code. Use an image only when the step needs a snapshot. Use a service endpoint or webhook when Dataverse should post the context outside the assembly. Use a package when the plug-in has dependent assemblies.
+    accDescr: Use an assembly and step for server code. Use a service endpoint or webhook when Dataverse should post the context outside the assembly. Use Register New Data Provider for a virtual-table data source. Use a package when the plug-in has dependent assemblies.
     NEED{"What should happen when the message runs?"}
     NEED -->|"Run my C# class"| CODE{"Does the project reference another assembly?"}
     CODE -->|No| DLL["Register New Assembly, then Register New Step"]
@@ -72,6 +72,7 @@ flowchart TD
     NEED -->|"Remember columns that were not in the request"| IMG["Register New Image on that step"]
     NEED -->|"Post the context to Azure Service Bus or Event Hubs"| BUS["Register New Service Endpoint, then its step"]
     NEED -->|"Post the context to my HTTPS endpoint"| WEB["Register New Web Hook, then its step"]
+    NEED -->|"Read an external system through a virtual table"| DATA["Register the provider assembly, then Register New Data Provider"]
     NEED -->|"Add a step to a classic workflow"| ACT["Register the assembly that contains the CodeActivity"]
 ```
 

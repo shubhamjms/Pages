@@ -1,4 +1,4 @@
-The Plug-in Registration Tool is the Windows desktop used to connect to Dataverse and register server extensions. This course walks through the login, the registration tree, and every major dialog. Screenshots come in the next pass. Each chapter already names the screen and the labels that will be placed on it.
+The Plug-in Registration Tool is the Windows desktop used to connect to Dataverse and register server extensions. This course walks through the login, the registration tree, and the major dialogs. The labeled screens are official Microsoft Learn images. Use **Contents** to jump to a part or chapter.
 
 Read the chapters in order the first time. After that, open the chapter for the dialog you are filling in.
 
@@ -40,15 +40,11 @@ The short Dataverse lab at [Use the Plug-in Registration Tool](#/learn/dynamics-
 
 ## Screenshots still to capture
 
-Do not invent a screen. Capture the live dialog, then place the labels listed in that chapter's **Capture later** table.
+Do not invent a screen. These dialogs are not in the labeled set yet:
 
-| Chapter | Screen to capture |
+| Chapter | Screen still needed |
 | --- | --- |
-| Install and log in | Create New Connection, then the organization list |
-| Main window | Connected tree and the Register menu |
-| Assembly | Register New Assembly after Load Assembly |
-| Step | Register New Step with the stage and mode groups visible |
-| Image | Register New Image with the attribute list open |
-| Service endpoint | Register New Service Endpoint |
-| Webhook | Register New Web Hook, once for each authentication type if the value area changes |
-| Actions and packages | Package import command, and a workflow activity node if one is registered |
+| Install and log in | Organization picker after the first Login |
+| Service endpoint | System Jobs list for the saved endpoint |
+| Webhook | Register New Web Hook dialog, with the secret cropped |
+| Actions and packages | Package import command; Register New Data Provider dialog |

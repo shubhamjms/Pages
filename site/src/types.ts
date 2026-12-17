@@ -78,6 +78,7 @@ export interface GuideSummary {
   summary: string;
   level: string;
   presentation: "guide" | "roadmap";
+  contents?: "page" | "main";
   featured: boolean;
   route: string;
   chapterCount: number;

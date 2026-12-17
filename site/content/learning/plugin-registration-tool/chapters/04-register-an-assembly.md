@@ -15,6 +15,36 @@ If the project references another custom assembly, stop this dialog. That deploy
 
 Select **Register > Register New Assembly**.
 
+```screenshot-callouts
+image: ../images/prt-assembly-dialog.png
+title: Load and register the DLL
+caption: Microsoft Learn screenshot of the BasicPlugin tutorial assembly. Browse to your signed project DLL. Keep Sandbox and Database for online Dataverse.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#register-your-assembly
+labelsExpanded: true
+callouts:
+  - y: 123
+    title: DLL path
+    detail: Browse to the compiled DLL for your project, not the SDK DLL.
+  - y: 154
+    title: Load Assembly
+    detail: Analyze the file to discover the plug-in types it contains.
+  - y: 249
+    title: Select the type
+    detail: Confirm the class you intend to register is in this list.
+  - y: 405
+    title: Isolation mode
+    detail: Use Sandbox for online Dataverse.
+  - y: 511
+    title: Storage location
+    detail: Use Database for a standalone online DLL.
+  - y: 674
+    title: Log
+    detail: Check load and registration feedback before you leave this dialog.
+  - y: 787
+    title: Register Selected Plugins
+    detail: Upload the selected code. Register a step separately.
+```
+
 ```mermaid
 ---
 config:
@@ -62,13 +92,35 @@ Right-click the assembly and choose **Update**. Browse to the newly built DLL, l
 
 Do not unregister and register again merely to deploy a new build. That drops the steps and images and forces you to recreate them.
 
-## Capture later
+```screenshot-callouts
+image: ../images/prt-update-dialog.png
+title: Update the stored assembly
+caption: Microsoft Learn Update Assembly dialog. Load the new build, keep the same types selected, and update. This does not create a missing step.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in
+labelsExpanded: true
+callouts:
+  - y: 118
+    title: New DLL path
+    detail: Browse to the new build of the same assembly.
+  - y: 168
+    title: Load Assembly
+    detail: Load the file before you replace the stored code.
+  - y: 250
+    title: Same types
+    detail: Keep the classes whose steps must remain attached.
+  - y: 400
+    title: Sandbox
+    detail: Keep Sandbox for online Dataverse.
+  - y: 500
+    title: Database
+    detail: Keep Database for a standalone online DLL.
+  - y: 782
+    title: Update Selected Plugins
+    detail: Replace the stored code. Existing steps stay attached.
+```
 
-| Screenshot | Labels to place |
-| --- | --- |
-| Register New Assembly before load | File path; browse button; Load Assembly |
-| Same dialog after a successful load | Plug-in type checkbox and class name; Sandbox; None; Database; Disk; GAC; Register Selected Plugins; log |
-| Assembly properties | Name; version; public key token; Description as the editable field |
-| Update Assembly dialog | Selected existing assembly; new DLL path; Update command |
+## Still to capture
+
+The register and update dialogs above are labeled. Assembly properties, where Description is the editable field, still needs a live capture.
 
 Source: [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in) and [Tutorial: Write and register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in).

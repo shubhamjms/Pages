@@ -495,10 +495,13 @@ function renderGuide(guide: GuideSummary): string {
   }
   let position = 0;
   const firstChapter = guide.parts[0]?.chapters[0];
+  const mainContents = guide.contents === "main";
   return `
     <div class="view guide-view" id="view-learning-${guide.slug}">
       ${pageHeader("Learning guide", guide.title, guide.summary, `${guide.partCount} parts · ${guide.chapterCount} chapters · ${guide.readingTime} min`)}
+      ${mainContents ? `<aside class="reader-sidebar">${mainCourseTableOfContents(guide, guide.route)}</aside>` : ""}
       <section class="guide-introduction"><div class="prose-compact">${guide.introductionHtml}</div>${firstChapter ? `<a class="button-link" href="${firstChapter.route}">Start with chapter one <i data-lucide="arrow-right"></i></a>` : ""}</section>
+      ${mainContents ? visibleGuideContents(guide) : ""}
       <div class="guide-parts">${guide.parts.map((part) => `<section class="guide-part" aria-labelledby="part-${part.key}"><header class="guide-part__header"><div><p class="metadata">${part.chapters.length} chapters · ${part.readingTime} min</p><h2 id="part-${part.key}">${escapeHtml(part.title)}</h2></div><p>${escapeHtml(part.summary)}</p></header><div class="chapter-grid">${part.chapters.map((chapter) => chapterCard(chapter, ++position)).join("")}</div></section>`).join("")}</div>
     </div>`;
 }
@@ -578,6 +581,29 @@ function courseContentsHeadings(headings: HeadingRecord[]): HeadingRecord[] {
     questionsLevel = heading.id === "questions-and-answers" ? heading.level : undefined;
     return true;
   });
+}
+
+function mainCourseTableOfContents(guide: GuideSummary, currentRoute: string): string {
+  return `
+    <nav class="reader-toc course-toc" aria-label="Course table of contents">
+      <p class="kicker">Contents</p>
+      <a href="${guide.route}">Overview</a>
+      <ol>${guide.parts.map((part) => `<li><details open>
+          <summary>${escapeHtml(part.title)}</summary>
+          <ol>${part.chapters.map((chapter) => `<li><a href="${chapter.route}"${chapter.route === currentRoute ? ` aria-current="page"` : ""}>${escapeHtml(chapter.title)}</a></li>`).join("")}</ol>
+        </details></li>`).join("")}</ol>
+    </nav>`;
+}
+
+function visibleGuideContents(guide: GuideSummary): string {
+  return `
+    <nav class="guide-contents" aria-label="Table of contents">
+      <p class="kicker">Contents</p>
+      <ol>${guide.parts.map((part) => `<li>
+        <p class="guide-contents__part">${escapeHtml(part.title)}</p>
+        <ol>${part.chapters.map((chapter) => `<li><a href="${chapter.route}">${escapeHtml(chapter.title)}</a></li>`).join("")}</ol>
+      </li>`).join("")}</ol>
+    </nav>`;
 }
 
 function courseTableOfContents(guide: GuideSummary, currentRoute: string): string {
@@ -678,6 +704,7 @@ function renderChapterReader(chapter: ChapterRecord): string {
   const guide: GuideSummary | undefined = contentIndex.guides.find((candidate) => candidate.slug === chapter.guideSlug);
   if (!guide) throw new Error("The lesson's guide is missing.");
   const roadmapCourse = guide.presentation === "roadmap";
+  const mainContents = guide.contents === "main";
   const progress = Math.round((chapter.position / chapter.chapterCount) * 100);
   const guideRoute = `#/learn/${chapter.guideSlug}`;
   const guideFacts = `
@@ -695,7 +722,7 @@ function renderChapterReader(chapter: ChapterRecord): string {
         <p class="reader-deck">${escapeHtml(chapter.summary)}</p>
         <div class="reader-byline"><span>${escapeHtml(displayLabel(chapter.type))}</span><span>${escapeHtml(displayLabel(chapter.level))}</span><span>${chapter.readingTime} min read</span><span>Updated ${formatDate(chapter.updated)}</span></div>
       </header>
-      ${readerLayout(chapter.route, chapter.headings, chapter.html, guideFacts, roadmapCourse ? courseTableOfContents(guide, chapter.route) : undefined)}
+      ${readerLayout(chapter.route, chapter.headings, chapter.html, guideFacts, roadmapCourse ? courseTableOfContents(guide, chapter.route) : mainContents ? mainCourseTableOfContents(guide, chapter.route) : undefined)}
       ${chapterNavigation(chapter, roadmapCourse)}
     </div>`;
 }

@@ -29,6 +29,30 @@ Select **+ Create new connection**. The current tutorial uses these controls:
 5. Select **Login**.
 6. If the organization list appears, read the organization name and URL, select the approved environment, and select **Login** again.
 
+```screenshot-callouts
+image: ../images/prt-login.png
+title: Sign in before you register
+caption: Microsoft Learn login dialog with Show Advanced open. Keep Office 365 selected. Leave Show Advanced cleared when the account uses multifactor authentication.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in
+labelsExpanded: true
+callouts:
+  - y: 125
+    title: Office 365
+    detail: Keep this selected for online Dataverse.
+  - y: 182
+    title: Current user
+    detail: Leave selected unless another non-MFA account is required.
+  - y: 198
+    title: Organization list
+    detail: Select this when the account can open more than one environment.
+  - y: 214
+    title: Show Advanced
+    detail: Clear this when the account uses multifactor authentication.
+  - y: 429
+    title: Login
+    detail: Sign in, then confirm the organization before you register.
+```
+
 ```mermaid
 ---
 config:
@@ -71,12 +95,12 @@ The tool opens a tab for the organization. The tab title and the tree belong to 
 
 A saved connection can be reopened later. Reopening it does not guarantee that your role, the environment URL, or the selected solution is still the one you intend. Read the organization again.
 
-## Capture later
+## Still to capture
+
+The login dialog above is labeled. These screens are not in the current Microsoft Learn image:
 
 | Screenshot | Labels to place |
 | --- | --- |
-| **+ Create new connection** dialog, advanced section closed | Office 365 or Microsoft 365; Sign-in as current user; Show Advanced; Display list of available organizations; Login |
-| Same dialog with **Show Advanced** selected | Credential boxes; the MFA warning that this path is only for a non-MFA account |
 | Organization picker after the first Login | Organization name; URL; second Login |
 | Connected tool tab | Tab title showing the organization you meant to open |
 

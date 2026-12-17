@@ -899,11 +899,15 @@ function readGuideConfig(guideSlug) {
   if (!["guide", "roadmap"].includes(presentation)) {
     throw new Error(`${sourcePath}: presentation must be guide or roadmap.`);
   }
+  const contents = config.contents === undefined ? "page" : requireString(config.contents, "contents", sourcePath);
+  if (!["page", "main"].includes(contents)) {
+    throw new Error(`${sourcePath}: contents must be page or main.`);
+  }
   if (!Array.isArray(config.parts)) throw new Error(`${sourcePath}: parts must be an array.`);
   if (presentation === "guide" && config.parts.length === 0) {
     throw new Error(`${sourcePath}: guide parts must be a non-empty array.`);
   }
-  return { config, sourcePath, presentation };
+  return { config, sourcePath, presentation, contents };
 }
 
 function rewriteChapterLink(href, guideSlug, chapterSlugs, sourcePath) {
@@ -920,7 +924,7 @@ function rewriteChapterLink(href, guideSlug, chapterSlugs, sourcePath) {
 
 function buildGuide(guideSlug) {
   assertSlug(guideSlug, `content/learning/${guideSlug}`);
-  const { config, sourcePath, presentation } = readGuideConfig(guideSlug);
+  const { config, sourcePath, presentation, contents } = readGuideConfig(guideSlug);
   const title = requireString(config.title, "title", sourcePath);
   const summary = requireString(config.summary, "summary", sourcePath);
   const level = requireString(config.level, "level", sourcePath);
@@ -1184,6 +1188,7 @@ function buildGuide(guideSlug) {
     summary,
     level,
     presentation,
+    contents,
     featured,
     route: `#/learn/${guideSlug}`,
     chapterCount: summaries.length,
