@@ -1,0 +1,20 @@
+[
+  {
+    "file": "part20-training-api-definition.png",
+    "origin": "training",
+    "surface": "Power Apps",
+    "context": "New Custom API form in the practice environment, cropped to the definition fields above the privilege and handler lookups. The Owner row and browser chrome are excluded. No values were saved.",
+    "width": 900,
+    "height": 729,
+    "sha256": "f50077f67e4c6be0231b94e5c7f3cd2c350079d5a859b305b8bf51491d6b3d63"
+  },
+  {
+    "file": "part20-training-api-request.png",
+    "origin": "training",
+    "surface": "Power Apps",
+    "context": "New Custom API Request Parameter form in the practice environment. The Owner row and browser chrome are excluded. No values were saved.",
+    "width": 899,
+    "height": 579,
+    "sha256": "09e0fa8e9988740d6d8731d518892688aa78d448698bca274609ff45be9a1af3"
+  }
+]

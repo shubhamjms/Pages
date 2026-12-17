@@ -1,7 +1,7 @@
 ---
 title: Design the Custom API contract
 summary: Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.
-updated: "2026-12-16"
+updated: "2026-12-17"
 ---
 
 ## What is a Custom API?
@@ -25,24 +25,40 @@ flowchart LR
 
 ## Choose Action or Function
 
-| Choice | What it means | Northstar example |
-|---|---|---|
-| **Action** (`Is Function = No`) | Call it with `POST` in the Web API. Use it for an operation that can change something. | **Resolve Request** updates the request, so it is an Action. |
-| **Function** (`Is Function = Yes`) | Call it with `GET` in the Web API. It should not change data and must declare at least one response property. | **Get Resolution Readiness** could return a result without resolving the request. |
+**Question 1: Is the caller asking Dataverse to do something, or just to answer a question?** This is the **Is Function** field. Decide this separately from which row or table the call points to.
 
-Use an Action if you need the Dataverse connector's standard **Perform a bound action** or **Perform an unbound action** card. Those cards don't call Functions.
+| What the caller wants | What to select | Simple example |
+|---|---|---|
+| **Do something:** change a row, start work, or send a notification. | **Is Function = No** makes it an **Action** (`POST` in the Web API). An Action can also return data. | **Resolve Request** saves the resolution and returns the outcome. |
+| **Answer a question:** calculate or return a result without making changes or starting work. | **Is Function = Yes** makes it a **Function** (`GET` in the Web API). Declare at least one response property. | **Get Resolution Readiness** answers “Can I resolve this request?” and leaves the row alone. |
+
+For a normal row read or list, start with standard Dataverse operations. Use a Custom API Function when there is a reusable calculation or rule to run. If a cloud flow must use the Dataverse connector's **Perform a bound action** or **Perform an unbound action** card, choose an Action even for a read-only operation. Those cards don't call Functions.
 
 Here, **Action** means the Web API operation type. See [Custom API vs. Custom Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) for the difference between that type and a classic **Custom Process Action**.
 
 ## Choose what the call targets
 
-| Binding | What the caller points to | What to remember |
-|---|---|---|
-| **Global** | No implicit table or row | Add explicit inputs if your operation needs to find a target. |
-| **Entity** | One row of the selected table | Dataverse supplies an implicit `Target` of type `EntityReference`. Don't define a second one. |
-| **EntityCollection** | The collection for a table | This binds the operation to an entity set; it does not automatically pass a selected list of rows to your code. |
+**Question 2: What does the call point to?** Choose one option in **Binding Type**. **Global** means **unbound**; it is not a separate Yes/No field.
 
-**Northstar uses Entity binding:** the action targets one row of the **custom Service Request table**. It does not close a standard Case or complete a business process flow.
+| Binding Type | Select it when the call points to… | What to fill in |
+|---|---|---|
+| **Global** | **No specific table or row.** Example: “Is the support desk open now?” | Leave **Bound Entity Logical Name** blank. Add explicit inputs if the operation needs them. |
+| **Entity** | **One row** in a specific table. Example: “Resolve this Service Request.” | Enter the table's **logical name**. The caller identifies the row, and Dataverse supplies an implicit `Target` of type `EntityReference`. Don't define a second one. |
+| **EntityCollection** | **A table's collection**, not one row. Example: “How many Service Requests qualify for assignment?” | Enter the table's **logical name**. There is no implicit `Target` or selected-row list. The code defines which rows to use; if the caller needs to specify particular rows, design an explicit input. |
+
+In Power Automate, **Perform an unbound action** is for a **Global Action**. For the **Entity-bound** Resolve Request lab, choose **Perform a bound action** and supply the Service Request **Row ID**.
+
+## Put the two choices together
+
+| Example | Is Function | Binding Type | Why |
+|---|---|---|---|
+| **Check API Connection** | **No (Action)** | **Global** | A test call that needs no table or row and returns no output. An Action doesn't have to write. |
+| **Is Support Open?** | **Yes (Function)** | **Global** | Uses the support schedule to return a yes/no answer, with no row as the target. |
+| **Resolve Request** | **No (Action)** | **Entity** | Changes one Service Request. |
+| **Get Resolution Readiness** | **Yes (Function)** | **Entity** | Checks the same row without changing it. Same binding, different purpose. |
+| **Count Assignable Requests** | **Yes (Function)** | **EntityCollection** | Evaluates assignment rules across the Service Request table and returns a count. It doesn't assign anything. |
+
+Only **Check API Connection** and **Resolve Request** are course exercises; the other rows illustrate choices. **Resolve Request** acts on the custom Service Request table: it doesn't close a standard Case or complete a business process flow. See the [labeled Power Apps form](#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings#read-the-power-apps-definition-form) for where to select the options.
 
 ## Write the exact request and response
 

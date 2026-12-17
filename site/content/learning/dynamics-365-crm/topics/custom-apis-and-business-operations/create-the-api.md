@@ -1,12 +1,54 @@
 ---
 title: Create the API and its parameters
-summary: Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.
-updated: "2026-12-16"
+summary: Register the tested assembly, then use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs.
+updated: "2026-12-17"
 ---
+
+## Register the tested assembly first
+
+**Register the DLL first. Register the Custom API second.** The first operation makes the C# class available to Dataverse; the second defines the message callers use.
+
+1. After the [offline lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code), build a signed **Release DLL** from the plug-in class library. Do not upload the offline console project or the Dataverse SDK DLL.
+2. Launch **Plug-in Registration Tool** (`pac tool prt`), sign in, and verify that the connection is to the approved practice environment. Select **Register → Register New Assembly**.
+3. Use **…** to locate the DLL, then select **Load Assembly**. Check that `Learning.Plugins.ResolveRequest` appears in the list and is selected.
+4. For this online standalone DLL, keep **Sandbox** and **Database**. Select **Register Selected Plugins**, check the log, then expand the registered assembly in the tool and verify the class is listed.
+5. If the assembly is not already in your practice solution, open the solution in Power Apps and use **Add existing → More → Developer → Plug-in assembly**. Select the same registered assembly.
+
+```screenshot-callouts
+image: ../../images/part17-learn-prt-register-assembly.png
+title: Register the plug-in DLL in PRT
+caption: Microsoft Learn reference shows a different DLL and type. For Resolve Request, browse to your signed Release DLL and select Learning.Plugins.ResolveRequest.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#register-your-assembly
+labelsExpanded: true
+callouts:
+  - y: 123
+    title: Browse for the DLL
+    detail: Choose the signed Release build of your plug-in project.
+  - y: 154
+    title: Load Assembly
+    detail: Read the DLL so PRT can list the available classes.
+  - y: 249
+    title: Select the handler class
+    detail: Check Learning.Plugins.ResolveRequest in the loaded assembly.
+  - y: 405
+    title: Sandbox
+    detail: Keep this isolation setting for online Dataverse.
+  - y: 511
+    title: Database
+    detail: Keep this storage setting for the standalone DLL.
+  - y: 670
+    title: Check the log
+    detail: Stop and fix load or registration errors before continuing.
+  - y: 787
+    title: Register Selected Plugins
+    detail: Upload the DLL and selected type. This does not create the API.
+```
+
+**At this point:** The DLL and class are registered, but the client cannot call Resolve Request until you create the API definition. Do not use **Register New Step** to connect this handler. You can also save the API definition first; [attach the registered class later](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) before testing business behavior.
 
 ## Open the Custom API designer
 
-In the authorized practice environment, open **Plug-in Registration Tool** (`pac tool prt`), sign in, and verify the environment. Select **Register → Register New Custom API**. This command creates the named message. It is not **Register New Step**.
+In the same PRT connection, select **Register → Register New Custom API**. Pick the solution and fill in the definition. Under **Assembly**, select the DLL you registered. Under **Plugin**, select `Learning.Plugins.ResolveRequest`. PRT saves that class as the API's **Plug-in Type** when you register the definition.
 
 ```screenshot-callouts
 image: ../../images/part20-learn-api-prt.png
@@ -17,9 +59,12 @@ callouts:
   - y: 145
     title: Solution and unique name
     detail: Pick your solution and confirm its publisher prefix.
-  - y: 274
+  - y: 246
+    title: Assembly
+    detail: Select the assembly you registered in the previous screen.
+  - y: 277
     title: Plug-in type
-    detail: Choose the registered class that implements this operation.
+    detail: Pick ResolveRequest from the selected assembly. This links the API.
   - y: 355
     title: Binding type
     detail: Choose Entity and enter the request table's logical name below it.
@@ -44,7 +89,7 @@ callouts:
 | **Execute Privilege Name** | Use the approved existing privilege. This is separate from row and column access. |
 | **Function / Private** | Leave both unchecked in this lab: an Action with discoverable metadata. **Private is not a security setting.** |
 
-**Using Power Apps instead?** In your solution, choose **New → More → Other → Custom API**. Add the **Custom API Request Parameter** and **Custom API Response Property** records under the same menu and select your API in each lookup. Use a creation method that exposes **Enabled for Workflow** if a classic workflow must call the API; the PRT designer does not expose that setting. The default Northstar lab doesn't require it.
+**Using Power Apps instead?** In your solution, choose **New → More → Other → Custom API**. See the [labeled definition form](#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings) and the [two labeled input/output forms](#/learn/dynamics-365-crm/custom-apis-and-business-operations/request-and-response-fields) for the corresponding fields. Use a creation method that exposes **Enabled for Workflow** if a classic workflow must call the API; the PRT designer does not expose that setting. The default Northstar lab doesn't require it.
 
 ## Add the request parameters
 
@@ -93,6 +138,6 @@ callouts:
     detail: Add the output and check both entries before saving the API.
 ```
 
-**Before saving:** Recheck the unique name, binding, Action/Function choice, allowed processing steps, argument types, and required flags. Many are locked after creation. Review callers and dependencies before changing a published contract; don't delete and recreate a used API as a shortcut.
+**Finish:** Recheck the unique name, binding, Action/Function choice, allowed steps, argument types, and required flags. Select **Register** only in the approved environment. Many settings lock after creation. Review callers and dependencies before changing a published contract; don't delete and recreate a used API as a shortcut. Next, [verify the Plug-in Type link](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler).
 
-**References:** [PRT Custom API designer](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt) · [Create an API in Power Apps](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal).
+**References:** [Register an assembly and add it to a solution](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in) · [PRT Custom API designer](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt) · [Create an API in Power Apps](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal).

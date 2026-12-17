@@ -984,13 +984,32 @@ function buildGuide(guideSlug) {
       document,
       (href) => rewriteChapterLink(href, guideSlug, chapterSlugs, document.sourcePath),
     );
-    const topicSlugs = optionalStringArray(document.data.topics, "topics", document.sourcePath);
-    if (new Set(topicSlugs).size !== topicSlugs.length || (topicSlugs.length && presentation !== "roadmap")) {
-      throw new Error(`${document.sourcePath}: topics must be unique and belong to a roadmap chapter.`);
-    }
     const sequenceTopics = document.data.sequenceTopics === undefined
       ? false
       : requireBoolean(document.data.sequenceTopics, "sequenceTopics", document.sourcePath);
+    const rawTopicGroups = document.data.topicGroups;
+    let topicGroups;
+    if (rawTopicGroups !== undefined) {
+      if (!sequenceTopics || document.data.topics !== undefined || !Array.isArray(rawTopicGroups) || !rawTopicGroups.length) {
+        throw new Error(`${document.sourcePath}: topicGroups must be a non-empty array and requires sequenceTopics instead of a separate topics list.`);
+      }
+      topicGroups = rawTopicGroups.map((group, i) => {
+        const field = `topicGroups[${i}]`;
+        const title = requireString(group?.title, `${field}.title`, document.sourcePath);
+        const topics = optionalStringArray(group?.topics, `${field}.topics`, document.sourcePath);
+        if (!topics.length) throw new Error(`${document.sourcePath}: ${field} must have at least one topic.`);
+        return { title, topics };
+      });
+      if (new Set(topicGroups.map(({ title }) => title)).size !== topicGroups.length) {
+        throw new Error(`${document.sourcePath}: topic group titles must be unique.`);
+      }
+    }
+    const topicSlugs = topicGroups
+      ? topicGroups.flatMap(({ topics }) => topics)
+      : optionalStringArray(document.data.topics, "topics", document.sourcePath);
+    if (new Set(topicSlugs).size !== topicSlugs.length || (topicSlugs.length && presentation !== "roadmap")) {
+      throw new Error(`${document.sourcePath}: topics must be unique and belong to a roadmap chapter.`);
+    }
     if (sequenceTopics && !topicSlugs.length) {
       throw new Error(`${document.sourcePath}: sequenceTopics requires at least one topic.`);
     }
@@ -1059,6 +1078,7 @@ function buildGuide(guideSlug) {
       recordFile,
       headings: rendered.headings,
       ...(topics.length ? { topics: topics.map(({ summary }) => summary) } : {}),
+      ...(topicGroups ? { topicGroups } : {}),
       ...(sequenceTopics ? { sequenceTopics } : {}),
       ...(Object.keys(sectionRoutes).length ? { sectionRoutes } : {}),
     };
@@ -1957,19 +1977,31 @@ function generateSeoFiles(blog) {
   fs.writeFileSync(path.join(projectRoot, "public", "sitemap.xml"), sitemap);
 }
 
-function publishResolveRequestLab() {
-  const chapter = readMarkdown("learning/dynamics-365-crm/chapters/20-custom-apis-and-business-operations.md");
+function publishChapterLab(chapterPath, slug, files) {
+  const chapter = readMarkdown(chapterPath);
   const tokens = new MarkdownIt().parse(chapter.body, {});
-  const output = path.join(publicContentRoot, "labs", "resolve-request");
+  const output = path.join(publicContentRoot, "labs", slug);
   fs.mkdirSync(output, { recursive: true });
 
-  for (const file of ["ResolutionInput.cs", "ResolveRequest.cs", "ResolveRequestCall.cs"]) {
-    const blocks = tokens.filter((token) => token.type === "fence" && token.info === `csharp ${file}`);
-    if (blocks.length !== 1 || !blocks[0].content.trim()) {
-      throw new Error(`${chapter.sourcePath}: expected one C# code block for ${file}.`);
-    }
-    fs.writeFileSync(path.join(output, file), blocks[0].content);
+  for (const [file, ...fences] of files) {
+    const source = fences.map((info) => {
+      const blocks = tokens.filter((token) => token.type === "fence" && token.info === info);
+      if (blocks.length !== 1 || !blocks[0].content.trim()) {
+        throw new Error(`${chapter.sourcePath}: expected one code block with info "${info}" for ${file}.`);
+      }
+      return blocks[0].content;
+    }).join("\n");
+    fs.writeFileSync(path.join(output, file), source);
   }
+  return output;
+}
+
+function publishResolveRequestLab() {
+  const output = publishChapterLab(
+    "learning/dynamics-365-crm/chapters/20-custom-apis-and-business-operations.md",
+    "resolve-request",
+    ["ResolutionInput.cs", "ResolveRequest.cs", "ResolveRequestCall.cs"].map((file) => [file, `csharp ${file}`]),
+  );
   for (const file of ["ResolveRequestLab.csproj", "Program.cs"]) {
     fs.copyFileSync(path.join(projectRoot, "labs", "resolve-request", file), path.join(output, file));
   }
@@ -1992,6 +2024,14 @@ export function generateContent() {
   const linkedinArticles = buildLinkedInArticles();
   const guides = buildGuides();
   publishResolveRequestLab();
+  publishChapterLab(
+    "learning/dynamics-365-crm/chapters/21-dataverse-apis-and-external-integration.md",
+    "dataverse-integration",
+    [
+      ["integration.cjs", "javascript integration.cjs part-1", "javascript integration.cjs part-2"],
+      ["integration.test.cjs", "javascript integration.test.cjs"],
+    ],
+  );
   const toolLibrary = buildTools(new Set(articles.map((article) => article.slug)));
   validateHome(
     homeSource.data,

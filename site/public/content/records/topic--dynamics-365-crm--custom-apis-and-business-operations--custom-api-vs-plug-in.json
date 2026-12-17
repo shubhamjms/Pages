@@ -42,31 +42,36 @@
   "next": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "custom-api-vs-custom-action",
+    "slug": "first-custom-api",
     "order": 20,
     "type": "chapter",
-    "title": "Custom API vs. Custom Action",
-    "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+    "title": "Create your first Custom API",
+    "summary": "Register and call a small Global Action with no handler or business data, then follow the standard build order for a real operation.",
     "level": "intermediate",
-    "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
-    "readingTime": 4,
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/first-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--first-custom-api",
+    "readingTime": 3,
     "headings": [
       {
         "level": 2,
-        "text": "What does Action mean here?",
-        "id": "what-does-action-mean-here"
+        "text": "Start with one call and no business logic",
+        "id": "start-with-one-call-and-no-business-logic"
+      },
+      {
+        "level": 3,
+        "text": "1. Create the message",
+        "id": "1-create-the-message"
+      },
+      {
+        "level": 3,
+        "text": "2. Call it and verify the result",
+        "id": "2-call-it-and-verify-the-result"
       },
       {
         "level": 2,
-        "text": "Same business operation, two implementations",
-        "id": "same-business-operation-two-implementations"
-      },
-      {
-        "level": 2,
-        "text": "When to use each",
-        "id": "when-to-use-each"
+        "text": "Standard build order for a real Custom API",
+        "id": "standard-build-order-for-a-real-custom-api"
       }
     ]
   }

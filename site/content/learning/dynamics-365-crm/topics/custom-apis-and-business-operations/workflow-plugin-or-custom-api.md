@@ -4,6 +4,8 @@ summary: Choose between a classic process, a reusable workflow activity, and a n
 updated: "2026-12-16"
 ---
 
+This page is a reference for choosing a tool. If you're new to Custom APIs, [start with the basics](#/learn/dynamics-365-crm/custom-apis-and-business-operations#1-start-with-the-basics) first.
+
 ## Start with what should call the logic
 
 **A workflow decides what happens next. A Custom API gives callers one named operation to ask for.** A plug-in is code that can run on a Dataverse operation or implement a Custom API. These tools can work together; they are not interchangeable.

@@ -72,66 +72,31 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "dataverse-apis-and-external-integration",
+    "slug": "five-record-export",
     "order": 21,
-    "title": "21 - Dataverse APIs and external integration",
-    "summary": "build/test the five-row one-way receipt export locally; only with explicit approval connect the real source/receiver, reconcile normal/repeated/failed/unknown outcomes and complete the eight evidence items.",
     "type": "chapter",
+    "title": "Run the five-record export offline",
+    "summary": "Read three synthetic pages, send a minimal manifest to a fake receiver, and reconcile normal, repeated, and failed deliveries.",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 17,
-    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration",
-    "recordFile": "chapter--dynamics-365-crm--dataverse-apis-and-external-integration",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--five-record-export",
+    "readingTime": 2,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "What this lab does",
+        "id": "what-this-lab-does"
       },
       {
         "level": 2,
-        "text": "Step 1 - Agree the integration direction, contract, and simplest architecture",
-        "id": "step-1-agree-the-integration-direction-contract-and-simplest-architecture"
+        "text": "Run it locally",
+        "id": "run-it-locally"
       },
       {
         "level": 2,
-        "text": "Step 2 - Separate authentication, application users, and data authorization",
-        "id": "step-2-separate-authentication-application-users-and-data-authorization"
-      },
-      {
-        "level": 2,
-        "text": "Step 3 - Read actual metadata and choose supported data operations",
-        "id": "step-3-read-actual-metadata-and-choose-supported-data-operations"
-      },
-      {
-        "level": 2,
-        "text": "Step 4 - Collect all pages with an explicit read-only retry budget",
-        "id": "step-4-collect-all-pages-with-an-explicit-read-only-retry-budget"
-      },
-      {
-        "level": 2,
-        "text": "Step 5 - Project minimal data and require stable, verified receipts",
-        "id": "step-5-project-minimal-data-and-require-stable-verified-receipts"
-      },
-      {
-        "level": 2,
-        "text": "Step 6 - Design writes, conflicts, and event-driven extensions separately",
-        "id": "step-6-design-writes-conflicts-and-event-driven-extensions-separately"
-      },
-      {
-        "level": 2,
-        "text": "Step 7 - Run offline tests, then verify the approved real connections",
-        "id": "step-7-run-offline-tests-then-verify-the-approved-real-connections"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Complete the eight-item integration evidence pack",
-        "id": "step-8-complete-the-eight-item-integration-evidence-pack"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Understand what the receipts prove",
+        "id": "understand-what-the-receipts-prove"
       }
     ]
   },

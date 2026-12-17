@@ -7,10 +7,10 @@
   "title": "Design the Custom API contract",
   "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
   "level": "intermediate",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
   "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
-  "readingTime": 3,
+  "readingTime": 5,
   "headings": [
     {
       "level": 2,
@@ -29,6 +29,11 @@
     },
     {
       "level": 2,
+      "text": "Put the two choices together",
+      "id": "put-the-two-choices-together"
+    },
+    {
+      "level": 2,
       "text": "Write the exact request and response",
       "id": "write-the-exact-request-and-response"
     }
@@ -41,67 +46,52 @@
     "title": "20 - Custom APIs and business operations",
     "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
   },
-  "html": "<h2 id=\"what-is-a-custom-api\">What is a Custom API?</h2>\n<p>A Custom API gives Dataverse a <strong>named operation</strong>. Instead of making each caller decide how to change the stage and summary, Northstar can give them one operation to call: <strong>Resolve Request</strong>. The <strong>contract</strong> says what to send and what comes back. The <strong>handler</strong> applies the rules.</p>\n<p>For the difference between calling that operation and saving a row normally, see <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in\">Custom API vs. plug-in</a>.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: The four pieces of the Resolve Request operation\n    accDescr: A caller sends a request to a named API. Dataverse runs its main plug-in. The plug-in returns the declared result or an error.\n    CALLER[\"1. Caller&lt;br/&gt;App, SDK client, or flow\"] --&gt; MESSAGE[\"2. Named message&lt;br/&gt;Resolve Request\"]\n    MESSAGE --&gt; HANDLER[\"3. Main plug-in&lt;br/&gt;Check and resolve\"]\n    HANDLER --&gt; RESULT[\"4. Result&lt;br/&gt;Request ID and outcome, or error\"]\n</pre></div><h2 id=\"choose-action-or-function\">Choose Action or Function</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Choice</th>\n<th>What it means</th>\n<th>Northstar example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Action</strong> (<code>Is Function = No</code>)</td>\n<td>Call it with <code>POST</code> in the Web API. Use it for an operation that can change something.</td>\n<td><strong>Resolve Request</strong> updates the request, so it is an Action.</td>\n</tr>\n<tr>\n<td><strong>Function</strong> (<code>Is Function = Yes</code>)</td>\n<td>Call it with <code>GET</code> in the Web API. It should not change data and must declare at least one response property.</td>\n<td><strong>Get Resolution Readiness</strong> could return a result without resolving the request.</td>\n</tr>\n</tbody>\n</table></div><p>Use an Action if you need the Dataverse connector’s standard <strong>Perform a bound action</strong> or <strong>Perform an unbound action</strong> card. Those cards don’t call Functions.</p>\n<p>Here, <strong>Action</strong> means the Web API operation type. See <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action\">Custom API vs. Custom Action</a> for the difference between that type and a classic <strong>Custom Process Action</strong>.</p>\n<h2 id=\"choose-what-the-call-targets\">Choose what the call targets</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Binding</th>\n<th>What the caller points to</th>\n<th>What to remember</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Global</strong></td>\n<td>No implicit table or row</td>\n<td>Add explicit inputs if your operation needs to find a target.</td>\n</tr>\n<tr>\n<td><strong>Entity</strong></td>\n<td>One row of the selected table</td>\n<td>Dataverse supplies an implicit <code>Target</code> of type <code>EntityReference</code>. Don’t define a second one.</td>\n</tr>\n<tr>\n<td><strong>EntityCollection</strong></td>\n<td>The collection for a table</td>\n<td>This binds the operation to an entity set; it does not automatically pass a selected list of rows to your code.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Northstar uses Entity binding:</strong> the action targets one row of the <strong>custom Service Request table</strong>. It does not close a standard Case or complete a business process flow.</p>\n<h2 id=\"write-the-exact-request-and-response\">Write the exact request and response</h2>\n<p><code>learn_ResolveRequest</code> is an example unique name. Use the actual prefix of the solution publisher and keep the message name and member names consistent with the C# build and the caller.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Direction</th>\n<th>Exact name</th>\n<th>Type</th>\n<th>Where the value comes from</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Implicit input</td>\n<td><code>Target</code></td>\n<td>EntityReference</td>\n<td>The bound Service Request. The Web API gets it from the URL; an SDK caller provides it in the request.</td>\n</tr>\n<tr>\n<td>Required input</td>\n<td><code>ResolutionSummary</code></td>\n<td>String</td>\n<td>The caller supplies meaningful text. The handler trims it and checks the column’s length limit.</td>\n</tr>\n<tr>\n<td>Required input</td>\n<td><code>ExpectedRowVersion</code></td>\n<td>String</td>\n<td>The version the caller observed for that same row. This is not a timestamp or a number to invent.</td>\n</tr>\n<tr>\n<td>Output</td>\n<td><code>RequestId</code></td>\n<td>Guid</td>\n<td>The ID of the row the caller targeted.</td>\n</tr>\n<tr>\n<td>Output</td>\n<td><code>Outcome</code></td>\n<td>String</td>\n<td><code>Resolved</code> for a new transition, or <code>AlreadyResolved</code> when the saved summary already matches.</td>\n</tr>\n</tbody>\n</table></div><p>If the needed write has a stale version, return a conflict rather than overwriting the newer row. If a repeat supplies a different summary to a resolved request, reject it. These are Northstar’s business rules, not guarantees that come with every Custom API.</p>\n<p><strong>Before creating it:</strong> Check the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract\">exact lab contract</a> and decide on <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api#call-a-custom-api-from-a-classic-workflow\">classic workflow compatibility</a>. Some settings are locked after the first save.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Custom API actions, functions, and bindings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables\" target=\"_blank\" rel=\"noreferrer\">Definition fields and types</a>.</p>\n",
+  "html": "<h2 id=\"what-is-a-custom-api\">What is a Custom API?</h2>\n<p>A Custom API gives Dataverse a <strong>named operation</strong>. Instead of making each caller decide how to change the stage and summary, Northstar can give them one operation to call: <strong>Resolve Request</strong>. The <strong>contract</strong> says what to send and what comes back. The <strong>handler</strong> applies the rules.</p>\n<p>For the difference between calling that operation and saving a row normally, see <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in\">Custom API vs. plug-in</a>.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: The four pieces of the Resolve Request operation\n    accDescr: A caller sends a request to a named API. Dataverse runs its main plug-in. The plug-in returns the declared result or an error.\n    CALLER[\"1. Caller&lt;br/&gt;App, SDK client, or flow\"] --&gt; MESSAGE[\"2. Named message&lt;br/&gt;Resolve Request\"]\n    MESSAGE --&gt; HANDLER[\"3. Main plug-in&lt;br/&gt;Check and resolve\"]\n    HANDLER --&gt; RESULT[\"4. Result&lt;br/&gt;Request ID and outcome, or error\"]\n</pre></div><h2 id=\"choose-action-or-function\">Choose Action or Function</h2>\n<p><strong>Question 1: Is the caller asking Dataverse to do something, or just to answer a question?</strong> This is the <strong>Is Function</strong> field. Decide this separately from which row or table the call points to.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the caller wants</th>\n<th>What to select</th>\n<th>Simple example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Do something:</strong> change a row, start work, or send a notification.</td>\n<td><strong>Is Function = No</strong> makes it an <strong>Action</strong> (<code>POST</code> in the Web API). An Action can also return data.</td>\n<td><strong>Resolve Request</strong> saves the resolution and returns the outcome.</td>\n</tr>\n<tr>\n<td><strong>Answer a question:</strong> calculate or return a result without making changes or starting work.</td>\n<td><strong>Is Function = Yes</strong> makes it a <strong>Function</strong> (<code>GET</code> in the Web API). Declare at least one response property.</td>\n<td><strong>Get Resolution Readiness</strong> answers “Can I resolve this request?” and leaves the row alone.</td>\n</tr>\n</tbody>\n</table></div><p>For a normal row read or list, start with standard Dataverse operations. Use a Custom API Function when there is a reusable calculation or rule to run. If a cloud flow must use the Dataverse connector’s <strong>Perform a bound action</strong> or <strong>Perform an unbound action</strong> card, choose an Action even for a read-only operation. Those cards don’t call Functions.</p>\n<p>Here, <strong>Action</strong> means the Web API operation type. See <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action\">Custom API vs. Custom Action</a> for the difference between that type and a classic <strong>Custom Process Action</strong>.</p>\n<h2 id=\"choose-what-the-call-targets\">Choose what the call targets</h2>\n<p><strong>Question 2: What does the call point to?</strong> Choose one option in <strong>Binding Type</strong>. <strong>Global</strong> means <strong>unbound</strong>; it is not a separate Yes/No field.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Binding Type</th>\n<th>Select it when the call points to…</th>\n<th>What to fill in</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Global</strong></td>\n<td><strong>No specific table or row.</strong> Example: “Is the support desk open now?”</td>\n<td>Leave <strong>Bound Entity Logical Name</strong> blank. Add explicit inputs if the operation needs them.</td>\n</tr>\n<tr>\n<td><strong>Entity</strong></td>\n<td><strong>One row</strong> in a specific table. Example: “Resolve this Service Request.”</td>\n<td>Enter the table’s <strong>logical name</strong>. The caller identifies the row, and Dataverse supplies an implicit <code>Target</code> of type <code>EntityReference</code>. Don’t define a second one.</td>\n</tr>\n<tr>\n<td><strong>EntityCollection</strong></td>\n<td><strong>A table’s collection</strong>, not one row. Example: “How many Service Requests qualify for assignment?”</td>\n<td>Enter the table’s <strong>logical name</strong>. There is no implicit <code>Target</code> or selected-row list. The code defines which rows to use; if the caller needs to specify particular rows, design an explicit input.</td>\n</tr>\n</tbody>\n</table></div><p>In Power Automate, <strong>Perform an unbound action</strong> is for a <strong>Global Action</strong>. For the <strong>Entity-bound</strong> Resolve Request lab, choose <strong>Perform a bound action</strong> and supply the Service Request <strong>Row ID</strong>.</p>\n<h2 id=\"put-the-two-choices-together\">Put the two choices together</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Example</th>\n<th>Is Function</th>\n<th>Binding Type</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Check API Connection</strong></td>\n<td><strong>No (Action)</strong></td>\n<td><strong>Global</strong></td>\n<td>A test call that needs no table or row and returns no output. An Action doesn’t have to write.</td>\n</tr>\n<tr>\n<td><strong>Is Support Open?</strong></td>\n<td><strong>Yes (Function)</strong></td>\n<td><strong>Global</strong></td>\n<td>Uses the support schedule to return a yes/no answer, with no row as the target.</td>\n</tr>\n<tr>\n<td><strong>Resolve Request</strong></td>\n<td><strong>No (Action)</strong></td>\n<td><strong>Entity</strong></td>\n<td>Changes one Service Request.</td>\n</tr>\n<tr>\n<td><strong>Get Resolution Readiness</strong></td>\n<td><strong>Yes (Function)</strong></td>\n<td><strong>Entity</strong></td>\n<td>Checks the same row without changing it. Same binding, different purpose.</td>\n</tr>\n<tr>\n<td><strong>Count Assignable Requests</strong></td>\n<td><strong>Yes (Function)</strong></td>\n<td><strong>EntityCollection</strong></td>\n<td>Evaluates assignment rules across the Service Request table and returns a count. It doesn’t assign anything.</td>\n</tr>\n</tbody>\n</table></div><p>Only <strong>Check API Connection</strong> and <strong>Resolve Request</strong> are course exercises; the other rows illustrate choices. <strong>Resolve Request</strong> acts on the custom Service Request table: it doesn’t close a standard Case or complete a business process flow. See the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings#read-the-power-apps-definition-form\">labeled Power Apps form</a> for where to select the options.</p>\n<h2 id=\"write-the-exact-request-and-response\">Write the exact request and response</h2>\n<p><code>learn_ResolveRequest</code> is an example unique name. Use the actual prefix of the solution publisher and keep the message name and member names consistent with the C# build and the caller.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Direction</th>\n<th>Exact name</th>\n<th>Type</th>\n<th>Where the value comes from</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Implicit input</td>\n<td><code>Target</code></td>\n<td>EntityReference</td>\n<td>The bound Service Request. The Web API gets it from the URL; an SDK caller provides it in the request.</td>\n</tr>\n<tr>\n<td>Required input</td>\n<td><code>ResolutionSummary</code></td>\n<td>String</td>\n<td>The caller supplies meaningful text. The handler trims it and checks the column’s length limit.</td>\n</tr>\n<tr>\n<td>Required input</td>\n<td><code>ExpectedRowVersion</code></td>\n<td>String</td>\n<td>The version the caller observed for that same row. This is not a timestamp or a number to invent.</td>\n</tr>\n<tr>\n<td>Output</td>\n<td><code>RequestId</code></td>\n<td>Guid</td>\n<td>The ID of the row the caller targeted.</td>\n</tr>\n<tr>\n<td>Output</td>\n<td><code>Outcome</code></td>\n<td>String</td>\n<td><code>Resolved</code> for a new transition, or <code>AlreadyResolved</code> when the saved summary already matches.</td>\n</tr>\n</tbody>\n</table></div><p>If the needed write has a stale version, return a conflict rather than overwriting the newer row. If a repeat supplies a different summary to a resolved request, reject it. These are Northstar’s business rules, not guarantees that come with every Custom API.</p>\n<p><strong>Before creating it:</strong> Check the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-2-write-the-exact-request-response-and-repeat-contract\">exact lab contract</a> and decide on <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api#call-a-custom-api-from-a-classic-workflow\">classic workflow compatibility</a>. Some settings are locked after the first save.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Custom API actions, functions, and bindings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables\" target=\"_blank\" rel=\"noreferrer\">Definition fields and types</a>.</p>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "custom-api-vs-custom-action",
+    "slug": "api-components",
     "order": 20,
     "type": "chapter",
-    "title": "Custom API vs. Custom Action",
-    "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+    "title": "Custom API solution components",
+    "summary": "See what belongs in the solution and how the API definition, parameters, plug-in assembly, and callers fit together.",
     "level": "intermediate",
-    "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
-    "readingTime": 4,
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-components",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--api-components",
+    "readingTime": 2,
     "headings": [
       {
         "level": 2,
-        "text": "What does Action mean here?",
-        "id": "what-does-action-mean-here"
-      },
-      {
-        "level": 2,
-        "text": "Same business operation, two implementations",
-        "id": "same-business-operation-two-implementations"
-      },
-      {
-        "level": 2,
-        "text": "When to use each",
-        "id": "when-to-use-each"
+        "text": "What goes in the solution?",
+        "id": "what-goes-in-the-solution"
       }
     ]
   },
   "next": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "create-the-api",
+    "slug": "api-settings",
     "order": 20,
     "type": "chapter",
-    "title": "Create the API and its parameters",
-    "summary": "Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.",
+    "title": "Custom API fields, explained",
+    "summary": "Read every field on the Power Apps Custom API form and learn what affects routing, access, discovery, and extensions.",
     "level": "intermediate",
-    "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--create-the-api",
-    "readingTime": 4,
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--api-settings",
+    "readingTime": 5,
     "headings": [
       {
         "level": 2,
-        "text": "Open the Custom API designer",
-        "id": "open-the-custom-api-designer"
+        "text": "Read the Power Apps definition form",
+        "id": "read-the-power-apps-definition-form"
       },
       {
         "level": 2,
-        "text": "Add the request parameters",
-        "id": "add-the-request-parameters"
-      },
-      {
-        "level": 2,
-        "text": "Add the response properties",
-        "id": "add-the-response-properties"
+        "text": "What each field does",
+        "id": "what-each-field-does"
       }
     ]
   }

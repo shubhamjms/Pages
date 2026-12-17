@@ -1,20 +1,37 @@
 ---
 title: 20 - Custom APIs and business operations
-summary: Design, create, and call a named Dataverse operation with labeled screens, then compare it with plug-ins and classic workflows.
+summary: Create your first Dataverse Custom API, build and test a plug-in-backed Action, then handle responses and errors in integrations.
 type: chapter
 level: intermediate
-updated: "2026-12-16"
+updated: "2026-12-17"
 draft: false
-topics:
-  - custom-api-vs-plug-in
-  - custom-api-vs-custom-action
-  - design-the-contract
-  - create-the-api
-  - implement-the-custom-api
-  - connect-the-handler
-  - end-to-end-code
-  - call-the-api
-  - workflow-plugin-or-custom-api
+topicGroups:
+  - title: 1. Start with the basics
+    topics:
+      - custom-api-vs-plug-in
+      - first-custom-api
+  - title: 2. Design Resolve Request
+    topics:
+      - api-components
+      - design-the-contract
+      - api-settings
+      - request-and-response-fields
+  - title: 3. Build, connect, and test
+    topics:
+      - implement-the-custom-api
+      - end-to-end-code
+      - create-the-api
+      - connect-the-handler
+      - call-the-api
+  - title: 4. Use it in integrations
+    topics:
+      - actions-for-integrations
+      - external-service-integration
+      - events-and-callbacks
+  - title: 5. Compare the alternatives
+    topics:
+      - custom-api-vs-custom-action
+      - workflow-plugin-or-custom-api
 sequenceTopics: true
 legacyAnchors:
   start-here-18: start-here
@@ -29,6 +46,10 @@ legacyAnchors:
   official-references-for-this-part-18: official-references-for-this-part
 ---
 
+## Start here
+
+A **Custom API** gives an app, flow, or integration one named operation to call. Instead of asking each caller to update several fields correctly, Northstar lets them say **“Resolve this request.”** Dataverse checks the rules and returns an outcome.
+
 ```mermaid
 ---
 config:
@@ -36,38 +57,51 @@ config:
   flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}
 ---
 flowchart TD
-    accTitle: Authorized custom business operation
-    REQUEST["Typed request"] --> AUTH["Authorization"]
-    AUTH --> VALIDATE["Validate inputs"]
-    VALIDATE --> OPERATION["Business operation"]
-    OPERATION --> RESPONSE["Response or error"]
+    accTitle: What happens when a caller asks Northstar to resolve a request
+    accDescr: The caller sends one request row, a resolution summary, and the version it read. The plug-in checks the caller and the row, saves the change if allowed, and returns an outcome or an error.
+    REQUEST["Caller<br/>Resolve this Service Request"] --> API["Custom API<br/>Receives the row, summary, and version"]
+    API --> HANDLER["C# plug-in<br/>Checks permissions and updates if allowed"]
+    HANDLER --> RESULT["Caller gets<br/>Resolved, AlreadyResolved, or an error"]
 ```
 
-**Prerequisites:** Part 16 C#/HTTP foundations, Part 18 pipeline/registration knowledge for plug-in-backed operations, Part 08 solutions, and Part 11 security.
+**New to Custom APIs?** Start with the first two pages. You don't need C# yet. The [full technical workshop](#/learn/dynamics-365-crm/custom-apis-and-business-operations#full-technical-workshop) is for when you're ready to build the complete example.
 
-**Planned topics:**
+### 1. Start with the basics
 
-- **Operation contract:** choose an action and binding, then define exact typed inputs and outputs.
-- **Implementation:** caller-scoped authorization, valid state transitions, conditional updates, and explicit failures.
-- **Verification:** SDK/Web API/flow invocation, repeated calls, stored results, and solution/version boundaries.
+1. [What is a Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in) — See the difference between calling a named operation and saving a row normally.
+2. [Create your first Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/first-custom-api) — Use **Check API Connection** to learn how a call works: no plug-in and no business writes. You'll need an approved practice solution and an authenticated caller.
 
-## Start here
+### 2. Design Resolve Request
 
-A custom API defines a **named Dataverse message**, not just a public URL or a plug-in class. Its definition, request parameters, response properties, implementing plug-in type, and calling clients must agree.
+1. [See the solution components](#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-components) — Find the API definition, inputs, outputs, and handler.
+2. [Choose Action or Function, and binding](#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract) — Decide what the operation does and what it points to. **Resolve Request** is an **Action** bound to one row.
+3. [Read the labeled definition form](#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings) — Know what to fill in and which choices lock after the first save.
+4. [Define the inputs and outputs](#/learn/dynamics-365-crm/custom-apis-and-business-operations/request-and-response-fields) — Learn what the caller sends and what the handler returns.
 
-| Visual guide | What you'll learn |
-|---|---|
-| [What is a Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in) | Compare a named operation with a plug-in on a standard save. |
-| [Custom API vs. Custom Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) | Compare classic workflow-based Actions with Custom APIs, and see why a Custom API can also be an Action. |
-| [Design the Custom API contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract) | Choose Action or Function, binding, inputs, and outputs. |
-| [Create the API and its parameters](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) | Use the labeled PRT designer to set up the definition and add inputs and outputs. |
-| [Implement the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) | Walk through the C# handler: read inputs, check access, update with a version check, and set outputs. |
-| [Connect the main plug-in](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) | Find the **Plug-in Type** lookup in Power Apps and see what the handler does. |
-| [End-to-end C# lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) | Download the exact handler and SDK caller, then run them against a local test fixture. |
-| [Call and verify the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api) | Pass the same contract from Power Automate, Web API, SDK, or JavaScript. |
-| [Workflow, plug-in, or Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api) | Compare what triggers each, and see how a compatible Custom API can be called from classic workflow. |
+### 3. Build, connect, and test
 
-Use the visual guides first. The eight steps below keep the full Northstar implementation, approvals, and test checklist together. The screenshots are Microsoft Learn reference examples, not screenshots of a deployed Northstar API.
+1. [Write the C# handler](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) — Follow the code from input validation to the returned outcome.
+2. [Run the offline lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) — Test one successful call, a repeat, and failures without Dataverse.
+3. [Register the assembly and create the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) — Follow labeled PRT screenshots from uploading the DLL to creating the API.
+4. [Attach the handler](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) — Use the labeled **Plug-in Type** lookup, then verify the link. No separate main step.
+5. [Call it and verify the result](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api) — Follow one case from a JavaScript button, Power Automate, the Web API, or the SDK.
+
+### 4. Use it in integrations
+
+1. [Choose an Action and handle errors](#/learn/dynamics-365-crm/custom-apis-and-business-operations/actions-for-integrations) — Know when to call the API and what to do if a write times out.
+2. [Call from an external service](#/learn/dynamics-365-crm/custom-apis-and-business-operations/external-service-integration) — Follow an inbound call from authentication through verification.
+3. [Send events and callbacks](#/learn/dynamics-365-crm/custom-apis-and-business-operations/events-and-callbacks) — See how a later notification differs from the response to the original call.
+
+### 5. Compare the alternatives
+
+- [Custom API vs. classic Custom Process Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) — Use this when you're maintaining or replacing an existing Action.
+- [Workflow, plug-in, or Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api) — Choose based on what should start the work.
+
+## Full technical workshop
+
+Use the eight steps below as the reference for the complete Resolve Request implementation. Review Part 08 solutions, Part 11 security, Part 16 C#/HTTP basics, and Part 18 plug-in registration as needed. The labeled Power Apps captures and Microsoft Learn screenshots are references, not evidence of a deployed Northstar API.
+
+Already familiar with the design? Jump to the [C# implementation](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-4-validate-local-input-and-implement-the-caller-scoped-operation), [registration and deployment](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-5-create-the-api-definition-and-associate-the-reviewed-build), or the [test scenarios](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-7-test-the-operation-failures-repeat-calls-and-concurrency).
 
 This example resolves the learning **custom Service Request table** by changing the approved **Request Stage** from In Progress to Resolved and storing a meaningful **Resolution Summary**. It does not close a standard Case, change system Status, complete a BPF, create an approval, or notify an external service.
 
@@ -75,7 +109,7 @@ The bounded policy permits callers who hold the API's reviewed execution privile
 
 API/plug-in creation, invocation, record reads/writes, connector activation and tracing all require separate environment approval. The examples can be compiled/tested with local SDK mocks without connecting to a tenant.
 
-## Step 1 - Choose an action, binding, and justified business boundary
+### Step 1 - Choose an action, binding, and justified business boundary
 
 | Choice | Meaning | This example |
 |---|---|---|
@@ -94,7 +128,7 @@ The chosen action has no emails, external HTTP calls, child-record creation, or 
 
 **Microsoft Learn:** [Custom API concepts, actions/functions, and bindings](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Web API actions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions); [Web API functions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-functions).
 
-## Step 2 - Write the exact request, response, and repeat contract
+### Step 2 - Write the exact request, response, and repeat contract
 
 Record the actual publisher prefix, API unique name, table logical name and Web API entity-set name. For example, `learn_ResolveRequest` is only a naming illustration; use the approved publisher's actual prefix.
 
@@ -124,7 +158,7 @@ This is **bounded same-state repeat handling**, not a durable idempotency key or
 
 **Microsoft Learn:** [API/parameter/response metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [Implicit Target and SDK invocation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Optimistic concurrency](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency).
 
-## Step 3 - Design authorization and the main-operation association
+### Step 3 - Design authorization and the main-operation association
 
 Keep three different checks visible:
 
@@ -144,7 +178,7 @@ Use the supported .NET Framework/SDK/package approach from Part 18. Custom API m
 
 **Microsoft Learn:** [Privilege, privacy, extension, and main-handler rules](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Custom API metadata](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [Service identity/impersonation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user); [Row access check](https://learn.microsoft.com/en-us/dotnet/api/microsoft.crm.sdk.messages.retrieveprincipalaccessrequest).
 
-## Step 4 - Validate local input and implement the caller-scoped operation
+### Step 4 - Validate local input and implement the caller-scoped operation
 
 Start with this independent helper in `ResolutionInput.cs`:
 
@@ -349,7 +383,7 @@ Only the narrow service-fault boundary maps failures to safe messages and numeri
 
 **Microsoft Learn:** [Implement a custom API main plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Caller-scoped services](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user); [Principal row access](https://learn.microsoft.com/en-us/dotnet/api/microsoft.crm.sdk.messages.retrieveprincipalaccessrequest); [Minimal reads](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/entity-operations-retrieve); [Conditional SDK updates](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/entity-operations-update-delete); [Concurrency faults](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency).
 
-## Step 5 - Create the API definition and associate the reviewed build
+### Step 5 - Create the API definition and associate the reviewed build
 
 Stop without approval. Use the supported PRT custom API designer or solution experience in the **verified learning environment**, not a model-driven app created for internal CustomAPI tables.
 
@@ -376,7 +410,7 @@ Many settings, including binding/function/extension choices, cannot be edited af
 
 **Microsoft Learn:** [PRT API designer](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-prt); [Solution/maker creation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal); [Immutable metadata choices](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables); [API customization/version responsibilities](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api).
 
-## Step 6 - Invoke the same contract through the SDK, Web API, or a flow
+### Step 6 - Invoke the same contract through the SDK, Web API, or a flow
 
 For a model-driven app caller, the [Part 17 Resolve Request action lab](#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action) shows the same contract through `Xrm.WebApi.online.execute`, with a locally testable request and no deployment prerequisite for the mock.
 
@@ -431,7 +465,7 @@ For Power Automate, use the Dataverse **Perform a bound action** operation, actu
 
 **Microsoft Learn:** [Custom API SDK/Web API invocation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api); [Bound Web API actions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions); [Conditional requests and ETags](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api); [Dataverse bound/unbound flow actions](https://learn.microsoft.com/en-us/power-automate/dataverse/bound-unbound).
 
-## Step 7 - Test the operation, failures, repeat calls, and concurrency
+### Step 7 - Test the operation, failures, repeat calls, and concurrency
 
 Use the project's existing test convention. First test the exact helper/SDK adapter locally with a fake caller-scoped organization service; never use a real environment as a substitute for a unit-test fixture.
 
@@ -498,7 +532,7 @@ Test each actual client used: an SDK test does not certify Web API route/body ma
 
 **Microsoft Learn:** [Concurrency behavior/faults](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimistic-concurrency); [Synchronous failure/rollback](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions); [Debug plug-ins](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/debug-plug-in); [Tracing controls](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing); [Performance guidance](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance).
 
-## Step 8 - Complete the eight-item custom-operation evidence pack
+### Step 8 - Complete the eight-item custom-operation evidence pack
 
 1. Requirement/alternatives, custom-table scope, approved caller policy, and no external side effects.
 2. Actual API/binding/table/entity-set names, parameter/property types/casing, state/length/concurrency mappings, and repeat contract.

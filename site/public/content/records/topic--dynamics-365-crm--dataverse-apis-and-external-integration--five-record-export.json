@@ -1,0 +1,128 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "five-record-export",
+  "order": 21,
+  "type": "chapter",
+  "title": "Run the five-record export offline",
+  "summary": "Read three synthetic pages, send a minimal manifest to a fake receiver, and reconcile normal, repeated, and failed deliveries.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export",
+  "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--five-record-export",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What this lab does",
+      "id": "what-this-lab-does"
+    },
+    {
+      "level": 2,
+      "text": "Run it locally",
+      "id": "run-it-locally"
+    },
+    {
+      "level": 2,
+      "text": "Understand what the receipts prove",
+      "id": "understand-what-the-receipts-prove"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 21,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "21 - Dataverse APIs and external integration",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration"
+  },
+  "html": "<h2 id=\"what-this-lab-does\">What this lab does</h2>\n<p><strong>Direction: Dataverse → receipt service. No write-back.</strong> The offline exercise uses in-memory fixtures for both sides. Read five synthetic requests, keep only the approved identity, version, and reference, then check the receiver’s receipts. This verifies the lesson’s logic without a tenant, server, or credentials.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: The five-row export and its receipt checks\n    accDescr: Read all three pages before sending anything. Project five rows into a manifest with stable delivery IDs. Send to the fake receiver and reconcile each receipt. A repeat of the same manifest uses the same IDs.\n    READ[\"1. Collect 2 + 2 + 1 rows\"] --&gt; MAP[\"2. Validate and map five rows&lt;br/&gt;Environment, GUID, ETag, reference\"]\n    MAP --&gt; SEND[\"3. Send the manifest&lt;br/&gt;Stable delivery ID for each row\"]\n    SEND --&gt; VERIFY[\"4. Reconcile receipts&lt;br/&gt;Accepted or Duplicate\"]\n    VERIFY --&gt;|Lost response| UNKNOWN[\"Outcome unknown&lt;br/&gt;Reconcile using the same delivery ID\"]\n</pre></div><h2 id=\"run-it-locally\">Run it locally</h2>\n<p>Save <a href=\"./content/labs/dataverse-integration/integration.cjs\">integration.cjs</a> and <a href=\"./content/labs/dataverse-integration/integration.test.cjs\">integration.test.cjs</a> next to each other. Use Node.js 22 or later. No npm install is required. In that folder, run:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">node --test .\\integration.test.cjs\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>What should be verified</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>First run and repeat</strong></td>\n<td>Three GET callbacks collect all pages. The first send returns five <code>Accepted</code> receipts. Repeating the same manifest returns five <code>Duplicate</code> receipts; the ledger still contains five entries.</td>\n</tr>\n<tr>\n<td><strong>429 or 503 while reading</strong></td>\n<td>A valid <code>Retry-After</code> is honored within the lab budget. If the hint is missing, invalid, or longer than five seconds, stop instead of sending early. The cap is three attempts per page.</td>\n</tr>\n<tr>\n<td><strong>Denied or unsafe read</strong></td>\n<td>A 403 is not retried. A continuation link outside the approved origin is rejected before use. In either case, don’t treat the partial read as a completed export.</td>\n</tr>\n<tr>\n<td><strong>Response lost after a simulated receipt</strong></td>\n<td>Stop the first send. Reconcile the original manifest with the same IDs. The receiver can recognize the original effect rather than creating it twice.</td>\n</tr>\n<tr>\n<td><strong>Receipt ID does not match</strong></td>\n<td>Stop sending rather than counting a receipt for the wrong delivery.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"understand-what-the-receipts-prove\">Understand what the receipts prove</h2>\n<p>The <strong>delivery ID</strong> represents the source environment, row GUID, and exact observed ETag. The display reference is not the identity. Reuse the original manifest after an uncertain send; do not generate a fresh ID because a response was lost. A receipt means the receiver accepted that delivery or recognized the same one already. It does not prove which version is newest.</p>\n<p><strong>The fixture is not production recovery.</strong> Its in-memory ledger vanishes when the process exits. It doesn’t prove durable receipt storage, concurrency, or exactly-once delivery. Before any separately approved live run, verify the exact five source IDs, both identities, destination and data policy, and what the receiver actually persisted.</p>\n<p><strong>Read the code in order:</strong> <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration#step-4-collect-all-pages-with-an-explicit-read-only-retry-budget\">Collect pages and handle retries</a> · <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration#step-5-project-minimal-data-and-require-stable-verified-receipts\">Map data and validate receipts</a> · <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration#step-7-run-offline-tests-then-verify-the-approved-real-connections\">Local versus live test evidence</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "choose-an-operation",
+    "order": 21,
+    "type": "chapter",
+    "title": "Standard operations or a Custom API?",
+    "summary": "Choose the standard Web API for ordinary reads and edits, and use the Resolve Request Custom API when you need the full business operation.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/choose-an-operation",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--choose-an-operation",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the operation from the business need",
+        "id": "choose-the-operation-from-the-business-need"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "pcf-components",
+    "order": 22,
+    "title": "22 - PCF components",
+    "summary": "justify and locally build/test the read-only stage card, or retain the standard control; only with explicit approval package/import/configure it and verify all eight evidence items.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 14,
+    "route": "#/learn/dynamics-365-crm/pcf-components",
+    "recordFile": "chapter--dynamics-365-crm--pcf-components",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Decide whether custom UI is justified and choose the host",
+        "id": "step-1-decide-whether-custom-ui-is-justified-and-choose-the-host"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Scaffold an isolated local project and record the tooling",
+        "id": "step-2-scaffold-an-isolated-local-project-and-record-the-tooling"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Define the manifest and actual binding contract",
+        "id": "step-3-define-the-manifest-and-actual-binding-contract"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Separate state classification from the PCF lifecycle",
+        "id": "step-4-separate-state-classification-from-the-pcf-lifecycle"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Add scoped styling and localized, accessible feedback",
+        "id": "step-5-add-scoped-styling-and-localized-accessible-feedback"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Build, understand outputs, and run local lifecycle tests",
+        "id": "step-6-build-understand-outputs-and-run-local-lifecycle-tests"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Package, attach and verify only in the approved environment",
+        "id": "step-7-package-attach-and-verify-only-in-the-approved-environment"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item component evidence pack",
+        "id": "step-8-complete-the-eight-item-component-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

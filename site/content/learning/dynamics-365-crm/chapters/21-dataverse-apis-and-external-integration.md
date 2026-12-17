@@ -1,10 +1,17 @@
 ---
 title: 21 - Dataverse APIs and external integration
-summary: build/test the five-row one-way receipt export locally; only with explicit approval connect the real source/receiver, reconcile normal/repeated/failed/unknown outcomes and complete the eight evidence items.
+summary: Read and page through Dataverse rows, identify the caller, choose a standard or custom operation, and verify a five-row export offline.
 type: chapter
 level: intermediate
-updated: "2026-12-01"
+updated: "2026-12-17"
 draft: false
+topics:
+  - first-get-request
+  - caller-identity
+  - query-and-page
+  - choose-an-operation
+  - five-record-export
+sequenceTopics: true
 legacyAnchors:
   start-here-19: start-here
   step-1-agree-the-integration-direction-contract-and-simplest-architecture: step-1-agree-the-integration-direction-contract-and-simplest-architecture
@@ -44,6 +51,14 @@ flowchart TD
 ## Start here
 
 Integration moves information between systems whose **identities, contracts, failure modes, and transactions differ**. A successful sign-in, HTTP response, or flow run does not prove that the correct records reached the destination once.
+
+| Read in order | What you'll learn |
+|---|---|
+| [Read one row with the Web API](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/first-get-request) | Read a labeled GET request and find the entity set name in Power Apps. |
+| [Who is calling Dataverse?](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity) | Compare a signed-in user, application user, and flow connection. |
+| [Query and page through rows](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/query-and-page) | Select columns, filter rows, and follow `@odata.nextLink`. |
+| [Standard operations or a Custom API?](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/choose-an-operation) | Tell a routine field edit from the **Resolve Request** business operation. |
+| [Run the five-record export offline](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export) | Download the lab and verify paging, retries, and receipts without Dataverse. |
 
 The bounded learning exercise is a **one-way export of five unchanged synthetic requests to a small receipt service**. Read three pages containing 2 + 2 + 1 rows, project only source identity/version/reference, then reconcile five accepted receipts. Repeating the same manifest should produce five Duplicate receipts, not five additional entries.
 
@@ -130,7 +145,7 @@ For this fixed exercise, require **exactly five rows within at most three pages*
 
 Save this first block as the beginning of `integration.cjs`; append Step 5 before importing it:
 
-```javascript
+```javascript integration.cjs part-1
 function absoluteUrl(value) {
   if (typeof value !== "string" || value === "" || /[\u0000-\u0020\u007f]/.test(value)) {
     throw new Error("READ_URL_INVALID");
@@ -262,7 +277,7 @@ For this fixture, the outgoing contract contains:
 
 Append this block to the **same** `integration.cjs`:
 
-```javascript
+```javascript integration.cjs part-2
 const { createHash } = require("node:crypto");
 
 function makeDelivery(sourceSystem, sourceId, sourceVersion, reference) {
@@ -385,37 +400,37 @@ These are design choices, not instructions to provision every service. Do not ad
 
 ## Step 7 - Run offline tests, then verify the approved real connections
 
-After combining Steps 4-5, save this as `integration.test.cjs` beside `integration.cjs` and run `node --test integration.test.cjs` with the approved Node.js runtime. No extra test package, token, tenant, DNS lookup or server is needed.
+Download both files from the [offline lab](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export), or combine Steps 4-5 into `integration.cjs` and save the block below as `integration.test.cjs` beside it. Run `node --test integration.test.cjs`. No extra test package, token, tenant, DNS lookup or server is needed.
 
-```javascript
+```javascript integration.test.cjs
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { retryDelay, readBoundedPages, prepareDeliveries, deliverAll } = require("./integration.cjs");
 
-test("five-fixture export and repeat receipts", async () => {
-  const root = "https://learning.example.invalid/api/data/v9.2/";
-  const first = root + "fixture_requests?$select=fixtureid,reference";
-  const second = first + "&$skiptoken=%252Fpage2";
-  const third = first + "&$skiptoken=%252Fpage3";
-  const rows = Array.from({ length: 5 }, (_, index) => ({
-    fixtureid: "00000000-0000-0000-0000-" + String(index + 1).padStart(12, "0"),
-    reference: "LEARN-" + String(index + 1).padStart(3, "0"),
-    "@odata.etag": 'W/"' + String(100 + index) + '"'
-  }));
-  const pages = new Map([
-    [first, { value: rows.slice(0, 2), "@odata.nextLink": second }],
-    [second, { value: rows.slice(2, 4), "@odata.nextLink": third }],
-    [third, { value: rows.slice(4) }]
-  ]);
-  let reads = 0;
-  const collected = await readBoundedPages(root, first, async (url, options) => {
-    reads++;
-    assert.equal(options.method, "GET");
-    assert.equal(options.headers.Prefer, "odata.maxpagesize=2");
-    return { status: 200, body: pages.get(url) };
-  }, async () => { throw new Error("Unexpected retry in the success fixture."); });
-  assert.equal(reads, 3);
-  const deliveries = prepareDeliveries(collected, "learning-sandbox", "fixtureid", "reference");
+const root = "https://learning.example.invalid/api/data/v9.2/";
+const first = root + "fixture_requests?$select=fixtureid,reference";
+const second = first + "&$skiptoken=%252Fpage2";
+const third = first + "&$skiptoken=%252Fpage3";
+const rows = Array.from({ length: 5 }, (_, index) => ({
+  fixtureid: "00000000-0000-0000-0000-" + String(index + 1).padStart(12, "0"),
+  reference: "LEARN-" + String(index + 1).padStart(3, "0"),
+  "@odata.etag": 'W/"' + String(100 + index) + '"'
+}));
+const pages = new Map([
+  [first, { value: rows.slice(0, 2), "@odata.nextLink": second }],
+  [second, { value: rows.slice(2, 4), "@odata.nextLink": third }],
+  [third, { value: rows.slice(4) }]
+]);
+const unexpectedWait = async () => { throw new Error("Unexpected retry in this fixture."); };
+
+function fixturePage(url, options) {
+  assert.equal(options.method, "GET");
+  assert.equal(options.headers.Prefer, "odata.maxpagesize=2");
+  assert.ok(pages.has(url), "Continuation URLs must match the fixture exactly.");
+  return { status: 200, body: pages.get(url) };
+}
+
+function makeReceiver() {
   const ledger = new Map();
   const receive = async (item) => {
     const serialized = JSON.stringify(item.payload);
@@ -426,20 +441,104 @@ test("five-fixture export and repeat receipts", async () => {
     ledger.set(item.deliveryId, serialized);
     return { deliveryId: item.deliveryId, outcome: "Accepted" };
   };
+  return { ledger, receive };
+}
+
+test("five-fixture export and repeat receipts", async () => {
+  const reads = [];
+  const collected = await readBoundedPages(root, first, async (url, options) => {
+    reads.push(url);
+    return fixturePage(url, options);
+  }, unexpectedWait);
+  assert.deepEqual(reads, [first, second, third]);
+  const deliveries = prepareDeliveries(collected, "learning-sandbox", "fixtureid", "reference");
+  const { ledger, receive } = makeReceiver();
   const accepted = await deliverAll(deliveries, receive);
   const repeated = await deliverAll(deliveries, receive);
-  assert.equal(accepted.length, 5);
-  assert.ok(accepted.every((item) => item.outcome === "Accepted"));
-  assert.ok(repeated.every((item) => item.outcome === "Duplicate"));
+  assert.deepEqual(accepted.map((item) => item.outcome), Array(5).fill("Accepted"));
+  assert.deepEqual(repeated.map((item) => item.outcome), Array(5).fill("Duplicate"));
   assert.equal(ledger.size, 5);
+});
+
+test("429 and 503 honor Retry-After before a successful page read", async () => {
+  const reads = [];
+  const waits = [];
+  const collected = await readBoundedPages(root, first, async (url, options) => {
+    reads.push(url);
+    if (reads.length === 1) return { status: 429, retryAfter: "2" };
+    if (reads.length === 2) return { status: 503, retryAfter: "1" };
+    return fixturePage(url, options);
+  }, async (milliseconds) => { waits.push(milliseconds); });
+  assert.deepEqual(waits, [2000, 1000]);
+  assert.deepEqual(reads, [first, first, first, second, third]);
+  assert.deepEqual(collected, rows);
+});
+
+test("retry budget stops repeated throttling and rejects an overlong hint", async () => {
+  let attempts = 0;
+  const waits = [];
+  await assert.rejects(readBoundedPages(root, first, async () => {
+    attempts++;
+    return { status: 429, retryAfter: "2" };
+  }, async (milliseconds) => { waits.push(milliseconds); }), /READ_RETRIES_EXHAUSTED/);
+  assert.equal(attempts, 3);
+  assert.deepEqual(waits, [2000, 2000]);
+  await assert.rejects(readBoundedPages(root, first,
+    async () => ({ status: 429, retryAfter: "6" }), unexpectedWait), /READ_RETRY_BUDGET_EXCEEDED/);
   assert.equal(retryDelay("2", 0), 2000);
-  assert.throws(() => retryDelay("6", 0), /READ_RETRY_BUDGET_EXCEEDED/);
+});
+
+test("403 stops the read without a retry", async () => {
+  let attempts = 0;
+  await assert.rejects(readBoundedPages(root, first, async () => {
+    attempts++;
+    return { status: 403 };
+  }, unexpectedWait), /READ_HTTP_403/);
+  assert.equal(attempts, 1);
+});
+
+test("unapproved continuation stops the read before dispatch", async () => {
+  const reads = [];
+  await assert.rejects(readBoundedPages(root, first, async (url) => {
+    reads.push(url);
+    return { status: 200, body: {
+      value: rows.slice(0, 2),
+      "@odata.nextLink": "https://other.example.invalid/api/data/v9.2/fixture_requests"
+    } };
+  }, unexpectedWait), /READ_URL_OUTSIDE_APPROVED_ENTITY/);
+  assert.deepEqual(reads, [first]);
+});
+
+test("reconcile a lost response using the original manifest", async () => {
+  const deliveries = prepareDeliveries(rows, "learning-sandbox", "fixtureid", "reference");
+  const { ledger, receive } = makeReceiver();
+  await assert.rejects(deliverAll(deliveries, async (item) => {
+    const receipt = await receive(item);
+    if (ledger.size === 3) throw new Error("SIMULATED_RESPONSE_LOST");
+    return receipt;
+  }), /SIMULATED_RESPONSE_LOST/);
+  assert.equal(ledger.size, 3);
+  const reconciled = await deliverAll(deliveries, receive);
+  assert.deepEqual(reconciled.map((item) => item.outcome),
+    ["Duplicate", "Duplicate", "Duplicate", "Accepted", "Accepted"]);
+  assert.deepEqual(reconciled.map((item) => item.deliveryId), deliveries.map((item) => item.deliveryId));
+  assert.equal(ledger.size, 5);
+});
+
+test("an invalid receipt stops subsequent sends", async () => {
+  const deliveries = prepareDeliveries(rows, "learning-sandbox", "fixtureid", "reference");
+  let sends = 0;
+  await assert.rejects(deliverAll(deliveries, async () => {
+    sends++;
+    return { deliveryId: "not-the-requested-delivery", outcome: "Accepted" };
+  }), /DELIVERY_RECEIPT_INVALID/);
+  assert.equal(sends, 1);
 });
 ```
 
-Expect one passing test, three GET callbacks, five Accepted receipts, then five Duplicate receipts with five ledger entries. All URLs/columns/versions/source aliases are local fixture values, not deployable metadata. The Map is deliberately an **in-memory test double**, not production persistence or proof of atomic receiver behavior.
+Expect seven passing tests. The normal case calls GET three times and receives five Accepted, then five Duplicate receipts with five ledger entries. All URLs, columns, versions, and source aliases are local fixture values, not deployable metadata. The Map is deliberately an **in-memory test double**, not production persistence or proof of atomic receiver behavior.
 
-Extend the local tests and record exact counts/outcomes:
+Use these checks to extend the suite or record evidence from an approved run:
 
 | Case | Expected evidence |
 |---|---|

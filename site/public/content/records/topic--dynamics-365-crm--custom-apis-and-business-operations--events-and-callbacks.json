@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "events-and-callbacks",
+  "order": 20,
+  "type": "chapter",
+  "title": "Custom APIs, business events, and callbacks",
+  "summary": "Separate calls from subscriptions, see how to configure a cataloged Action trigger, and design reliable completion notifications.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/events-and-callbacks",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--events-and-callbacks",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Calling an Action and listening for it are different",
+      "id": "calling-an-action-and-listening-for-it-are-different"
+    },
+    {
+      "level": 2,
+      "text": "Trigger a flow from a Dataverse business event",
+      "id": "trigger-a-flow-from-a-dataverse-business-event"
+    },
+    {
+      "level": 2,
+      "text": "Design a callback that can recover",
+      "id": "design-a-callback-that-can-recover"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"calling-an-action-and-listening-for-it-are-different\">Calling an Action and listening for it are different</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the flow or system needs to do</th>\n<th>Use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Ask Dataverse to resolve one row now</td>\n<td><strong>Perform a bound action</strong> in a flow, or call the Web API/SDK. The caller handles the result of that call.</td>\n</tr>\n<tr>\n<td>Start a flow when a configured Action is successfully performed</td>\n<td><strong>When an action is performed</strong>, using a cataloged Dataverse Action.</td>\n</tr>\n<tr>\n<td>Notify a partner after a longer job or confirm delivery</td>\n<td>A durable job or event record, a worker, and either polling or an authenticated callback to the partner.</td>\n</tr>\n</tbody>\n</table></div><p>The current <strong>Resolve Request</strong> lab has <strong>Allowed Custom Processing Step Type = None</strong> and no external delivery. Treat the following as a separate design, not an instruction to change the lab’s existing API.</p>\n<h2 id=\"trigger-a-flow-from-a-dataverse-business-event\">Trigger a flow from a Dataverse business event</h2>\n<p>Suppose Northstar wants an event named <strong>Request Resolved</strong> that means the transition actually happened, not merely that someone called the Action.</p>\n<ol>\n<li>Define a separate Action if you want to expose an explicit event. For the business-event pattern, use <strong>Async Only</strong> for additional processing steps so subscribers can’t change or cancel its main behavior. That setting is locked after save.</li>\n<li>In your solution, create a root <strong>Catalog</strong> and a child <strong>Category</strong>. Create a <strong>Catalog Assignment</strong> for the Action under that category. Making a Custom API alone doesn’t list it in the trigger.</li>\n<li>In the Dataverse <strong>When an action is performed</strong> trigger, select <strong>Catalog → Category → Table name → Action name</strong>. For a Global Action, use <strong>(none)</strong> as the table. Give the flow’s connection the appropriate read access to discover the Action and the minimum rights to do its own work.</li>\n<li>Test with synthetic data. Map only needed inputs or outputs into the flow, and use a stable event ID to deduplicate delivery. If you subscribe to a resolve command itself rather than a dedicated completion event, check <code>Outcome</code>: <code>AlreadyResolved</code> is a successful response but isn’t a new transition.</li>\n</ol>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Catalog and subscribe to a Dataverse Action\n    accDescr: In the solution, a catalog contains a category. A catalog assignment exposes the Action. A subscribed flow reacts asynchronously and can hand off to a partner.\n    CATALOG[\"1. Catalog&lt;br/&gt;Solution event group\"] --&gt; CATEGORY[\"2. Category&lt;br/&gt;Service Request events\"]\n    CATEGORY --&gt; ASSIGN[\"3. Catalog Assignment&lt;br/&gt;Expose the selected Action\"]\n    ASSIGN --&gt; TRIGGER[\"4. Flow trigger&lt;br/&gt;When an action is performed\"]\n    TRIGGER --&gt; DELIVER[\"5. Process asynchronously&lt;br/&gt;Deduplicate and track delivery\"]\n</pre></div><h2 id=\"design-a-callback-that-can-recover\">Design a callback that can recover</h2>\n<ul>\n<li><strong>Publish only after a committed transition.</strong> If losing a notification is unacceptable, write a pending <strong>event record (outbox)</strong> in the same Dataverse transaction as the business change. A separate worker delivers committed events. A separate best-effort call to emit an event can fail after the row is saved.</li>\n<li><strong>Choose delivery to fit the receiver.</strong> Use a flow for low-code orchestration, a queue for buffering and retries, or an asynchronous webhook for an approved HTTP receiver. A direct Dataverse webhook sends execution context; if the partner should receive only specific fields, send a curated payload from a worker or flow instead.</li>\n<li><strong>Plan for repeat deliveries.</strong> Keep a stable <code>EventId</code> across attempts, send only necessary fields, authenticate to a preconfigured receiver, and keep delivery status. A retry or a lost acknowledgment must not cause the receiver to apply the same event twice.</li>\n<li><strong>For long-running work</strong>, return an operation ID and an accepted status, not a completion claim. Persist the final status so the caller can poll an authorized endpoint if the callback is missed. A JavaScript Promise callback is only local response handling; it isn’t a server notification.</li>\n</ul>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/business-events\" target=\"_blank\" rel=\"noreferrer\">Dataverse business events</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/catalog-catalogassignment\" target=\"_blank\" rel=\"noreferrer\">Catalogs and assignments</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/action-trigger\" target=\"_blank\" rel=\"noreferrer\">Power Automate’s Action trigger</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Dataverse webhooks</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "external-service-integration",
+    "order": 20,
+    "type": "chapter",
+    "title": "Call a Custom API from an external service",
+    "summary": "Walk through Northstar's inbound integration: authenticate, read the current row, call the bound Action, and interpret the response.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/external-service-integration",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--external-service-integration",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What the Custom API buys you",
+        "id": "what-the-custom-api-buys-you"
+      },
+      {
+        "level": 2,
+        "text": "Make the inbound call",
+        "id": "make-the-inbound-call"
+      },
+      {
+        "level": 2,
+        "text": "What to verify before handing it to a partner",
+        "id": "what-to-verify-before-handing-it-to-a-partner"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-api-vs-custom-action",
+    "order": 20,
+    "type": "chapter",
+    "title": "Custom API vs. Custom Action",
+    "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What does Action mean here?",
+        "id": "what-does-action-mean-here"
+      },
+      {
+        "level": 2,
+        "text": "Same business operation, two implementations",
+        "id": "same-business-operation-two-implementations"
+      },
+      {
+        "level": 2,
+        "text": "When to use each",
+        "id": "when-to-use-each"
+      }
+    ]
+  }
+}

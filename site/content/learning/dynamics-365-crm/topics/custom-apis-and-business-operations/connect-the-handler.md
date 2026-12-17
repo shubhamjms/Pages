@@ -1,16 +1,18 @@
 ---
 title: Connect the main plug-in
 summary: Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.
-updated: "2026-12-16"
+updated: "2026-12-17"
 ---
 
 ## Attach the class to the message
 
-The Custom API definition is the **contract**. The `IPlugin` class is the **implementation**. For this lab, use the [reviewed ResolveRequest code](#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-4-validate-local-input-and-implement-the-caller-scoped-operation) with the actual metadata mappings. Build against the supported .NET Framework and SDK, then register the assembly in the approved environment.
+The Custom API definition says **what callers send and get back**. The `IPlugin` class does the work. The **Plug-in Type** field is what links the two. Before following these steps, [register the assembly and create the definition](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) in the same approved environment.
 
-See the [C# implementation walkthrough](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) to read the handler in small steps. Use the [end-to-end C# lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) to run the caller and handler together without Dataverse.
+1. In Power Apps, open **Solutions → your practice solution → Objects**. Open the **Resolve Request** Custom API, not one of its request parameters or response properties.
+2. On the definition form, scroll to **Plugin Type**. Search for `Learning.Plugins.ResolveRequest` and select the registered class. If you already picked it under **Assembly → Plugin** in PRT, confirm that it is selected here.
+3. Save if you changed the lookup. Reopen the API and verify the saved **Plugin Type** points to your handler. If the class isn't available, check the registered assembly and environment first; don't select an unrelated class or use **New Plug-in Type** as a substitute for registering the DLL.
 
-In the API definition, select `Learning.Plugins.ResolveRequest` as the **Plug-in Type** and save. In PRT, use the **Assembly** and **Plugin** fields in the API designer to make the same association. Do **not** register an extra SDK message step for the main implementation. Dataverse calls this associated class at **MainOperation (30)** for the Custom API. That is different from selecting a normal plug-in stage for a standard `Update`.
+Do **not** register an extra SDK message step for the main implementation. Dataverse runs the associated class at **MainOperation (30)** when a caller invokes this Custom API. Saving a row with an ordinary `Update` does not invoke it automatically.
 
 ```screenshot-callouts
 image: ../../images/part20-learn-api-plugin-type.png
@@ -20,10 +22,10 @@ labelsExpanded: true
 callouts:
   - y: 32
     title: Plug-in Type lookup
-    detail: Open the API definition and find the registered class.
+    detail: On Resolve Request, search for your registered handler here.
   - y: 105
     title: Registered class
-    detail: Verify the exact type and assembly before selecting it.
+    detail: Select Learning.Plugins.ResolveRequest, then save the API.
 ```
 
 ## Follow the values through Execute
@@ -55,5 +57,7 @@ flowchart TD
 ```
 
 **A registered API isn't proof that its logic ran.** If the API has no main plug-in, it can still be callable and return default output values. Check the association, then verify the actual saved row. Also test the API execution privilege separately from the caller's row and column access. **Is Private** only affects discovery; it does not authorize or deny a call.
+
+**Next:** [Call the same API from JavaScript, a flow, the Web API, or the SDK](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api).
 
 **References:** [Implement a Custom API with a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api#write-a-plug-in-for-your-custom-api) · [Register a plug-in assembly](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in).

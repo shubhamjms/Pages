@@ -3,7 +3,7 @@
   "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
   "attribution": "Used with permission from Microsoft.",
   "changes": "None. Complete original documentation images with separate callout rails.",
-  "retrieved": "2026-12-16",
+  "retrieved": "2026-12-16 to 2026-12-17",
   "screenshots": [
     {
       "file": "part20-learn-api-prt.png",
@@ -52,6 +52,30 @@
       "width": 920,
       "height": 561,
       "sha256": "619f58ad11fbb6baed1aefe731c927f49788a743cd051e1eb379de826e6558a6"
+    },
+    {
+      "file": "part20-learn-maker-definition.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal#create-a-custom-api-record",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/saved-customapi-form.png",
+      "width": 528,
+      "height": 837,
+      "sha256": "bd046f68e400ab348f4d4be1d995f0d4c09242d97c221a58f915e4f6acd430fc"
+    },
+    {
+      "file": "part20-learn-maker-input.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal#create-request-parameters",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/customapi-request-parameter-form.png",
+      "width": 755,
+      "height": 629,
+      "sha256": "8e0b163d53bfef102da2d8a694c26aeaba02922f7d59a9529099f2a86d1dc669"
+    },
+    {
+      "file": "part20-learn-maker-output.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal#create-response-properties",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/media/customapi-response-property-form.png",
+      "width": 747,
+      "height": 582,
+      "sha256": "fac86a306ce6f8f21305e0822056e414225da0c047f22e549dac1a6fc4fb6af5"
     }
   ]
 }

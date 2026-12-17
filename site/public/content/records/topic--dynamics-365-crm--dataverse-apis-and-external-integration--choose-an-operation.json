@@ -1,0 +1,88 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "choose-an-operation",
+  "order": 21,
+  "type": "chapter",
+  "title": "Standard operations or a Custom API?",
+  "summary": "Choose the standard Web API for ordinary reads and edits, and use the Resolve Request Custom API when you need the full business operation.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/choose-an-operation",
+  "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--choose-an-operation",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the operation from the business need",
+      "id": "choose-the-operation-from-the-business-need"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 21,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "21 - Dataverse APIs and external integration",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration"
+  },
+  "html": "<h2 id=\"choose-the-operation-from-the-business-need\">Choose the operation from the business need</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Need</th>\n<th>Use</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Read a request or find matching requests</td>\n<td><strong>GET</strong> one row or query a collection.</td>\n<td>Dataverse already knows how to read rows.</td>\n</tr>\n<tr>\n<td>Create a new request</td>\n<td><strong>POST</strong> to the entity set, if approved.</td>\n<td>This is standard row creation, not the Resolve Request action.</td>\n</tr>\n<tr>\n<td>Edit an ordinary field</td>\n<td><strong>PATCH</strong> the intended row, if approved.</td>\n<td>Send only the fields you want to change.</td>\n</tr>\n<tr>\n<td>Remove a row</td>\n<td><strong>DELETE</strong> only with explicit approval.</td>\n<td>Not part of this lab and not an undo button for integration.</td>\n</tr>\n<tr>\n<td>Resolve a request under Northstar’s rules</td>\n<td><strong>POST</strong> to the entity-bound <strong>Resolve Request</strong> Custom API from <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations\">Part 20</a>.</td>\n<td>Use its checks, inputs, and defined outcome instead of independently changing the stage and summary.</td>\n</tr>\n</tbody>\n</table></div><p>For regular edits that must not overwrite newer data, use the actual observed ETag with <strong><code>If-Match</code></strong> on a table that supports optimistic concurrency. If a conditional write conflicts, refresh and review instead of blindly resending. <code>If-Match: *</code> checks that the row exists; it does not compare the observed version.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part21-choose-operation-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part21-choose-operation-title\">The same request, two different tasks</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part21-choose-operation-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part21-choose-operation-case-1\">Change a routine field</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Identify the existing row</strong><span>Use the verified entity set and row GUID.</span></li><li><strong>Conditionally PATCH the allowed field</strong><span>Send the observed ETag in If-Match when a version check is required.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The standard Update runs. It does not automatically invoke Resolve Request.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part21-choose-operation-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part21-choose-operation-case-2\">Ask Northstar to resolve the request</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Call the bound Resolve Request Action</strong><span>Supply the target</span></li><li><strong>Check the result</strong><span>Verify RequestId and Outcome</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The reviewed handler decides whether to resolve, return AlreadyResolved, or reject the request.</p>\n      </section>\n    </div><p><strong>Don’t mix the version formats:</strong> For a conditional PATCH, use the <strong>full ETag</strong> in the header. Part 20’s Custom API takes its <strong>observed version string</strong> as a request input; follow that contract rather than copying the whole ETag wrapper into it. If the response to a write is lost, check what was saved before deciding whether to issue another write.</p>\n<p><strong>Integration choice:</strong> A supported connector is often enough for a simple flow. Use custom Web API or SDK code when you need explicit control of queries, paging, version checks, or recovery. The Part 21 export <strong>reads Dataverse only</strong>; neither write option is executed.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-operations-web-api\" target=\"_blank\" rel=\"noreferrer\">Dataverse Web API operations</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Conditional requests</a> · <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api\">Calling the Resolve Request API</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "query-and-page",
+    "order": 21,
+    "type": "chapter",
+    "title": "Query and page through rows",
+    "summary": "Select, filter, and sort a collection, then use the exact continuation URL to read every page.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/query-and-page",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--query-and-page",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Decide what rows and columns you need",
+        "id": "decide-what-rows-and-columns-you-need"
+      },
+      {
+        "level": 2,
+        "text": "Follow the link instead of building page numbers",
+        "id": "follow-the-link-instead-of-building-page-numbers"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "five-record-export",
+    "order": 21,
+    "type": "chapter",
+    "title": "Run the five-record export offline",
+    "summary": "Read three synthetic pages, send a minimal manifest to a fake receiver, and reconcile normal, repeated, and failed deliveries.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--five-record-export",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What this lab does",
+        "id": "what-this-lab-does"
+      },
+      {
+        "level": 2,
+        "text": "Run it locally",
+        "id": "run-it-locally"
+      },
+      {
+        "level": 2,
+        "text": "Understand what the receipts prove",
+        "id": "understand-what-the-receipts-prove"
+      }
+    ]
+  }
+}

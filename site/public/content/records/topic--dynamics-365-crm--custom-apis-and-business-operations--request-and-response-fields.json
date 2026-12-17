@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "request-and-response-fields",
+  "order": 20,
+  "type": "chapter",
+  "title": "Request parameters and response properties",
+  "summary": "Read both Power Apps forms, choose the right field types, and map exactly what the caller sends and receives.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/request-and-response-fields",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--request-and-response-fields",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Request parameter: what the caller sends",
+      "id": "request-parameter-what-the-caller-sends"
+    },
+    {
+      "level": 2,
+      "text": "Response property: what the handler returns",
+      "id": "response-property-what-the-handler-returns"
+    },
+    {
+      "level": 2,
+      "text": "Fields on the two forms",
+      "id": "fields-on-the-two-forms"
+    },
+    {
+      "level": 2,
+      "text": "Choose a data type",
+      "id": "choose-a-data-type"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"request-parameter-what-the-caller-sends\">Request parameter: what the caller sends</h2>\n<p>After saving the parent API in your approved practice solution, choose <strong>New → More → Other → Custom API Request Parameter</strong>. Create a record for each explicit input. Parameters are identified by name, not position. For this Entity-bound API, <code>Target</code> is implicit; add only <code>ResolutionSummary</code> and <code>ExpectedRowVersion</code>.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-training-api-request-callouts-cddc187a23da.svg\" alt=\"New request parameter in Power Apps with labeled callouts.\" width=\"1419\" height=\"1070\" loading=\"lazy\" />\n      <figcaption>Actual blank form captured in the practice environment. Type starts at Boolean here; change it to String for both Northstar inputs. The Owner row is not shown. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-training-api-request.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Custom API lookup:</strong> Select the saved Resolve Request API for each input.</li><li><strong>Unique Name:</strong> Enter ResolutionSummary for one input and ExpectedRowVersion for the other.</li><li><strong>Name:</strong> Use the API unique name, a dot, then the input key.</li><li><strong>Display Name:</strong> Use readable words, such as Expected Row Version.</li><li><strong>Description:</strong> Say where the caller gets the value and what format to use.</li><li><strong>Type:</strong> Change Boolean to String for both Northstar inputs.</li><li><strong>Logical Entity Name:</strong> Leave blank. These inputs are text, not row references.</li><li><strong>Is Optional:</strong> Keep No. Resolve Request requires both inputs.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What to fill</th>\n<th>First input</th>\n<th>Second input</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Custom API</strong></td>\n<td>Select the saved <strong>Resolve Request</strong> API.</td>\n<td>Select the same API.</td>\n</tr>\n<tr>\n<td><strong>Unique Name</strong></td>\n<td><code>ResolutionSummary</code></td>\n<td><code>ExpectedRowVersion</code></td>\n</tr>\n<tr>\n<td><strong>Name</strong> (example with <code>learn</code> prefix)</td>\n<td><code>learn_ResolveRequest.ResolutionSummary</code></td>\n<td><code>learn_ResolveRequest.ExpectedRowVersion</code></td>\n</tr>\n<tr>\n<td><strong>Display Name</strong></td>\n<td><code>Resolution Summary</code></td>\n<td><code>Expected Row Version</code></td>\n</tr>\n<tr>\n<td><strong>Description</strong></td>\n<td><code>Required summary of the work completed.</code></td>\n<td><code>Required version digits from the target row's ETag.</code></td>\n</tr>\n<tr>\n<td><strong>Type / Logical Entity Name / Is Optional</strong></td>\n<td><strong>String / blank / No</strong></td>\n<td><strong>String / blank / No</strong></td>\n</tr>\n</tbody>\n</table></div><p>These are field definitions, not example values to save in the form. When you <strong>call</strong> the Action, <code>ResolutionSummary</code> might be <code>Replaced the charger.</code> and <code>ExpectedRowVersion</code> must come from the row you just read. For example, an ETag of <code>W/\"118042\"</code> means send <code>\"118042\"</code> as text for this contract.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-maker-input-callouts-2b24cf304d20.svg\" alt=\"Saved request parameter reference with labeled callouts.\" width=\"1275\" height=\"629\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows a saved StringParameter input. Use it to see which fields lock after creation, not as the values for Northstar. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-maker-input.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Custom API lookup:</strong> Link the input to the API it belongs to.</li><li><strong>Unique Name:</strong> This is the exact key that the caller sends.</li><li><strong>Type:</strong> Choose String for the summary and observed row version.</li><li><strong>Is Optional:</strong> No means the caller must supply this input.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"response-property-what-the-handler-returns\">Response property: what the handler returns</h2>\n<p>Choose <strong>New → More → Other → Custom API Response Property</strong>. Add one property per result. An Action can have no outputs; a Function must declare at least one. Use the saved Microsoft Learn form below to locate the fields, then fill in the values in the table for Northstar.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-maker-output-callouts-4cbb4fdc75cf.svg\" alt=\"Power Apps response property form with labeled callouts.\" width=\"1267\" height=\"582\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows a saved StringProperty result. For Northstar add RequestId as Guid and Outcome as String. There is no Is Optional field on this form. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-maker-output.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Custom API lookup:</strong> Link each result property to your Resolve Request API.</li><li><strong>Unique Name:</strong> Enter RequestId for one output and Outcome for the other.</li><li><strong>Type:</strong> Use Guid for RequestId and String for Outcome.</li><li><strong>Logical Entity Name:</strong> Leave blank for scalar types such as Guid and String.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What to fill</th>\n<th>First output</th>\n<th>Second output</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Custom API</strong></td>\n<td>Select the saved <strong>Resolve Request</strong> API.</td>\n<td>Select the same API.</td>\n</tr>\n<tr>\n<td><strong>Unique Name</strong></td>\n<td><code>RequestId</code></td>\n<td><code>Outcome</code></td>\n</tr>\n<tr>\n<td><strong>Name</strong> (example with <code>learn</code> prefix)</td>\n<td><code>learn_ResolveRequest.RequestId</code></td>\n<td><code>learn_ResolveRequest.Outcome</code></td>\n</tr>\n<tr>\n<td><strong>Display Name</strong></td>\n<td><code>Request ID</code></td>\n<td><code>Outcome</code></td>\n</tr>\n<tr>\n<td><strong>Description</strong></td>\n<td><code>ID of the Service Request targeted by the call.</code></td>\n<td><code>Resolved for a new transition, or AlreadyResolved for a matching repeat.</code></td>\n</tr>\n<tr>\n<td><strong>Type / Logical Entity Name</strong></td>\n<td><strong>Guid / blank</strong></td>\n<td><strong>String / blank</strong></td>\n</tr>\n</tbody>\n</table></div><p>The form declares the keys and types. The handler puts the <strong>actual</strong> row ID in <code>RequestId</code> and the result in <code>Outcome</code> at runtime. There is no <strong>Is Optional</strong> field for a response property.</p>\n<h2 id=\"fields-on-the-two-forms\">Fields on the two forms</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>What it means</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Custom API</strong></td>\n<td>Parent lookup. Select the correct API first; a member belongs to only one API.</td>\n</tr>\n<tr>\n<td><strong>Unique Name</strong></td>\n<td>Exact member key, including case. For example, <code>ResolutionSummary</code> in <code>InputParameters</code> or <code>Outcome</code> in <code>OutputParameters</code>. Member keys don’t need the publisher prefix.</td>\n</tr>\n<tr>\n<td><strong>Name</strong></td>\n<td>Solution inventory name. <code>&lt;ApiUniqueName&gt;.&lt;MemberUniqueName&gt;</code> makes similarly named records easy to distinguish.</td>\n</tr>\n<tr>\n<td><strong>Display Name / Description</strong></td>\n<td>User-facing label and help text. Describe what a value means, not just its type.</td>\n</tr>\n<tr>\n<td><strong>Type</strong></td>\n<td>Type accepted or returned by Dataverse. Check the actual Web API metadata and the client or connector’s supported types.</td>\n</tr>\n<tr>\n<td><strong>Logical Entity Name</strong></td>\n<td>For a table-specific <strong>Entity</strong> or <strong>EntityReference</strong>, use the table logical name where applicable. Leave it blank for scalars. A response of type <strong>EntityCollection</strong> cannot specify a Logical Entity Name. This is not the API’s bound table setting.</td>\n</tr>\n<tr>\n<td><strong>Is Optional</strong></td>\n<td>Input only. <strong>No</strong> requires a value; the handler still rejects blank or invalid values. <strong>Yes</strong> lets callers omit it, so define what happens when it’s missing.</td>\n</tr>\n<tr>\n<td><strong>Owner / Is Customizable</strong></td>\n<td>Owner is the user or team that owns this definition record. Is Customizable is a separate managed property for releases. Neither field defines who can see business data.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Locked after save:</strong> Parent API, Unique Name, Type, Logical Entity Name, and (inputs only) Is Optional. Use <strong>Is Optional = Yes</strong> only when omission is valid and the handler has an explicit default or behavior for it. The internal definition row ID is assigned by Dataverse; callers don’t use it.</p>\n<h2 id=\"choose-a-data-type\">Choose a data type</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Available types</th>\n<th>Use for</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Boolean</strong>, <strong>String</strong>, <strong>StringArray</strong></td>\n<td>A yes/no flag, text, or a list of strings.</td>\n</tr>\n<tr>\n<td><strong>Integer</strong>, <strong>Decimal</strong>, <strong>Float</strong>, <strong>Money</strong></td>\n<td>A whole number, exact decimal, approximate floating-point number, or monetary value. Document rounding and currency separately.</td>\n</tr>\n<tr>\n<td><strong>DateTime</strong>, <strong>Picklist</strong></td>\n<td>A date/time (define time-zone expectations) or a Choice value (document numeric values, not just display labels).</td>\n</tr>\n<tr>\n<td><strong>Guid</strong>, <strong>EntityReference</strong></td>\n<td>An ID alone, or a reference carrying the table and row identity. A reference does not include the row’s data.</td>\n</tr>\n<tr>\n<td><strong>Entity</strong>, <strong>EntityCollection</strong></td>\n<td>One Dataverse row object or a collection of row objects. Return only the fields callers need and may read.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Northstar’s response</strong> has two properties, <code>RequestId</code> and <code>Outcome</code>. The Web API returns a JSON object with both keys. A single <code>Entity</code> or <code>EntityCollection</code> output is returned directly as that type rather than a wrapper with the property name. Always check the published contract before writing a parser.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables#customapirequestparameter-table-columns\" target=\"_blank\" rel=\"noreferrer\">Request and response field definitions</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal\" target=\"_blank\" rel=\"noreferrer\">Power Apps forms and response shapes</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "api-settings",
+    "order": 20,
+    "type": "chapter",
+    "title": "Custom API fields, explained",
+    "summary": "Read every field on the Power Apps Custom API form and learn what affects routing, access, discovery, and extensions.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--api-settings",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Read the Power Apps definition form",
+        "id": "read-the-power-apps-definition-form"
+      },
+      {
+        "level": 2,
+        "text": "What each field does",
+        "id": "what-each-field-does"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "implement-the-custom-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Implement the Custom API",
+    "summary": "Walk through the Resolve Request C# handler from input validation to a version-checked write and a typed response.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--implement-the-custom-api",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What goes in the C# project?",
+        "id": "what-goes-in-the-c-project"
+      },
+      {
+        "level": 2,
+        "text": "1. Read and validate the inputs",
+        "id": "1-read-and-validate-the-inputs"
+      },
+      {
+        "level": 2,
+        "text": "2. Check who can act and what is saved",
+        "id": "2-check-who-can-act-and-what-is-saved"
+      },
+      {
+        "level": 2,
+        "text": "3. Write only when needed and verify the result",
+        "id": "3-write-only-when-needed-and-verify-the-result"
+      },
+      {
+        "level": 2,
+        "text": "4. Return the declared outputs",
+        "id": "4-return-the-declared-outputs"
+      },
+      {
+        "level": 2,
+        "text": "Build, attach, and test",
+        "id": "build-attach-and-test"
+      }
+    ]
+  }
+}

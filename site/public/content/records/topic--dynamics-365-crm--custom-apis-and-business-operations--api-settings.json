@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "api-settings",
+  "order": 20,
+  "type": "chapter",
+  "title": "Custom API fields, explained",
+  "summary": "Read every field on the Power Apps Custom API form and learn what affects routing, access, discovery, and extensions.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--api-settings",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Read the Power Apps definition form",
+      "id": "read-the-power-apps-definition-form"
+    },
+    {
+      "level": 2,
+      "text": "What each field does",
+      "id": "what-each-field-does"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"read-the-power-apps-definition-form\">Read the Power Apps definition form</h2>\n<p>Open <strong>Solutions → your solution → Objects → New → More → Other → Custom API</strong>. Decide which operation you’re building before copying values: <strong>Check API Connection</strong> is Global and does nothing to a row; <strong>Resolve Request</strong> is bound to one Service Request and can write to it.</p>\n<p>Start with two decisions: <strong>Is Function</strong> says what the operation does; <strong>Binding Type</strong> says what the call points to. See <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract#put-the-two-choices-together\">simple examples of which options to pick</a>.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-training-api-definition-callouts-44ff641ca335.svg\" alt=\"New Custom API in Power Apps with labeled callouts.\" width=\"1420\" height=\"1189\" loading=\"lazy\" />\n      <figcaption>Actual blank form captured in the practice environment. The form shows defaults; the labels tell you what to enter for Resolve Request. The Owner row is not shown. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-training-api-definition.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Unique Name:</strong> Enter learn_ResolveRequest if learn is your publisher prefix.</li><li><strong>Name and Display Name:</strong> Enter Resolve Request in both. Callers use Unique Name instead.</li><li><strong>Description:</strong> Describe the rule and what a successful call changes.</li><li><strong>Binding Type:</strong> Change Global to Entity to target one Service Request row.</li><li><strong>Bound Entity Logical Name:</strong> Enter the verified table logical name, not Service Request.</li><li><strong>Is Function:</strong> Keep No. Resolve Request is an Action and can write data.</li><li><strong>Is Private:</strong> Keep No to make the lab discoverable. This is not a security switch.</li><li><strong>Enabled for Workflow:</strong> Keep No unless an eligible classic workflow needs this Action.</li><li><strong>Extra processing steps:</strong> Keep None for this lab. Choose Async Only for event listeners.</li></ul>\n      </figcaption>\n    </figure><p>In the full form, scroll down for <strong>Execute Privilege Name</strong> and <strong>Plugin Type</strong>. The saved reference below shows where those fields sit. Its sample values are not the Northstar configuration.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-maker-definition-callouts-d8cb333c49e3.svg\" alt=\"Power Apps Custom API definition with labeled callouts.\" width=\"1048\" height=\"1070\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows a saved Global Action. The lock icons indicate fields you must get right at creation. Use the table below to configure the Northstar Action instead. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-maker-definition.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Unique Name:</strong> The SDK and Web API use the exact prefixed name you saved.</li><li><strong>Binding and table:</strong> Global leaves the table blank. Entity requires a logical name.</li><li><strong>Is Function:</strong> No means Action (POST). Yes means Function (GET).</li><li><strong>Is Private:</strong> Hides metadata. It does not authorize or deny a call.</li><li><strong>Enabled for Workflow:</strong> Applies to compatible classic workflows, not cloud flows.</li><li><strong>Extension steps:</strong> Controls extra steps, not whether the main handler runs.</li><li><strong>Execute Privilege Name:</strong> Enter an approved privilege name, not a role name.</li><li><strong>Plug-in Type:</strong> Select the registered ResolveRequest class for the Northstar lab.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"what-each-field-does\">What each field does</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>What it controls</th>\n<th>Northstar choice</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Owner</strong></td>\n<td>User or team that owns the definition record. This is not the runtime caller or the plug-in’s execution identity.</td>\n<td>Leave the reviewed solution record owner in place.</td>\n</tr>\n<tr>\n<td><strong>Unique Name</strong> (locked)</td>\n<td>Exact Dataverse message name. Use the solution publisher’s prefix; the SDK and Web API use this name, not the label.</td>\n<td><code>learn_ResolveRequest</code> is an example; verify your prefix.</td>\n</tr>\n<tr>\n<td><strong>Name</strong></td>\n<td>Primary name shown in the solution list.</td>\n<td><code>Resolve Request</code>.</td>\n</tr>\n<tr>\n<td><strong>Display Name</strong></td>\n<td>Human-readable label shown to makers or users where supported.</td>\n<td><code>Resolve Request</code>.</td>\n</tr>\n<tr>\n<td><strong>Description</strong></td>\n<td>Help text explaining what the operation does and when to call it.</td>\n<td><code>Resolves one Service Request with a checked summary and row version.</code></td>\n</tr>\n<tr>\n<td><strong>Binding Type</strong> (locked)</td>\n<td>Choose <strong>Global</strong> if no table context is needed; <strong>Entity</strong> to target one row and get an implicit <code>Target</code>; <strong>EntityCollection</strong> to scope the call to a table’s entity set, not to an automatic list of selected rows.</td>\n<td><strong>Entity</strong>.</td>\n</tr>\n<tr>\n<td><strong>Bound Entity Logical Name</strong> (locked)</td>\n<td>Table logical name for Entity or EntityCollection; blank for Global. Not the display name or Web API entity-set name.</td>\n<td>Actual custom Service Request table logical name.</td>\n</tr>\n<tr>\n<td><strong>Is Function</strong> (locked)</td>\n<td>Choose <strong>No</strong> for an Action (<code>POST</code>), including operations that write data. Choose <strong>Yes</strong> for a read-only Function (<code>GET</code>) with at least one declared response property.</td>\n<td><strong>No</strong>, because this operation writes.</td>\n</tr>\n<tr>\n<td><strong>Is Private</strong></td>\n<td><strong>Yes</strong> hides the message from Web API <code>$metadata</code> and code generation. A caller that knows the contract can still invoke it if authorized.</td>\n<td><strong>No</strong> for a discoverable practice contract.</td>\n</tr>\n<tr>\n<td><strong>Enabled for Workflow</strong> (locked)</td>\n<td>Exposes a compatible Action to the <strong>classic</strong> workflow designer. It is not the Power Automate <strong>Perform a bound action</strong> switch and isn’t shown by the PRT designer.</td>\n<td><strong>No</strong> for this lab.</td>\n</tr>\n<tr>\n<td><strong>Allowed Custom Processing Step Type</strong> (locked)</td>\n<td><strong>None</strong> blocks additional custom steps. <strong>Async Only</strong> allows extra asynchronous listeners. <strong>Sync and Async</strong> also allows synchronous extensions that may change or reject the operation. None of these options replaces the main handler.</td>\n<td><strong>None</strong>; this operation doesn’t publish an integration event.</td>\n</tr>\n<tr>\n<td><strong>Execute Privilege Name</strong></td>\n<td>Optional <strong>existing</strong> Dataverse privilege required to run the message. Blank adds no API-specific privilege check; table, row, and column access still apply to work performed as the caller.</td>\n<td>Use the privilege approved for the lab. Don’t type an invented name or grant an administrator role as a shortcut.</td>\n</tr>\n<tr>\n<td><strong>Plug-in Type</strong></td>\n<td>Lookup for the registered main implementation. Leave it empty for a no-code smoke test or when intentionally defining the message first. Without it, no main code runs and declared outputs can have default values.</td>\n<td>Select <code>Learning.Plugins.ResolveRequest</code> after registering the assembly and before testing business behavior.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Locked means choose before the first save.</strong> For a published contract, review callers before replacing or versioning a locked field. Start with <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract\">what Action and binding mean</a>.</p>\n<p><strong>Not part of the call:</strong> <strong>Is Customizable</strong> is a <strong>managed property</strong>, not a runtime switch. Review it on the API and on each input/output component before shipping a managed solution. It limits downstream changes to those components; even with it off, downstream solutions can add optional inputs or response properties, so callers should handle additive fields. Dataverse assigns an internal definition row ID, which is not the message name or target row ID.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api-tables#custom-api-table-columns\" target=\"_blank\" rel=\"noreferrer\">Custom API column definitions and locked fields</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Managed customization, privileges, and extension modes</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "design-the-contract",
+    "order": 20,
+    "type": "chapter",
+    "title": "Design the Custom API contract",
+    "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is a Custom API?",
+        "id": "what-is-a-custom-api"
+      },
+      {
+        "level": 2,
+        "text": "Choose Action or Function",
+        "id": "choose-action-or-function"
+      },
+      {
+        "level": 2,
+        "text": "Choose what the call targets",
+        "id": "choose-what-the-call-targets"
+      },
+      {
+        "level": 2,
+        "text": "Put the two choices together",
+        "id": "put-the-two-choices-together"
+      },
+      {
+        "level": 2,
+        "text": "Write the exact request and response",
+        "id": "write-the-exact-request-and-response"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "request-and-response-fields",
+    "order": 20,
+    "type": "chapter",
+    "title": "Request parameters and response properties",
+    "summary": "Read both Power Apps forms, choose the right field types, and map exactly what the caller sends and receives.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/request-and-response-fields",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--request-and-response-fields",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Request parameter: what the caller sends",
+        "id": "request-parameter-what-the-caller-sends"
+      },
+      {
+        "level": 2,
+        "text": "Response property: what the handler returns",
+        "id": "response-property-what-the-handler-returns"
+      },
+      {
+        "level": 2,
+        "text": "Fields on the two forms",
+        "id": "fields-on-the-two-forms"
+      },
+      {
+        "level": 2,
+        "text": "Choose a data type",
+        "id": "choose-a-data-type"
+      }
+    ]
+  }
+}

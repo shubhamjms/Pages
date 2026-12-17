@@ -584,12 +584,23 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
   const atRoadmap = currentRoute === guide.route;
   const isChapterOpen = (chapter: ChapterSummary) =>
     chapter.route === currentRoute || chapter.topics?.some((topic) => topic.route === currentRoute);
-  const headingLinks = (chapter: ChapterSummary) => courseContentsHeadings(chapter.headings).map((heading) =>
+  const headingLinks = (chapter: ChapterSummary) => courseContentsHeadings(chapter.headings)
+    .filter((heading) => !chapter.topicGroups || heading.level === 2).map((heading) =>
     `<li class="course-toc__level-${heading.level}"><a href="${chapter.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`,
   ).join("");
   const pageLink = (page: ChapterSummary, label: string, showSections: boolean) => {
     const sections = showSections ? headingLinks(page) : "";
     return `<li><a href="${page.route}">${escapeHtml(label)}</a>${sections ? `<ol>${sections}</ol>` : ""}</li>`;
+  };
+  const topicLinks = (chapter: ChapterSummary) => {
+    const topics = chapter.topics ?? [];
+    const link = (topic: ChapterSummary) => pageLink(topic, topic.title, topic.route === currentRoute);
+    if (!chapter.topicGroups) return topics.map(link).join("");
+    return chapter.topicGroups.map((group, index) => {
+      const pages = topics.filter((topic) => group.topics.includes(topic.slug));
+      const expanded = pages.some((page) => page.route === currentRoute) || (currentRoute === chapter.route && index === 0);
+      return `<li><details${expanded ? " open" : ""}><summary>${escapeHtml(group.title)}</summary><ol>${pages.map(link).join("")}</ol></details></li>`;
+    }).join("");
   };
   const roadmapTopics = guide.headings.filter((heading) =>
     heading.id !== "roadmap" &&
@@ -609,7 +620,7 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
             <ol>
               ${pageLink(chapter, chapter.sequenceTopics ? "Part overview" : `Open ${chapter.title}`,
                 Boolean(chapter.sequenceTopics && chapter.route === currentRoute))}
-              ${(chapter.topics ?? []).map((topic) => pageLink(topic, topic.title, topic.route === currentRoute)).join("")}
+              ${topicLinks(chapter)}
               ${chapter.sequenceTopics ? "" : headingLinks(chapter)}
             </ol>
           </details></li>`).join("")}</ol>

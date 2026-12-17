@@ -1,0 +1,88 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "caller-identity",
+  "order": 21,
+  "type": "chapter",
+  "title": "Who is calling Dataverse?",
+  "summary": "Compare a signed-in user, an application user, and a flow connection; see how access is decided separately from sign-in.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity",
+  "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--caller-identity",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Sign-in and permission answer different questions",
+      "id": "sign-in-and-permission-answer-different-questions"
+    },
+    {
+      "level": 2,
+      "text": "If a read fails, check identity before retrying",
+      "id": "if-a-read-fails-check-identity-before-retrying"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 21,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "21 - Dataverse APIs and external integration",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration"
+  },
+  "html": "<h2 id=\"sign-in-and-permission-answer-different-questions\">Sign-in and permission answer different questions</h2>\n<p><strong>Authentication</strong> tells Dataverse who is calling. <strong>Authorization</strong> tells Dataverse what that identity may do. An access token for the right environment’s Dataverse resource does not grant Read on Service Request by itself.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Different callers must pass the same Dataverse permission checks\n    accDescr: A signed-in user, an unattended application user, or the Dataverse connection in a flow makes a request as its own configured identity. Dataverse checks the identity's table privilege, row reach, and secured-column permissions.\n    USER[\"Interactive app&lt;br/&gt;Signed-in user\"] --&gt; AUTH[\"Identify the actual caller\"]\n    SERVICE[\"Unattended service&lt;br/&gt;Dataverse application user\"] --&gt; AUTH\n    FLOW[\"Power Automate&lt;br/&gt;Dataverse connection identity\"] --&gt; AUTH\n    AUTH --&gt; RIGHTS[\"Check table privilege + row access&lt;br/&gt;Then secured columns, if applicable\"]\n</pre></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Caller</th>\n<th>Which identity needs permissions?</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Interactive app</strong></td>\n<td>The signed-in user in a delegated call.</td>\n<td>The target environment and the user’s actual roles, team grants, and row access.</td>\n</tr>\n<tr>\n<td><strong>Unattended service</strong></td>\n<td>The application user mapped to its Microsoft Entra application identity in the target Dataverse environment.</td>\n<td>The mapping, business unit, and least-privilege security roles. An Entra app registration is not itself a Dataverse role assignment.</td>\n</tr>\n<tr>\n<td><strong>Power Automate</strong></td>\n<td>The identity used by the Dataverse action’s configured connection.</td>\n<td>The connection reference and the connection selected in that environment. Don’t assume the action runs as the person who changed the row.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"if-a-read-fails-check-identity-before-retrying\">If a read fails, check identity before retrying</h2>\n<ul>\n<li><strong>401:</strong> Start with authentication: is the intended identity signed in, and is the token valid for the target resource?</li>\n<li><strong>403:</strong> Start with permissions and policy: does the actual caller have the required table privilege and access to the intended row or operation?</li>\n</ul>\n<p>Read the actual error, not just the status. For this export, approve <strong>Read</strong> only at the needed scope and check column access separately. The source and receiver each have their own identity; never reuse a Dataverse bearer token at the receiver. The offline lab does not request tokens or connect to either service.</p>\n<p><strong>See also:</strong> <a href=\"#/learn/dynamics-365-crm/security-and-administration/role-types\">Part 11: Security roles</a> · <a href=\"#/learn/dynamics-365-crm/power-automate-cloud-flows/connectors-and-connections\">Part 14: Connections and connection references</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth\" target=\"_blank\" rel=\"noreferrer\">Dataverse OAuth</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users\" target=\"_blank\" rel=\"noreferrer\">Manage Dataverse application users</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "first-get-request",
+    "order": 21,
+    "type": "chapter",
+    "title": "Read one row with the Web API",
+    "summary": "Read a single synthetic Service Request and identify the entity set, row GUID, selected columns, and returned version.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/first-get-request",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--first-get-request",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What goes into a GET request?",
+        "id": "what-goes-into-a-get-request"
+      },
+      {
+        "level": 2,
+        "text": "Read the response",
+        "id": "read-the-response"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "query-and-page",
+    "order": 21,
+    "type": "chapter",
+    "title": "Query and page through rows",
+    "summary": "Select, filter, and sort a collection, then use the exact continuation URL to read every page.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/query-and-page",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--query-and-page",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Decide what rows and columns you need",
+        "id": "decide-what-rows-and-columns-you-need"
+      },
+      {
+        "level": 2,
+        "text": "Follow the link instead of building page numbers",
+        "id": "follow-the-link-instead-of-building-page-numbers"
+      }
+    ]
+  }
+}
