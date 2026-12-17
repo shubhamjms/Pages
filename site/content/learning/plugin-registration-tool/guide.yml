@@ -3,6 +3,7 @@ summary: "Log in, read every registration action, and set the fields for assembl
 level: "intermediate"
 featured: false
 draft: false
+contents: main
 parts:
   - key: connect
     title: Connect and read the tool

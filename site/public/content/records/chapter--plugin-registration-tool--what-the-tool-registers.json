@@ -81,8 +81,8 @@
       },
       {
         "level": 2,
-        "text": "Capture later",
-        "id": "capture-later"
+        "text": "Still to capture",
+        "id": "still-to-capture"
       }
     ]
   }

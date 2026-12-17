@@ -64,14 +64,42 @@ Select the command that saves the endpoint. The endpoint now appears in the tree
 5. Leave configuration boxes empty. An endpoint step does not take plug-in configuration.
 6. Select **Register New Step**.
 
+```screenshot-callouts
+image: ../images/prt-endpoint-step.png
+title: Step on a service endpoint
+caption: Microsoft Learn example. The handler is a service endpoint, not a C# class. The walkthrough uses Create of account only as an example.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-azure-aware-plug-in-using-plug-in-registration-tool
+labelsExpanded: true
+callouts:
+  - y: 148
+    title: Message
+    detail: Choose the operation that should post the context.
+  - y: 178
+    title: Primary Entity
+    detail: Use the table you need, not the example account table.
+  - y: 280
+    title: Endpoint handler
+    detail: The handler is the service endpoint, not a plug-in class.
+  - y: 360
+    title: Execution order
+    detail: Rank this post among other steps in the same stage.
+  - y: 540
+    title: Post-operation
+    detail: An endpoint post is asynchronous. It cannot reject the save.
+  - y: 608
+    title: Register New Step
+    detail: Register only after the message and table are correct.
+```
+
 The post happens after the operation is queued. Microsoft's walkthrough says to wait and then open the system job with the same name as the endpoint. The job can be successful, waiting, or failed. A failed job is the first place to read the error. It is not fixed by registering the endpoint a second time.
 
-## Capture later
+## Still to capture
+
+The endpoint step above is labeled. These screens are not in the current image set:
 
 | Screenshot | Labels to place |
 | --- | --- |
-| Register New Service Endpoint | Name; Description; Solution Namespace; Path; Contract; User Information Sent; Message Format; Authorization Type; SAS Key Name; SAS Key; Namespace Address |
-| Register New Step opened from the endpoint | Handler showing the endpoint rather than a C# class; Message; Primary Entity; Asynchronous |
+| Register New Service Endpoint | Name; namespace; path; contract; message format; SAS fields, with the key cropped |
 | System Jobs list | Job whose name matches the endpoint; status |
 
 Sources: [Walkthrough: Register an Azure-aware plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-azure-aware-plug-in-using-plug-in-registration-tool) and [Azure integration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration).

@@ -13,6 +13,42 @@ Right-click the plug-in type and select **Register New Step**. Opening it from t
 
 A step is one combination of message, table, stage, and handler. A second message or table needs its own step. Registering the assembly did not create this record.
 
+```screenshot-callouts
+image: ../images/prt-step-dialog.png
+title: Read the step form
+caption: Microsoft Learn example of an Account Create step in asynchronous PostOperation. The labels identify the controls. Use the field table below for the message, table, stage, and mode you actually need.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework
+labelsExpanded: true
+callouts:
+  - y: 132
+    title: Message
+    detail: Choose the operation that invokes this handler.
+  - y: 164
+    title: Primary Entity
+    detail: Use the verified logical name of the table.
+  - y: 230
+    title: Filtering Attributes
+    detail: On Update, list the columns that must be in the request.
+  - y: 263
+    title: Event handler
+    detail: Pick the class, endpoint, or webhook this step calls.
+  - y: 341
+    title: Identity and order
+    detail: Check the calling user and the rank in this stage.
+  - y: 460
+    title: Stage and mode
+    detail: Asynchronous is valid only for PostOperation.
+  - y: 489
+    title: Deployment
+    detail: Choose Server for this online registration.
+  - y: 531
+    title: Async job cleanup
+    detail: Deletes successful system jobs, not the business row.
+  - y: 604
+    title: Register New Step
+    detail: Review the scope before you register the step.
+```
+
 ```mermaid
 ---
 config:
@@ -79,13 +115,8 @@ There is one special case: a plug-in registered on `Create` of `systemuser` that
 
 Select **Register New Step** only after the message, table, handler, stage, and mode agree. Then refresh the tree and confirm the step sits under the intended type.
 
-## Capture later
+## Still to capture
 
-| Screenshot | Labels to place |
-| --- | --- |
-| Register New Step, top half | Message; Primary Entity; Secondary Entity; Filtering Attributes; Event Handler; Step Name |
-| Register New Step, lower half | Run in User's Context; Execution Order; Description; PreValidation; PreOperation; PostOperation; Synchronous; Asynchronous |
-| Deployment and configuration area | Server; Offline; Unsecure Configuration; Secure Configuration; Delete AsyncOperation if successful; Register New Step |
-| Filtering Attributes picker | Selected columns; primary key left unselected |
+The step dialog above is labeled. The filtering-attributes picker, with the primary key left unselected, still needs a live capture.
 
 Source: [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in).

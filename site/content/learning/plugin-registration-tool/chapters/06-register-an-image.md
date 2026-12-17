@@ -69,14 +69,37 @@ Microsoft documents image support for these messages: `Assign`, `Create`, `Delet
 4. Select the required columns. Leave the primary name, status, and audit columns unselected unless the code reads them.
 5. Select **Register Image** and confirm the image node under that step.
 
+```screenshot-callouts
+image: ../images/prt-image-dialog.png
+title: Register a selected image
+caption: Microsoft Learn image dialog. The example selects one column, name. Do not copy account or the alias a. Select only the columns your step reads.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#define-entity-images
+labelsExpanded: true
+callouts:
+  - y: 168
+    title: Parent step
+    detail: The image belongs to this step, not to the assembly.
+  - y: 530
+    title: Pre Image
+    detail: Snapshot before the operation. Post Image is the other box.
+  - y: 565
+    title: Name
+    detail: A label for the image. The alias is the key the code uses.
+  - y: 610
+    title: Entity Alias
+    detail: This exact value is the key in PreEntityImages or PostEntityImages.
+  - y: 648
+    title: Parameters
+    detail: Select only the columns the step reads. Do not select all.
+  - y: 694
+    title: Register Image
+    detail: Save the image under the step you selected.
+```
+
 The alias is not a display label. It is the dictionary key the plug-in uses. A readable name with a mismatched alias still fails at runtime.
 
-## Capture later
+## Still to capture
 
-| Screenshot | Labels to place |
-| --- | --- |
-| Register New Image | Pre Image; Post Image; Both; Name; Entity Alias; Parameters; All Attributes cleared; Register Image |
-| Attribute picker | A few selected columns; All Attributes unchecked |
-| Tree after registration | Image node under the correct step, showing the alias |
+The image dialog above is labeled. The attribute picker, with All Attributes cleared, and the image node under the step still need a live capture.
 
 Source: [Define entity images](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#define-entity-images).

@@ -51,21 +51,15 @@ Read the organization tab before any of these actions. Update and unregister app
 4. For an asynchronous step, endpoint, or webhook, open **Settings > System > System Jobs** and read the job named for that registration.
 5. For a synchronous plug-in, a failed save returns the exception to the caller. Fix the code or the step. Do not register a duplicate step to see whether the first one failed.
 
-## Screenshot pass
+## Screens still to capture
 
-The diagrams and field tables are the course base. The next pass adds the captured screens and places these labels on them. Crop secrets, keys, and environment URLs before saving an image.
+The login, tree, Register menu, assembly, update, step, image, endpoint step, webhook step, and custom API screens are labeled in their chapters. Crop secrets, keys, and environment URLs before adding another image.
 
 | Screen | Required labels |
 | --- | --- |
-| Login | Office 365 or Microsoft 365; Show Advanced; Sign-in as current user; Display list of available organizations; Login |
 | Organization list | Organization name; URL; second Login |
-| Main window | Organization tab; assembly; type; step; image; service endpoint; webhook |
-| Register menu | All five register commands |
-| Assembly dialog | Path; Load Assembly; type list; Sandbox; Database; Register Selected Plugins |
-| Step dialog | Message; Primary Entity; Secondary Entity; Filtering Attributes; Event Handler; Step Name; user context; Execution Order; stage; mode; Server; configuration; async cleanup |
-| Image dialog | Pre Image; Post Image; Both; Name; Entity Alias; selected columns; All Attributes cleared |
-| Service endpoint | Name; namespace; path; contract; user information; message format; SAS fields |
-| Webhook | Name; Endpoint URL; each authentication type; value area with the secret cropped |
+| Service endpoint dialog | Name; namespace; path; contract; message format; SAS fields, with the key cropped |
+| Webhook dialog | Name; Endpoint URL; authentication; value area with the secret cropped |
 | Package import | Command caption and `.nupkg` file |
 | Solution add | Add existing plug-in assembly; separate add for the step |
 

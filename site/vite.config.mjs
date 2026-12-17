@@ -5,7 +5,7 @@ export default defineConfig({
   base: "/Pages/",
   server: {
     watch: {
-      ignored: ["**/public/**", "**/dist/**"],
+      ignored: ["**/public/**", "**/dist/**", "**/*.png"],
     },
   },
   plugins: [
@@ -20,7 +20,7 @@ export default defineConfig({
         server.watcher.add(["content/**/*", "templates/blogs/*.html"]);
         server.watcher.on("all", (_event, changedPath) => {
           const normalized = changedPath.replaceAll("\\", "/");
-          if (normalized.includes("/public/") || normalized.includes("/dist/")) return;
+          if (normalized.includes("/public/") || normalized.includes("/dist/") || normalized.endsWith(".png")) return;
           if (!normalized.includes("/content/") && !normalized.includes("/templates/")) return;
 
           clearTimeout(timer);

@@ -72,13 +72,40 @@ You still choose the message, table, filtering attributes, stage, execution mode
 
 A webhook can also be called by plug-in or workflow code without a registered step. That is a different design. This dialog only creates the endpoint registration.
 
-## Capture later
+```screenshot-callouts
+image: ../images/prt-webhook-step.png
+title: Step on a webhook
+caption: Microsoft Learn webhook step. The handler is the webhook. Filtering attributes limit which updates are posted. Do not copy the contact example unless that is your table.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook
+labelsExpanded: true
+callouts:
+  - y: 145
+    title: Message
+    detail: Choose the operation that posts the execution context.
+  - y: 205
+    title: Filtering Attributes
+    detail: On Update, list the columns that should trigger the post.
+  - y: 248
+    title: Webhook handler
+    detail: The handler is the webhook, not a C# class.
+  - y: 410
+    title: Stage and mode
+    detail: Asynchronous records a system job. Synchronous waits.
+  - y: 455
+    title: Delete successful jobs
+    detail: Removes successful system jobs. It does not delete the row.
+  - y: 515
+    title: Register New Step
+    detail: Register after the message, table, and filters are set.
+```
+
+## Still to capture
+
+The Register menu and webhook step above are labeled. The webhook registration dialog is not. Capture it with the secret cropped:
 
 | Screenshot | Labels to place |
 | --- | --- |
-| Register menu | Register New Web Hook and the Ctrl+W shortcut |
 | Webhook dialog with **WebhookKey** selected | Name; Endpoint URL; Authentication; value area, with the secret cropped out |
 | Same dialog with **HttpHeader** selected | Header value area, so the label difference is visible |
-| Webhook step dialog | Message; Primary Entity; Filtering Attributes; no configuration boxes; Synchronous; Asynchronous; Delete AsyncOperation if successful |
 
 Sources: [Register a WebHook](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook) and [Use webhooks](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks).
