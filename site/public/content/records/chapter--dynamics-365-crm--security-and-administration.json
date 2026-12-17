@@ -7,8 +7,8 @@
   "summary": "Compare security roles, table privileges, access levels, teams, and column profiles in labeled Dataverse examples.",
   "type": "chapter",
   "level": "beginner",
-  "updated": "2026-12-16",
-  "readingTime": 4,
+  "updated": "2026-12-17",
+  "readingTime": 5,
   "route": "#/learn/dynamics-365-crm/security-and-administration",
   "recordFile": "chapter--dynamics-365-crm--security-and-administration",
   "headings": [
@@ -138,13 +138,23 @@
       "order": 11,
       "type": "chapter",
       "title": "Table privileges and what they do",
-      "summary": "Learn all eight Dataverse table privileges, including how Append and Append To work together and how Assign differs from Share.",
+      "summary": "See the three tabs in the actual role editor, then learn the eight table privileges and how to read their access levels.",
       "level": "beginner",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "route": "#/learn/dynamics-365-crm/security-and-administration/table-privileges",
       "recordFile": "topic--dynamics-365-crm--security-and-administration--table-privileges",
-      "readingTime": 2,
+      "readingTime": 5,
       "headings": [
+        {
+          "level": 2,
+          "text": "Find the three areas of a role",
+          "id": "find-the-three-areas-of-a-role"
+        },
+        {
+          "level": 3,
+          "text": "Tables: find and read a table row",
+          "id": "tables-find-and-read-a-table-row"
+        },
         {
           "level": 2,
           "text": "Privilege means what action is allowed",
@@ -159,6 +169,16 @@
           "level": 2,
           "text": "Inspect the role, not just its name",
           "id": "inspect-the-role-not-just-its-name"
+        },
+        {
+          "level": 3,
+          "text": "Miscellaneous privileges: activate a business rule",
+          "id": "miscellaneous-privileges-activate-a-business-rule"
+        },
+        {
+          "level": 3,
+          "text": "Privacy-related privileges: export to Excel",
+          "id": "privacy-related-privileges-export-to-excel"
         }
       ]
     },
@@ -171,10 +191,10 @@
       "title": "Access levels and business units",
       "summary": "Compare None, User, Business Unit, Parent Child Business Units, and Organization on the same Service Request rows.",
       "level": "beginner",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "route": "#/learn/dynamics-365-crm/security-and-administration/access-levels",
       "recordFile": "topic--dynamics-365-crm--security-and-administration--access-levels",
-      "readingTime": 2,
+      "readingTime": 4,
       "headings": [
         {
           "level": 2,
@@ -185,6 +205,21 @@
           "level": 2,
           "text": "Compare the same Read privilege at each level",
           "id": "compare-the-same-read-privilege-at-each-level"
+        },
+        {
+          "level": 3,
+          "text": "Map the five requests first",
+          "id": "map-the-five-requests-first"
+        },
+        {
+          "level": 3,
+          "text": "Walk through each Read level",
+          "id": "walk-through-each-read-level"
+        },
+        {
+          "level": 3,
+          "text": "Quick check: every row side by side",
+          "id": "quick-check-every-row-side-by-side"
         }
       ]
     },
@@ -223,15 +258,20 @@
       "title": "Column security profiles",
       "summary": "Secure an eligible Manager Review column, grant the right profile permissions, and test with non-admin users who can already open the row.",
       "level": "beginner",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "route": "#/learn/dynamics-365-crm/security-and-administration/column-security-profiles",
       "recordFile": "topic--dynamics-365-crm--security-and-administration--column-security-profiles",
-      "readingTime": 2,
+      "readingTime": 5,
       "headings": [
         {
           "level": 2,
           "text": "Protect a column without hiding the whole row",
           "id": "protect-a-column-without-hiding-the-whole-row"
+        },
+        {
+          "level": 2,
+          "text": "What conditions must be met?",
+          "id": "what-conditions-must-be-met"
         },
         {
           "level": 2,
@@ -242,6 +282,11 @@
           "level": 2,
           "text": "Set the profile and permissions",
           "id": "set-the-profile-and-permissions"
+        },
+        {
+          "level": 2,
+          "text": "Check the result as an ordinary user",
+          "id": "check-the-result-as-an-ordinary-user"
         }
       ]
     },
@@ -254,7 +299,7 @@
       "title": "Security scenarios and answers",
       "summary": "Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.",
       "level": "beginner",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "route": "#/learn/dynamics-365-crm/security-and-administration/scenarios",
       "recordFile": "topic--dynamics-365-crm--security-and-administration--scenarios",
       "readingTime": 3,
@@ -307,7 +352,7 @@
   "partTitle": "Stage 2 - Configure, Secure and Automate",
   "position": 11,
   "chapterCount": 30,
-  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Dataverse access and security\n    accDescr: App access lets a user open the app. A security role grants an action on a table, and the level and applicable row grants determine which rows the action reaches. A secured field needs a separate column profile permission for non-admin users.\n    APP[\"App access&lt;br/&gt;Can I open it?\"] --&gt; PRIVILEGE[\"Table privilege&lt;br/&gt;What can I do?\"]\n    PRIVILEGE --&gt; ROW[\"Access level and row grants&lt;br/&gt;Which requests can I act on?\"]\n    ROW --&gt; PROFILE[\"Column profile&lt;br/&gt;Can I see or set this secured value?\"]\n</pre></div><p><strong>Prerequisites:</strong> Parts 09-10 and approved test personas with the necessary entitlements.</p>\n<h2 id=\"start-here\">Start here</h2>\n<p><strong>Privilege = what you can do. Access level = how far that grant reaches.</strong> With only <strong>Read at Business Unit</strong> and <strong>Write at User</strong> on Service Request, Casey can read a coworker’s request in her unit but cannot edit it.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Visual guide</th>\n<th>What you’ll learn</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/security-layers\">Security layers</a></td>\n<td>What to check from app access to a protected value.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/role-types\">Security role types</a></td>\n<td>How user and team assignments differ, and which built-in role to check.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/table-privileges\">Table privileges</a></td>\n<td>What each of the eight actions grants.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">Access levels</a></td>\n<td>Which rows each level reaches.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing\">Teams and sharing</a></td>\n<td>How another person gets access to a row.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/column-security-profiles\">Column security profiles</a></td>\n<td>How to protect one field without hiding the row.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios\">Security scenarios</a></td>\n<td>Seven worked checks, including where to use <strong>Check Access</strong>.</td>\n</tr>\n</tbody>\n</table></div><p>Use the guides first, then the practice checklist below. Any changes require an authorized administrator and an approved scope. Test with eligible non-admin users on synthetic rows, not shared credentials or an admin session.</p>\n<h2 id=\"step-1-define-personas-and-expected-access-before-editing-roles\">Step 1 - Define personas and expected access before editing roles</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>Agent</th>\n<th>Manager</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Read and edit requests</td>\n<td>Own rows only</td>\n<td>Approved service scope</td>\n</tr>\n<tr>\n<td>Read or set Manager Review</td>\n<td>No</td>\n<td>Only on accessible rows with the profile</td>\n</tr>\n<tr>\n<td>Delete requests or manage security</td>\n<td>No</td>\n<td>No for this exercise</td>\n</tr>\n</tbody>\n</table></div><p>Confirm these sample boundaries against the approved policy before editing roles.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Roles and privileges</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">How record access is determined</a>.</p>\n<h2 id=\"step-2-separate-users-business-units-and-team-types\">Step 2 - Separate users, business units, and team types</h2>\n<p>Record each test user’s business unit, direct roles, and <a href=\"#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing\">team memberships</a>. Inspect the existing setup; don’t reorganize users for the exercise.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-teams\" target=\"_blank\" rel=\"noreferrer\">Dataverse teams</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/create-edit-business-units\" target=\"_blank\" rel=\"noreferrer\">Business units</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Ownership and security</a>.</p>\n<h2 id=\"step-3-create-or-tailor-approved-runtime-roles\">Step 3 - Create or tailor approved runtime roles</h2>\n<ol>\n<li>In <strong>Security roles</strong>, create or copy an approved runtime role and review the copied defaults.</li>\n<li>Set the minimum <a href=\"#/learn/dynamics-365-crm/security-and-administration/table-privileges\">privileges</a> and <a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">access levels</a> for the request and its related tables.</li>\n<li>Assign the role to the approved users or teams. Record assignments separately from the role definition.</li>\n</ol>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/create-edit-security-role\" target=\"_blank\" rel=\"noreferrer\">Create/edit security roles</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Privilege and inheritance definitions</a>.</p>\n<h2 id=\"step-4-verify-ownership-sharing-and-cumulative-access\">Step 4 - Verify ownership, sharing, and cumulative access</h2>\n<p>Compare an owned row, an unshared coworker row, and a row outside the manager’s scope. Use <a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios#start-with-these-practice-rows\">Check Access</a> to explain any unexpected grant.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Record-access checks</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Cumulative roles and teams</a>.</p>\n<h2 id=\"step-5-configure-app-access-and-justified-column-protection\">Step 5 - Configure app access and justified column protection</h2>\n<p>Verify that each persona can open the app. Follow the <a href=\"#/learn/dynamics-365-crm/security-and-administration/column-security-profiles\">column security guide</a> for Manager Review. Test that an agent can open a row without seeing its known, nonblank review value.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/share-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Share a model-driven app</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column-security profiles and limits</a>.</p>\n<h2 id=\"step-6-plan-auditing-and-administrative-responsibilities\">Step 6 - Plan auditing and administrative responsibilities</h2>\n<p>With the administrator, agree what to audit, who can inspect the log, and how long to keep it. If approved, verify a synthetic change in the audit log. A timeline entry is not audit evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Manage Dataverse auditing</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/admin-documentation\" target=\"_blank\" rel=\"noreferrer\">Admin-center responsibilities</a>.</p>\n<h2 id=\"step-7-execute-positive-and-negative-tests-as-the-real-personas\">Step 7 - Execute positive and negative tests as the real personas</h2>\n<p>Run the <a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios\">scenario checks</a> with the intended non-admin users. Include both a permitted and a denied operation; a filtered view or a hidden button does not prove a denial. Record expected and actual results separately.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Record authorization</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column-security testing</a>.</p>\n<h2 id=\"step-8-complete-the-eight-item-security-evidence-pack\">Step 8 - Complete the eight-item security evidence pack</h2>\n<ol>\n<li>Approved scope and access policy.</li>\n<li>Test users, units, and teams.</li>\n<li>Roles, privileges, and levels.</li>\n<li>Ownership and sharing.</li>\n<li>App access and column profiles.</li>\n<li>Auditing decisions.</li>\n<li>Expected and observed access tests.</li>\n<li>Open issues and owners. Mark missing tests <strong>Not run</strong>.</li>\n</ol>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security-role design</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Record access</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column protection</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles and privileges</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">How record access is determined</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column security</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Auditing</a></li>\n</ul>\n",
+  "html": "<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}\n---\nflowchart TD\n    accTitle: Dataverse access and security\n    accDescr: App access lets a user open the app. A security role grants an action on a table, and the level and applicable row grants determine which rows the action reaches. A secured field needs a separate column profile permission for non-admin users.\n    APP[\"App access&lt;br/&gt;Can I open it?\"] --&gt; PRIVILEGE[\"Table privilege&lt;br/&gt;What can I do?\"]\n    PRIVILEGE --&gt; ROW[\"Access level and row grants&lt;br/&gt;Which requests can I act on?\"]\n    ROW --&gt; PROFILE[\"Column profile&lt;br/&gt;Can I see or set this secured value?\"]\n</pre></div><p><strong>Prerequisites:</strong> Parts 09-10 and approved test personas with the necessary entitlements.</p>\n<h2 id=\"start-here\">Start here</h2>\n<p><strong>Privilege = what you can do. Access level = how far that grant reaches.</strong> With only <strong>Read at Business Unit</strong> and <strong>Write at User</strong> on Service Request, Casey can read a coworker’s request in her unit but cannot edit it.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Visual guide</th>\n<th>What you’ll learn</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/security-layers\">Security layers</a></td>\n<td>What to check from app access to a protected value.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/role-types\">Security role types</a></td>\n<td>See the actual role list and how user and team assignments differ.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/table-privileges\">Table privileges</a></td>\n<td>See the three role editor tabs, read a real table row, and find all eight actions.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">Access levels</a></td>\n<td>Read the actual dropdown, then follow the same five requests through each access level.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing\">Teams and sharing</a></td>\n<td>How another person gets access to a row.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/column-security-profiles\">Column security profiles</a></td>\n<td>Check eligible columns, assign a profile to a user or team, and verify the field without changing who can open the row.</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios\">Security scenarios</a></td>\n<td>Seven worked checks, including where to use <strong>Check Access</strong>.</td>\n</tr>\n</tbody>\n</table></div><p>Use the guides first, then the practice checklist below. The training captures show the existing role settings, not live Northstar access tests. Any changes require an authorized administrator and an approved scope. Test with eligible non-admin users on synthetic rows, not shared credentials or an admin session.</p>\n<h2 id=\"step-1-define-personas-and-expected-access-before-editing-roles\">Step 1 - Define personas and expected access before editing roles</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>Agent</th>\n<th>Manager</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Read and edit requests</td>\n<td>Own rows only</td>\n<td>Approved service scope</td>\n</tr>\n<tr>\n<td>Read or set Manager Review</td>\n<td>No</td>\n<td>Only on accessible rows with the profile</td>\n</tr>\n<tr>\n<td>Delete requests or manage security</td>\n<td>No</td>\n<td>No for this exercise</td>\n</tr>\n</tbody>\n</table></div><p>Confirm these sample boundaries against the approved policy before editing roles.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Roles and privileges</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">How record access is determined</a>.</p>\n<h2 id=\"step-2-separate-users-business-units-and-team-types\">Step 2 - Separate users, business units, and team types</h2>\n<p>Record each test user’s business unit, direct roles, and <a href=\"#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing\">team memberships</a>. Inspect the existing setup; don’t reorganize users for the exercise.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-teams\" target=\"_blank\" rel=\"noreferrer\">Dataverse teams</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/create-edit-business-units\" target=\"_blank\" rel=\"noreferrer\">Business units</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Ownership and security</a>.</p>\n<h2 id=\"step-3-create-or-tailor-approved-runtime-roles\">Step 3 - Create or tailor approved runtime roles</h2>\n<ol>\n<li>In <strong>Security roles</strong>, create or copy an approved runtime role and review the copied defaults.</li>\n<li>Set the minimum <a href=\"#/learn/dynamics-365-crm/security-and-administration/table-privileges\">privileges</a> and <a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">access levels</a> for the request and its related tables.</li>\n<li>Assign the role to the approved users or teams. Record assignments separately from the role definition.</li>\n</ol>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/create-edit-security-role\" target=\"_blank\" rel=\"noreferrer\">Create/edit security roles</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Privilege and inheritance definitions</a>.</p>\n<h2 id=\"step-4-verify-ownership-sharing-and-cumulative-access\">Step 4 - Verify ownership, sharing, and cumulative access</h2>\n<p>Compare an owned row, an unshared coworker row, and a row outside the manager’s scope. Use <a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios#start-with-these-practice-rows\">Check Access</a> to explain any unexpected grant.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Record-access checks</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds\" target=\"_blank\" rel=\"noreferrer\">Cumulative roles and teams</a>.</p>\n<h2 id=\"step-5-configure-app-access-and-justified-column-protection\">Step 5 - Configure app access and justified column protection</h2>\n<p>Verify that each persona can open the app. Follow the <a href=\"#/learn/dynamics-365-crm/security-and-administration/column-security-profiles\">column security guide</a> for Manager Review. Test that an agent can open a row without seeing its known, nonblank review value.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/share-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Share a model-driven app</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column-security profiles and limits</a>.</p>\n<h2 id=\"step-6-plan-auditing-and-administrative-responsibilities\">Step 6 - Plan auditing and administrative responsibilities</h2>\n<p>With the administrator, agree what to audit, who can inspect the log, and how long to keep it. If approved, verify a synthetic change in the audit log. A timeline entry is not audit evidence.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Manage Dataverse auditing</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/admin-documentation\" target=\"_blank\" rel=\"noreferrer\">Admin-center responsibilities</a>.</p>\n<h2 id=\"step-7-execute-positive-and-negative-tests-as-the-real-personas\">Step 7 - Execute positive and negative tests as the real personas</h2>\n<p>Run the <a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios\">scenario checks</a> with the intended non-admin users. Include both a permitted and a denied operation; a filtered view or a hidden button does not prove a denial. Record expected and actual results separately.</p>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Record authorization</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column-security testing</a>.</p>\n<h2 id=\"step-8-complete-the-eight-item-security-evidence-pack\">Step 8 - Complete the eight-item security evidence pack</h2>\n<ol>\n<li>Approved scope and access policy.</li>\n<li>Test users, units, and teams.</li>\n<li>Roles, privileges, and levels.</li>\n<li>Ownership and sharing.</li>\n<li>App access and column profiles.</li>\n<li>Auditing decisions.</li>\n<li>Expected and observed access tests.</li>\n<li>Open issues and owners. Mark missing tests <strong>Not run</strong>.</li>\n</ol>\n<p><strong>Microsoft Learn:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security-role design</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Record access</a>; <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column protection</a>.</p>\n<h2 id=\"official-references-for-this-part\">Official references for this part</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Security roles and privileges</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">How record access is determined</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column security</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing\" target=\"_blank\" rel=\"noreferrer\">Auditing</a></li>\n</ul>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "dynamics-365-crm",

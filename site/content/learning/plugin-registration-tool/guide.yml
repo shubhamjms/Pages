@@ -1,0 +1,28 @@
+title: "Plug-in Registration Tool"
+summary: "Log in, read every registration action, and set the fields for assemblies, steps, images, service endpoints, webhooks, activities, and packages."
+level: "intermediate"
+featured: false
+draft: false
+parts:
+  - key: connect
+    title: Connect and read the tool
+    summary: See what the tool registers, install it, sign in to the right environment, and identify every action before changing a registration.
+    chapters:
+      - what-the-tool-registers
+      - install-and-log-in
+      - main-window-and-actions
+  - key: plugin-code
+    title: Register plug-in code
+    summary: Load an assembly or package, then set every step and image field that decides when that code runs.
+    chapters:
+      - register-an-assembly
+      - register-a-step
+      - register-an-image
+  - key: endpoints-and-actions
+    title: Endpoints, actions, and follow-up
+    summary: Register Azure service endpoints and webhooks, distinguish actions from activities, and know what still has to be done in a solution.
+    chapters:
+      - service-endpoints
+      - webhooks
+      - actions-packages-and-activities
+      - solutions-and-updates

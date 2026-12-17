@@ -1,0 +1,78 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "choose-a-component",
+  "order": 22,
+  "type": "chapter",
+  "title": "What is a PCF component?",
+  "summary": "Choose between a standard control, a field component, and a dataset component using simple Northstar examples.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/pcf-components/choose-a-component",
+  "recordFile": "topic--dynamics-365-crm--pcf-components--choose-a-component",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start with the problem, not the code",
+      "id": "start-with-the-problem-not-the-code"
+    },
+    {
+      "level": 2,
+      "text": "See a field control and a dataset control",
+      "id": "see-a-field-control-and-a-dataset-control"
+    },
+    {
+      "level": 2,
+      "text": "What Northstar will build",
+      "id": "what-northstar-will-build"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 22,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "22 - PCF components",
+    "route": "#/learn/dynamics-365-crm/pcf-components"
+  },
+  "html": "<h2 id=\"start-with-the-problem-not-the-code\">Start with the problem, not the code</h2>\n<p>A <strong>Power Apps component framework (PCF) component</strong> changes how a value or a set of records looks and behaves in Power Apps. Think of it as a new control on a form or grid, not a new Dataverse table. The app supplies the data; the component draws its own interface.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What the user needs</th>\n<th>Choose</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>View or edit a stage with an ordinary dropdown</td>\n<td><strong>Standard Choice control</strong></td>\n<td>Use the built-in control for Open, In Progress, or Resolved. No custom code to maintain.</td>\n</tr>\n<tr>\n<td>Show one value in a reusable way the standard control cannot</td>\n<td><strong>Field component</strong></td>\n<td>Display a request’s stage in a compact read-only card with plain-language guidance.</td>\n</tr>\n<tr>\n<td>Present many records in a custom view</td>\n<td><strong>Dataset component</strong></td>\n<td>Show a group of Service Requests as tiles. Plan for loading, selection, and paging.</td>\n</tr>\n<tr>\n<td>Enforce who can move a request to Resolved</td>\n<td><strong>Server-side rule, not PCF</strong></td>\n<td>Use the approved validation or <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations\">Resolve Request operation</a>. A control on one form is not a security boundary.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"see-a-field-control-and-a-dataset-control\">See a field control and a dataset control</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-slider-callouts-82d25b16c05b.svg\" alt=\"A field component in a form with labeled callouts.\" width=\"1043\" height=\"331\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows a slider rendering a single number. It is an interactive example, not the read-only Northstar card. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-slider.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Custom slider:</strong> The component replaces the usual presentation of one field.</li><li><strong>Current value:</strong> The form still owns the stored number. The control presents it.</li></ul>\n      </figcaption>\n    </figure><p>The slider presents <strong>one number</strong>. Microsoft’s <strong>DataSet Grid</strong> sample presents <strong>multiple records</strong> as tiles instead of rows in a standard grid. A tile is one record, with several columns shown inside it.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-dataset-grid-callouts-2841c03e3ec3.svg\" alt=\"A dataset control showing records as tiles with labeled callouts.\" width=\"1425\" height=\"464\" loading=\"lazy\" />\n      <figcaption>Microsoft's DataSet Grid sample renders several records from a model-driven view. It is a different component from Northstar's one-field stage card. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-dataset-grid.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>One tile per record:</strong> The tile title is a value from that record, not a new table.</li><li><strong>Columns in a tile:</strong> The control reads columns supplied by the view, such as Address.</li><li><strong>More records:</strong> Each tile below is another record from the same dataset.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"what-northstar-will-build\">What Northstar will build</h2>\n<p>The <strong>Request Stage Card</strong> reads one custom <strong>Request Stage</strong> Choice value and displays it as text. It can say <strong>In Progress</strong>, or explain why it can’t display a stage. It never writes a value, calls an API, or moves the process to a new stage. If the standard control already meets the need, keep it and use the PCF project only for practice.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: What the Northstar card displays\n    accDescr: The form passes a Request Stage Choice value. The card maps it to a localized label and renders three lines of text without changing the saved value.\n    FORM[\"Model-driven form&lt;br/&gt;One Request Stage Choice\"] --&gt; MAP[\"Request Stage Card&lt;br/&gt;Match the numeric value\"]\n    MAP --&gt; CARD[\"Rendered card&lt;br/&gt;Request stage summary&lt;br/&gt;In Progress&lt;br/&gt;Read-only summary\"]\n</pre></div><p>This lab targets an <strong>online model-driven Main form</strong>. Field and dataset templates are different from rendering options: both can use the appropriate framework, but Northstar chooses the <strong>field</strong> template and <strong>no React dependency</strong>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview\" target=\"_blank\" rel=\"noreferrer\">PCF overview and supported hosts</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/implementing-controls-using-typescript\" target=\"_blank\" rel=\"noreferrer\">Microsoft’s field slider example</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/sample-controls/data-set-grid-control\" target=\"_blank\" rel=\"noreferrer\">Microsoft’s DataSet Grid sample</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/dataset\" target=\"_blank\" rel=\"noreferrer\">Dataset API</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "scaffold-the-project",
+    "order": 22,
+    "type": "chapter",
+    "title": "Create the PCF project in VS Code",
+    "summary": "See which PAC and npm commands to use, which files to edit, and what the generated project settings control.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/scaffold-the-project",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--scaffold-the-project",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Create an isolated project",
+        "id": "create-an-isolated-project"
+      },
+      {
+        "level": 2,
+        "text": "Put the lab files in the right folders",
+        "id": "put-the-lab-files-in-the-right-folders"
+      },
+      {
+        "level": 2,
+        "text": "Which generated settings matter?",
+        "id": "which-generated-settings-matter"
+      },
+      {
+        "level": 2,
+        "text": "Which command do I run next?",
+        "id": "which-command-do-i-run-next"
+      }
+    ]
+  }
+}

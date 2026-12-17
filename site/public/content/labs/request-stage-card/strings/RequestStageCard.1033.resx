@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ControlDisplayName" xml:space="preserve"><value>Request stage summary</value></data>
+  <data name="ControlDescription" xml:space="preserve"><value>Read-only summary of the configured custom Request Stage.</value></data>
+  <data name="StageProperty" xml:space="preserve"><value>Request Stage</value></data>
+  <data name="StageDescription" xml:space="preserve"><value>Bind the approved custom single Choice column.</value></data>
+  <data name="OpenProperty" xml:space="preserve"><value>Open option value</value></data>
+  <data name="InProgressProperty" xml:space="preserve"><value>In Progress option value</value></data>
+  <data name="ResolvedProperty" xml:space="preserve"><value>Resolved option value</value></data>
+  <data name="MapDescription" xml:space="preserve"><value>Use the actual numeric Choice value, not a fixture number.</value></data>
+  <data name="State_open" xml:space="preserve"><value>Open</value></data>
+  <data name="State_inProgress" xml:space="preserve"><value>In Progress</value></data>
+  <data name="State_resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="State_missing" xml:space="preserve"><value>Stage not available yet</value></data>
+  <data name="State_setup" xml:space="preserve"><value>Stage mapping needs attention</value></data>
+  <data name="State_unsupported" xml:space="preserve"><value>Unsupported stage value</value></data>
+  <data name="State_unavailable" xml:space="preserve"><value>Stage unavailable</value></data>
+  <data name="ReadOnlyNote" xml:space="preserve"><value>Read-only summary. Use approved application behavior to make changes.</value></data>
+  <data name="Help_missing" xml:space="preserve"><value>Wait for data or check that a stage is set.</value></data>
+  <data name="Help_setup" xml:space="preserve"><value>Review the three actual, distinct Choice mappings.</value></data>
+  <data name="Help_unsupported" xml:space="preserve"><value>Review the current value and configured stage mappings.</value></data>
+  <data name="Help_unavailable" xml:space="preserve"><value>Ask the learning owner to check column access and data availability.</value></data>
+</root>

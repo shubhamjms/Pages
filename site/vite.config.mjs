@@ -3,6 +3,11 @@ import { generateContent } from "./scripts/generate-content.mjs";
 
 export default defineConfig({
   base: "/Pages/",
+  server: {
+    watch: {
+      ignored: ["**/public/**", "**/dist/**"],
+    },
+  },
   plugins: [
     {
       name: "fieldnotes-content",
@@ -14,13 +19,19 @@ export default defineConfig({
 
         server.watcher.add(["content/**/*", "templates/blogs/*.html"]);
         server.watcher.on("all", (_event, changedPath) => {
-          if (!changedPath.includes("content") && !changedPath.includes("templates")) return;
+          const normalized = changedPath.replaceAll("\\", "/");
+          if (normalized.includes("/public/") || normalized.includes("/dist/")) return;
+          if (!normalized.includes("/content/") && !normalized.includes("/templates/")) return;
 
           clearTimeout(timer);
           timer = setTimeout(() => {
-            generateContent();
-            server.ws.send({ type: "full-reload" });
-          }, 80);
+            try {
+              generateContent();
+              server.ws.send({ type: "full-reload" });
+            } catch (error) {
+              server.config.logger.error(error);
+            }
+          }, 150);
         });
       },
     },

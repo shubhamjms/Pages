@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "manifest-and-properties",
+  "order": 22,
+  "type": "chapter",
+  "title": "Read the manifest and choose the property types",
+  "summary": "See what each manifest section does and how one bound Choice and three numeric inputs reach TypeScript.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/pcf-components/manifest-and-properties",
+  "recordFile": "topic--dynamics-365-crm--pcf-components--manifest-and-properties",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "The manifest is the contract with Power Apps",
+      "id": "the-manifest-is-the-contract-with-power-apps"
+    },
+    {
+      "level": 2,
+      "text": "Bound value or configuration input?",
+      "id": "bound-value-or-configuration-input"
+    },
+    {
+      "level": 2,
+      "text": "Decide what belongs in the XML and what belongs on the form",
+      "id": "decide-what-belongs-in-the-xml-and-what-belongs-on-the-form"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 22,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "22 - PCF components",
+    "route": "#/learn/dynamics-365-crm/pcf-components"
+  },
+  "html": "<h2 id=\"the-manifest-is-the-contract-with-power-apps\">The manifest is the contract with Power Apps</h2>\n<p><code>ControlManifest.Input.xml</code> tells the host what the control is called, what its properties accept, and which files it needs. It doesn’t render the UI itself.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting</th>\n<th>Northstar value</th>\n<th>What changes if you change it?</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>namespace</code> and <code>constructor</code></td>\n<td><code>Learning</code> and <code>RequestStageCard</code></td>\n<td>Together they identify the component. The constructor name must match the class in <code>index.ts</code>. Don’t rename a deployed control just to change its visible label.</td>\n</tr>\n<tr>\n<td><code>version</code></td>\n<td><code>0.0.1</code></td>\n<td>This is the component version, not the npm or solution version. Review and increment it when preparing a versioned update.</td>\n</tr>\n<tr>\n<td><code>control-type</code></td>\n<td><code>standard</code></td>\n<td>This lab’s TypeScript creates its own DOM. <code>virtual</code> is the platform React rendering model and needs the corresponding implementation and resources, not just a changed XML value.</td>\n</tr>\n<tr>\n<td><code>display-name-key</code> and <code>description-key</code></td>\n<td><code>ControlDisplayName</code> and <code>ControlDescription</code></td>\n<td>Look up name and description in the RESX. Edit the resource text to change what makers see.</td>\n</tr>\n<tr>\n<td><code>property</code></td>\n<td>One bound Choice and three configuration inputs</td>\n<td>A property’s name determines its key in <code>context.parameters</code>. Its type and usage determine how it can be configured.</td>\n</tr>\n<tr>\n<td><code>resources</code></td>\n<td><code>index.ts</code>, <code>css/RequestStageCard.css</code>, <code>strings/RequestStageCard.1033.resx</code></td>\n<td>Tells the build which files to use. Paths are relative to the manifest. Moving a file without updating the path breaks that reference.</td>\n</tr>\n<tr>\n<td><code>external-service-usage</code></td>\n<td><code>enabled=\"false\"</code></td>\n<td>Declares no external service usage. Microsoft documents this setting for Canvas apps. It isn’t a firewall; the card makes no external calls because its code doesn’t make any.</td>\n</tr>\n</tbody>\n</table></div><p>If you’re looking for the XML itself, open the <a href=\"#/learn/dynamics-365-crm/pcf-components#step-3-define-the-manifest-and-actual-binding-contract\">exact lab manifest</a>.</p>\n<h2 id=\"bound-value-or-configuration-input\">Bound value or configuration input?</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Property</th>\n<th>Type and usage</th>\n<th>What you fill in on the form</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>requestStage</code></td>\n<td><code>OptionSet</code>, <code>bound</code></td>\n<td>Bind to the actual <strong>Request Stage</strong> single Choice column. This is the row’s current value, not a static number.</td>\n</tr>\n<tr>\n<td><code>openValue</code></td>\n<td><code>Whole.None</code>, <code>input</code></td>\n<td>Enter the stored numeric Choice value for <strong>Open</strong>.</td>\n</tr>\n<tr>\n<td><code>inProgressValue</code></td>\n<td><code>Whole.None</code>, <code>input</code></td>\n<td>Enter the numeric value for <strong>In Progress</strong>.</td>\n</tr>\n<tr>\n<td><code>resolvedValue</code></td>\n<td><code>Whole.None</code>, <code>input</code></td>\n<td>Enter the numeric value for <strong>Resolved</strong>.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How Northstar's manifest properties reach the card\n    accDescr: The form supplies the bound Choice and the maker supplies three numeric configuration values. Power Apps exposes both as typed context parameters to the component.\n    ROW[\"Dataverse row&lt;br/&gt;Request Stage Choice\"] --&gt; BOUND[\"Bound property&lt;br/&gt;requestStage\"]\n    CONFIG[\"Maker configuration&lt;br/&gt;Three actual Choice numbers\"] --&gt; INPUTS[\"Input properties&lt;br/&gt;openValue, inProgressValue, resolvedValue\"]\n    BOUND --&gt; CONTEXT[\"Typed context.parameters&lt;br/&gt;Generated from the manifest\"]\n    INPUTS --&gt; CONTEXT\n    CONTEXT --&gt; CARD[\"Card labels the current stage&lt;br/&gt;No value is sent back\"]\n</pre></div><p><strong>Binding doesn’t make this an editor.</strong> The host supplies the bound value. This card never calls <code>notifyOutputChanged</code> and returns <code>{}</code> from <code>getOutputs</code>; it doesn’t emit a changed value. If you need a value-editing control, design and test that separately.</p>\n<h2 id=\"decide-what-belongs-in-the-xml-and-what-belongs-on-the-form\">Decide what belongs in the XML and what belongs on the form</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting</th>\n<th>How to choose it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>of-type</code></td>\n<td>Use <code>OptionSet</code> for one Choice or <code>Whole.None</code> for a whole-number setting. Changing the type changes what the maker can bind and what TypeScript sees.</td>\n</tr>\n<tr>\n<td><code>usage</code></td>\n<td><code>bound</code> ties a property to a value the host supplies and can support an editor. <code>input</code> supplies a value the component can read but doesn’t write back. <code>output</code> declares a result for the host to consume where supported; this card has none.</td>\n</tr>\n<tr>\n<td><code>required</code></td>\n<td>The lab sets <code>true</code> for all four configured properties. That does <strong>not</strong> make every row’s Request Stage mandatory. A row can still have no value or the host can supply it later.</td>\n</tr>\n<tr>\n<td><code>default-value</code></td>\n<td>In a model-driven app, defaults are allowed for <code>input</code> properties, not bound fields. Leave them out here so the maker has to enter the correct option values for the target table.</td>\n</tr>\n</tbody>\n</table></div><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-knob-settings-callouts-1c78f2ff9d77.svg\" alt=\"See bound values and settings side by side with labeled callouts.\" width=\"1251\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn's classic Field Properties example shows an Arc Knob, not the Northstar card. Value is tied to a column; Min, Max, and Step configure how the control behaves. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-knob-settings.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Value is bound:</strong> The control's Value reads the numberofemployees column here.</li><li><strong>Min:</strong> Sets the bottom of the allowed range.</li><li><strong>Max:</strong> Sets the top of the allowed range.</li><li><strong>Step:</strong> Sets the size of one increment for this numeric control.</li></ul>\n      </figcaption>\n    </figure><p>For example, a numeric control with <strong>Min = 0</strong>, <strong>Max = 100</strong>, and <strong>Step = 5</strong> lets the user move through the range in steps such as 0, 5, and 10. Those settings are different from the number stored on the row. Likewise, Northstar’s <strong>three inputs tell the card how to interpret the bound stage</strong>; they don’t change it.</p>\n<p>In the offline lab, <code>0</code>, <code>1</code>, and <code>2</code> mean Open, In Progress, and Resolved. A received <code>1</code> shows <strong>In Progress</strong>, a blank stage shows <strong>Stage not available yet</strong>, and duplicate mappings show <strong>Stage mapping needs attention</strong>. On a real form use the <strong>actual stored option numbers</strong>, not labels, Status Reason, a BPF stage, or the lab fixture numbers.</p>\n<p>After editing the XML, <a href=\"#/learn/dynamics-365-crm/pcf-components/test-the-card\">refresh the generated types</a>. After changing the maker’s numeric mappings, test the actual values on the intended form.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/control\" target=\"_blank\" rel=\"noreferrer\">Control settings</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/property\" target=\"_blank\" rel=\"noreferrer\">Manifest property types and usage</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/external-service-usage\" target=\"_blank\" rel=\"noreferrer\">External service declaration</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resources\" target=\"_blank\" rel=\"noreferrer\">Resources</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resx\" target=\"_blank\" rel=\"noreferrer\">RESX localization</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity#add-a-code-component-to-a-column\" target=\"_blank\" rel=\"noreferrer\">Microsoft’s field control configuration example</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "scaffold-the-project",
+    "order": 22,
+    "type": "chapter",
+    "title": "Create the PCF project in VS Code",
+    "summary": "See which PAC and npm commands to use, which files to edit, and what the generated project settings control.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/scaffold-the-project",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--scaffold-the-project",
+    "readingTime": 6,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Create an isolated project",
+        "id": "create-an-isolated-project"
+      },
+      {
+        "level": 2,
+        "text": "Put the lab files in the right folders",
+        "id": "put-the-lab-files-in-the-right-folders"
+      },
+      {
+        "level": 2,
+        "text": "Which generated settings matter?",
+        "id": "which-generated-settings-matter"
+      },
+      {
+        "level": 2,
+        "text": "Which command do I run next?",
+        "id": "which-command-do-i-run-next"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "lifecycle-and-rendering",
+    "order": 22,
+    "type": "chapter",
+    "title": "Follow the PCF lifecycle",
+    "summary": "See when Power Apps calls init, updateView, getOutputs, and destroy, and trace the stage from the host to the visible card.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/lifecycle-and-rendering",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--lifecycle-and-rendering",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Who calls what?",
+        "id": "who-calls-what"
+      },
+      {
+        "level": 2,
+        "text": "Follow a value through the card",
+        "id": "follow-a-value-through-the-card"
+      }
+    ]
+  }
+}

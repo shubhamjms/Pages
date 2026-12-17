@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "scaffold-the-project",
+  "order": 22,
+  "type": "chapter",
+  "title": "Create the PCF project in VS Code",
+  "summary": "See which PAC and npm commands to use, which files to edit, and what the generated project settings control.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/pcf-components/scaffold-the-project",
+  "recordFile": "topic--dynamics-365-crm--pcf-components--scaffold-the-project",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Create an isolated project",
+      "id": "create-an-isolated-project"
+    },
+    {
+      "level": 2,
+      "text": "Put the lab files in the right folders",
+      "id": "put-the-lab-files-in-the-right-folders"
+    },
+    {
+      "level": 2,
+      "text": "Which generated settings matter?",
+      "id": "which-generated-settings-matter"
+    },
+    {
+      "level": 2,
+      "text": "Which command do I run next?",
+      "id": "which-command-do-i-run-next"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 22,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "22 - PCF components",
+    "route": "#/learn/dynamics-365-crm/pcf-components"
+  },
+  "html": "<h2 id=\"create-an-isolated-project\">Create an isolated project</h2>\n<p><code>pac</code> is the command you type to run the <strong>Microsoft Power Platform CLI</strong>. It creates PCF and solution projects and can work with an approved Dataverse environment. <strong>npm</strong> is the JavaScript package manager; it installs dependencies and runs the scripts in <code>package.json</code>. You use both, but for different jobs.</p>\n<p>Use VS Code, a supported Node.js LTS/npm version, and the Power Platform CLI. Create a new practice folder and open a terminal in it. A local scaffold and build do <strong>not</strong> require a Dataverse sign-in.</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">pac pcf init --namespace Learning --name RequestStageCard --template field --framework none\nnpm.cmd install\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Flag</th>\n<th>Why we use it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>--namespace Learning</code></td>\n<td>Groups this teaching component. This is not the solution publisher prefix.</td>\n</tr>\n<tr>\n<td><code>--name RequestStageCard</code></td>\n<td>Names the class and component folder. Keep the name consistent with the manifest.</td>\n</tr>\n<tr>\n<td><code>--template field</code></td>\n<td>Starts a component that works with one bound column. Use <code>dataset</code> for a collection instead.</td>\n</tr>\n<tr>\n<td><code>--framework none</code></td>\n<td>Uses the standard control with plain TypeScript and DOM. React isn’t needed for three lines of text.</td>\n</tr>\n</tbody>\n</table></div><p>Use <code>--framework react</code> only if you intend to start with the platform React template. That is a separate choice from <strong>field</strong> versus <strong>dataset</strong>, which determines what kind of data the component receives.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-vscode-callouts-97650b8c9cd4.svg\" alt=\"Find the project files and terminal with labeled callouts.\" width=\"2417\" height=\"1246\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows the DataSetGrid sample in VS Code. Your project is RequestStageCard and uses the field template. Versions and output sizes from the screenshot are not lab requirements. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-vscode.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Project and component folder:</strong> Open the project root. Find your named component folder in Explorer.</li><li><strong>PCF project file:</strong> The .pcfproj identifies the project. It is not a solution ZIP.</li><li><strong>Package manifest:</strong> Run npm from the folder that contains package.json.</li><li><strong>Build output:</strong> Look for manifest validation and a bundle, not just a running terminal.</li><li><strong>Local test address:</strong> The harness uses a local URL. This is not a deployed app.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"put-the-lab-files-in-the-right-folders\">Put the lab files in the right folders</h2>\n<p>Keep the generated <code>.pcfproj</code>, <code>package.json</code>, lockfile, and build configuration. Use <strong>Save as</strong> if a download opens as text. These files come from the <a href=\"#/learn/dynamics-365-crm/pcf-components#full-technical-workshop\">full technical workshop</a>; there isn’t a separate version of the control to maintain.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Save as</th>\n<th>Role in the project</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"./content/labs/request-stage-card/ControlManifest.Input.xml\"><code>RequestStageCard\\ControlManifest.Input.xml</code></a></td>\n<td>Describes the component, its inputs, and which resources are bundled.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/request-stage-card/index.ts\"><code>RequestStageCard\\index.ts</code></a></td>\n<td>Connects Power Apps to the UI. Keep the exported class name <code>RequestStageCard</code> the same as the manifest constructor. This card sends no changed value back to the form.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/request-stage-card/StageState.ts\"><code>RequestStageCard\\StageState.ts</code></a></td>\n<td>Compares the incoming Choice number with the maker’s three settings. Don’t hard-code fixture numbers in this file.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/request-stage-card/css/RequestStageCard.css\"><code>RequestStageCard\\css\\RequestStageCard.css</code></a></td>\n<td>Controls the layout and appearance. Keep selectors scoped to <code>.learning-stage-card</code> so nearby form controls are unaffected.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/request-stage-card/strings/RequestStageCard.1033.resx\"><code>RequestStageCard\\strings\\RequestStageCard.1033.resx</code></a></td>\n<td>Supplies English (US) labels and help. For example, <code>State_inProgress</code> contains <code>In Progress</code>. To edit the wording, change the text and keep the key the code looks up.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/request-stage-card/tests/stage-state.test.cjs\"><code>tests\\stage-state.test.cjs</code></a></td>\n<td>Optional local classifier test. Put <code>tests</code> at the project root, not in the component folder.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Generated, not hand-edited:</strong> <code>RequestStageCard\\generated\\ManifestTypes.d.ts</code>. The build tooling generates it from the manifest. If TypeScript doesn’t recognize a property, fix the manifest and refresh the types rather than changing the generated file.</p>\n<h2 id=\"which-generated-settings-matter\">Which generated settings matter?</h2>\n<p>These are examples from the <strong>PAC 1.51 field scaffold</strong>. Your version may generate different defaults. For this lab, edit the component source files above and keep the build configuration unless you have a reason to change it.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>File</th>\n<th>Setting or value to recognize</th>\n<th>What it controls</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>package.json</code></td>\n<td><code>build</code> → <code>pcf-scripts build</code>; <code>start</code> → <code>pcf-scripts start</code>; <code>refreshTypes</code> → <code>pcf-scripts refreshTypes</code></td>\n<td>These are the commands npm runs for the bundle, browser harness, and generated types. <code>devDependencies</code> declares tooling such as <code>pcf-scripts</code>, <code>pcf-start</code>, TypeScript, and PCF types.</td>\n</tr>\n<tr>\n<td><code>package-lock.json</code></td>\n<td>Resolved dependency versions from npm</td>\n<td>Keep it with the project so another developer can install the same package versions. Don’t edit it to try to fix a compile error.</td>\n</tr>\n<tr>\n<td><code>pcfconfig.json</code></td>\n<td><code>\"outDir\": \"./out/controls\"</code></td>\n<td>Tells the PCF build scripts where to write generated artifacts. It doesn’t select a Dataverse environment.</td>\n</tr>\n<tr>\n<td><code>tsconfig.json</code></td>\n<td><code>extends</code> points to <code>./node_modules/pcf-scripts/tsconfig_base.json</code>; <code>typeRoots</code> includes <code>node_modules/@types</code></td>\n<td>Uses the PCF compiler defaults and installed type definitions. Keep the generated TypeScript settings for the lab.</td>\n</tr>\n<tr>\n<td><code>.pcfproj</code></td>\n<td><code>OutputPath</code> points to <code>out\\controls</code>; the generated <code>Name</code> and <code>ProjectGuid</code> identify the project</td>\n<td>Connects the component to MSBuild and solution packaging. Leave its generated build settings alone. The code running in the browser is still JavaScript, not a C# plug-in.</td>\n</tr>\n</tbody>\n</table></div><p><code>out</code> contains <strong>build results</strong>, not source. If you see a bundle there, it means the build wrote files locally. It doesn’t mean the component is in a solution ZIP or on a form.</p>\n<h2 id=\"which-command-do-i-run-next\">Which command do I run next?</h2>\n<p><strong>Stay local while learning:</strong></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Command</th>\n<th>When to run it</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>pac pcf init</code></td>\n<td>Once, in a new project folder</td>\n<td>Creates the starting files. It doesn’t import or publish a control.</td>\n</tr>\n<tr>\n<td><code>npm.cmd install</code></td>\n<td>After scaffolding, or when dependencies change</td>\n<td>Installs the packages declared by the project.</td>\n</tr>\n<tr>\n<td><code>npm.cmd run refreshTypes</code></td>\n<td>After editing manifest properties</td>\n<td>Regenerates the types that the TypeScript code sees.</td>\n</tr>\n<tr>\n<td><code>npm.cmd run build -- --buildMode production</code></td>\n<td>When you want to check a production-mode build</td>\n<td>Writes the component bundle locally.</td>\n</tr>\n<tr>\n<td><code>npm.cmd start</code></td>\n<td>To try the component with mock data</td>\n<td>Starts the local browser harness.</td>\n</tr>\n</tbody>\n</table></div><p><strong>For packaging or approved development work:</strong></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Command</th>\n<th>What it does</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>pac solution init</code></td>\n<td>Creates a <strong>local</strong> solution project (<code>.cdsproj</code>). Supply the approved publisher name and prefix with <code>--publisher-name</code> and <code>--publisher-prefix</code>.</td>\n</tr>\n<tr>\n<td><code>pac solution add-reference --path ..</code></td>\n<td>From a solution folder directly inside the PCF project, adds a reference to the parent <code>.pcfproj</code>. It doesn’t build or import the ZIP.</td>\n</tr>\n<tr>\n<td><code>pac pcf version</code></td>\n<td>Updates the component’s patch version according to the selected options. This is separate from the npm project’s version and the solution’s version.</td>\n</tr>\n<tr>\n<td><code>pac auth create --environment [ApprovedDevEnvironment]</code></td>\n<td>Signs in and creates a local profile. The bracketed value is a placeholder for the approved target. Use <code>pac auth list</code> and <code>pac org who</code> to verify your selected profile and environment before a write.</td>\n</tr>\n<tr>\n<td><code>pac pcf push</code></td>\n<td><strong>Imports into Dataverse</strong> for development testing. It is not a local test command. After approval, specify the target with <code>--environment</code>, the correct <code>--publisher-prefix</code>, and the approved <code>--solution-unique-name</code>. Without a solution name, PAC can use a temporary solution.</td>\n</tr>\n</tbody>\n</table></div><p>You don’t need authentication or <code>push</code> for the local lab. See <a href=\"#/learn/dynamics-365-crm/pcf-components/add-to-a-form\">Package, bind, and verify on a form</a> for the reviewed solution route rather than using <code>push</code> as a release process.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/create-custom-controls-using-pcf\" target=\"_blank\" rel=\"noreferrer\">Create and build with the CLI</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf\" target=\"_blank\" rel=\"noreferrer\">PAC PCF commands</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution\" target=\"_blank\" rel=\"noreferrer\">PAC solution commands</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/auth\" target=\"_blank\" rel=\"noreferrer\">PAC authentication</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/debugging-custom-controls\" target=\"_blank\" rel=\"noreferrer\">VS Code watch-mode reference</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "choose-a-component",
+    "order": 22,
+    "type": "chapter",
+    "title": "What is a PCF component?",
+    "summary": "Choose between a standard control, a field component, and a dataset component using simple Northstar examples.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/choose-a-component",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--choose-a-component",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start with the problem, not the code",
+        "id": "start-with-the-problem-not-the-code"
+      },
+      {
+        "level": 2,
+        "text": "See a field control and a dataset control",
+        "id": "see-a-field-control-and-a-dataset-control"
+      },
+      {
+        "level": 2,
+        "text": "What Northstar will build",
+        "id": "what-northstar-will-build"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "manifest-and-properties",
+    "order": 22,
+    "type": "chapter",
+    "title": "Read the manifest and choose the property types",
+    "summary": "See what each manifest section does and how one bound Choice and three numeric inputs reach TypeScript.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/manifest-and-properties",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--manifest-and-properties",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "The manifest is the contract with Power Apps",
+        "id": "the-manifest-is-the-contract-with-power-apps"
+      },
+      {
+        "level": 2,
+        "text": "Bound value or configuration input?",
+        "id": "bound-value-or-configuration-input"
+      },
+      {
+        "level": 2,
+        "text": "Decide what belongs in the XML and what belongs on the form",
+        "id": "decide-what-belongs-in-the-xml-and-what-belongs-on-the-form"
+      }
+    ]
+  }
+}

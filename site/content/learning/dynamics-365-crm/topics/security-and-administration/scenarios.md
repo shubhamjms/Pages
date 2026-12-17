@@ -1,7 +1,7 @@
 ---
 title: Security scenarios and answers
 summary: Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.
-updated: "2026-12-16"
+updated: "2026-12-17"
 ---
 
 ## Start with these practice rows
@@ -45,6 +45,23 @@ callouts:
 
 **Answer:** East is in Read scope. Write reaches Casey's own row, not Jordan's.
 
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart TD
+    accTitle: Casey can read both East requests but edit only her own
+    accDescr: Casey's Read at Business Unit covers both rows in East. Write at User covers Casey's own SR-101 only, so Jordan's SR-102 is read-only for Casey in this scenario.
+    CASEY["Casey in East<br/>Read = Business Unit<br/>Write = User"]
+    OWN["SR-101 in East<br/>Owner: Casey"]
+    PEER["SR-102 in East<br/>Owner: Jordan"]
+    CASEY --> OWN
+    CASEY --> PEER
+    OWN --> EDIT["Read: Yes<br/>Write: Yes"]
+    PEER --> READ["Read: Yes<br/>Write: No"]
+```
+
 **Verify:** Edit an ordinary field on SR-101, then try the same change on SR-102.
 
 ## Scenario 3 - A note cannot be attached
@@ -68,6 +85,8 @@ callouts:
 **Problem:** Morgan can open SR-103 in West but cannot open SR-104 in Finance.
 
 **Answer:** **Parent: Child Business Units** reaches West from Support, not its sibling Finance.
+
+See the [business unit map and all five Read levels](#/learn/dynamics-365-crm/security-and-administration/access-levels#compare-the-same-read-privilege-at-each-level) to trace those two rows.
 
 **Verify:** Compare SR-103 and SR-104. If Finance opens, trace the extra grant.
 

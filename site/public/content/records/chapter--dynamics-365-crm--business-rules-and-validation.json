@@ -233,7 +233,7 @@
     "title": "Security scenarios and answers",
     "summary": "Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.",
     "level": "beginner",
-    "updated": "2026-12-16",
+    "updated": "2026-12-17",
     "route": "#/learn/dynamics-365-crm/security-and-administration/scenarios",
     "recordFile": "topic--dynamics-365-crm--security-and-administration--scenarios",
     "readingTime": 3,

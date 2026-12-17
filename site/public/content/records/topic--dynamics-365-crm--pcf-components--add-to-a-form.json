@@ -1,0 +1,128 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "add-to-a-form",
+  "order": 22,
+  "type": "chapter",
+  "title": "Package, bind, and verify on a form",
+  "summary": "Turn the component bundle into a solution, bind the card to the custom Request Stage column, and verify the actual form without changing business data.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/pcf-components/add-to-a-form",
+  "recordFile": "topic--dynamics-365-crm--pcf-components--add-to-a-form",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Follow the artifacts from your computer to the form",
+      "id": "follow-the-artifacts-from-your-computer-to-the-form"
+    },
+    {
+      "level": 2,
+      "text": "Verify the published result",
+      "id": "verify-the-published-result"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 22,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "22 - PCF components",
+    "route": "#/learn/dynamics-365-crm/pcf-components"
+  },
+  "html": "<h2 id=\"follow-the-artifacts-from-your-computer-to-the-form\">Follow the artifacts from your computer to the form</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: From local PCF project to the published form\n    accDescr: The PCF project produces a component bundle. A solution project references it and produces a ZIP. After approval a maker imports the ZIP, configures the bound field, and verifies the published form as an approved user.\n    PROJECT[\"PCF project&lt;br/&gt;Manifest, TypeScript, CSS, RESX\"] --&gt; BUILD[\"Local build&lt;br/&gt;Component bundle\"]\n    BUILD --&gt; SOLUTION[\"Referenced by a solution project&lt;br/&gt;Build the solution ZIP\"]\n    SOLUTION --&gt; IMPORT[\"After approval&lt;br/&gt;Import into the intended environment\"]\n    IMPORT --&gt; BIND[\"On the Main form&lt;br/&gt;Bind the Choice and enter three option numbers\"]\n    BIND --&gt; CHECK[\"Publish only the intended changes&lt;br/&gt;Verify with an approved non-admin user\"]\n</pre></div><ol>\n<li><strong>Package the component.</strong> Create a separate solution project with <code>pac solution init</code> using the reviewed publisher name and prefix. Run <code>pac solution add-reference</code> pointing to the folder containing the <code>.pcfproj</code>. Build in the reviewed configuration and check the ZIP, version, and dependencies. A successful <code>npm</code> build is not a solution import.</li>\n<li><strong>Import only after approval.</strong> In Power Apps, confirm the target environment and use <strong>Solutions → Import solution</strong> for the reviewed ZIP. Confirm the component is listed. <code>pac pcf push</code> is a development shortcut, not the release workflow.</li>\n<li><strong>Open the correct form.</strong> In the practice solution, open the custom Service Request table’s intended <strong>Main form</strong>. Select the existing <strong>Request Stage</strong> column in the preview. In its property pane, choose <strong>Components → + Component</strong> and select the imported <strong>Request stage summary</strong> control. If it’s missing, check the solution import, form, and supported column type before changing anything.</li>\n<li><strong>Fill the component settings.</strong> Bind <code>requestStage</code> to that single Choice. Set <strong>Open option value</strong>, <strong>In Progress option value</strong>, and <strong>Resolved option value</strong> to the actual numeric option values from the approved table. Confirm the intended web form configuration, then save and publish only the approved changes.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-form-designer-callouts-7c638bef77a9.svg\" alt=\"Find the modern form designer with labeled callouts.\" width=\"1382\" height=\"1600\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows the general Components pane on a sample form. For a field-bound PCF, select the existing field in the preview, then use Components in that field's property pane. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-form-designer.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Components pane:</strong> This is the general form palette, not the selected field's bindings.</li><li><strong>Find a component:</strong> Use search when browsing the modern form's component list.</li><li><strong>Form preview:</strong> Select Request Stage on your form before setting its component.</li></ul>\n      </figcaption>\n    </figure><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-field-properties-callouts-a85940d6085a.svg\" alt=\"See the field binding and input settings with labeled callouts.\" width=\"1081\" height=\"594\" loading=\"lazy\" />\n      <figcaption>This older Microsoft Learn screenshot uses Choices Picker in the classic editor. It shows the binding and configuration concepts. Don't copy its field, mapping, or device selections into the Northstar lab. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part22-learn-pcf-field-properties.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Classic Controls tab:</strong> Older screens use Controls. Start with the modern form designer.</li><li><strong>Selected component:</strong> For Northstar choose Request stage summary for the web form.</li><li><strong>Bound column:</strong> Bind the card to the actual Request Stage Choice column.</li><li><strong>Component inputs:</strong> Enter the three actual stage numbers, not the sample icon mapping.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"verify-the-published-result\">Verify the published result</h2>\n<p>On an approved synthetic request, check that the correct form loads and the shown stage matches the stored value. Test an empty stage, an unavailable value, and moving between rows. Verify as an approved non-admin that the card doesn’t dirty the form, clear the field, add a tab stop, or hide the approved route for authorized stage changes. Check narrow widths, 200% zoom, and actual accessibility in the host. A web form check doesn’t certify mobile or offline use.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/import-custom-controls\" target=\"_blank\" rel=\"noreferrer\">Package a code component</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-move-configure-or-delete-components-on-form#add-components-to-a-form\" target=\"_blank\" rel=\"noreferrer\">Modern Components pane</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-move-configure-or-delete-components-on-form#add-components-for-a-column-on-the-form\" target=\"_blank\" rel=\"noreferrer\">Add a component to a column</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/tutorial-create-model-driven-field-component#deploy-and-configure-in-a-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Microsoft’s older Choices Picker configuration</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "test-the-card",
+    "order": 22,
+    "type": "chapter",
+    "title": "Build and test the card locally",
+    "summary": "Generate the types, build the bundle, and use the local browser harness and synthetic cases before touching a Dataverse form.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/test-the-card",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--test-the-card",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Run a build, then open the harness",
+        "id": "run-a-build-then-open-the-harness"
+      },
+      {
+        "level": 2,
+        "text": "Try a few small cases",
+        "id": "try-a-few-small-cases"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "canvas-apps-and-custom-pages",
+    "order": 23,
+    "title": "23 - Canvas apps and custom pages",
+    "summary": "choose and implement the justified Canvas screen or read-only custom-page review, then verify the exact record/context/data/error behavior and eight evidence items under separate environment approval.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-01",
+    "readingTime": 17,
+    "route": "#/learn/dynamics-365-crm/canvas-apps-and-custom-pages",
+    "recordFile": "chapter--dynamics-365-crm--canvas-apps-and-custom-pages",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose the surface and define a measurable task",
+        "id": "step-1-choose-the-surface-and-define-a-measurable-task"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare the approved solution, schema, connection and controls",
+        "id": "step-2-prepare-the-approved-solution-schema-connection-and-controls"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Learn Power Fx values, behavior, scope and delegation",
+        "id": "step-3-learn-power-fx-values-behavior-scope-and-delegation"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Canvas lane: select and load an existing record deliberately",
+        "id": "step-4-canvas-lane-select-and-load-an-existing-record-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Custom-page lane: validate host context before any lookup",
+        "id": "step-5-custom-page-lane-validate-host-context-before-any-lookup"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Canvas lane: save only through the form's completion events",
+        "id": "step-6-canvas-lane-save-only-through-the-forms-completion-events"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test formula semantics, data scope, host behavior and accessibility",
+        "id": "step-7-test-formula-semantics-data-scope-host-behavior-and-accessibility"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Publish the selected surface and complete the eight-item evidence pack",
+        "id": "step-8-publish-the-selected-surface-and-complete-the-eight-item-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ]
+  }
+}

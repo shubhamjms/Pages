@@ -65,10 +65,10 @@
     "slug": "pcf-components",
     "order": 22,
     "title": "22 - PCF components",
-    "summary": "justify and locally build/test the read-only stage card, or retain the standard control; only with explicit approval package/import/configure it and verify all eight evidence items.",
+    "summary": "Build a read-only Request Stage Card, test it locally, and learn how to bind it to a model-driven form with labeled screenshots.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-01",
+    "updated": "2026-12-17",
     "readingTime": 14,
     "route": "#/learn/dynamics-365-crm/pcf-components",
     "recordFile": "chapter--dynamics-365-crm--pcf-components",
@@ -80,41 +80,46 @@
       },
       {
         "level": 2,
+        "text": "Full technical workshop",
+        "id": "full-technical-workshop"
+      },
+      {
+        "level": 3,
         "text": "Step 1 - Decide whether custom UI is justified and choose the host",
         "id": "step-1-decide-whether-custom-ui-is-justified-and-choose-the-host"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 2 - Scaffold an isolated local project and record the tooling",
         "id": "step-2-scaffold-an-isolated-local-project-and-record-the-tooling"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 3 - Define the manifest and actual binding contract",
         "id": "step-3-define-the-manifest-and-actual-binding-contract"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 4 - Separate state classification from the PCF lifecycle",
         "id": "step-4-separate-state-classification-from-the-pcf-lifecycle"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 5 - Add scoped styling and localized, accessible feedback",
         "id": "step-5-add-scoped-styling-and-localized-accessible-feedback"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 6 - Build, understand outputs, and run local lifecycle tests",
         "id": "step-6-build-understand-outputs-and-run-local-lifecycle-tests"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 7 - Package, attach and verify only in the approved environment",
         "id": "step-7-package-attach-and-verify-only-in-the-approved-environment"
       },
       {
-        "level": 2,
+        "level": 3,
         "text": "Step 8 - Complete the eight-item component evidence pack",
         "id": "step-8-complete-the-eight-item-component-evidence-pack"
       },
@@ -123,6 +128,185 @@
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "choose-a-component",
+        "order": 22,
+        "type": "chapter",
+        "title": "What is a PCF component?",
+        "summary": "Choose between a standard control, a field component, and a dataset component using simple Northstar examples.",
+        "level": "intermediate",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/pcf-components/choose-a-component",
+        "recordFile": "topic--dynamics-365-crm--pcf-components--choose-a-component",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Start with the problem, not the code",
+            "id": "start-with-the-problem-not-the-code"
+          },
+          {
+            "level": 2,
+            "text": "See a field control and a dataset control",
+            "id": "see-a-field-control-and-a-dataset-control"
+          },
+          {
+            "level": 2,
+            "text": "What Northstar will build",
+            "id": "what-northstar-will-build"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "scaffold-the-project",
+        "order": 22,
+        "type": "chapter",
+        "title": "Create the PCF project in VS Code",
+        "summary": "See which PAC and npm commands to use, which files to edit, and what the generated project settings control.",
+        "level": "intermediate",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/pcf-components/scaffold-the-project",
+        "recordFile": "topic--dynamics-365-crm--pcf-components--scaffold-the-project",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Create an isolated project",
+            "id": "create-an-isolated-project"
+          },
+          {
+            "level": 2,
+            "text": "Put the lab files in the right folders",
+            "id": "put-the-lab-files-in-the-right-folders"
+          },
+          {
+            "level": 2,
+            "text": "Which generated settings matter?",
+            "id": "which-generated-settings-matter"
+          },
+          {
+            "level": 2,
+            "text": "Which command do I run next?",
+            "id": "which-command-do-i-run-next"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "manifest-and-properties",
+        "order": 22,
+        "type": "chapter",
+        "title": "Read the manifest and choose the property types",
+        "summary": "See what each manifest section does and how one bound Choice and three numeric inputs reach TypeScript.",
+        "level": "intermediate",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/pcf-components/manifest-and-properties",
+        "recordFile": "topic--dynamics-365-crm--pcf-components--manifest-and-properties",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "The manifest is the contract with Power Apps",
+            "id": "the-manifest-is-the-contract-with-power-apps"
+          },
+          {
+            "level": 2,
+            "text": "Bound value or configuration input?",
+            "id": "bound-value-or-configuration-input"
+          },
+          {
+            "level": 2,
+            "text": "Decide what belongs in the XML and what belongs on the form",
+            "id": "decide-what-belongs-in-the-xml-and-what-belongs-on-the-form"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "lifecycle-and-rendering",
+        "order": 22,
+        "type": "chapter",
+        "title": "Follow the PCF lifecycle",
+        "summary": "See when Power Apps calls init, updateView, getOutputs, and destroy, and trace the stage from the host to the visible card.",
+        "level": "intermediate",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/pcf-components/lifecycle-and-rendering",
+        "recordFile": "topic--dynamics-365-crm--pcf-components--lifecycle-and-rendering",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Who calls what?",
+            "id": "who-calls-what"
+          },
+          {
+            "level": 2,
+            "text": "Follow a value through the card",
+            "id": "follow-a-value-through-the-card"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "test-the-card",
+        "order": 22,
+        "type": "chapter",
+        "title": "Build and test the card locally",
+        "summary": "Generate the types, build the bundle, and use the local browser harness and synthetic cases before touching a Dataverse form.",
+        "level": "intermediate",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/pcf-components/test-the-card",
+        "recordFile": "topic--dynamics-365-crm--pcf-components--test-the-card",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Run a build, then open the harness",
+            "id": "run-a-build-then-open-the-harness"
+          },
+          {
+            "level": 2,
+            "text": "Try a few small cases",
+            "id": "try-a-few-small-cases"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "add-to-a-form",
+        "order": 22,
+        "type": "chapter",
+        "title": "Package, bind, and verify on a form",
+        "summary": "Turn the component bundle into a solution, bind the card to the custom Request Stage column, and verify the actual form without changing business data.",
+        "level": "intermediate",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/pcf-components/add-to-a-form",
+        "recordFile": "topic--dynamics-365-crm--pcf-components--add-to-a-form",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Follow the artifacts from your computer to the form",
+            "id": "follow-the-artifacts-from-your-computer-to-the-form"
+          },
+          {
+            "level": 2,
+            "text": "Verify the published result",
+            "id": "verify-the-published-result"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }
