@@ -1342,6 +1342,12 @@ test("Part 11 distinguishes privileges, depth, cumulative grants, and column per
     ["Parent: Child Business Units", "Yes", "Yes", "Yes", "Yes", "No"],
     ["Organization", "Yes", "Yes", "Yes", "Yes", "Yes"],
   ]);
+  const sampleRows = [...levels.html.matchAll(/<th>(SR-\d+):[^<]+<\/th>/g)].map(([, row]) => row);
+  const caseRows = [...levels.html.matchAll(/<strong>Rows reached<\/strong><span>([^<]+)<\/span>/g)]
+    .map(([, text]) => text.match(/SR-\d+/g) ?? []);
+  assert.equal((levels.html.match(/flow-explorer__case--expanded/g) ?? []).length, 5);
+  assert.deepEqual(caseRows, levelMatrix.map(([, ...decisions]) => sampleRows.filter((_, i) => decisions[i] === "Yes")));
+  assert.match(levels.html, /ROOT\["Northstar[^"\n]+"\] --&gt; SUPPORT[\s\S]+ROOT --&gt; FINANCE[\s\S]+SUPPORT --&gt; EAST[\s\S]+SUPPORT --&gt; WEST/);
   assert(levels.html.includes("Owning Business Unit"));
   assert(layers.html.includes("A column profile cannot open an app or grant access to a row."));
   assert(roles.html.includes("Does not grant general access to Dataverse data"));
@@ -1356,6 +1362,9 @@ test("Part 11 distinguishes privileges, depth, cumulative grants, and column per
     const section = scenarios.html.split(`<h2 id="${id}">`)[1].split("<h2 ")[0];
     for (const label of ["Problem", "Answer", "Verify"]) assert(section.includes(`<strong>${label}:</strong>`), `${id}: ${label}`);
   }
+  const readVsWrite = scenarios.html.split('<h2 id="scenario-2-read-is-wider-than-write">')[1].split("<h2 ")[0];
+  assert.match(readVsWrite, /OWN\["SR-101 in East&lt;br\/&gt;Owner: Casey"\][\s\S]+PEER\["SR-102 in East&lt;br\/&gt;Owner: Jordan"\]/);
+  assert.match(readVsWrite, /OWN --&gt; EDIT\["Read: Yes&lt;br\/&gt;Write: Yes"\][\s\S]+PEER --&gt; READ\["Read: Yes&lt;br\/&gt;Write: No"\]/);
   assert(scenarios.html.includes("<strong>expected results</strong>, not live tests"));
 });
 
@@ -1379,7 +1388,8 @@ test("Part 11 compares direct user and team assignments with the same Basic Read
 
 test("Part 11 embeds five unchanged Microsoft Learn references and keeps callout labels visible", () => {
   const figures = chapterFor("security-and-administration").topics.map(record)
-    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)])
+    .filter(({ groups }) => groups.image.includes("/part11-learn-"));
   const imageDir = path.join("learning", guide.slug, "images");
   const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part11-mslearn-sources.json"), "utf8"));
   const expected = [
@@ -1402,6 +1412,77 @@ test("Part 11 embeds five unchanged Microsoft Learn references and keeps callout
     assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
     const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
     assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 11 labels actual roles, privileges, Read levels, and column security controls", () => {
+  const chapter = chapterFor("security-and-administration");
+  const imageDir = path.join("learning", guide.slug, "images");
+  const captures = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part11-training-captures.json"), "utf8"));
+  const expected = [
+    ["role-types", "part11-training-role-list.png", ["Role name", "App Opener", "Approvals User"]],
+    ["table-privileges", "part11-training-table-privileges.png",
+      ["Permission Settings", "No Access preset", "Create and Assign", "Read and Share", "Write and Append", "Delete and Append To"]],
+    ["access-levels", "part11-training-read-levels.png", ["Read and Write", "User", "Parent Child Business Unit", "Organization", "Business Unit", "None"]],
+    ["column-security-profiles", "part11-training-column-checkbox.png",
+      ["General settings", "Enable column security", "Masking rule"]],
+    ["column-security-profiles", "part11-training-profile-users.png",
+      ["Add Users", "Profile name", "Permissions and members"]],
+    ["column-security-profiles", "part11-training-profile-teams.png",
+      ["Current team assignments", "Add Teams"]],
+    ["table-privileges", "part11-training-role-editor-tables.png",
+      ["Three role tabs", "Show all tables", "Table and logical name", "Custom Tables group", "Ownership and preset"]],
+    ["table-privileges", "part11-training-role-editor-misc.png",
+      ["Miscellaneous privileges", "Display name and key", "Activate Business Rules"]],
+    ["table-privileges", "part11-training-role-editor-privacy.png",
+      ["Privacy privileges", "Display name and key", "Export to Excel"]],
+  ];
+  assert.deepEqual(captures.map(({ file }) => file), expected.map(([, file]) => file));
+  for (const [i, { file, width, height, sha256 }] of captures.entries()) {
+    const [slug, , labels] = expected[i];
+    const { html } = record(chapter.topics.find((topic) => topic.slug === slug));
+    const figure = [...html.matchAll(screenshotCalloutFigures)]
+      .map(({ groups }) => groups).find(({ credit }) => credit.includes(`/images/${file}"`));
+    assert(figure, file);
+    assert(!figure.credit.includes("<details"), file);
+    assert(figure.credit.includes("training"), file);
+    for (const label of labels) assert(figure.credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert(fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8")
+      .includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 11 distinguishes per-table row privileges from platform tasks and privacy privileges", () => {
+  const chapter = chapterFor("security-and-administration");
+  const privileges = chapter.topics.find(({ slug }) => slug === "table-privileges");
+  const roles = chapter.topics.find(({ slug }) => slug === "role-types");
+  const { html, headings } = record(privileges);
+  assert(headings.some(({ id }) => id === "inspect-the-role-not-just-its-name"));
+  assert(record(roles).html.includes(`href="${privileges.route}#find-the-three-areas-of-a-role"`));
+  assert.match(html, /Record ownership<\/strong> describes who can own a row/);
+  assert.match(html, /Activate Business Rules[\s\S]+not whether a user can edit a request/);
+  assert.match(html, /Export to Excel[\s\S]+grant row Read/);
+  assert.match(html, /<strong>Organization<\/strong> \(grant the task\) and <strong>None<\/strong> \(no grant from this role\)/);
+});
+
+test("Part 11 column security requires an eligible secured column, existing row access, and a matching grant", () => {
+  const topic = chapterFor("security-and-administration").topics.find(({ slug }) => slug === "column-security-profiles");
+  const { html } = record(topic);
+  for (const phrase of [
+    "primary name column had the same checkbox disabled",
+    "<strong>The caller already has the table privilege and row access.</strong>",
+    "<strong>Users &gt; Add Users</strong>",
+    "<strong>Teams &gt; Add Teams</strong>",
+    "adding a member without setting the column permission is not enough",
+    "System Administrators bypass column security.",
+    "The profile must not make that other row accessible.",
+    "<strong>expected results</strong>, not changes made in the training environment",
+  ]) {
+    assert(html.toLowerCase().includes(phrase.toLowerCase()), phrase);
   }
 });
 
@@ -2425,6 +2506,131 @@ test("Part 20 shows actual blank forms beside exact practice values without publ
   ]) {
     assert(members.html.includes(`<code>learn_ResolveRequest.${key}</code>`), key);
     assert(members.html.includes(`<strong>${settings}</strong>`), settings);
+  }
+});
+
+test("Part 22 sequences the visual PCF guides and preserves the workshop bookmarks", () => {
+  const chapter = chapterFor("pcf-components");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "choose-a-component", "scaffold-the-project", "manifest-and-properties", "lifecycle-and-rendering",
+    "test-the-card", "add-to-a-form",
+  ]);
+  const overview = record(chapter);
+  const workshop = overview.headings.findIndex(({ id }) => id === "full-technical-workshop");
+  const steps = overview.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  assert.deepEqual(overview.headings.slice(workshop + 1, workshop + 9), steps);
+  assert.equal(guide.anchorRoutes["start-here-20"], `${chapter.route}#start-here`);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  const sequence = [chapter, ...chapter.topics, chapterFor("canvas-apps-and-custom-pages")].map(record);
+  for (const [i, current] of sequence.slice(0, -1).entries()) {
+    const next = sequence[i + 1];
+    assert.equal(current.next.route, next.route);
+    assert.equal(next.previous?.route ?? next.parentChapter?.route, current.route);
+  }
+  const routes = chapter.topics.map(({ route }) => route);
+  for (const html of [overview.html, guide.introductionHtml]) {
+    const links = [...html.matchAll(/href="(#\/learn\/dynamics-365-crm\/pcf-components\/[^"#]+)"/g)].map(([, route]) => route);
+    assert.deepEqual(links, routes);
+  }
+});
+
+test("Part 22 keeps all seven Microsoft Learn images unchanged and their labels visible", () => {
+  const figures = chapterFor("pcf-components").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)].map(({ groups }) => groups));
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part22-mslearn-sources.json"), "utf8"));
+  const labels = [
+    ["Custom slider", "Current value"],
+    ["PCF project file", "Package manifest", "Build output", "Local test address"],
+    ["Local browser", "Component preview", "Context Inputs", "Data Inputs"],
+    ["Components pane", "Find a component", "Form preview"],
+    ["Classic Controls tab", "Selected component", "Bound column", "Component inputs"],
+    ["One tile per record", "Columns in a tile", "More records"],
+    ["Value is bound", "Min", "Max", "Step"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  for (const [i, { file, source, width, height, sha256 }] of screenshots.entries()) {
+    const figure = figures.find(({ credit }) => credit.includes(`/images/${file}"`));
+    assert(figure, file);
+    assert(figure.credit.includes(attribution) && !figure.credit.includes("<details"), file);
+    const topic = chapterFor("pcf-components").topics.map(record).find(({ html }) => html.includes(figure.image));
+    assert(topic?.html.includes(`href="${source}"`), source);
+    for (const label of labels[i]) assert(figure.credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", figure.image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 22 explains generated settings and separates local PAC work from Dataverse writes", () => {
+  const chapter = chapterFor("pcf-components");
+  const find = (slug) => record(chapter.topics.find((topic) => topic.slug === slug));
+  const { html } = find("scaffold-the-project");
+  const commands = html.split('<h2 id="which-command-do-i-run-next">')[1];
+  assert(commands);
+  const [local, environment] = commands.split("<strong>For packaging or approved development work:</strong>");
+  assert(environment);
+  for (const command of ["pac pcf init", "npm.cmd run refreshTypes", "npm.cmd run build -- --buildMode production", "npm.cmd start"]) {
+    assert(local.includes(`<code>${command}</code>`), command);
+  }
+  assert(!local.includes("pac pcf push") && !local.includes("pac auth create"));
+  assert.match(environment, /<code>pac pcf push<\/code>[\s\S]+?<strong>Imports into Dataverse<\/strong>/);
+  for (const option of ["--environment", "--publisher-prefix", "--solution-unique-name"]) {
+    assert(environment.includes(`<code>${option}</code>`), option);
+  }
+  for (const term of ["pcfconfig.json", "./out/controls", "tsconfig_base.json", "typeRoots", "ProjectGuid", "package-lock.json"]) {
+    assert(html.includes(term), term);
+  }
+  const manifest = find("manifest-and-properties");
+  for (const term of ["<code>standard</code>", "<code>virtual</code>", "<code>0.0.1</code>", "<code>default-value</code>",
+    "<code>required</code>", "not bound fields", "Stage mapping needs attention"]) {
+    assert(manifest.html.includes(term), term);
+  }
+});
+
+test("Part 22 downloads the exact workshop files and runs the PCF classifier example", () => {
+  const chapter = chapterFor("pcf-components");
+  const scaffold = record(chapter.topics.find(({ slug }) => slug === "scaffold-the-project"));
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "22-pcf-components.md"), "utf8")
+    .replaceAll("\r\n", "\n");
+  const artifacts = [
+    ["ControlManifest.Input.xml", "xml ControlManifest.Input.xml"],
+    ["index.ts", "typescript index.ts"],
+    ["StageState.ts", "typescript StageState.ts"],
+    ["css/RequestStageCard.css", "css RequestStageCard.css"],
+    ["strings/RequestStageCard.1033.resx", "xml RequestStageCard.1033.resx"],
+    ["tests/stage-state.test.cjs", "javascript stage-state.test.cjs"],
+  ];
+  const blocks = new Map([...lesson.matchAll(/^```([a-z]+ [\w.-]+)\n([\s\S]*?)^```$/gm)].map(([, info, source]) => [info, source]));
+  const lab = path.join(root, "public", "content", "labs", "request-stage-card");
+  for (const [file, info] of artifacts) {
+    assert.equal(fs.readFileSync(path.join(lab, file), "utf8"), blocks.get(info), file);
+    assert(scaffold.html.includes(`href="./content/labs/request-stage-card/${file}"`), file);
+  }
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "fieldnotes-pcf-test-"));
+  try {
+    fs.mkdirSync(path.join(temp, "tests"));
+    fs.copyFileSync(path.join(lab, "StageState.ts"), path.join(temp, "StageState.ts"));
+    fs.copyFileSync(path.join(lab, "tests", "stage-state.test.cjs"), path.join(temp, "tests", "stage-state.test.cjs"));
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const compile = spawnSync(process.execPath, [
+      path.join(root, "node_modules", "typescript", "bin", "tsc"),
+      "StageState.ts", "--target", "ES2020", "--module", "commonjs", "--outDir", ".local-tests",
+    ], { cwd: temp, env, encoding: "utf8", timeout: 10000 });
+    assert.equal(compile.status, 0, compile.stderr || compile.stdout || compile.error?.message);
+    const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap", path.join(temp, "tests", "stage-state.test.cjs")],
+      { env, encoding: "utf8", timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr || result.stdout || result.error?.message);
+    assert.match(result.stdout, /^ok 1 - configured stage classification/m);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
   }
 });
 

@@ -147,6 +147,8 @@ See [image availability by event](#/learn/dynamics-365-crm/plug-ins-and-server-s
 2. With the approved test user, create a synthetic request with surrounding spaces, then reopen it and inspect the saved title. Where permitted, inspect the trace or the step configuration to troubleshoot. Do not enable tracing for unrelated workloads or include real input data in traces.
 3. To stop execution during approved troubleshooting, disable **only the intended custom step** and retest. To change the binary, update the reviewed assembly/package and verify the existing steps instead of creating duplicates. Removing a component from an unmanaged solution is not the same as unregistering or disabling it.
 
+This topic is the one-sample lab. The field reference for login, every Register command, and the dialog fields is the [Plug-in Registration Tool course](#/learn/plugin-registration-tool).
+
 **Next:** [Advanced resolution lab](#/learn/dynamics-365-crm/plug-ins-and-server-side-logic/resolution-lab). Apply this registration process to a real validation decision across both Create and Update.
 
 **References:** [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in), [PRT tutorial](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in#register-plug-in), and [Add an image](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-update-plug-in#add-an-image).

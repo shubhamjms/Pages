@@ -1,10 +1,18 @@
 ---
 title: 22 - PCF components
-summary: justify and locally build/test the read-only stage card, or retain the standard control; only with explicit approval package/import/configure it and verify all eight evidence items.
+summary: Build a read-only Request Stage Card, test it locally, and learn how to bind it to a model-driven form with labeled screenshots.
 type: chapter
 level: intermediate
-updated: "2026-12-01"
+updated: "2026-12-17"
 draft: false
+topics:
+  - choose-a-component
+  - scaffold-the-project
+  - manifest-and-properties
+  - lifecycle-and-rendering
+  - test-the-card
+  - add-to-a-form
+sequenceTopics: true
 legacyAnchors:
   start-here-20: start-here
   step-1-decide-whether-custom-ui-is-justified-and-choose-the-host: step-1-decide-whether-custom-ui-is-justified-and-choose-the-host
@@ -25,29 +33,32 @@ config:
   flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}
 ---
 flowchart TD
-    accTitle: PCF component inputs and outputs
-    PROPERTIES["Properties"] --> CONTROL["PCF control"]
-    CONTROL --> UI["Render UI"]
-    CONTROL --> CHANGE["Notify changes"]
+    accTitle: The read-only Request Stage Card at a glance
+    accDescr: The form supplies one Choice and three mappings to the card. The card displays the stage without changing the saved value.
+    PROPERTIES["Form supplies one Choice<br/>and three numeric mappings"] --> CONTROL["PCF Request Stage Card"]
+    CONTROL --> UI["Show the stage in words<br/>No write or external call"]
 ```
 
 **Prerequisites:** Part 16 JavaScript/TypeScript foundations, relevant client/data API knowledge, the project solution, and supported Node.js/npm and Power Platform CLI tooling.
 
-**Planned topics:**
-
-- **Choose the component:** standard UI first; field versus dataset, supported host, and a bounded read-only request-stage card.
-- **Build the contract:** manifest, generated types, lifecycle, localized text, safe rendering, and intentional output behavior.
-- **Verify and deliver:** local logic/DOM/harness tests, actual permissions/accessibility, production packaging, and solution dependencies.
-
 ## Start here
 
-Power Apps component framework (PCF) creates **code components hosted by Power Apps**. It is not a plug-in, form-event library, web resource page, Canvas app, or custom page. PCF is not supported for on-premises environments.
+Use **PCF** when Power Apps needs a reusable control that the standard controls can't provide. In this lesson the control shows one Service Request's stage as a **read-only card**. It doesn't change the stage, call a service, or replace Dataverse security.
 
-The first example is deliberately a **read-only Request Stage summary** on the approved model-driven custom request form. It displays Open, In Progress or Resolved using verified numeric Choice mappings, and gives explicit missing/setup/unsupported/unavailable feedback. It does not resolve a request, call a service, change a column, or replace Part 18/20 validation and authorization.
+1. [What is a PCF component?](#/learn/dynamics-365-crm/pcf-components/choose-a-component) — Compare a field slider with a dataset tile view using Microsoft Learn examples.
+2. [Create the project in VS Code](#/learn/dynamics-365-crm/pcf-components/scaffold-the-project) — See what each PAC command and project file does, then download the lab files.
+3. [Read the manifest](#/learn/dynamics-365-crm/pcf-components/manifest-and-properties) — See what each setting controls, how to choose its value, and what the maker fills in on the form.
+4. [Follow the lifecycle](#/learn/dynamics-365-crm/pcf-components/lifecycle-and-rendering) — See how the host mounts, updates, and removes the card.
+5. [Build and test locally](#/learn/dynamics-365-crm/pcf-components/test-the-card) — Use the browser harness and check expected results without Dataverse.
+6. [Package, bind, and verify](#/learn/dynamics-365-crm/pcf-components/add-to-a-form) — Follow the screenshots to see where the control and its properties go on the form.
 
-Local source generation/builds and synthetic tests need no tenant connection. Importing/pushing components, adding them to a form, configuring environments and testing actual records require explicit approval. Do not treat a successful local harness as deployment or acceptance.
+The images are **Microsoft Learn reference screenshots**, not a deployment of Northstar. Importing the component, editing a form, and testing Dataverse records require separate approval.
 
-## Step 1 - Decide whether custom UI is justified and choose the host
+## Full technical workshop
+
+The eight steps below contain the exact source, local tests, and host verification checklist. Start in an isolated folder and do not connect the local lab to Dataverse.
+
+### Step 1 - Decide whether custom UI is justified and choose the host
 
 | Choice | Typical purpose | Boundary |
 |---|---|---|
@@ -67,7 +78,7 @@ This example targets a **model-driven online main form**. Canvas/Power Pages/mob
 
 **Microsoft Learn:** [PCF overview/availability](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview); [Dataset API](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/dataset); [React/platform libraries](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries); [Host limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/limitations).
 
-## Step 2 - Scaffold an isolated local project and record the tooling
+### Step 2 - Scaffold an isolated local project and record the tooling
 
 Use an approved user-owned source folder, not this website's source or a production solution checkout. Verify supported Node.js LTS/npm, Power Platform CLI, editor, package source/policies and the solution-build tools before installing anything.
 
@@ -94,11 +105,11 @@ Use the namespace/class/folder names consistently. `Learning` is a teaching name
 
 **Microsoft Learn:** [PCF CLI scaffold/options](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf); [Create/build a component](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/create-custom-controls-using-pcf); [First-component prerequisites/workflow](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/implementing-controls-using-typescript).
 
-## Step 3 - Define the manifest and actual binding contract
+### Step 3 - Define the manifest and actual binding contract
 
 Replace the component's manifest with this teaching contract:
 
-```xml
+```xml ControlManifest.Input.xml
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
   <control namespace="Learning" constructor="RequestStageCard" version="0.0.1"
@@ -134,11 +145,11 @@ All resource paths/class names must match the authored files. Regenerate types a
 
 **Microsoft Learn:** [Property types/usage](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/property); [Resources](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resources); [Model-driven field component/metadata/security](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/tutorial-create-model-driven-field-component).
 
-## Step 4 - Separate state classification from the PCF lifecycle
+### Step 4 - Separate state classification from the PCF lifecycle
 
 Add `StageState.ts` inside the component folder:
 
-```typescript
+```typescript StageState.ts
 export interface StageMapping {
   open: number | null;
   inProgress: number | null;
@@ -170,7 +181,7 @@ The helper does not read records or infer permissions. Null may mean a field is 
 
 Replace `index.ts` with:
 
-```typescript
+```typescript index.ts
 import type { IInputs, IOutputs } from "./generated/ManifestTypes";
 import { classifyStage } from "./StageState";
 import type { StageState } from "./StageState";
@@ -273,11 +284,11 @@ Creating/updating DOM **inside the supplied component container** is different f
 
 **Microsoft Learn:** [StandardControl lifecycle](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control); [updateView and temporary nulls](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/updateview); [Best practices/security/host DOM](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices); [Localized getString/fallback behavior](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/resources/getstring).
 
-## Step 5 - Add scoped styling and localized, accessible feedback
+### Step 5 - Add scoped styling and localized, accessible feedback
 
 Create `css\RequestStageCard.css` inside the component folder:
 
-```css
+```css RequestStageCard.css
 .learning-stage-card {
   box-sizing: border-box;
   max-inline-size: 100%;
@@ -305,7 +316,7 @@ Create `css\RequestStageCard.css` inside the component folder:
 
 Create `strings\RequestStageCard.1033.resx` with the declared English resources:
 
-```xml
+```xml RequestStageCard.1033.resx
 <?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -345,7 +356,7 @@ Inherit host colors and use scoped selectors, wrapping text and relative sizing.
 
 **Microsoft Learn:** [Resource declarations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resources); [RESX localization](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/resx); [Code-component accessibility guidance](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices).
 
-## Step 6 - Build, understand outputs, and run local lifecycle tests
+### Step 6 - Build, understand outputs, and run local lifecycle tests
 
 Run the generated project's scripts, not a handwritten substitute type definition:
 
@@ -375,7 +386,7 @@ node --test .\tests\stage-state.test.cjs
 
 Create `tests\stage-state.test.cjs` with:
 
-```javascript
+```javascript stage-state.test.cjs
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { classifyStage } = require("../.local-tests/StageState.js");
@@ -407,7 +418,7 @@ Use `npm.cmd start` or the generated harness script for local visual checks. Har
 
 **Microsoft Learn:** [Lifecycle methods](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control); [getOutputs contract](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/getoutputs); [destroy cleanup](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/destroy); [Harness/debugging limitations](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/debugging-custom-controls); [Build/release practices](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-alm).
 
-## Step 7 - Package, attach and verify only in the approved environment
+### Step 7 - Package, attach and verify only in the approved environment
 
 Obtain approval before push/import/form changes. A local `.pcfproj` build or bundle is not itself a configured form experience.
 
@@ -428,7 +439,7 @@ Set a numeric performance budget appropriate to the approved host and measure ac
 
 **Microsoft Learn:** [Component ALM/build modes](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-alm); [Package/import a component](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/import-custom-controls); [Add code components to model-driven apps](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity); [PCF push behavior](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf).
 
-## Step 8 - Complete the eight-item component evidence pack
+### Step 8 - Complete the eight-item component evidence pack
 
 1. Requirement/standard-control alternative, field/dataset choice, target host and intentionally read-only scope.
 2. Tool/runtime/package/lockfile versions, generated project/types, source inventory and build/lint results.

@@ -5,13 +5,23 @@
   "order": 11,
   "type": "chapter",
   "title": "Table privileges and what they do",
-  "summary": "Learn all eight Dataverse table privileges, including how Append and Append To work together and how Assign differs from Share.",
+  "summary": "See the three tabs in the actual role editor, then learn the eight table privileges and how to read their access levels.",
   "level": "beginner",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "route": "#/learn/dynamics-365-crm/security-and-administration/table-privileges",
   "recordFile": "topic--dynamics-365-crm--security-and-administration--table-privileges",
-  "readingTime": 2,
+  "readingTime": 5,
   "headings": [
+    {
+      "level": 2,
+      "text": "Find the three areas of a role",
+      "id": "find-the-three-areas-of-a-role"
+    },
+    {
+      "level": 3,
+      "text": "Tables: find and read a table row",
+      "id": "tables-find-and-read-a-table-row"
+    },
     {
       "level": 2,
       "text": "Privilege means what action is allowed",
@@ -26,6 +36,16 @@
       "level": 2,
       "text": "Inspect the role, not just its name",
       "id": "inspect-the-role-not-just-its-name"
+    },
+    {
+      "level": 3,
+      "text": "Miscellaneous privileges: activate a business rule",
+      "id": "miscellaneous-privileges-activate-a-business-rule"
+    },
+    {
+      "level": 3,
+      "text": "Privacy-related privileges: export to Excel",
+      "id": "privacy-related-privileges-export-to-excel"
     }
   ],
   "guideTitle": "Microsoft Dynamics 365",
@@ -36,7 +56,7 @@
     "title": "11 - Security and administration",
     "route": "#/learn/dynamics-365-crm/security-and-administration"
   },
-  "html": "<h2 id=\"privilege-means-what-action-is-allowed\">Privilege means what action is allowed</h2>\n<p>Read a role setting as <strong>table + privilege + access level</strong>. For example, <strong>Service Request + Read + Business Unit</strong> lets Casey read requests in the role’s unit. It doesn’t give her <strong>Write</strong> at the same level.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part11-role-grid-example.svg\" alt=\"Teaching diagram: 1. Table is Service Request; 2. Privilege is Read; 3. Access level is Business Unit. Casey can read requests in that unit, but this grant does not let her edit them.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Privilege</th>\n<th>What it lets you do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Create</strong></td>\n<td>Make a new request.</td>\n</tr>\n<tr>\n<td><strong>Read</strong></td>\n<td>View a request’s permitted data.</td>\n</tr>\n<tr>\n<td><strong>Write</strong></td>\n<td>Change an existing request. Secured columns may need another grant.</td>\n</tr>\n<tr>\n<td><strong>Delete</strong></td>\n<td>Remove a request, not just close it.</td>\n</tr>\n<tr>\n<td><strong>Append</strong></td>\n<td>Attach this row to another row.</td>\n</tr>\n<tr>\n<td><strong>Append To</strong></td>\n<td>Let another row attach to this row.</td>\n</tr>\n<tr>\n<td><strong>Assign</strong></td>\n<td>Change the owner of the request.</td>\n</tr>\n<tr>\n<td><strong>Share</strong></td>\n<td>Give access to a request without changing its owner.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"append-and-append-to-work-as-a-pair\">Append and Append To work as a pair</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Append is on the note and Append To is on the request\n    accDescr: The note is the row being attached, so it needs Append. The Service Request is the receiving row, so it needs Append To. The operation must also satisfy the applicable access and Create or Write requirements.\n    NOTE[\"Note: the row you attach&lt;br/&gt;Needs Append\"] --&gt;|Attach note to request| REQUEST[\"Request: the receiving row&lt;br/&gt;Needs Append To\"]\n</pre></div><p>Check the applicable <strong>Create</strong> or <strong>Write</strong> permission as well. For many-to-many links, use <strong>Append on both tables</strong>, not the Note pattern.</p>\n<h2 id=\"inspect-the-role-not-just-its-name\">Inspect the role, not just its name</h2>\n<p>In <strong>Security roles &gt; Tables</strong>, check each privilege on the selected table. A <strong>Permission Settings</strong> preset can change multiple grants at once. Tasks like activating rules or exporting to Excel are separate privileges.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">See which rows each access level reaches</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse privileges and levels</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined#privilege-check\" target=\"_blank\" rel=\"noreferrer\">Privilege checks before row access</a>.</p>\n",
+  "html": "<h2 id=\"find-the-three-areas-of-a-role\">Find the three areas of a role</h2>\n<p>In the <strong>Power Platform admin center</strong>, select <strong>Manage &gt; Environments &gt; your environment &gt; Settings &gt; Users + permissions &gt; Security roles</strong>. Open the role by name. Its editor separates three kinds of permission:</p>\n<ul>\n<li><strong>Tables:</strong> What can someone do to records in a particular table?</li>\n<li><strong>Miscellaneous privileges:</strong> Can someone do a platform task, such as activating business rules?</li>\n<li><strong>Privacy-related privileges:</strong> Can someone use a data-handling feature, such as exporting to Excel?</li>\n</ul>\n<h3 id=\"tables-find-and-read-a-table-row\">Tables: find and read a table row</h3>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-training-role-editor-tables-callouts-6b286581e68e.svg\" alt=\"Tables tab in the actual role editor with labeled callouts.\" width=\"1834\" height=\"923\" loading=\"lazy\" />\n      <figcaption>Cropped from the Approvals User role in the training environment. The grid was filtered to P07 Lab Service Request and no role values were changed. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-training-role-editor-tables.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Three role tabs:</strong> Switch between Tables, Miscellaneous, and Privacy-related privileges.</li><li><strong>Show all tables:</strong> Use this filter to find tables the role doesn't grant access to yet.</li><li><strong>Table and logical name:</strong> Table is the display label. Name is the identifier used by code.</li><li><strong>Custom Tables group:</strong> Expand this group to find the filtered training table.</li><li><strong>Ownership and preset:</strong> The table is User or Team owned. This role has the No Access preset.</li></ul>\n      </figcaption>\n    </figure><p><strong>Record ownership</strong> describes who can own a row; it doesn’t tell you who has been assigned this role. <strong>Permission Settings</strong> summarizes the preset for the table. Scroll right on the same row for the individual privileges, such as <strong>Read</strong> and <strong>Write</strong>. Each has its own <a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">access level</a>.</p>\n<h2 id=\"privilege-means-what-action-is-allowed\">Privilege means what action is allowed</h2>\n<p>Read a role setting as <strong>table + privilege + access level</strong>. For example, <strong>Service Request + Read + Business Unit</strong> lets Casey read requests in the role’s unit. It doesn’t give her <strong>Write</strong> at the same level.</p>\n<p>See the <a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios#scenario-2-read-is-wider-than-write\">diagram for two rows Casey can read but only one she can edit</a>.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-training-table-privileges-callouts-7b2b60522be7.svg\" alt=\"All eight table privileges on a real role with labeled callouts.\" width=\"1105\" height=\"832\" loading=\"lazy\" />\n      <figcaption>Actual Permission Settings panel for P07 Lab Service Request in the training environment's Approvals User role. The existing No Access preset grants none of the eight actions from this role. This is not a test of a user's combined access. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-training-table-privileges.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Permission Settings:</strong> Open More Actions on the table row to see this preset panel.</li><li><strong>No Access preset:</strong> Each red blocked icon means this role grants no level for that action.</li><li><strong>Create and Assign:</strong> Create adds a row. Assign changes which user or team owns it.</li><li><strong>Read and Share:</strong> Read views a row. Share grants access without changing its owner.</li><li><strong>Write and Append:</strong> Write edits a row. Append attaches this row to another.</li><li><strong>Delete and Append To:</strong> Delete removes a row. Append To lets rows attach to it.</li></ul>\n      </figcaption>\n    </figure><p><strong>Find this screen:</strong> Open the role’s <strong>Tables</strong> tab, choose <strong>Show all tables</strong> if the table has no grants yet, and search for the table. On its row, open <strong>More Actions &gt; Permission Settings</strong> to inspect the preset. To see the reach of <strong>one</strong> privilege, use its dropdown in the selected row instead.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part11-role-grid-example.svg\" alt=\"Teaching diagram: 1. Table is Service Request; 2. Privilege is Read; 3. Access level is Business Unit. Casey can read requests in that unit, but this grant does not let her edit them.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Privilege</th>\n<th>What it lets you do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Create</strong></td>\n<td>Make a new request.</td>\n</tr>\n<tr>\n<td><strong>Read</strong></td>\n<td>View a request’s permitted data.</td>\n</tr>\n<tr>\n<td><strong>Write</strong></td>\n<td>Change an existing request. Secured columns may need another grant.</td>\n</tr>\n<tr>\n<td><strong>Delete</strong></td>\n<td>Remove a request, not just close it.</td>\n</tr>\n<tr>\n<td><strong>Append</strong></td>\n<td>Attach this row to another row.</td>\n</tr>\n<tr>\n<td><strong>Append To</strong></td>\n<td>Let another row attach to this row.</td>\n</tr>\n<tr>\n<td><strong>Assign</strong></td>\n<td>Change the owner of the request.</td>\n</tr>\n<tr>\n<td><strong>Share</strong></td>\n<td>Give access to a request without changing its owner.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"append-and-append-to-work-as-a-pair\">Append and Append To work as a pair</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Append is on the note and Append To is on the request\n    accDescr: The note is the row being attached, so it needs Append. The Service Request is the receiving row, so it needs Append To. The operation must also satisfy the applicable access and Create or Write requirements.\n    NOTE[\"Note: the row you attach&lt;br/&gt;Needs Append\"] --&gt;|Attach note to request| REQUEST[\"Request: the receiving row&lt;br/&gt;Needs Append To\"]\n</pre></div><p>Check the applicable <strong>Create</strong> or <strong>Write</strong> permission as well. For many-to-many links, use <strong>Append on both tables</strong>, not the Note pattern.</p>\n<h2 id=\"inspect-the-role-not-just-its-name\">Inspect the role, not just its name</h2>\n<p>The other two tabs grant platform tasks. They don’t replace the privileges on the Tables tab.</p>\n<h3 id=\"miscellaneous-privileges-activate-a-business-rule\">Miscellaneous privileges: activate a business rule</h3>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-training-role-editor-misc-callouts-a630872ebd58.svg\" alt=\"Miscellaneous privileges in the actual editor with labeled callouts.\" width=\"1828\" height=\"594\" loading=\"lazy\" />\n      <figcaption>The same training role, filtered to Activate Business Rules. Its existing privilege level was None; the screenshot is an inspection, not a recommendation. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-training-role-editor-misc.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Miscellaneous privileges:</strong> Look here for tasks that aren't actions on a particular row.</li><li><strong>Display name and key:</strong> The task name is on the left. The internal privilege name is on the right.</li><li><strong>Activate Business Rules:</strong> This controls activation, not whether a user can edit a request.</li></ul>\n      </figcaption>\n    </figure><h3 id=\"privacy-related-privileges-export-to-excel\">Privacy-related privileges: export to Excel</h3>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-training-role-editor-privacy-callouts-20a7e11aee0d.svg\" alt=\"Privacy-related privileges in the actual editor with labeled callouts.\" width=\"1828\" height=\"625\" loading=\"lazy\" />\n      <figcaption>The same training role, filtered to Export to Excel. Its existing privilege level was None. No export was run. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-training-role-editor-privacy.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Privacy privileges:</strong> Look here for separate permissions to export or handle data.</li><li><strong>Display name and key:</strong> Use the display name to find the feature and the key to identify it.</li><li><strong>Export to Excel:</strong> This allows use of the export feature. It doesn't grant row Read.</li></ul>\n      </figcaption>\n    </figure><p>On either task tab, scroll right to <strong>Privilege Level</strong>. The choices are <strong>Organization</strong> (grant the task) and <strong>None</strong> (no grant from this role), not the five levels used for user- or team-owned rows. Check other assigned roles before concluding a user lacks a privilege.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">See which rows each access level reaches</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse privileges and levels</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/miscellaneous-privileges\" target=\"_blank\" rel=\"noreferrer\">Miscellaneous privileges</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/privacy-related-privileges\" target=\"_blank\" rel=\"noreferrer\">Privacy-related privileges</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined#privilege-check\" target=\"_blank\" rel=\"noreferrer\">Privilege checks before row access</a>.</p>\n",
   "hasMermaid": true,
   "previous": {
     "guideSlug": "dynamics-365-crm",
@@ -83,10 +103,10 @@
     "title": "Access levels and business units",
     "summary": "Compare None, User, Business Unit, Parent Child Business Units, and Organization on the same Service Request rows.",
     "level": "beginner",
-    "updated": "2026-12-16",
+    "updated": "2026-12-17",
     "route": "#/learn/dynamics-365-crm/security-and-administration/access-levels",
     "recordFile": "topic--dynamics-365-crm--security-and-administration--access-levels",
-    "readingTime": 2,
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
@@ -97,6 +117,21 @@
         "level": 2,
         "text": "Compare the same Read privilege at each level",
         "id": "compare-the-same-read-privilege-at-each-level"
+      },
+      {
+        "level": 3,
+        "text": "Map the five requests first",
+        "id": "map-the-five-requests-first"
+      },
+      {
+        "level": 3,
+        "text": "Walk through each Read level",
+        "id": "walk-through-each-read-level"
+      },
+      {
+        "level": 3,
+        "text": "Quick check: every row side by side",
+        "id": "quick-check-every-row-side-by-side"
       }
     ]
   }

@@ -3,7 +3,7 @@ title: 11 - Security and administration
 summary: Compare security roles, table privileges, access levels, teams, and column profiles in labeled Dataverse examples.
 type: chapter
 level: beginner
-updated: "2026-12-16"
+updated: "2026-12-17"
 draft: false
 topics:
   - security-layers
@@ -50,14 +50,14 @@ flowchart TD
 | Visual guide | What you'll learn |
 |---|---|
 | [Security layers](#/learn/dynamics-365-crm/security-and-administration/security-layers) | What to check from app access to a protected value. |
-| [Security role types](#/learn/dynamics-365-crm/security-and-administration/role-types) | How user and team assignments differ, and which built-in role to check. |
-| [Table privileges](#/learn/dynamics-365-crm/security-and-administration/table-privileges) | What each of the eight actions grants. |
-| [Access levels](#/learn/dynamics-365-crm/security-and-administration/access-levels) | Which rows each level reaches. |
+| [Security role types](#/learn/dynamics-365-crm/security-and-administration/role-types) | See the actual role list and how user and team assignments differ. |
+| [Table privileges](#/learn/dynamics-365-crm/security-and-administration/table-privileges) | See the three role editor tabs, read a real table row, and find all eight actions. |
+| [Access levels](#/learn/dynamics-365-crm/security-and-administration/access-levels) | Read the actual dropdown, then follow the same five requests through each access level. |
 | [Teams and sharing](#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing) | How another person gets access to a row. |
-| [Column security profiles](#/learn/dynamics-365-crm/security-and-administration/column-security-profiles) | How to protect one field without hiding the row. |
+| [Column security profiles](#/learn/dynamics-365-crm/security-and-administration/column-security-profiles) | Check eligible columns, assign a profile to a user or team, and verify the field without changing who can open the row. |
 | [Security scenarios](#/learn/dynamics-365-crm/security-and-administration/scenarios) | Seven worked checks, including where to use **Check Access**. |
 
-Use the guides first, then the practice checklist below. Any changes require an authorized administrator and an approved scope. Test with eligible non-admin users on synthetic rows, not shared credentials or an admin session.
+Use the guides first, then the practice checklist below. The training captures show the existing role settings, not live Northstar access tests. Any changes require an authorized administrator and an approved scope. Test with eligible non-admin users on synthetic rows, not shared credentials or an admin session.
 
 ## Step 1 - Define personas and expected access before editing roles
 

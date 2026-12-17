@@ -816,21 +816,22 @@ config:
   flowchart: {nodeSpacing: 12, rankSpacing: 24, padding: 8}
 ---
 flowchart TD
-    accTitle: PCF component inputs and outputs
-    PROPERTIES["Properties"] --> CONTROL["PCF control"]
-    CONTROL --> UI["Render UI"]
-    CONTROL --> CHANGE["Notify changes"]
+    accTitle: One Choice value displayed by a PCF card
+    accDescr: The form passes a Choice. The card displays its stage without writing it back.
+    PROPERTIES["Request Stage Choice"] --> CONTROL["PCF Request Stage Card"]
+    CONTROL --> UI["Read-only stage summary"]
 ```
 
 **Prerequisites:** Part 16 JavaScript/TypeScript foundations, relevant client/data API knowledge, the project solution, and supported Node.js/npm and Power Platform CLI tooling.
 
-**Planned topics:**
+**Lesson:** [Open Part 22 - PCF components](#/learn/dynamics-365-crm/pcf-components). Build the read-only Northstar Request Stage Card.
 
-- **Choose the component:** standard UI first; field versus dataset, supported host, and a bounded read-only request-stage card.
-- **Build the contract:** manifest, generated types, lifecycle, localized text, safe rendering, and intentional output behavior.
-- **Verify and deliver:** local logic/DOM/harness tests, actual permissions/accessibility, production packaging, and solution dependencies.
-
-**Lesson:** [Open Part 22 - PCF components](#/learn/dynamics-365-crm/pcf-components). Sections, examples and exercises are on the lesson page.
+1. [Choose a standard, field, or dataset control](#/learn/dynamics-365-crm/pcf-components/choose-a-component).
+2. [Scaffold the project and download the files](#/learn/dynamics-365-crm/pcf-components/scaffold-the-project).
+3. [Read the manifest and property types](#/learn/dynamics-365-crm/pcf-components/manifest-and-properties).
+4. [Follow the component lifecycle](#/learn/dynamics-365-crm/pcf-components/lifecycle-and-rendering).
+5. [Build and test locally](#/learn/dynamics-365-crm/pcf-components/test-the-card).
+6. [Package, bind, and verify on a form](#/learn/dynamics-365-crm/pcf-components/add-to-a-form).
 
 ### 23 - Canvas apps and custom pages
 

@@ -1,0 +1,23 @@
+.learning-stage-card {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.learning-stage-card .learning-stage-card__title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+.learning-stage-card .learning-stage-card__state {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.learning-stage-card .learning-stage-card__help {
+  margin: 0.5rem 0 0;
+  line-height: 1.4;
+}

@@ -1,0 +1,134 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "connect",
+  "slug": "main-window-and-actions",
+  "order": 3,
+  "title": "03 - Main window and actions",
+  "summary": "Read the registration tree and choose the Register action that matches the selected node.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "readingTime": 3,
+  "route": "#/learn/plugin-registration-tool/main-window-and-actions",
+  "recordFile": "chapter--plugin-registration-tool--main-window-and-actions",
+  "headings": [
+    {
+      "level": 2,
+      "text": "The window after login",
+      "id": "the-window-after-login"
+    },
+    {
+      "level": 2,
+      "text": "Register menu",
+      "id": "register-menu"
+    },
+    {
+      "level": 2,
+      "text": "Other actions",
+      "id": "other-actions"
+    },
+    {
+      "level": 2,
+      "text": "View the same records another way",
+      "id": "view-the-same-records-another-way"
+    },
+    {
+      "level": 2,
+      "text": "Capture later",
+      "id": "capture-later"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Connect and read the tool",
+  "position": 3,
+  "chapterCount": 10,
+  "html": "<h2 id=\"the-window-after-login\">The window after login</h2>\n<p>A successful connection shows the registrations already in that environment: plug-in assemblies, custom workflow activities, service endpoints, webhooks, and data providers. An empty group is normal in a new environment. It does not mean the menu item is missing.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n  flowchart:\n    nodeSpacing: 14\n    rankSpacing: 22\n---\nflowchart TD\n    accTitle: Plug-in Registration Tool tree\n    accDescr: The connected organization contains assemblies, packages, service endpoints, webhooks, and data providers. An assembly contains types. A type contains steps. A step can contain images.\n    ORG[\"Connected organization\"] --&gt; ASM[\"Assemblies\"]\n    ORG --&gt; PKG[\"Plug-in packages\"]\n    ORG --&gt; ENDPOINT[\"Service endpoints\"]\n    ORG --&gt; HOOK[\"Webhooks\"]\n    ORG --&gt; PROVIDER[\"Data providers\"]\n    ASM --&gt; TYPE[\"Plug-in type or workflow activity\"]\n    TYPE --&gt; STEP[\"Step\"]\n    STEP --&gt; IMAGE[\"Image\"]\n    ENDPOINT --&gt; ESTEP[\"Endpoint step\"]\n    HOOK --&gt; HSTEP[\"Webhook step\"]\n</pre></div><p>Select a node before you use a command. <strong>Register New Step</strong> and <strong>Register New Image</strong> need a parent. Registering from the wrong node attaches the new record to that parent.</p>\n<h2 id=\"register-menu\">Register menu</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Action</th>\n<th>Use it when</th>\n<th>Do not use it when</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Register New Assembly</strong></td>\n<td>You have one signed DLL and it does not depend on another custom assembly.</td>\n<td>The project builds a plug-in package. Import the <code>.nupkg</code> instead.</td>\n</tr>\n<tr>\n<td><strong>Register New Step</strong></td>\n<td>The handler already exists and you need to say when it runs.</td>\n<td>You have not loaded the assembly, endpoint, or webhook yet.</td>\n</tr>\n<tr>\n<td><strong>Register New Image</strong></td>\n<td>A step needs selected before or after columns.</td>\n<td>The message does not support images, or you are about to select every column.</td>\n</tr>\n<tr>\n<td><strong>Register New Service Endpoint</strong></td>\n<td>Dataverse should post the execution context to Azure Service Bus or Event Hubs.</td>\n<td>You only need to call an HTTPS URL you host. That is a webhook.</td>\n</tr>\n<tr>\n<td><strong>Register New Web Hook</strong></td>\n<td>Dataverse should post the execution context to an HTTPS endpoint. The documented shortcut is Ctrl+W.</td>\n<td>You are trying to register the C# class. A webhook has no plug-in type.</td>\n</tr>\n</tbody>\n</table></div><p>The same commands are also on the context menu of the node they apply to. Use the context menu when you want the parent to be obvious: right-click the plug-in type, then <strong>Register New Step</strong>.</p>\n<h2 id=\"other-actions\">Other actions</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Action</th>\n<th>Where it applies</th>\n<th>What it changes</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Update</strong></td>\n<td>Assembly or package.</td>\n<td>Replaces the stored code with a newly built file. It does not by itself create a missing step.</td>\n</tr>\n<tr>\n<td><strong>Unregister</strong></td>\n<td>The selected assembly, step, image, endpoint, webhook, or package.</td>\n<td>Removes that registration. Unregistering an assembly also removes the types and steps that belong to it.</td>\n</tr>\n<tr>\n<td><strong>Properties</strong> or the node view</td>\n<td>Any selected registration.</td>\n<td>Shows the stored values. For an assembly, the description is the value you can edit. The assembly identity comes from the file.</td>\n</tr>\n<tr>\n<td><strong>Search</strong></td>\n<td>The current tree.</td>\n<td>Finds a registration by name. It does not search another environment tab.</td>\n</tr>\n<tr>\n<td><strong>Create new connection</strong></td>\n<td>The tool, not one node.</td>\n<td>Opens another environment. Check the tab before the next command.</td>\n</tr>\n</tbody>\n</table></div><p>A step can also be disabled from its registration instead of being deleted. Disable a step when you need to keep the registration but stop it from running. Unregister it when the registration itself should be gone.</p>\n<h2 id=\"view-the-same-records-another-way\">View the same records another way</h2>\n<p>The tree is one view of the same records. You can also open the environment in Power Apps, open a solution, and inspect <strong>Plug-in assemblies</strong> and <strong>Plug-in steps</strong>. Power Apps is where you add those records to your unmanaged solution. The desktop tool is where you create and edit the registration details.</p>\n<h2 id=\"capture-later\">Capture later</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Screenshot</th>\n<th>Labels to place</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Connected main window</td>\n<td>Organization tab; assembly node; plug-in type; step; image; service endpoint group; webhook group</td>\n</tr>\n<tr>\n<td><strong>Register</strong> menu</td>\n<td>Register New Assembly; Register New Step; Register New Image; Register New Service Endpoint; Register New Web Hook</td>\n</tr>\n<tr>\n<td>Context menu on a plug-in type</td>\n<td>Register New Step; Update; Unregister</td>\n</tr>\n<tr>\n<td>Context menu on a step</td>\n<td>Register New Image; disable or enable; Unregister</td>\n</tr>\n</tbody>\n</table></div><p>Source: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in\" target=\"_blank\" rel=\"noreferrer\">Register a plug-in</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "connect",
+    "slug": "install-and-log-in",
+    "order": 2,
+    "title": "02 - Install and log in",
+    "summary": "Launch the Windows tool, sign in, and select the environment before registering anything.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/install-and-log-in",
+    "recordFile": "chapter--plugin-registration-tool--install-and-log-in",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Launch the tool",
+        "id": "launch-the-tool"
+      },
+      {
+        "level": 2,
+        "text": "Create the connection",
+        "id": "create-the-connection"
+      },
+      {
+        "level": 2,
+        "text": "Login fields",
+        "id": "login-fields"
+      },
+      {
+        "level": 2,
+        "text": "On-premises login is a different dialog",
+        "id": "on-premises-login-is-a-different-dialog"
+      },
+      {
+        "level": 2,
+        "text": "Confirm the connection before you register",
+        "id": "confirm-the-connection-before-you-register"
+      },
+      {
+        "level": 2,
+        "text": "Capture later",
+        "id": "capture-later"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "plugin-code",
+    "slug": "register-an-assembly",
+    "order": 4,
+    "title": "04 - Register an assembly",
+    "summary": "Load the correct DLL, read every assembly field, and register only the classes you intend to deploy.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "readingTime": 3,
+    "route": "#/learn/plugin-registration-tool/register-an-assembly",
+    "recordFile": "chapter--plugin-registration-tool--register-an-assembly",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Before the dialog",
+        "id": "before-the-dialog"
+      },
+      {
+        "level": 2,
+        "text": "Assembly dialog fields",
+        "id": "assembly-dialog-fields"
+      },
+      {
+        "level": 2,
+        "text": "What Dataverse stores",
+        "id": "what-dataverse-stores"
+      },
+      {
+        "level": 2,
+        "text": "Update an existing assembly",
+        "id": "update-an-existing-assembly"
+      },
+      {
+        "level": 2,
+        "text": "Capture later",
+        "id": "capture-later"
+      }
+    ]
+  }
+}

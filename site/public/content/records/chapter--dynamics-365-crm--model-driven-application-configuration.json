@@ -312,8 +312,8 @@
     "summary": "Compare security roles, table privileges, access levels, teams, and column profiles in labeled Dataverse examples.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-16",
-    "readingTime": 4,
+    "updated": "2026-12-17",
+    "readingTime": 5,
     "route": "#/learn/dynamics-365-crm/security-and-administration",
     "recordFile": "chapter--dynamics-365-crm--security-and-administration",
     "headings": [
@@ -443,13 +443,23 @@
         "order": 11,
         "type": "chapter",
         "title": "Table privileges and what they do",
-        "summary": "Learn all eight Dataverse table privileges, including how Append and Append To work together and how Assign differs from Share.",
+        "summary": "See the three tabs in the actual role editor, then learn the eight table privileges and how to read their access levels.",
         "level": "beginner",
-        "updated": "2026-12-16",
+        "updated": "2026-12-17",
         "route": "#/learn/dynamics-365-crm/security-and-administration/table-privileges",
         "recordFile": "topic--dynamics-365-crm--security-and-administration--table-privileges",
-        "readingTime": 2,
+        "readingTime": 5,
         "headings": [
+          {
+            "level": 2,
+            "text": "Find the three areas of a role",
+            "id": "find-the-three-areas-of-a-role"
+          },
+          {
+            "level": 3,
+            "text": "Tables: find and read a table row",
+            "id": "tables-find-and-read-a-table-row"
+          },
           {
             "level": 2,
             "text": "Privilege means what action is allowed",
@@ -464,6 +474,16 @@
             "level": 2,
             "text": "Inspect the role, not just its name",
             "id": "inspect-the-role-not-just-its-name"
+          },
+          {
+            "level": 3,
+            "text": "Miscellaneous privileges: activate a business rule",
+            "id": "miscellaneous-privileges-activate-a-business-rule"
+          },
+          {
+            "level": 3,
+            "text": "Privacy-related privileges: export to Excel",
+            "id": "privacy-related-privileges-export-to-excel"
           }
         ]
       },
@@ -476,10 +496,10 @@
         "title": "Access levels and business units",
         "summary": "Compare None, User, Business Unit, Parent Child Business Units, and Organization on the same Service Request rows.",
         "level": "beginner",
-        "updated": "2026-12-16",
+        "updated": "2026-12-17",
         "route": "#/learn/dynamics-365-crm/security-and-administration/access-levels",
         "recordFile": "topic--dynamics-365-crm--security-and-administration--access-levels",
-        "readingTime": 2,
+        "readingTime": 4,
         "headings": [
           {
             "level": 2,
@@ -490,6 +510,21 @@
             "level": 2,
             "text": "Compare the same Read privilege at each level",
             "id": "compare-the-same-read-privilege-at-each-level"
+          },
+          {
+            "level": 3,
+            "text": "Map the five requests first",
+            "id": "map-the-five-requests-first"
+          },
+          {
+            "level": 3,
+            "text": "Walk through each Read level",
+            "id": "walk-through-each-read-level"
+          },
+          {
+            "level": 3,
+            "text": "Quick check: every row side by side",
+            "id": "quick-check-every-row-side-by-side"
           }
         ]
       },
@@ -528,15 +563,20 @@
         "title": "Column security profiles",
         "summary": "Secure an eligible Manager Review column, grant the right profile permissions, and test with non-admin users who can already open the row.",
         "level": "beginner",
-        "updated": "2026-12-16",
+        "updated": "2026-12-17",
         "route": "#/learn/dynamics-365-crm/security-and-administration/column-security-profiles",
         "recordFile": "topic--dynamics-365-crm--security-and-administration--column-security-profiles",
-        "readingTime": 2,
+        "readingTime": 5,
         "headings": [
           {
             "level": 2,
             "text": "Protect a column without hiding the whole row",
             "id": "protect-a-column-without-hiding-the-whole-row"
+          },
+          {
+            "level": 2,
+            "text": "What conditions must be met?",
+            "id": "what-conditions-must-be-met"
           },
           {
             "level": 2,
@@ -547,6 +587,11 @@
             "level": 2,
             "text": "Set the profile and permissions",
             "id": "set-the-profile-and-permissions"
+          },
+          {
+            "level": 2,
+            "text": "Check the result as an ordinary user",
+            "id": "check-the-result-as-an-ordinary-user"
           }
         ]
       },
@@ -559,7 +604,7 @@
         "title": "Security scenarios and answers",
         "summary": "Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.",
         "level": "beginner",
-        "updated": "2026-12-16",
+        "updated": "2026-12-17",
         "route": "#/learn/dynamics-365-crm/security-and-administration/scenarios",
         "recordFile": "topic--dynamics-365-crm--security-and-administration--scenarios",
         "readingTime": 3,

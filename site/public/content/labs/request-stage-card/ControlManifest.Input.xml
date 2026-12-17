@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="Learning" constructor="RequestStageCard" version="0.0.1"
+           display-name-key="ControlDisplayName" description-key="ControlDescription"
+           control-type="standard">
+    <external-service-usage enabled="false" />
+    <property name="requestStage" display-name-key="StageProperty"
+              description-key="StageDescription" of-type="OptionSet" usage="bound" required="true" />
+    <property name="openValue" display-name-key="OpenProperty"
+              description-key="MapDescription" of-type="Whole.None" usage="input" required="true" />
+    <property name="inProgressValue" display-name-key="InProgressProperty"
+              description-key="MapDescription" of-type="Whole.None" usage="input" required="true" />
+    <property name="resolvedValue" display-name-key="ResolvedProperty"
+              description-key="MapDescription" of-type="Whole.None" usage="input" required="true" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <css path="css/RequestStageCard.css" order="1" />
+      <resx path="strings/RequestStageCard.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

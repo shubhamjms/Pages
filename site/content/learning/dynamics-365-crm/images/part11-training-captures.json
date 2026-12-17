@@ -1,0 +1,74 @@
+[
+  {
+    "file": "part11-training-role-list.png",
+    "surface": "Power Platform admin center",
+    "context": "Role name column in the approved training environment's Security roles list. Only role names are shown.",
+    "width": 450,
+    "height": 398,
+    "sha256": "ed58a8077b049888018c01bbb9319b3bf3398fd20d6f3af7db3a89da00ecf516"
+  },
+  {
+    "file": "part11-training-table-privileges.png",
+    "surface": "Power Platform admin center",
+    "context": "Permission Settings for P07 Lab Service Request in the Approvals User role. The panel was closed without changing its settings.",
+    "width": 585,
+    "height": 509,
+    "sha256": "6c80be13f85a305a6311ab6989170e08ef34296ef9fea0cbcb41d96321a17764"
+  },
+  {
+    "file": "part11-training-read-levels.png",
+    "surface": "Power Platform admin center",
+    "context": "All five choices in the Read privilege dropdown on the same training table. None was the existing value. No option was selected or saved.",
+    "width": 357,
+    "height": 492,
+    "sha256": "69679cb6338fb0d8648f87f2ab321a7cbb496c403330f6341250fd3c8643d59b"
+  },
+  {
+    "file": "part11-training-column-checkbox.png",
+    "surface": "Power Apps maker portal",
+    "context": "Advanced options in an unsaved eligible text column on the training table. Column security was left unchecked and the form was closed without saving.",
+    "width": 458,
+    "height": 220,
+    "sha256": "aa338e10e88a895e8ce79810143d3683b54d805cd47b381425132c7f7775cbe6"
+  },
+  {
+    "file": "part11-training-profile-users.png",
+    "surface": "Power Platform admin center",
+    "context": "Toolbar and tabs on the Users view of an existing training profile. There were no user assignments.",
+    "width": 431,
+    "height": 212,
+    "sha256": "878a2bdc0b1e487bd8ab065b8084f16b2c138bf97ad3c3f55122f1b63d2d533b"
+  },
+  {
+    "file": "part11-training-profile-teams.png",
+    "surface": "Power Platform admin center",
+    "context": "Empty Teams view on the same training profile. No team picker was opened and no team was assigned.",
+    "width": 446,
+    "height": 132,
+    "sha256": "ae72647ba53f1e8cccc2bb446bea8bf9d836dc4efc4cd26a22837dc441a582f6"
+  },
+  {
+    "file": "part11-training-role-editor-tables.png",
+    "surface": "Power Platform admin center",
+    "context": "Tables tab in the Approvals User role, with the grid filtered to the custom training table. Only view filters were used.",
+    "width": 1184,
+    "height": 374,
+    "sha256": "e6567beefab2409dffe753b53900e96607b90cc8565234ae3459115179cf3d85"
+  },
+  {
+    "file": "part11-training-role-editor-misc.png",
+    "surface": "Power Platform admin center",
+    "context": "Miscellaneous privileges tab in the same role, filtered to Activate Business Rules. The existing Privilege Level was None.",
+    "width": 1178,
+    "height": 300,
+    "sha256": "3e14c255a9d417820853142bc7bed79560e7b3265099276deffaf29744715fa2"
+  },
+  {
+    "file": "part11-training-role-editor-privacy.png",
+    "surface": "Power Platform admin center",
+    "context": "Privacy-related privileges tab in the same role, filtered to Export to Excel. The existing Privilege Level was None.",
+    "width": 1178,
+    "height": 299,
+    "sha256": "8f54feb3e9e42d4faa5c608e2961f01030d5542048fb614e93d7e579a4c30eec"
+  }
+]

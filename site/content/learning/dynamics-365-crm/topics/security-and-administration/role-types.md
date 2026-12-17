@@ -8,6 +8,27 @@ updated: "2026-12-17"
 
 **User and Team are two ways to assign a Dataverse security role, not two separate role types.** The role defines **what is allowed**; the assignment determines **who receives the grant**. **User (Basic)** on a privilege is an access level, not an assignment.
 
+```screenshot-callouts
+image: ../../images/part11-training-role-list.png
+title: Actual security roles in the admin center
+caption: Cropped from the approved training environment. These are role definitions, not people or proof that a role is assigned. Installed apps can add roles to the list.
+labelsExpanded: true
+callouts:
+  - y: 51
+    title: Role name
+    detail: Open the name to inspect the role's tables and privileges.
+  - y: 102
+    title: App Opener
+    detail: Baseline for opening an app; business-table access is separate.
+  - y: 301
+    title: Approvals User
+    detail: A role for approvals. Its name alone does not grant request access.
+```
+
+In this environment, **Basic User** opened with a notice that its privileges can't be edited. The next two guides use **Approvals User** and **P07 Lab Service Request** to show the editor, not to recommend that role for service agents.
+
+After opening a role, [see the three editor tabs and how to read a table row](#/learn/dynamics-365-crm/security-and-administration/table-privileges#find-the-three-areas-of-a-role).
+
 ## Check direct roles and roles from teams
 
 | Assign to | Who gets the privileges? | When it fits |

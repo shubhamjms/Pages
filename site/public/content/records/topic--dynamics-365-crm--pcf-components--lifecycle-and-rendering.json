@@ -1,0 +1,93 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "lifecycle-and-rendering",
+  "order": 22,
+  "type": "chapter",
+  "title": "Follow the PCF lifecycle",
+  "summary": "See when Power Apps calls init, updateView, getOutputs, and destroy, and trace the stage from the host to the visible card.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/pcf-components/lifecycle-and-rendering",
+  "recordFile": "topic--dynamics-365-crm--pcf-components--lifecycle-and-rendering",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Who calls what?",
+      "id": "who-calls-what"
+    },
+    {
+      "level": 2,
+      "text": "Follow a value through the card",
+      "id": "follow-a-value-through-the-card"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 22,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "22 - PCF components",
+    "route": "#/learn/dynamics-365-crm/pcf-components"
+  },
+  "html": "<h2 id=\"who-calls-what\">Who calls what?</h2>\n<p>Power Apps creates the component and calls its methods. The component doesn’t need an OnLoad or OnChange form event to update its own UI.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Lifecycle of the read-only Request Stage Card\n    accDescr: The host calls init to mount the card. The card renders with updateView, and the host calls updateView again when context changes. No output notification is sent. The host calls destroy to remove the card.\n    LOAD[\"Host loads the form\"] --&gt; INIT[\"init&lt;br/&gt;Create one card in the supplied container\"]\n    INIT --&gt; RENDER[\"updateView&lt;br/&gt;Check access and show current stage\"]\n    CHANGE[\"Host context changes\"] --&gt; RENDER\n    RENDER --&gt; DISPLAY[\"Display only&lt;br/&gt;No changed value sent back\"]\n    LEAVE[\"Host removes the control\"] --&gt; DESTROY[\"destroy&lt;br/&gt;Remove the card and release references\"]\n</pre></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Method or callback</th>\n<th>What the Northstar card does</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>init</code></td>\n<td>Creates one card with a title, stage, and help text. Calls its render logic for the initial context.</td>\n</tr>\n<tr>\n<td><code>updateView</code></td>\n<td>Uses the current context, checks whether the stage can be read, then updates the existing elements. It doesn’t create another card each time.</td>\n</tr>\n<tr>\n<td><code>notifyOutputChanged</code></td>\n<td>Never called. An editor would use this callback to tell the host an output changed, not to confirm a Dataverse save.</td>\n</tr>\n<tr>\n<td><code>getOutputs</code></td>\n<td>Returns <code>{}</code>: the card supplies no change.</td>\n</tr>\n<tr>\n<td><code>destroy</code></td>\n<td>Removes only the DOM owned by the card and releases references when the host removes it.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"follow-a-value-through-the-card\">Follow a value through the card</h2>\n<ol>\n<li><strong>Check access first.</strong> If the property has an error or the supplied security context denies reading the value, show <strong>Stage unavailable</strong> rather than showing the raw or previously displayed value.</li>\n<li><strong>Classify the stage.</strong> The small <code>StageState.ts</code> helper compares the raw number with the three configuration values. It doesn’t read the form or call a service.</li>\n<li><strong>Render text.</strong> <code>index.ts</code> picks the title, stage label, and explanation from the RESX file. The card uses readable text rather than color alone and adds no keyboard tab stops.</li>\n</ol>\n<p><strong>Don’t confuse temporary null with Open.</strong> A property can be null before the host has data. Render the missing-state message and show the actual stage when a later <code>updateView</code> supplies it. Do not copy data from the surrounding form DOM.</p>\n<p>The <a href=\"#/learn/dynamics-365-crm/pcf-components#step-4-separate-state-classification-from-the-pcf-lifecycle\">TypeScript walkthrough</a> separates the small classifier from the host adapter. The <a href=\"#/learn/dynamics-365-crm/pcf-components#step-5-add-scoped-styling-and-localized-accessible-feedback\">styling and RESX step</a> shows where the words and layout come from.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control\" target=\"_blank\" rel=\"noreferrer\">StandardControl methods</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control/updateview\" target=\"_blank\" rel=\"noreferrer\">updateView and temporary nulls</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices\" target=\"_blank\" rel=\"noreferrer\">Code component best practices</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "manifest-and-properties",
+    "order": 22,
+    "type": "chapter",
+    "title": "Read the manifest and choose the property types",
+    "summary": "See what each manifest section does and how one bound Choice and three numeric inputs reach TypeScript.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/manifest-and-properties",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--manifest-and-properties",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "The manifest is the contract with Power Apps",
+        "id": "the-manifest-is-the-contract-with-power-apps"
+      },
+      {
+        "level": 2,
+        "text": "Bound value or configuration input?",
+        "id": "bound-value-or-configuration-input"
+      },
+      {
+        "level": 2,
+        "text": "Decide what belongs in the XML and what belongs on the form",
+        "id": "decide-what-belongs-in-the-xml-and-what-belongs-on-the-form"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "test-the-card",
+    "order": 22,
+    "type": "chapter",
+    "title": "Build and test the card locally",
+    "summary": "Generate the types, build the bundle, and use the local browser harness and synthetic cases before touching a Dataverse form.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/test-the-card",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--test-the-card",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Run a build, then open the harness",
+        "id": "run-a-build-then-open-the-harness"
+      },
+      {
+        "level": 2,
+        "text": "Try a few small cases",
+        "id": "try-a-few-small-cases"
+      }
+    ]
+  }
+}

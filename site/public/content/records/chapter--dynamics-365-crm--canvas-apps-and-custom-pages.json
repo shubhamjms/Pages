@@ -72,66 +72,26 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "pcf-components",
+    "slug": "add-to-a-form",
     "order": 22,
-    "title": "22 - PCF components",
-    "summary": "justify and locally build/test the read-only stage card, or retain the standard control; only with explicit approval package/import/configure it and verify all eight evidence items.",
     "type": "chapter",
+    "title": "Package, bind, and verify on a form",
+    "summary": "Turn the component bundle into a solution, bind the card to the custom Request Stage column, and verify the actual form without changing business data.",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 14,
-    "route": "#/learn/dynamics-365-crm/pcf-components",
-    "recordFile": "chapter--dynamics-365-crm--pcf-components",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/pcf-components/add-to-a-form",
+    "recordFile": "topic--dynamics-365-crm--pcf-components--add-to-a-form",
+    "readingTime": 3,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "Follow the artifacts from your computer to the form",
+        "id": "follow-the-artifacts-from-your-computer-to-the-form"
       },
       {
         "level": 2,
-        "text": "Step 1 - Decide whether custom UI is justified and choose the host",
-        "id": "step-1-decide-whether-custom-ui-is-justified-and-choose-the-host"
-      },
-      {
-        "level": 2,
-        "text": "Step 2 - Scaffold an isolated local project and record the tooling",
-        "id": "step-2-scaffold-an-isolated-local-project-and-record-the-tooling"
-      },
-      {
-        "level": 2,
-        "text": "Step 3 - Define the manifest and actual binding contract",
-        "id": "step-3-define-the-manifest-and-actual-binding-contract"
-      },
-      {
-        "level": 2,
-        "text": "Step 4 - Separate state classification from the PCF lifecycle",
-        "id": "step-4-separate-state-classification-from-the-pcf-lifecycle"
-      },
-      {
-        "level": 2,
-        "text": "Step 5 - Add scoped styling and localized, accessible feedback",
-        "id": "step-5-add-scoped-styling-and-localized-accessible-feedback"
-      },
-      {
-        "level": 2,
-        "text": "Step 6 - Build, understand outputs, and run local lifecycle tests",
-        "id": "step-6-build-understand-outputs-and-run-local-lifecycle-tests"
-      },
-      {
-        "level": 2,
-        "text": "Step 7 - Package, attach and verify only in the approved environment",
-        "id": "step-7-package-attach-and-verify-only-in-the-approved-environment"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Complete the eight-item component evidence pack",
-        "id": "step-8-complete-the-eight-item-component-evidence-pack"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Verify the published result",
+        "id": "verify-the-published-result"
       }
     ]
   },

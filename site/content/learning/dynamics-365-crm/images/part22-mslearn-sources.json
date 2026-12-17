@@ -1,0 +1,65 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. Complete original documentation screenshots with separate label rails.",
+  "retrieved": "2026-12-17",
+  "screenshots": [
+    {
+      "file": "part22-learn-pcf-slider.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/implementing-controls-using-typescript",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/media/sample-linear-input-control-mda.png",
+      "width": 523,
+      "height": 76,
+      "sha256": "3262bac248370ab3d35d059893a6d02f516c789f81cd3886e8a58979bdde317d"
+    },
+    {
+      "file": "part22-learn-pcf-vscode.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/debugging-custom-controls",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/media/debugging-custom-controls/debug-code-components-vscode-watch.png",
+      "width": 1767,
+      "height": 1246,
+      "sha256": "762b73cda3c1db20bf0e142ebe940706a2033c79d3bd213be9f9e357e51d9a51"
+    },
+    {
+      "file": "part22-learn-pcf-harness.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/debugging-custom-controls",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/media/debugging-custom-controls/code-component-test-harness-layout.png",
+      "width": 1769,
+      "height": 1239,
+      "sha256": "c233d4e78b2e03cd7afcec8b08b353b2b6a778b4376dec3ef60ed4566cf29115"
+    },
+    {
+      "file": "part22-learn-pcf-form-designer.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-move-configure-or-delete-components-on-form#add-components-to-a-form",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/formdesignercomponentspane.png",
+      "width": 862,
+      "height": 1600,
+      "sha256": "c1347a7ccc1b7c737f049867e6b11f101c5d4cb4f241a8915c140c067bec8e89"
+    },
+    {
+      "file": "part22-learn-pcf-field-properties.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/tutorial-create-model-driven-field-component#deploy-and-configure-in-a-model-driven-app",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/media/tutorial-create-model-driven-field-component/choices-picker-control-properties.png",
+      "width": 561,
+      "height": 395,
+      "sha256": "cb9b936c015dba996d8aa747f3ffbc564ee78318ac1492184a696869126a2bc5"
+    },
+    {
+      "file": "part22-learn-pcf-dataset-grid.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/sample-controls/data-set-grid-control",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/media/data-set-grid.png",
+      "width": 905,
+      "height": 464,
+      "sha256": "16818dbf1509b00f433b9db719fa2813327b4581034e1a9876bf302382431804"
+    },
+    {
+      "file": "part22-learn-pcf-knob-settings.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity#add-a-code-component-to-a-column",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/media/ccf-add-properties.png",
+      "width": 731,
+      "height": 722,
+      "sha256": "515cc0fed5aa76ac5a6f4271e7d24e08c7640af51b4eb712b198dc7c5cc56207"
+    }
+  ]
+}

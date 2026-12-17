@@ -1991,7 +1991,9 @@ function publishChapterLab(chapterPath, slug, files) {
       }
       return blocks[0].content;
     }).join("\n");
-    fs.writeFileSync(path.join(output, file), source);
+    const destination = path.join(output, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, source);
   }
   return output;
 }
@@ -2030,6 +2032,18 @@ export function generateContent() {
     [
       ["integration.cjs", "javascript integration.cjs part-1", "javascript integration.cjs part-2"],
       ["integration.test.cjs", "javascript integration.test.cjs"],
+    ],
+  );
+  publishChapterLab(
+    "learning/dynamics-365-crm/chapters/22-pcf-components.md",
+    "request-stage-card",
+    [
+      ["ControlManifest.Input.xml", "xml ControlManifest.Input.xml"],
+      ["index.ts", "typescript index.ts"],
+      ["StageState.ts", "typescript StageState.ts"],
+      ["css/RequestStageCard.css", "css RequestStageCard.css"],
+      ["strings/RequestStageCard.1033.resx", "xml RequestStageCard.1033.resx"],
+      ["tests/stage-state.test.cjs", "javascript stage-state.test.cjs"],
     ],
   );
   const toolLibrary = buildTools(new Set(articles.map((article) => article.slug)));
