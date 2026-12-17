@@ -1,6 +1,6 @@
 ---
 title: 09 - Actions, packages, and activities
-summary: Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data provider.
+summary: Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data source provider.
 type: chapter
 level: intermediate
 updated: "2026-12-17"
@@ -97,9 +97,60 @@ The Plug-in Registration Tool has a command to select the NuGet package and regi
 
 After the package is registered, its plug-in types can receive normal steps and images.
 
-## Data provider
+## Register a data provider and its data source
 
-The connected tree can also show data providers. That registration belongs to a virtual table provider. It has its own retrieve and retrieve-multiple plug-in types. It is not an alternative way to register an ordinary Create step. Leave the node alone unless the work is a virtual table.
+A data source is not a service endpoint and not a webhook. It is the configuration record used by a custom virtual-table data provider. Register the provider assembly first, then use **Register > Register New Data Provider**. That command is not on the older Register-menu screenshot in [Main window and actions](03-main-window-and-actions.md). Do not add it to that image.
+
+Prefer an existing provider, such as the OData v4 Data Provider, before writing a custom one. A custom provider is a set of plug-ins that translate Dataverse operations to an external data source.
+
+```mermaid
+---
+config:
+  htmlLabels: false
+---
+flowchart TD
+    accTitle: Register a data provider and data source
+    accDescr: Register the provider assembly, create the data provider and its data source table in the Plug-in Registration Tool, then create a data source record in the app before creating the virtual table.
+    DLL["Register the provider assembly"] --> PRT["Register New Data Provider"]
+    PRT --> SOURCE["Create New Data Source in the same solution"]
+    SOURCE --> MAP["Map each plug-in to its operation"]
+    MAP --> APP["Create the data source record in the app"]
+    APP --> TABLE["Create the virtual table"]
+```
+
+1. Build the provider assembly. Include a plug-in for each operation the virtual table must support.
+2. Select **Register > Register New Assembly** and register those plug-in types. Retrieve and RetrieveMultiple are required for a table that can be read. Create, Update, and Delete are required only when those operations must be supported.
+3. Select **Register > Register New Data Provider**.
+4. Enter **Data Provider Name**.
+5. Under **Solutions**, select an existing solution or **NewSolution**. If you create a solution, enter its details and save it before continuing.
+6. Under **Data Source Table (Entity)**, select **Create New Data Source**. Enter its details. The data source must belong to the same solution. This table holds configuration that Dataverse passes to the provider plug-ins. It is not the external database and not one external row.
+7. Map each registered plug-in to its operation: Create, Update, Delete, Retrieve, and RetrieveMultiple, for the operations you implemented.
+8. Register the data provider. The tree then shows the data provider and its data source record. Selecting the data source shows the mapped plug-ins.
+
+The tool registration creates the provider and the data source type. It does not point that provider at one external system. Create that connection in the app:
+
+1. Open **Settings > Administration > Virtual Table (Entity) Data Sources**.
+2. Select **New**.
+3. Select the data provider you just registered.
+4. Enter the data source name and save.
+
+Only then create the virtual table and set each column's external name to the name used by the external source.
+
+| Field in the tool | What it decides |
+| --- | --- |
+| **Data Provider Name** | The provider name shown in the tree and in the app's data-provider list. |
+| **Solutions** | The unmanaged solution that owns the provider and its data source. Unlike an ordinary assembly, this dialog asks for the solution. |
+| **Data Source Table** | The configuration table for this provider. Choose **Create New Data Source** when this is a new provider. |
+| **Create, Update, Delete** | Optional operation mappings. Leave an operation unmapped when the virtual table must not support it. |
+| **Retrieve** | The plug-in that returns one external record. A readable virtual table needs this mapping. |
+| **RetrieveMultiple** | The plug-in that returns a list. Views and lookups need this mapping. |
+
+| Can be registered here | Cannot be registered here |
+| --- | --- |
+| A custom virtual-table provider and its data source table | An ordinary plug-in Create or Update step |
+| Plug-in types from an assembly you already registered | A Service Bus queue, topic, relay, or event hub |
+| Configuration that the provider plug-ins will receive | A webhook URL |
+| | The external SQL, OData, or file system itself. The app's data source record is what points the provider at that system. |
 
 ## Still to capture
 
@@ -109,6 +160,7 @@ The custom API form above is labeled. These screens are not:
 | --- | --- |
 | Assembly tree showing a workflow activity | Activity node; absence of a Create step under it |
 | Package import command | Command caption; selected `.nupkg` |
-| Data provider node | Node label only, marked as out of scope for ordinary plug-in registration |
+| Register New Data Provider | Data Provider Name; Solutions; Data Source Table; operation mappings |
+| Data provider tree node | Data provider; data source record; mapped plug-in |
 
-Sources: [Create and register a plug-in package](https://learn.microsoft.com/en-us/power-platform/developer/howto/cli-create-package) and [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in).
+Sources: [Create and register a plug-in package](https://learn.microsoft.com/en-us/power-platform/developer/howto/cli-create-package), [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in), [Custom virtual table data providers](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/virtual-entities/custom-ve-data-providers), and [Sample: Custom virtual table provider with CRUD operations](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/virtual-entities/sample-ve-provider-crud-operations).

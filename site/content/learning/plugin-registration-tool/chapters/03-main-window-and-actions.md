@@ -68,9 +68,10 @@ callouts:
 | **Register New Step** | The handler already exists and you need to say when it runs. | You have not loaded the assembly, endpoint, or webhook yet. |
 | **Register New Image** | A step needs selected before or after columns. | The message does not support images, or you are about to select every column. |
 | **Register New Service Endpoint** | Dataverse should post the execution context to Azure Service Bus or Event Hubs. | You only need to call an HTTPS URL you host. That is a webhook. |
-| **Register New Web Hook** | Dataverse should post the execution context to an HTTPS endpoint. The documented shortcut is Ctrl+W. | You are trying to register the C# class. A webhook has no plug-in type. |
+| **Register New Web Hook** | Dataverse should post the execution context to an HTTP or HTTPS endpoint. The documented shortcut is Ctrl+W. | You are trying to register the C# class. A webhook has no plug-in type. |
+| **Register New Data Provider** | You already registered a virtual-table provider assembly and need its data provider and data source table. | You want an ordinary step, a Service Bus endpoint, or a webhook. This command is not on the older menu image below. |
 
-The same commands are also on the context menu of the node they apply to. Use the context menu when you want the parent to be obvious: right-click the plug-in type, then **Register New Step**.
+The same commands are also on the context menu of the node they apply to. Use the context menu when you want the parent to be obvious: right-click the plug-in type, then **Register New Step**. The labeled menu below is the older documented menu. It stops at **Register New Web Hook**, so it does not show **Register New Data Provider** or **Register New Custom API**.
 
 ```screenshot-callouts
 image: ../images/prt-webhook-menu.png

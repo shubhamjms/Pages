@@ -1,17 +1,17 @@
 ---
 title: 08 - Webhooks
-summary: Register an HTTPS webhook, choose its authentication, and then register the step that posts the execution context.
+summary: Register the webhook first, choose a supported authentication type, and then register the step that posts the execution context.
 type: chapter
 level: intermediate
 updated: "2026-12-17"
 draft: false
 ---
 
-## What a webhook registration is
+## Register the webhook first
 
-A webhook is a service endpoint with contract `8`. Dataverse posts the execution context to the **Endpoint URL**. The endpoint must accept that post and must validate the authentication value. The Plug-in Registration Tool stores the registration. It does not host the endpoint.
+A webhook is a service endpoint with contract `8`. Register the webhook before you register its step. Dataverse posts the execution context to the **Endpoint URL** only after both records exist. The Plug-in Registration Tool stores the registration. It does not host the endpoint.
 
-Select **Register > Register New Web Hook**. The documented shortcut is Ctrl+W.
+The endpoint owner must already know which of the three authentication options the URL expects. Do not invent a fourth option in the dialog.
 
 ```mermaid
 ---
@@ -19,24 +19,42 @@ config:
   htmlLabels: false
 ---
 flowchart TD
-    accTitle: Webhook registration
-    accDescr: Register the webhook with a name, HTTPS endpoint, and one authentication option. Then register a step. Asynchronous delivery creates a system job. Synchronous delivery cannot be recalled after the remote post is sent.
-    URL["HTTPS endpoint you control"] --> REG["Register New Web Hook"]
-    REG --> AUTH{"Which authentication does the endpoint expect?"}
-    AUTH --> HEADER["HttpHeader"]
-    AUTH --> KEY["WebhookKey"]
-    AUTH --> QUERY["HttpQueryString"]
-    HEADER --> STEP["Register New Step"]
-    KEY --> STEP
-    QUERY --> STEP
-    STEP --> MODE{"Execution mode"}
-    MODE -->|Asynchronous| JOB["System job records success or failure"]
-    MODE -->|Synchronous| NOW["Post happens immediately and cannot be recalled"]
+    accTitle: Register a webhook before its step
+    accDescr: Confirm the URL and its authentication, register the webhook, and only then register the step that posts the execution context.
+    READY["URL on port 80 or 443"] --> AUTH["Owner names the authentication type"]
+    AUTH --> REG["Register New Web Hook"]
+    REG --> SAVE["Save the webhook"]
+    SAVE --> STEP["Register New Step on that webhook"]
 ```
 
-## Webhook fields
+1. Confirm the URL. HTTP must use port 80. HTTPS must use port 443. No other port can be registered.
+2. Ask the endpoint owner which authentication it validates: **HttpHeader**, **WebhookKey**, or **HttpQueryString**.
+3. In the connected tool, select **Register > Register New Web Hook**. The documented shortcut is Ctrl+W.
+4. Enter **Name**, **Endpoint URL**, and the authentication value. The value area changes with the authentication type.
+5. Save the webhook. It appears in the tree and still receives nothing.
+6. Select that webhook and use **Register New Step**. The step says which message and table post to it.
 
-Microsoft requires three pieces of information:
+## What can be registered as a webhook
+
+| Can be registered here | Condition |
+| --- | --- |
+| An HTTP endpoint you control | Port 80 only, and it must accept the posted execution context. |
+| An HTTPS endpoint you control | Port 443 only, and it must reject a request that lacks the expected authentication. |
+| An Azure Function | Use **WebhookKey** and enter only the secret value. The function expects the query name `code`. |
+| Any of the three authentication schemes | The endpoint must validate the value Dataverse sends. Dataverse does not apply your business rules. |
+
+| Cannot be registered here | Use instead |
+| --- | --- |
+| Azure Service Bus queue, topic, relay, or event hub | **Register New Service Endpoint** |
+| A compiled plug-in class | **Register New Assembly**, then a step on that type |
+| A virtual-table external database | **Register New Data Provider** |
+| A URL on a port other than 80 or 443 | Change the endpoint. The registration cannot store another port. |
+| An authentication scheme that is not a header, a `code` query value, or query pairs | The endpoint must accept one of the three supported types. |
+| The step itself | Save the webhook first. The step is the next dialog. |
+
+## Supported authentication types
+
+There are three supported types. The endpoint must allow the one you select. Microsoft requires the same three pieces of information for every type:
 
 | Field | What to enter | How the tool uses it |
 | --- | --- | --- |

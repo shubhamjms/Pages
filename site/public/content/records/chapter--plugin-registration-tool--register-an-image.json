@@ -96,28 +96,28 @@
     "slug": "service-endpoints",
     "order": 7,
     "title": "07 - Service endpoints",
-    "summary": "Register an Azure Service Bus or Event Hubs endpoint, then attach the step that posts the execution context.",
+    "summary": "Register the Azure endpoint first, choose a supported contract, and only then attach the step that posts the execution context.",
     "type": "chapter",
     "level": "intermediate",
     "updated": "2026-12-17",
-    "readingTime": 4,
+    "readingTime": 8,
     "route": "#/learn/plugin-registration-tool/service-endpoints",
     "recordFile": "chapter--plugin-registration-tool--service-endpoints",
     "headings": [
       {
         "level": 2,
-        "text": "What this action does",
-        "id": "what-this-action-does"
+        "text": "Register the endpoint first",
+        "id": "register-the-endpoint-first"
       },
       {
         "level": 2,
-        "text": "Before you open the dialog",
-        "id": "before-you-open-the-dialog"
+        "text": "Supported types",
+        "id": "supported-types"
       },
       {
         "level": 2,
-        "text": "Endpoint fields",
-        "id": "endpoint-fields"
+        "text": "What can be registered as an endpoint",
+        "id": "what-can-be-registered-as-an-endpoint"
       },
       {
         "level": 2,

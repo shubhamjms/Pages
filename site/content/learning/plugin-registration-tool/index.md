@@ -45,6 +45,6 @@ Do not invent a screen. These dialogs are not in the labeled set yet:
 | Chapter | Screen still needed |
 | --- | --- |
 | Install and log in | Organization picker after the first Login |
-| Service endpoint | Register New Service Endpoint dialog |
+| Service endpoint | System Jobs list for the saved endpoint |
 | Webhook | Register New Web Hook dialog, with the secret cropped |
-| Actions and packages | Package import command |
+| Actions and packages | Package import command; Register New Data Provider dialog |

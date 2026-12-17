@@ -45,11 +45,11 @@
     "slug": "actions-packages-and-activities",
     "order": 9,
     "title": "09 - Actions, packages, and activities",
-    "summary": "Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data provider.",
+    "summary": "Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data source provider.",
     "type": "chapter",
     "level": "intermediate",
     "updated": "2026-12-17",
-    "readingTime": 4,
+    "readingTime": 7,
     "route": "#/learn/plugin-registration-tool/actions-packages-and-activities",
     "recordFile": "chapter--plugin-registration-tool--actions-packages-and-activities",
     "headings": [
@@ -80,8 +80,8 @@
       },
       {
         "level": 2,
-        "text": "Data provider",
-        "id": "data-provider"
+        "text": "Register a data provider and its data source",
+        "id": "register-a-data-provider-and-its-data-source"
       },
       {
         "level": 2,

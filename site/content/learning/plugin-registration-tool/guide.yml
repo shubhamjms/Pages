@@ -21,7 +21,7 @@ parts:
       - register-an-image
   - key: endpoints-and-actions
     title: Endpoints, actions, and follow-up
-    summary: Register Azure service endpoints and webhooks, distinguish actions from activities, and know what still has to be done in a solution.
+    summary: Register Azure service endpoints, webhooks, and virtual-table data sources, distinguish actions from activities, and know what still has to be done in a solution.
     chapters:
       - service-endpoints
       - webhooks

@@ -2139,9 +2139,18 @@ p { text-wrap: pretty; }
 }
 
 .reader-prose .screenshot-callouts .reader-image {
+  width: 100%;
   margin: 0 auto 0.65rem;
   box-shadow: none;
   background: var(--paper);
+}
+
+.reader-prose .screenshot-callouts .reader-image img,
+.reader-prose .screenshot-callouts img {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
 }
 
 .reader-prose .screenshot-callouts summary { cursor: pointer; }
