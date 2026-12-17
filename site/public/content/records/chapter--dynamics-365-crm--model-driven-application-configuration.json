@@ -309,11 +309,11 @@
     "slug": "security-and-administration",
     "order": 11,
     "title": "11 - Security and administration",
-    "summary": "design and, with authorized administrator help, implement agent/manager access; complete the eight-item pack with actual allowed/denied tests.",
+    "summary": "Compare security roles, table privileges, access levels, teams, and column profiles in labeled Dataverse examples.",
     "type": "chapter",
     "level": "beginner",
-    "updated": "2026-12-01",
-    "readingTime": 8,
+    "updated": "2026-12-16",
+    "readingTime": 4,
     "route": "#/learn/dynamics-365-crm/security-and-administration",
     "recordFile": "chapter--dynamics-365-crm--security-and-administration",
     "headings": [
@@ -367,6 +367,246 @@
         "text": "Official references for this part",
         "id": "official-references-for-this-part"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "security-layers",
+        "order": 11,
+        "type": "chapter",
+        "title": "Security layers",
+        "summary": "See how environment, app, table, row, and column access affect what a person can do in a model-driven app.",
+        "level": "beginner",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/security-layers",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--security-layers",
+        "readingTime": 1,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Follow one request through the security checks",
+            "id": "follow-one-request-through-the-security-checks"
+          },
+          {
+            "level": 3,
+            "text": "Form controls and views are not security",
+            "id": "form-controls-and-views-are-not-security"
+          },
+          {
+            "level": 3,
+            "text": "Auditing records activity; it does not grant access",
+            "id": "auditing-records-activity-it-does-not-grant-access"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "role-types",
+        "order": 11,
+        "type": "chapter",
+        "title": "Security role types",
+        "summary": "Compare direct user and team assignments, then see how team inheritance affects access to owned rows.",
+        "level": "beginner",
+        "updated": "2026-12-17",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/role-types",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--role-types",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Which kind of role are you looking at?",
+            "id": "which-kind-of-role-are-you-looking-at"
+          },
+          {
+            "level": 2,
+            "text": "Check direct roles and roles from teams",
+            "id": "check-direct-roles-and-roles-from-teams"
+          },
+          {
+            "level": 3,
+            "text": "What changes with Basic Read?",
+            "id": "what-changes-with-basic-read"
+          },
+          {
+            "level": 2,
+            "text": "Pick a built-in role for the job",
+            "id": "pick-a-built-in-role-for-the-job"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "table-privileges",
+        "order": 11,
+        "type": "chapter",
+        "title": "Table privileges and what they do",
+        "summary": "Learn all eight Dataverse table privileges, including how Append and Append To work together and how Assign differs from Share.",
+        "level": "beginner",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/table-privileges",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--table-privileges",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Privilege means what action is allowed",
+            "id": "privilege-means-what-action-is-allowed"
+          },
+          {
+            "level": 2,
+            "text": "Append and Append To work as a pair",
+            "id": "append-and-append-to-work-as-a-pair"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the role, not just its name",
+            "id": "inspect-the-role-not-just-its-name"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "access-levels",
+        "order": 11,
+        "type": "chapter",
+        "title": "Access levels and business units",
+        "summary": "Compare None, User, Business Unit, Parent Child Business Units, and Organization on the same Service Request rows.",
+        "level": "beginner",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/access-levels",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--access-levels",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Access level means which rows",
+            "id": "access-level-means-which-rows"
+          },
+          {
+            "level": 2,
+            "text": "Compare the same Read privilege at each level",
+            "id": "compare-the-same-read-privilege-at-each-level"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "teams-and-sharing",
+        "order": 11,
+        "type": "chapter",
+        "title": "Teams, ownership, and sharing",
+        "summary": "Tell owner, access, and Microsoft Entra group teams apart, and identify how a person got access to a particular row.",
+        "level": "beginner",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--teams-and-sharing",
+        "readingTime": 1,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the collaboration model",
+            "id": "choose-the-collaboration-model"
+          },
+          {
+            "level": 2,
+            "text": "Trace the grant to the row",
+            "id": "trace-the-grant-to-the-row"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "column-security-profiles",
+        "order": 11,
+        "type": "chapter",
+        "title": "Column security profiles",
+        "summary": "Secure an eligible Manager Review column, grant the right profile permissions, and test with non-admin users who can already open the row.",
+        "level": "beginner",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/column-security-profiles",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--column-security-profiles",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Protect a column without hiding the whole row",
+            "id": "protect-a-column-without-hiding-the-whole-row"
+          },
+          {
+            "level": 2,
+            "text": "Enable security on the eligible column",
+            "id": "enable-security-on-the-eligible-column"
+          },
+          {
+            "level": 2,
+            "text": "Set the profile and permissions",
+            "id": "set-the-profile-and-permissions"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "scenarios",
+        "order": 11,
+        "type": "chapter",
+        "title": "Security scenarios and answers",
+        "summary": "Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.",
+        "level": "beginner",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/security-and-administration/scenarios",
+        "recordFile": "topic--dynamics-365-crm--security-and-administration--scenarios",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Start with these practice rows",
+            "id": "start-with-these-practice-rows"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 1 - The app opens but the request list is empty",
+            "id": "scenario-1-the-app-opens-but-the-request-list-is-empty"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 2 - Read is wider than Write",
+            "id": "scenario-2-read-is-wider-than-write"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 3 - A note cannot be attached",
+            "id": "scenario-3-a-note-cannot-be-attached"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 4 - Give access without changing the owner",
+            "id": "scenario-4-give-access-without-changing-the-owner"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 5 - A manager can open West but not Finance",
+            "id": "scenario-5-a-manager-can-open-west-but-not-finance"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 6 - The row opens but Manager Review is protected",
+            "id": "scenario-6-the-row-opens-but-manager-review-is-protected"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 7 - A narrow role did not reduce access",
+            "id": "scenario-7-a-narrow-role-did-not-reduce-access"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }

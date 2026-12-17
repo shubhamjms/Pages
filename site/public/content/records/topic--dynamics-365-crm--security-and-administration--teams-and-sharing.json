@@ -1,0 +1,93 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "teams-and-sharing",
+  "order": 11,
+  "type": "chapter",
+  "title": "Teams, ownership, and sharing",
+  "summary": "Tell owner, access, and Microsoft Entra group teams apart, and identify how a person got access to a particular row.",
+  "level": "beginner",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing",
+  "recordFile": "topic--dynamics-365-crm--security-and-administration--teams-and-sharing",
+  "readingTime": 1,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the collaboration model",
+      "id": "choose-the-collaboration-model"
+    },
+    {
+      "level": 2,
+      "text": "Trace the grant to the row",
+      "id": "trace-the-grant-to-the-row"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 11,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "11 - Security and administration",
+    "route": "#/learn/dynamics-365-crm/security-and-administration"
+  },
+  "html": "<h2 id=\"choose-the-collaboration-model\">Choose the collaboration model</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Team type</th>\n<th>Owns rows and takes roles?</th>\n<th>Use it for</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Owner team</strong></td>\n<td>Can do both</td>\n<td>Dispatch owns a set of requests.</td>\n</tr>\n<tr>\n<td><strong>Access team</strong></td>\n<td>Neither</td>\n<td>A group collaborates on a specific row without taking ownership.</td>\n</tr>\n<tr>\n<td><strong>Microsoft Entra group team</strong></td>\n<td>Can do both</td>\n<td>Entra group membership drives who belongs to the Dataverse team.</td>\n</tr>\n</tbody>\n</table></div><p>In the admin center, use <strong>Environments &gt; Settings &gt; Users + permissions &gt; Teams</strong> to check the team type, unit, roles, and members.</p>\n<h2 id=\"trace-the-grant-to-the-row\">Trace the grant to the row</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Four ways a privilege can reach a Dataverse row\n    accDescr: Dataverse first checks whether a user has the required table privilege. Ownership, role scope, sharing, or configured hierarchy can then give the user rights to the specific row.\n    PRIVILEGE[\"First: required table privilege\"] --&gt; GRANT{\"What reaches this row?\"}\n    GRANT --&gt; OWN[\"Ownership&lt;br/&gt;User or eligible team owns it\"]\n    GRANT --&gt; ROLE[\"Role access&lt;br/&gt;Access level covers its unit\"]\n    GRANT --&gt; SHARE[\"Sharing&lt;br/&gt;User or team received row rights\"]\n    GRANT --&gt; HIERARCHY[\"Hierarchy access&lt;br/&gt;Only where configured and applicable\"]\n</pre></div><p>A narrow role does not remove a wider role, share, or inherited grant. A share still requires the base table privilege. A manager title alone doesn’t grant hierarchy access.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Need</th>\n<th>Use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Jordan can read <strong>SR-101</strong>; Casey stays owner.</td>\n<td><strong>Share</strong> Read on that row.</td>\n</tr>\n<tr>\n<td>Dispatch becomes the owner.</td>\n<td><strong>Assign</strong> to the owner team, then check who still has access.</td>\n</tr>\n<tr>\n<td>A manager regularly needs Support rows.</td>\n<td>Set justified access depth instead of sharing rows one at a time.</td>\n</tr>\n</tbody>\n</table></div><p>See the <a href=\"#/learn/dynamics-365-crm/security-and-administration/scenarios#start-with-these-practice-rows\">Check Access screenshot and worked scenarios</a> for a way to confirm which grant applies.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-teams\" target=\"_blank\" rel=\"noreferrer\">Dataverse teams</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">How record access is determined</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/hierarchy-security\" target=\"_blank\" rel=\"noreferrer\">Hierarchy security</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "access-levels",
+    "order": 11,
+    "type": "chapter",
+    "title": "Access levels and business units",
+    "summary": "Compare None, User, Business Unit, Parent Child Business Units, and Organization on the same Service Request rows.",
+    "level": "beginner",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/access-levels",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--access-levels",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Access level means which rows",
+        "id": "access-level-means-which-rows"
+      },
+      {
+        "level": 2,
+        "text": "Compare the same Read privilege at each level",
+        "id": "compare-the-same-read-privilege-at-each-level"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "column-security-profiles",
+    "order": 11,
+    "type": "chapter",
+    "title": "Column security profiles",
+    "summary": "Secure an eligible Manager Review column, grant the right profile permissions, and test with non-admin users who can already open the row.",
+    "level": "beginner",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/column-security-profiles",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--column-security-profiles",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Protect a column without hiding the whole row",
+        "id": "protect-a-column-without-hiding-the-whole-row"
+      },
+      {
+        "level": 2,
+        "text": "Enable security on the eligible column",
+        "id": "enable-security-on-the-eligible-column"
+      },
+      {
+        "level": 2,
+        "text": "Set the profile and permissions",
+        "id": "set-the-profile-and-permissions"
+      }
+    ]
+  }
+}

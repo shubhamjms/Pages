@@ -1291,6 +1291,120 @@ test("Part 10 scenarios pair separate problems with answers, explanations, and c
   }
 });
 
+test("Part 11 sequences seven security guides without moving the eight workshop bookmarks", () => {
+  const chapter = chapterFor("security-and-administration");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "security-layers", "role-types", "table-privileges", "access-levels", "teams-and-sharing", "column-security-profiles", "scenarios",
+  ]);
+  const overview = record(chapter);
+  assert(overview.html.includes("<strong>Privilege = what you can do. Access level = how far that grant reaches.</strong>"));
+  const steps = overview.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-11"], `${chapter.route}#start-here`);
+  const sequence = [chapter, ...chapter.topics, chapterFor("business-rules-and-validation")];
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    const following = record(sequence[i + 1]);
+    assert.equal(record(page).next.route, following.route);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    assert(overview.html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+    for (const [, route, anchor] of record(topic).html.matchAll(/href="(#\/learn\/dynamics-365-crm\/security-and-administration(?:\/[^"#]+)?)(?:#([^"]+))?"/g)) {
+      const target = sequence.find((page) => page.route === route);
+      assert(target, route);
+      if (anchor) assert(target.headings.some(({ id }) => id === anchor), `${route}#${anchor}`);
+    }
+  }
+});
+
+test("Part 11 distinguishes privileges, depth, cumulative grants, and column permissions", () => {
+  const [layers, roles, privileges, levels, teams, columns, scenarios] = chapterFor("security-and-administration").topics.map(record);
+  const tableLabels = (html) => [...html.matchAll(/<td><strong>([^<]+)<\/strong><\/td>/g)].map(([, label]) => label);
+  assert.deepEqual(tableLabels(privileges.html), ["Create", "Read", "Write", "Delete", "Append", "Append To", "Assign", "Share"]);
+  assert(privileges.html.includes("Append on both tables"));
+  assert.match(privileges.html, /NOTE\["Note: the row you attach&lt;br\/&gt;Needs Append"\] --&gt;\|Attach note to request\| REQUEST\["Request: the receiving row&lt;br\/&gt;Needs Append To"\]/);
+  assert(privileges.html.includes("part11-role-grid-example.svg"));
+  const imagePath = path.join("learning", guide.slug, "images", "part11-role-grid-example.svg");
+  const example = fs.readFileSync(path.join(root, "content", imagePath));
+  assert.deepEqual(example, fs.readFileSync(path.join(root, "public", "content", imagePath)));
+  for (const label of ["1. TABLE", "2. PRIVILEGE", "3. ACCESS LEVEL", "Service Request", "Read", "Business Unit"]) {
+    assert(example.toString("utf8").includes(`>${label}</text>`), label);
+  }
+  const levelMatrix = [...levels.html.matchAll(/<tr>\s*<td><strong>([^<]+)<\/strong><\/td>\s*((?:<td>(?:Yes|No)<\/td>\s*){5})<\/tr>/g)]
+    .map(([, label, cells]) => [label, ...cells.matchAll(/<td>(Yes|No)<\/td>/g)].map((value) => typeof value === "string" ? value : value[1]));
+  assert.deepEqual(levelMatrix, [
+    ["None", "No", "No", "No", "No", "No"],
+    ["User", "Yes", "No", "No", "No", "No"],
+    ["Business Unit", "Yes", "Yes", "No", "No", "No"],
+    ["Parent: Child Business Units", "Yes", "Yes", "Yes", "Yes", "No"],
+    ["Organization", "Yes", "Yes", "Yes", "Yes", "Yes"],
+  ]);
+  assert(levels.html.includes("Owning Business Unit"));
+  assert(layers.html.includes("A column profile cannot open an app or grant access to a row."));
+  assert(roles.html.includes("Does not grant general access to Dataverse data"));
+  assert(teams.html.includes("A narrow role does not remove a wider role, share, or inherited grant."));
+  assert.deepEqual(tableLabels(columns.html), ["Read", "Read unmasked", "Update", "Create"]);
+  assert(columns.html.includes("a known, nonblank synthetic review value"));
+  assert(columns.html.includes("does not cancel a grant from another"));
+
+  const cases = scenarios.headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  assert.equal(cases.length, 7);
+  for (const { id } of cases) {
+    const section = scenarios.html.split(`<h2 id="${id}">`)[1].split("<h2 ")[0];
+    for (const label of ["Problem", "Answer", "Verify"]) assert(section.includes(`<strong>${label}:</strong>`), `${id}: ${label}`);
+  }
+  assert(scenarios.html.includes("<strong>expected results</strong>, not live tests"));
+});
+
+test("Part 11 compares direct user and team assignments with the same Basic Read privilege", () => {
+  const topic = chapterFor("security-and-administration").topics.find(({ slug }) => slug === "role-types");
+  const { html, headings } = record(topic);
+  assert(html.includes("not two separate role types"));
+  assert(html.includes("<strong>User (Basic)</strong> on a privilege is an access level, not an assignment."));
+  assert(html.includes("<strong>cannot be assigned a security role</strong>"));
+  assert.match(html, /ROLE --&gt;\|Assign to User\| USER[\s\S]+ROLE --&gt;\|Assign to Team\| TEAM[\s\S]+TEAM --&gt;\|Casey is a member\| GRANTS/);
+  const assignments = headings.findIndex(({ id }) => id === "check-direct-roles-and-roles-from-teams");
+  assert(assignments >= 0 && assignments < headings.findIndex(({ id }) => id === "pick-a-built-in-role-for-the-job"));
+  for (const result of [
+    "she can read her own SR-101.",
+    "she can read the team’s SR-103, but this role doesn’t grant Read on her SR-101.",
+    "she can read <strong>both</strong> SR-101 and SR-103.",
+  ]) {
+    assert(html.includes(result), result);
+  }
+});
+
+test("Part 11 embeds five unchanged Microsoft Learn references and keeps callout labels visible", () => {
+  const figures = chapterFor("security-and-administration").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part11-mslearn-sources.json"), "utf8"));
+  const expected = [
+    ["Team privileges only", "Direct User and Team"],
+    ["Common parent", "Sibling units", "Role with a unit"],
+    ["Advanced options", "Enable column security"],
+    ["Read", "Read unmasked", "Update", "Create"],
+    ["Choose the user", "Find what granted access"],
+  ];
+  assert.equal(figures.length, expected.length);
+  assert.equal(screenshots.length, expected.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of expected[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
 test("Part 12 preserves its eight bookmarks and teaches separate form and table rules", () => {
   const chapter = chapters[11];
   assert.equal(chapter.slug, "business-rules-and-validation");

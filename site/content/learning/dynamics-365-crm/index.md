@@ -512,15 +512,9 @@ flowchart TD
 
 **Prerequisites:** Parts 09-10 and approved test personas with the necessary entitlements.
 
-**Planned topics:**
+**Lesson:** [Open Part 11 - Security and administration](#/learn/dynamics-365-crm/security-and-administration). Start with **what a role allows** and **which rows it reaches**, then test the result.
 
-- **Users and teams:** business units, owner teams, access teams, and approved test personas.
-- **Roles and privileges:** access levels, least privilege, and separation of duties.
-- **Record access:** ownership, assignment, sharing, and team-based access.
-- **App and column access:** distinguish application access from table/record privileges; configure column-security profiles for users or teams where needed.
-- **Administration and verification:** auditing, allowed/denied permission tests, and access-denied troubleshooting.
-
-**Lesson:** [Open Part 11 - Security and administration](#/learn/dynamics-365-crm/security-and-administration). Sections, examples and exercises are on the lesson page.
+**Walkthroughs:** [Security layers](#/learn/dynamics-365-crm/security-and-administration/security-layers) · [Role types and assignments](#/learn/dynamics-365-crm/security-and-administration/role-types) · [Table privileges](#/learn/dynamics-365-crm/security-and-administration/table-privileges) · [Access levels](#/learn/dynamics-365-crm/security-and-administration/access-levels) · [Teams and sharing](#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing) · [Column security profiles](#/learn/dynamics-365-crm/security-and-administration/column-security-profiles) · [Scenarios and answers](#/learn/dynamics-365-crm/security-and-administration/scenarios).
 
 ### 12 - Business rules and validation
 
