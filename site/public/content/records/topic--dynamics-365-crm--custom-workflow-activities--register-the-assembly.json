@@ -1,0 +1,108 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "register-the-assembly",
+  "order": 19,
+  "type": "chapter",
+  "title": "Register the assembly",
+  "summary": "Load the signed DLL, verify the Workflow Activity type, and set its display names in the Plug-in Registration Tool.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--register-the-assembly",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Load and register the Workflow Activity",
+      "id": "load-and-register-the-workflow-activity"
+    },
+    {
+      "level": 2,
+      "text": "Set the labels shown in Add Step",
+      "id": "set-the-labels-shown-in-add-step"
+    },
+    {
+      "level": 2,
+      "text": "Include it in the solution",
+      "id": "include-it-in-the-solution"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"load-and-register-the-workflow-activity\">Load and register the Workflow Activity</h2>\n<ol>\n<li>Open the <strong>Plug-in Registration Tool</strong> (<code>pac tool prt</code>), sign in, and verify you selected the authorized practice environment.</li>\n<li>Select <strong>Register → Register New Assembly</strong>. Browse to the signed <strong>Release</strong> DLL and choose <strong>Load Assembly</strong>.</li>\n<li>Confirm that the DLL contains <strong>(Workflow Activity) Northstar.WorkflowActivities.BuildFollowUpNote</strong>. If it is not listed, stop and check the DLL path, framework, and <code>public</code> class derived from <code>CodeActivity</code>.</li>\n<li>For this Dataverse online example, use <strong>Sandbox / Database</strong> and select <strong>Register Selected Plugins</strong>. The button also registers selected workflow activities.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-assembly-callouts-3b96758fb989.svg\" alt=\"Register the activity DLL with labeled callouts.\" width=\"1118\" height=\"810\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows a Debug DLL named SampleWorkflowActivity. For Northstar, choose Northstar.WorkflowActivities.dll from your Release build. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-assembly.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Browse for the DLL:</strong> Pick your signed Release assembly, then select Load Assembly.</li><li><strong>Workflow Activity type:</strong> Check that the selected type is a Workflow Activity.</li><li><strong>Sandbox:</strong> Use sandbox isolation for Dataverse online.</li><li><strong>Database:</strong> Use database storage for this assembly.</li><li><strong>Register Selected Plugins:</strong> This button registers selected workflow activities too.</li></ul>\n      </figcaption>\n    </figure><p><strong>Do not register an SDK message step.</strong> Registration makes the activity available to the designer; it does not run or activate the parent workflow. The <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow\">calling guide</a> shows where to add the new step.</p>\n<h2 id=\"set-the-labels-shown-in-add-step\">Set the labels shown in Add Step</h2>\n<p>Expand the assembly in PRT and select the <strong>Workflow Activity</strong> child, not the assembly itself. In <strong>Properties</strong>, set <strong>Name</strong> to <code>Build Follow-up Note</code> and <strong>WorkflowActivityGroupName</strong> to <code>Northstar</code>. Save the property changes. If you also set a <strong>FriendlyName</strong> or <strong>Description</strong>, don’t confuse those with the two labels that control the menu.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-activity-properties-callouts-6c7eae2be7e2.svg\" alt=\"Find the name and group with labeled callouts.\" width=\"1446\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows Increment By 10 in the Sample group. Set the Northstar values from the instructions above instead. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-activity-properties.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Select the activity type:</strong> Expand the assembly and select its Workflow Activity child.</li><li><strong>Save properties:</strong> Use the save icon after editing the activity properties.</li><li><strong>Name:</strong> This is the step text. Use Build Follow-up Note.</li><li><strong>WorkflowActivityGroupName:</strong> This is the Add Step group. Use Northstar.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"include-it-in-the-solution\">Include it in the solution</h2>\n<p>Open the <strong>unmanaged practice solution</strong> in Power Apps. Choose <strong>Add existing → Other → Plug-in assembly</strong> and select <code>Northstar.WorkflowActivities</code>. Keep the assembly and the workflow that calls it in the solution. The Visual Studio solution on your computer and the Dataverse solution in the maker portal are different things.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-solution-menu-callouts-f26bba7f358a.svg\" alt=\"Add the registered DLL to the Dataverse solution with labeled callouts.\" width=\"899\" height=\"545\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows the maker solution menu. This adds an assembly already registered in the same environment; it does not upload the DLL again. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part19-learn-workflow-solution-menu.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Add existing:</strong> Open this menu from inside your unmanaged solution.</li><li><strong>Other:</strong> Open the submenu to find assembly components.</li><li><strong>Plug-in assembly:</strong> Choose the registered Northstar.WorkflowActivities assembly.</li></ul>\n      </figcaption>\n    </figure><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: From a local DLL to a workflow designer step\n    accDescr: Register the signed assembly, verify and name the Workflow Activity type, add the assembly to the solution, and then choose the activity in the classic workflow designer.\n    DLL[\"1. Signed Release DLL\"] --&gt; PRT[\"2. Register in PRT&lt;br/&gt;Name the activity type\"]\n    PRT --&gt; SOLUTION[\"3. Add existing&lt;br/&gt;Plug-in assembly\"]\n    SOLUTION --&gt; WORKFLOW[\"4. Workflow designer&lt;br/&gt;Add Step → Northstar\"]\n</pre></div><p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension#register-your-assembly\" target=\"_blank\" rel=\"noreferrer\">Register and name an activity</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/tutorial-create-workflow-extension#add-your-assembly-to-a-solution\" target=\"_blank\" rel=\"noreferrer\">Add the assembly to a solution</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "build-the-activity",
+    "order": 19,
+    "type": "chapter",
+    "title": "Build the C# activity",
+    "summary": "Set up a .NET Framework project, declare the activity's arguments, and build a signed DLL.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--build-the-activity",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Set up the project",
+        "id": "set-up-the-project"
+      },
+      {
+        "level": 2,
+        "text": "Write the activity",
+        "id": "write-the-activity"
+      },
+      {
+        "level": 2,
+        "text": "Sign and build the DLL",
+        "id": "sign-and-build-the-dll"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "use-it-in-a-workflow",
+    "order": 19,
+    "type": "chapter",
+    "title": "Call it from a classic workflow",
+    "summary": "Add Build Follow-up Note to a guarded workflow, map the input from the request, and save the activity's output in a separate step.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--use-it-in-a-workflow",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Set up the parent workflow",
+        "id": "set-up-the-parent-workflow"
+      },
+      {
+        "level": 2,
+        "text": "Map the input into the activity",
+        "id": "map-the-input-into-the-activity"
+      },
+      {
+        "level": 2,
+        "text": "Save the activity output on the request",
+        "id": "save-the-activity-output-on-the-request"
+      },
+      {
+        "level": 2,
+        "text": "Run the parent workflow",
+        "id": "run-the-parent-workflow"
+      }
+    ]
+  }
+}

@@ -69,11 +69,12 @@ test("Dynamics places classic workflows in Stage 2 and custom activities just af
   assert.equal(activity.partKey, "stage-3");
   assert.equal(activity.order, 19);
   assert.equal(record(plugins.topics.at(-1)).next.route, activity.route);
-  assert.equal(record(activity).next.route, chapterFor("custom-apis-and-business-operations").route);
+  assert.equal(record(activity.topics.at(-1)).next.route, chapterFor("custom-apis-and-business-operations").route);
   const classicPage = record(classic);
   assert(classicPage.html.includes("As an on-demand process") && classicPage.html.includes("System Job"));
   const activityPage = record(activity);
-  assert(activityPage.html.includes("BuildFollowUpNote : CodeActivity"));
+  const buildTopic = activity.topics.find(({ slug }) => slug === "build-the-activity");
+  assert(record(buildTopic).html.includes("BuildFollowUpNote : CodeActivity"));
   assert(activityPage.html.includes("Do <strong>not</strong> create a Create or Update message step."));
   assert(classicPage.html.includes(`href="${activity.route}"`));
   assert(activityPage.html.includes(`href="${classic.route}"`));
@@ -1290,6 +1291,120 @@ test("Part 10 scenarios pair separate problems with answers, explanations, and c
   }
 });
 
+test("Part 11 sequences seven security guides without moving the eight workshop bookmarks", () => {
+  const chapter = chapterFor("security-and-administration");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "security-layers", "role-types", "table-privileges", "access-levels", "teams-and-sharing", "column-security-profiles", "scenarios",
+  ]);
+  const overview = record(chapter);
+  assert(overview.html.includes("<strong>Privilege = what you can do. Access level = how far that grant reaches.</strong>"));
+  const steps = overview.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  assert.equal(guide.anchorRoutes["start-here-11"], `${chapter.route}#start-here`);
+  const sequence = [chapter, ...chapter.topics, chapterFor("business-rules-and-validation")];
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    const following = record(sequence[i + 1]);
+    assert.equal(record(page).next.route, following.route);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    assert(overview.html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+    for (const [, route, anchor] of record(topic).html.matchAll(/href="(#\/learn\/dynamics-365-crm\/security-and-administration(?:\/[^"#]+)?)(?:#([^"]+))?"/g)) {
+      const target = sequence.find((page) => page.route === route);
+      assert(target, route);
+      if (anchor) assert(target.headings.some(({ id }) => id === anchor), `${route}#${anchor}`);
+    }
+  }
+});
+
+test("Part 11 distinguishes privileges, depth, cumulative grants, and column permissions", () => {
+  const [layers, roles, privileges, levels, teams, columns, scenarios] = chapterFor("security-and-administration").topics.map(record);
+  const tableLabels = (html) => [...html.matchAll(/<td><strong>([^<]+)<\/strong><\/td>/g)].map(([, label]) => label);
+  assert.deepEqual(tableLabels(privileges.html), ["Create", "Read", "Write", "Delete", "Append", "Append To", "Assign", "Share"]);
+  assert(privileges.html.includes("Append on both tables"));
+  assert.match(privileges.html, /NOTE\["Note: the row you attach&lt;br\/&gt;Needs Append"\] --&gt;\|Attach note to request\| REQUEST\["Request: the receiving row&lt;br\/&gt;Needs Append To"\]/);
+  assert(privileges.html.includes("part11-role-grid-example.svg"));
+  const imagePath = path.join("learning", guide.slug, "images", "part11-role-grid-example.svg");
+  const example = fs.readFileSync(path.join(root, "content", imagePath));
+  assert.deepEqual(example, fs.readFileSync(path.join(root, "public", "content", imagePath)));
+  for (const label of ["1. TABLE", "2. PRIVILEGE", "3. ACCESS LEVEL", "Service Request", "Read", "Business Unit"]) {
+    assert(example.toString("utf8").includes(`>${label}</text>`), label);
+  }
+  const levelMatrix = [...levels.html.matchAll(/<tr>\s*<td><strong>([^<]+)<\/strong><\/td>\s*((?:<td>(?:Yes|No)<\/td>\s*){5})<\/tr>/g)]
+    .map(([, label, cells]) => [label, ...cells.matchAll(/<td>(Yes|No)<\/td>/g)].map((value) => typeof value === "string" ? value : value[1]));
+  assert.deepEqual(levelMatrix, [
+    ["None", "No", "No", "No", "No", "No"],
+    ["User", "Yes", "No", "No", "No", "No"],
+    ["Business Unit", "Yes", "Yes", "No", "No", "No"],
+    ["Parent: Child Business Units", "Yes", "Yes", "Yes", "Yes", "No"],
+    ["Organization", "Yes", "Yes", "Yes", "Yes", "Yes"],
+  ]);
+  assert(levels.html.includes("Owning Business Unit"));
+  assert(layers.html.includes("A column profile cannot open an app or grant access to a row."));
+  assert(roles.html.includes("Does not grant general access to Dataverse data"));
+  assert(teams.html.includes("A narrow role does not remove a wider role, share, or inherited grant."));
+  assert.deepEqual(tableLabels(columns.html), ["Read", "Read unmasked", "Update", "Create"]);
+  assert(columns.html.includes("a known, nonblank synthetic review value"));
+  assert(columns.html.includes("does not cancel a grant from another"));
+
+  const cases = scenarios.headings.filter(({ text }) => /^Scenario \d - /.test(text));
+  assert.equal(cases.length, 7);
+  for (const { id } of cases) {
+    const section = scenarios.html.split(`<h2 id="${id}">`)[1].split("<h2 ")[0];
+    for (const label of ["Problem", "Answer", "Verify"]) assert(section.includes(`<strong>${label}:</strong>`), `${id}: ${label}`);
+  }
+  assert(scenarios.html.includes("<strong>expected results</strong>, not live tests"));
+});
+
+test("Part 11 compares direct user and team assignments with the same Basic Read privilege", () => {
+  const topic = chapterFor("security-and-administration").topics.find(({ slug }) => slug === "role-types");
+  const { html, headings } = record(topic);
+  assert(html.includes("not two separate role types"));
+  assert(html.includes("<strong>User (Basic)</strong> on a privilege is an access level, not an assignment."));
+  assert(html.includes("<strong>cannot be assigned a security role</strong>"));
+  assert.match(html, /ROLE --&gt;\|Assign to User\| USER[\s\S]+ROLE --&gt;\|Assign to Team\| TEAM[\s\S]+TEAM --&gt;\|Casey is a member\| GRANTS/);
+  const assignments = headings.findIndex(({ id }) => id === "check-direct-roles-and-roles-from-teams");
+  assert(assignments >= 0 && assignments < headings.findIndex(({ id }) => id === "pick-a-built-in-role-for-the-job"));
+  for (const result of [
+    "she can read her own SR-101.",
+    "she can read the team’s SR-103, but this role doesn’t grant Read on her SR-101.",
+    "she can read <strong>both</strong> SR-101 and SR-103.",
+  ]) {
+    assert(html.includes(result), result);
+  }
+});
+
+test("Part 11 embeds five unchanged Microsoft Learn references and keeps callout labels visible", () => {
+  const figures = chapterFor("security-and-administration").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part11-mslearn-sources.json"), "utf8"));
+  const expected = [
+    ["Team privileges only", "Direct User and Team"],
+    ["Common parent", "Sibling units", "Role with a unit"],
+    ["Advanced options", "Enable column security"],
+    ["Read", "Read unmasked", "Update", "Create"],
+    ["Choose the user", "Find what granted access"],
+  ];
+  assert.equal(figures.length, expected.length);
+  assert.equal(screenshots.length, expected.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of expected[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
 test("Part 12 preserves its eight bookmarks and teaches separate form and table rules", () => {
   const chapter = chapters[11];
   assert.equal(chapter.slug, "business-rules-and-validation");
@@ -1855,6 +1970,272 @@ test("Part 15 renders seven unchanged designer screenshots with readable callout
   for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
     const { image, credit } = figures[i].groups;
     assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    for (const label of labels[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+});
+
+test("Part 19 sequences seven lessons before Custom APIs and preserves section links", () => {
+  const chapter = chapterFor("custom-workflow-activities");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "how-it-works", "plug-in-vs-workflow-activity", "input-and-output-parameters", "build-the-activity",
+    "register-the-assembly", "use-it-in-a-workflow", "test-and-troubleshoot",
+  ]);
+  const overview = record(chapter);
+  const sequence = [chapter, ...chapter.topics, chapterFor("custom-apis-and-business-operations")];
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    const following = record(sequence[i + 1]);
+    assert.equal(record(page).next.route, following.route);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    assert(overview.html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+  }
+  const pages = new Map(guide.parts.flatMap(({ chapters }) => chapters)
+    .flatMap((page) => [page, ...(page.topics ?? [])]).map((page) => [page.route, page]));
+  for (const page of [chapter, ...chapter.topics].map(record)) {
+    for (const [, route, anchor] of page.html.matchAll(/href="(#\/learn\/dynamics-365-crm\/[^"#]+)(?:#([^"]+))?"/g)) {
+      const target = pages.get(route);
+      assert(target, route);
+      if (anchor) assert(target.headings.some(({ id }) => id === anchor) || target.sectionRoutes?.[anchor], `${route}#${anchor}`);
+    }
+  }
+});
+
+test("Part 19 keeps the activity output separate from the guarded workflow write", () => {
+  const [execution, , parameters, build, registration, usage, testing] = chapterFor("custom-workflow-activities").topics.map(record);
+  for (const [page, terms] of [
+    [execution, ["does not start the activity automatically", "Dataverse supplies the mapped input", "background job", "What if the parent is real-time?"]],
+    [parameters, ["part19-workflow-arguments.svg", "InArgument&lt;string&gt;", "OutArgument&lt;string&gt;",
+      "InOutArgument&lt;T&gt;", "RequiredArgument", "does not make the Dataverse column required",
+      "ReferenceTarget", "AttributeTarget", "EntityReference", "OptionSetValue", "Money"]],
+    [build, [".NET Framework 4.8", "System.Activities", "Microsoft.CrmSdk.Workflow", "[RequiredArgument]",
+      "ResolutionSummary.Get(context)", "string.IsNullOrWhiteSpace(summary)", "FollowUpNote.Set(context", "Sign the assembly"]],
+    [registration, ["Sandbox / Database", "Register Selected Plugins", "Do not register an SDK message step.",
+      "WorkflowActivityGroupName", "Add existing → Other → Plug-in assembly"]],
+    [usage, ["As an on-demand process", "Clear all automatic start events", "Does Not Contain Data",
+      "Northstar → Build Follow-up Note", "preceding activity step", "Skip both steps", "Flow → Run Workflow"]],
+    [testing, ["Process Session", "System Jobs", "Failed with the activity", "Same note.", "Returning an output does not save it."]],
+  ]) {
+    for (const term of terms) assert(page.html.includes(term), `${page.slug}: ${term}`);
+    assert(!page.html.includes("<details"), page.slug);
+  }
+  assert.match(execution.html, /CLICK\["[^"]+"\] --&gt; JOB[\s\S]+JOB --&gt; CHECK[\s\S]+CHECK --&gt;\|Yes\| CODE[\s\S]+CODE --&gt;\|Returns note text\| WRITE/);
+  assert.match(usage.html, /GUARD\{[^}]+} --&gt;\|Yes\| INPUT[\s\S]+INPUT --&gt; ACTIVITY[\s\S]+ACTIVITY --&gt;\|Returned text\| OUTPUT[\s\S]+GUARD --&gt;\|No\| SKIP/);
+  assert.equal((testing.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+});
+
+test("Part 19 compares plug-in and workflow-activity triggers and shows when neither fits", () => {
+  const page = chapterFor("custom-workflow-activities").topics.find(({ slug }) => slug === "plug-in-vs-workflow-activity");
+  assert(page);
+  assert(record(chapterFor("plug-ins-and-server-side-logic")).html.includes(`href="${page.route}"`));
+  const { html, headings } = record(page);
+  assert(headings.some(({ id }) => id === "where-each-one-has-an-advantage"));
+  for (const text of [
+    "Dataverse calls the code", "the workflow calls the code", "no SDK message step",
+    "cannot reject the original save", "does not write to the row", "Power Automate cloud flow", "Custom API",
+  ]) {
+    assert(html.includes(text), text);
+  }
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  assert.match(html, /START --&gt;\|Yes\| BUILTIN[\s\S]+WHEN --&gt;\|A Dataverse operation\| PLUGIN[\s\S]+WHEN --&gt;\|An existing classic process step\| ACTIVITY/);
+});
+
+test("Part 19 embeds unchanged Visual Studio and CRM screenshots and a labeled parameter illustration", () => {
+  const figures = chapterFor("custom-workflow-activities").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part19-mslearn-sources.json"), "utf8"));
+  const expected = [
+    ["Add Step", "1. Call the activity", "2. Update the record"],
+    ["Search templates", "C# .NET Framework template", "Next"],
+    ["Application tab", "Assembly name", "Framework and output type"],
+    ["Browse for the package", "Verify the package", "Version and Install"],
+    ["Signing tab", "Sign the assembly", "Strong-name key file"],
+    ["Browse for the DLL", "Workflow Activity type", "Sandbox", "Database"],
+    ["Select the activity type", "Name", "WorkflowActivityGroupName"],
+    ["Add existing", "Other", "Plug-in assembly"],
+    ["Group and step name"],
+    ["Input value cell", "Look for and field"],
+    ["Destination field", "Look for and output"],
+    ["Save and Activate"],
+    ["Flow menu", "Run Workflow section"],
+  ];
+  assert.equal(figures.length, expected.length);
+  assert.equal(screenshots.length, expected.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
+    for (const label of expected[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
+    const original = fs.readFileSync(path.join(root, "content", imageDir, file));
+    assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));
+    assert.equal(createHash("sha256").update(original).digest("hex"), sha256, file);
+    assert.deepEqual([original.readUInt32BE(16), original.readUInt32BE(20)], [width, height], file);
+    const svg = fs.readFileSync(path.join(root, "public", "content", image), "utf8");
+    assert(svg.includes(`href="data:image/png;base64,${original.toString("base64")}"`), file);
+  }
+  const diagram = "part19-workflow-arguments.svg";
+  const source = fs.readFileSync(path.join(root, "content", imageDir, diagram), "utf8");
+  assert.equal(fs.readFileSync(path.join(root, "public", "content", imageDir, diagram), "utf8"), source);
+  for (const label of ["1. INPUT", "2. CODE ACTIVITY", "3. OUTPUT", "4. UPDATE RECORD"]) {
+    assert(source.includes(`>${label}</text>`), label);
+  }
+});
+
+test("Part 20 sequences the visual guides and end-to-end code after the original lab", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  assert.equal(chapter.sequenceTopics, true);
+  assert.deepEqual(chapter.topics.map(({ slug }) => slug), [
+    "custom-api-vs-plug-in", "custom-api-vs-custom-action", "design-the-contract", "create-the-api", "implement-the-custom-api",
+    "connect-the-handler", "end-to-end-code", "call-the-api", "workflow-plugin-or-custom-api",
+  ]);
+  const overview = record(chapter);
+  const steps = overview.headings.filter(({ text }) => /^Step [1-8] - /.test(text));
+  assert.equal(steps.length, 8);
+  for (const { id } of steps) assert.equal(guide.anchorRoutes[id], `${chapter.route}#${id}`);
+  const sequence = [chapter, ...chapter.topics, chapterFor("dataverse-apis-and-external-integration")];
+  for (const [i, page] of sequence.slice(0, -1).entries()) {
+    const following = record(sequence[i + 1]);
+    assert.equal(record(page).next.route, following.route);
+    assert.equal(following.previous?.route ?? following.parentChapter?.route, page.route);
+  }
+  for (const topic of chapter.topics) {
+    assert(overview.html.includes(`href="${topic.route}"`));
+    assert(guide.introductionHtml.includes(`href="${topic.route}"`));
+  }
+  const pages = new Map(guide.parts.flatMap(({ chapters }) => chapters)
+    .flatMap((page) => [page, ...(page.topics ?? [])]).map((page) => [page.route, page]));
+  for (const page of chapter.topics.map(record)) {
+    for (const [, route, anchor] of page.html.matchAll(/href="(#\/learn\/dynamics-365-crm\/[^"#]+)(?:#([^"]+))?"/g)) {
+      const target = pages.get(route);
+      assert(target, route);
+      if (anchor) assert(target.headings.some(({ id }) => id === anchor) || target.sectionRoutes?.[anchor], `${route}#${anchor}`);
+    }
+  }
+});
+
+test("Part 20 explains the same bound Action contract across callers and distinguishes classic workflow support", () => {
+  const { "design-the-contract": design, "create-the-api": create, "connect-the-handler": handler, "call-the-api": call,
+    "workflow-plugin-or-custom-api": comparison } = Object.fromEntries(
+    chapterFor("custom-apis-and-business-operations").topics.map((topic) => [topic.slug, record(topic)]),
+  );
+  for (const [page, terms] of [
+    [design, ["EntityCollection", "implicit <code>Target</code>", "ResolutionSummary", "ExpectedRowVersion", "RequestId", "AlreadyResolved"]],
+    [create, ["Register → Register New Custom API", "Is Optional", "Do not add <code>Target</code>", "RequestId", "Guid"]],
+    [handler, ["MainOperation (30)", "Do <strong>not</strong> register an extra SDK message step", "InputParameters", "OutputParameters", "default output values"]],
+    [call, ["Perform a bound action", "Row ID", "Microsoft.Dynamics.CRM.[ApiUniqueName]", "OrganizationRequest.Parameters",
+      "Do not send another <code>Target</code>", "it is not the switch for this connector card"]],
+    [comparison, ["Custom workflow activity", "Classic Custom Process Action", "Direct Update does not call this API automatically.",
+      "Enabled for Workflow", "cannot be changed after save", "Perform Action", "StringArray"]],
+  ]) {
+    for (const term of terms) assert(page.html.includes(term), `${page.slug}: ${term}`);
+    assert(!page.html.includes("<details"), page.slug);
+  }
+  assert.match(handler.html, /STATE --&gt;\|Resolved with matching summary\| REPEAT[\s\S]+STATE --&gt;\|In Progress\| UPDATE[\s\S]+UPDATE --&gt;\|Conflict or failure\| ERROR/);
+  assert.equal((comparison.html.match(/flow-explorer__case--expanded/g) ?? []).length, 3);
+});
+
+test("Part 20 introduces the Custom API contract before comparing the two plug-in paths", () => {
+  const intro = chapterFor("custom-apis-and-business-operations").topics[0];
+  assert.equal(intro.slug, "custom-api-vs-plug-in");
+  assert(record(chapterFor("plug-ins-and-server-side-logic")).html.includes(`href="${intro.route}"`));
+  const { html } = record(intro);
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  for (const text of [
+    "Direct save - plug-in on Update", "Explicit call - Custom API",
+    "Saving does not call that Custom API automatically.",
+    "No separate SDK message step is needed for the main handler.",
+    "Matching plug-in steps can run",
+  ]) {
+    assert(html.includes(text), text);
+  }
+  assert.match(html, /API --&gt; MAIN\[[^\n]+\][\s\S]*MAIN --&gt;\|If it issues Update\| UPDATE/);
+});
+
+test("Part 20 distinguishes a classic Custom Process Action from a Custom API exposed as an Action", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  const topic = chapter.topics.find(({ slug }) => slug === "custom-api-vs-custom-action");
+  const { html } = record(topic);
+  for (const text of [
+    "A Custom API is an Action when <strong>Is Function = No</strong>",
+    "invoked with <code>POST</code>",
+    "called with <code>GET</code> and should not change data",
+    "Run the classic process", "Run the main plug-in",
+    "does <strong>not</strong> make a Custom API a drop-in replacement",
+  ]) {
+    assert(html.includes(text), text);
+  }
+  assert.equal((html.match(/flow-explorer__case--expanded/g) ?? []).length, 2);
+  for (const slug of ["design-the-contract", "workflow-plugin-or-custom-api"]) {
+    const related = chapter.topics.find((page) => page.slug === slug);
+    assert(record(related).html.includes(`href="${topic.route}"`));
+  }
+});
+
+test("Part 20's implementation page explains the handler with excerpts from the actual lab code", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  const topic = chapter.topics.find(({ slug }) => slug === "implement-the-custom-api");
+  const page = record(topic);
+  const doc = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "topics", chapter.slug, `${topic.slug}.md`), "utf8")
+    .replaceAll("\r\n", "\n");
+  const handler = fs.readFileSync(path.join(root, "public", "content", "labs", "resolve-request", "ResolveRequest.cs"), "utf8");
+  const stripIndent = (text) => text.replace(/^[ \t]+/gm, "").trim();
+  const excerpts = [...doc.matchAll(/^```csharp\n([\s\S]*?)^```$/gm)];
+  assert.equal(excerpts.length, 4);
+  for (const [, excerpt] of excerpts) assert(stripIndent(handler).includes(stripIndent(excerpt)), excerpt);
+  assert(page.html.includes("ConcurrencyBehavior.IfRowVersionMatches"));
+  assert(page.html.includes("Return <code>AlreadyResolved</code> without writing again"));
+  assert(page.html.includes("Do <strong>not</strong> register an extra message step"));
+  assert.match(page.html, /CHECK --&gt;\|In Progress\| WRITE[\s\S]+REPEAT --&gt; OUTPUT/);
+});
+
+test("Part 20 publishes the exact teaching snippets and separate offline runner files", () => {
+  const chapter = chapterFor("custom-apis-and-business-operations");
+  const lab = record(chapter.topics.find(({ slug }) => slug === "end-to-end-code"));
+  const lesson = fs.readFileSync(path.join(root, "content", "learning", guide.slug, "chapters", "20-custom-apis-and-business-operations.md"), "utf8")
+    .replaceAll("\r\n", "\n");
+  const publishedLab = path.join(root, "public", "content", "labs", "resolve-request");
+  const snippets = new Map([...lesson.matchAll(/^```csharp (\w+\.cs)\n([\s\S]*?)^```$/gm)].map(([, file, source]) => [file, source]));
+  assert.deepEqual([...snippets.keys()], ["ResolutionInput.cs", "ResolveRequest.cs", "ResolveRequestCall.cs"]);
+  for (const [file, source] of snippets) assert.equal(fs.readFileSync(path.join(publishedLab, file), "utf8"), source, file);
+  for (const file of ["ResolveRequestLab.csproj", "Program.cs"]) {
+    assert.deepEqual(fs.readFileSync(path.join(publishedLab, file)), fs.readFileSync(path.join(root, "labs", "resolve-request", file)), file);
+  }
+  for (const file of [...snippets.keys(), "ResolveRequestLab.csproj", "Program.cs"]) {
+    assert(lab.html.includes(`href="./content/labs/resolve-request/${file}"`), file);
+  }
+  assert.match(snippets.get("ResolveRequest.cs"), /#if RESOLVE_REQUEST_OFFLINE_LAB[\s\S]+#else[\s\S]+REPLACE_API_UNIQUE_NAME[\s\S]+#endif/);
+  assert(lab.html.includes("The fake does not model rollback."));
+  assert(lab.html.includes("Do <strong>not</strong> register the console executable"));
+});
+
+test("Part 20 embeds six unmodified Microsoft Learn screenshots with visible callouts", () => {
+  const figures = chapterFor("custom-apis-and-business-operations").topics.map(record)
+    .flatMap(({ html }) => [...html.matchAll(screenshotCalloutFigures)]);
+  const imageDir = path.join("learning", guide.slug, "images");
+  const { screenshots, attribution } = JSON.parse(fs.readFileSync(path.join(root, "content", imageDir, "part20-mslearn-sources.json"), "utf8"));
+  const labels = [
+    ["Solution and unique name", "Plug-in type", "Binding type", "Register"],
+    ["Unique Name", "Type", "Is Optional", "Add"],
+    ["Unique Name", "Response type", "Add"],
+    ["Plug-in Type lookup", "Registered class"],
+    ["Table name", "Action Name", "Row ID", "Action-specific inputs"],
+    ["Workflow trigger", "Add Step", "Action and Set Properties"],
+  ];
+  assert.equal(figures.length, labels.length);
+  assert.equal(screenshots.length, labels.length);
+  for (const [i, { file, sha256, width, height }] of screenshots.entries()) {
+    const { image, credit } = figures[i].groups;
+    assert(credit.includes(`/images/${file}"`) && credit.includes(attribution), file);
+    assert(!credit.includes("<details"), file);
     for (const label of labels[i]) assert(credit.includes(`<strong>${label}:</strong>`), label);
     const original = fs.readFileSync(path.join(root, "content", imageDir, file));
     assert.deepEqual(original, fs.readFileSync(path.join(root, "public", "content", imageDir, file)));

@@ -1,0 +1,123 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "column-security-profiles",
+  "order": 11,
+  "type": "chapter",
+  "title": "Column security profiles",
+  "summary": "Secure an eligible Manager Review column, grant the right profile permissions, and test with non-admin users who can already open the row.",
+  "level": "beginner",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/security-and-administration/column-security-profiles",
+  "recordFile": "topic--dynamics-365-crm--security-and-administration--column-security-profiles",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Protect a column without hiding the whole row",
+      "id": "protect-a-column-without-hiding-the-whole-row"
+    },
+    {
+      "level": 2,
+      "text": "Enable security on the eligible column",
+      "id": "enable-security-on-the-eligible-column"
+    },
+    {
+      "level": 2,
+      "text": "Set the profile and permissions",
+      "id": "set-the-profile-and-permissions"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 11,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "11 - Security and administration",
+    "route": "#/learn/dynamics-365-crm/security-and-administration"
+  },
+  "html": "<h2 id=\"protect-a-column-without-hiding-the-whole-row\">Protect a column without hiding the whole row</h2>\n<p>Casey can open a request, but only approved reviewers should see or change <strong>Manager Review</strong>. Secure that column and grant reviewer access through a profile.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Column security is an additional check after row access\n    accDescr: The user must have the needed table privilege and row access. For a secured Manager Review column, a non-administrator also needs the corresponding profile permission to read or set the value.\n    ROW[\"Table privilege and row access pass\"] --&gt; PROFILE{\"Manager Review is secured&lt;br/&gt;Does a profile grant this action?\"}\n    PROFILE --&gt;|Yes| ALLOW[\"Read or update is allowed&lt;br/&gt;Masking still applies if configured\"]\n    PROFILE --&gt;|No| BLOCK[\"Original value stays protected\"]\n</pre></div><p>Test with a <strong>non-admin user</strong>; System Administrator access doesn’t prove the field is protected.</p>\n<h2 id=\"enable-security-on-the-eligible-column\">Enable security on the eligible column</h2>\n<p>In <strong>Power Apps &gt; Solutions &gt; your solution &gt; Tables &gt; Service Request &gt; Columns</strong>, open <strong>Manager Review</strong>. Use an eligible custom text column; lookups, primary name, formula, and system status columns aren’t substitutes.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-learn-enable-column-security-callouts-3492d91a72aa.svg\" alt=\"Turn on column security with labeled callouts.\" width=\"942\" height=\"513\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn uses Mobile Phone. In the exercise, use Manager Review. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-learn-enable-column-security.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Advanced options:</strong> Expand this section in the column editor.</li><li><strong>Enable column security:</strong> Check this box and save. Then grant access in a profile.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"set-the-profile-and-permissions\">Set the profile and permissions</h2>\n<p>In the admin center, go to <strong>Environments &gt; Settings &gt; Users + permissions &gt; Column security profiles</strong>. Open the approved profile, add reviewers under <strong>Users</strong> or <strong>Teams</strong>, then edit <strong>Column Permission &gt; Manager Review</strong>.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-learn-column-permissions-callouts-21112316d03e.svg\" alt=\"Choose profile permissions with labeled callouts.\" width=\"899\" height=\"519\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference; use the reviewer settings in the table below. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-learn-column-permissions.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Read:</strong> See the value, masked if a mask applies.</li><li><strong>Read unmasked:</strong> Request the original value when masking is used.</li><li><strong>Update:</strong> Set the field on an existing row.</li><li><strong>Create:</strong> Set the field on a new row.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Profile permission</th>\n<th>Reviewer setting</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Read</strong></td>\n<td>Allowed</td>\n<td>Morgan can see the review on a permitted row.</td>\n</tr>\n<tr>\n<td><strong>Read unmasked</strong></td>\n<td>Not Allowed</td>\n<td>If a mask is configured, <strong>One record</strong> or <strong>All records</strong> can allow explicit unmask requests. This example uses no mask.</td>\n</tr>\n<tr>\n<td><strong>Update</strong></td>\n<td>Allowed</td>\n<td>Morgan can set a review if row Write is also granted.</td>\n</tr>\n<tr>\n<td><strong>Create</strong></td>\n<td>Not Allowed</td>\n<td>Leave the review empty on new requests.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Verify:</strong> Use a known, nonblank synthetic review value. Casey should open the row without seeing or changing the review; Morgan should do both on an allowed row. A denied read may show a placeholder or no value. <strong>Not Allowed</strong> in one profile does not cancel a grant from another. Check that reports or derived values don’t expose the review.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Configure column-level security and profiles</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/create-manage-masking-rules#grant-permissions-to-a-secured-column-with-a-masking-rule\" target=\"_blank\" rel=\"noreferrer\">Read unmasked and masking rules</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "teams-and-sharing",
+    "order": 11,
+    "type": "chapter",
+    "title": "Teams, ownership, and sharing",
+    "summary": "Tell owner, access, and Microsoft Entra group teams apart, and identify how a person got access to a particular row.",
+    "level": "beginner",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--teams-and-sharing",
+    "readingTime": 1,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the collaboration model",
+        "id": "choose-the-collaboration-model"
+      },
+      {
+        "level": 2,
+        "text": "Trace the grant to the row",
+        "id": "trace-the-grant-to-the-row"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "scenarios",
+    "order": 11,
+    "type": "chapter",
+    "title": "Security scenarios and answers",
+    "summary": "Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.",
+    "level": "beginner",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/scenarios",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--scenarios",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start with these practice rows",
+        "id": "start-with-these-practice-rows"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 1 - The app opens but the request list is empty",
+        "id": "scenario-1-the-app-opens-but-the-request-list-is-empty"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 2 - Read is wider than Write",
+        "id": "scenario-2-read-is-wider-than-write"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 3 - A note cannot be attached",
+        "id": "scenario-3-a-note-cannot-be-attached"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 4 - Give access without changing the owner",
+        "id": "scenario-4-give-access-without-changing-the-owner"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 5 - A manager can open West but not Finance",
+        "id": "scenario-5-a-manager-can-open-west-but-not-finance"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 6 - The row opens but Manager Review is protected",
+        "id": "scenario-6-the-row-opens-but-manager-review-is-protected"
+      },
+      {
+        "level": 2,
+        "text": "Scenario 7 - A narrow role did not reduce access",
+        "id": "scenario-7-a-narrow-role-did-not-reduce-access"
+      }
+    ]
+  }
+}

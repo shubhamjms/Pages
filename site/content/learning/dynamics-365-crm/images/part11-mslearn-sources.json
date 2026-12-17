@@ -1,0 +1,49 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. Complete original documentation images with separate callout rails.",
+  "retrieved": "2026-12-16",
+  "screenshots": [
+    {
+      "file": "part11-learn-team-inheritance.png",
+      "source": "https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined#role-access",
+      "originalImage": "https://learn.microsoft.com/en-us/power-platform/admin/media/member-privilege-inheritance.png",
+      "width": 520,
+      "height": 414,
+      "sha256": "0b403c440b3382c8b048aa67dc4639219adcf87acaa668888a9f1518c39dc808"
+    },
+    {
+      "file": "part11-learn-business-units.png",
+      "source": "https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds#hierarchical-data-access-structure",
+      "originalImage": "https://learn.microsoft.com/en-us/power-platform/admin/media/wp-security-cds/hierarchical-business-unit-data-access-example.png",
+      "width": 307,
+      "height": 340,
+      "sha256": "0200a54b5653aacbd21e35f73bc273a36a2fcf870c51ebd427c8214fdf906b1c"
+    },
+    {
+      "file": "part11-learn-enable-column-security.png",
+      "source": "https://learn.microsoft.com/en-us/power-platform/admin/field-level-security",
+      "originalImage": "https://learn.microsoft.com/en-us/power-platform/admin/media/field-security-advanced-options-enable.png",
+      "width": 422,
+      "height": 513,
+      "sha256": "1e6b4da13c4ebf4e905d79ad614400207fe2c332914fa4347e8088fb9d780a24"
+    },
+    {
+      "file": "part11-learn-column-permissions.png",
+      "source": "https://learn.microsoft.com/en-us/power-platform/admin/create-manage-masking-rules#grant-permissions-to-a-secured-column-with-a-masking-rule",
+      "originalImage": "https://learn.microsoft.com/en-us/power-platform/admin/media/create-and-manage-masking-rules/edit-column-security.png",
+      "width": 379,
+      "height": 352,
+      "sha256": "b1064dcf17c5ce469d3f02f8e550a65244a8e9f5642d270f27eeebcbafb04e08"
+    },
+    {
+      "file": "part11-learn-check-access.png",
+      "source": "https://learn.microsoft.com/en-us/power-apps/user/access-checker#check-your-access-to-a-row",
+      "originalImage": "https://learn.microsoft.com/en-us/power-apps/user/media/check-access-details.png",
+      "width": 2654,
+      "height": 1636,
+      "sha256": "718b04f85f5b8a1d7d1484f892956e74080aded18b9fc2faf871a72ba62e6d08"
+    }
+  ]
+}

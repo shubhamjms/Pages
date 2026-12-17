@@ -1,0 +1,73 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "custom-api-vs-plug-in",
+  "order": 20,
+  "type": "chapter",
+  "title": "What is a Custom API? How is it different from a plug-in?",
+  "summary": "Compare calling a named Dataverse operation with running a plug-in on a standard operation, using one Service Request example.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-plug-in",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What is a Custom API?",
+      "id": "what-is-a-custom-api"
+    },
+    {
+      "level": 2,
+      "text": "Follow the same request two ways",
+      "id": "follow-the-same-request-two-ways"
+    },
+    {
+      "level": 2,
+      "text": "How they work together",
+      "id": "how-they-work-together"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"what-is-a-custom-api\">What is a Custom API?</h2>\n<p>A <strong>Custom API</strong> gives Dataverse a new operation that callers can ask for by name. Dataverse already knows how to <strong>Update</strong> a row. Northstar adds <strong>Resolve Request</strong> so an app or flow can ask for the whole business operation instead of deciding which fields to update on its own.</p>\n<p>The API defines the <strong>contract</strong>: its name, what the caller sends, and what it can get back. For <strong>Resolve Request</strong>, the caller sends the request row, a resolution summary, and the version it saw. It gets back the request ID and an outcome, or an error. The <strong>plug-in is the C# code</strong> that carries out the operation in this example.</p>\n<h2 id=\"follow-the-same-request-two-ways\">Follow the same request two ways</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part20-api-vs-update-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part20-api-vs-update-title\">A standard save vs. a named operation</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-api-vs-update-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-api-vs-update-case-1\">Direct save - plug-in on Update</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Save the Service Request</strong><span>The form or integration sends a standard Update.</span></li><li><strong>Dataverse calls the matching plug-in step</strong><span>A synchronous step can reject a save that marks the request Resolved without a meaningful summary.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The caller did not ask for Resolve Request. Saving does not call that Custom API automatically.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part20-api-vs-update-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part20-api-vs-update-case-2\">Explicit call - Custom API</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Call Resolve Request</strong><span>The app or flow sends the row</span></li><li><strong>Dataverse runs its main plug-in</strong><span>The handler checks the request and updates the row only when the transition is allowed.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The caller receives the declared result, such as Resolved or AlreadyResolved, or an error.</p>\n      </section>\n    </div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Question</th>\n<th>Plug-in on a standard event</th>\n<th>Custom API with a plug-in handler</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>What starts it?</strong></td>\n<td>Dataverse reaches a matching step on an existing operation, such as <code>Update</code>.</td>\n<td>A caller asks for a named operation, such as <code>Resolve Request</code>.</td>\n</tr>\n<tr>\n<td><strong>What do you configure?</strong></td>\n<td>Register the class and a step with the message, stage, and mode.</td>\n<td>Define the message, inputs, and outputs. Attach the class through <strong>Plug-in Type</strong>. No separate SDK message step is needed for the main handler.</td>\n</tr>\n<tr>\n<td><strong>What is it good at?</strong></td>\n<td>Applying a rule to the writes covered by the registered step, regardless of which form or integration sent them.</td>\n<td>Giving several callers one operation and one result format, so they don’t each implement the same process.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-they-work-together\">How they work together</h2>\n<p><strong>They are not replacements for each other.</strong> “Create a Custom API” defines what callers can ask for. “Write a plug-in” defines what code Dataverse runs. In this example you do both.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: A Custom API can use a plug-in and still go through Update checks\n    accDescr: The caller invokes Resolve Request. Dataverse runs the main plug-in attached to the API. If it issues an Update, the matching standard Update plug-in steps can also run.\n    CALL[\"Caller asks for&lt;br/&gt;Resolve Request\"] --&gt; API[\"Custom API&lt;br/&gt;Named contract\"]\n    API --&gt; MAIN[\"Main plug-in&lt;br/&gt;Implements the contract\"]\n    MAIN --&gt;|If it issues Update| UPDATE[\"Standard Update&lt;br/&gt;Matching plug-in steps can run\"]\n</pre></div><ul>\n<li><strong>Use the Custom API</strong> when an app, flow, or integration should explicitly ask to resolve the request and receive a defined result.</li>\n<li><strong>Use a plug-in on the relevant writes</strong> when the rule must also hold for direct saves that don’t call the API. Prefer a supported built-in rule if it can enforce the same requirement.</li>\n<li><strong>Use both</strong> when you need the named operation <em>and</em> the validation on direct saves. Keep the write-time check in one clear place and test both paths.</li>\n</ul>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract\">Design the API contract</a> or <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api\">compare Custom APIs with classic workflows and other choices</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Create and use Custom APIs</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Dataverse event framework</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-api-vs-custom-action",
+    "order": 20,
+    "type": "chapter",
+    "title": "Custom API vs. Custom Action",
+    "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What does Action mean here?",
+        "id": "what-does-action-mean-here"
+      },
+      {
+        "level": 2,
+        "text": "Same business operation, two implementations",
+        "id": "same-business-operation-two-implementations"
+      },
+      {
+        "level": 2,
+        "text": "When to use each",
+        "id": "when-to-use-each"
+      }
+    ]
+  }
+}

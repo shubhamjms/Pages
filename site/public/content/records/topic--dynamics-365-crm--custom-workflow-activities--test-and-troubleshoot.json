@@ -1,0 +1,445 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "test-and-troubleshoot",
+  "order": 19,
+  "type": "chapter",
+  "title": "Test and troubleshoot",
+  "summary": "Verify the code, the designer mappings, and the saved record separately. Diagnose missing steps, errors, or success without a write.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--test-and-troubleshoot",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Test the workflow and the row",
+      "id": "test-the-workflow-and-the-row"
+    },
+    {
+      "level": 2,
+      "text": "Diagnose the first missing link",
+      "id": "diagnose-the-first-missing-link"
+    },
+    {
+      "level": 2,
+      "text": "Change it safely",
+      "id": "change-it-safely"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"test-the-workflow-and-the-row\">Test the workflow and the row</h2>\n<p>Use a different saved <strong>Service Request</strong> for each case. Reopen or refresh the row after the background job finishes. These are <strong>expected results</strong>, not proof of a run in your environment.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Before the run</th>\n<th>Expected System Job</th>\n<th>Expected saved result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Summary is <code> Replaced the charger. </code>; note is blank</td>\n<td>Succeeded</td>\n<td><code>Follow up: Replaced the charger.</code></td>\n</tr>\n<tr>\n<td>Summary is missing or spaces only; note is blank</td>\n<td>Failed with the activity’s validation message</td>\n<td>Note stays blank. The later <strong>Update Record</strong> step does not run.</td>\n</tr>\n<tr>\n<td>Note already says <code>Call on Friday.</code>; summary may be blank</td>\n<td>Succeeded</td>\n<td>Original note stays. The workflow never calls the activity or the update.</td>\n</tr>\n<tr>\n<td>Run again after a successful note update</td>\n<td>Succeeded</td>\n<td>Same note. There is no duplicate prefix because the blank-note branch is skipped.</td>\n</tr>\n</tbody>\n</table></div><div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part19-activity-outcomes-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part19-activity-outcomes-title\">Read the job result together with the saved note</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part19-activity-outcomes-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part19-activity-outcomes-case-1\">Valid input</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Activity returns text</strong><span>It trims the summary and adds the prefix.</span></li><li><strong>Update Record saves the output</strong><span>Verify the exact text on the refreshed request.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The code and the workflow mapping both did their jobs.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part19-activity-outcomes-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part19-activity-outcomes-case-2\">Invalid input</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Activity throws the validation error</strong><span>Open the background job to read it.</span></li><li><strong>Update Record never runs</strong><span>The original request remains saved with its note blank.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A failed background job does not undo the existing request.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part19-activity-outcomes-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part19-activity-outcomes-case-3\">Note already exists</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Blank-note condition is false</strong><span>The workflow does not invoke the activity.</span></li><li><strong>Reopen the request</strong><span>Check that the existing note was preserved.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A successful job may intentionally perform no write.</p>\n      </section>\n    </div><p>Find background runs in the workflow’s <strong>Process Session</strong> tab or <strong>System Jobs</strong>. Use the parent workflow name, row, and time to locate the run. Job retention can remove successful entries. If a separate real-time process calls an activity, check the operation’s error and any retained real-time error log instead of expecting a queued job. This lab uses a background workflow only.</p>\n<h2 id=\"diagnose-the-first-missing-link\">Diagnose the first missing link</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>Check first</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Activity type not listed in PRT</td>\n<td>Did you load the signed Release DLL with the public <code>CodeActivity</code> class? Check the actual DLL path and framework.</td>\n</tr>\n<tr>\n<td>Type registered but not under <strong>Add Step</strong></td>\n<td>Check the environment, <strong>Name</strong>, and <strong>WorkflowActivityGroupName</strong> on the activity type. Close and reopen the workflow designer.</td>\n</tr>\n<tr>\n<td>Workflow not offered on the request</td>\n<td>Check the primary table, activation, on-demand setting, app command, and the user’s access.</td>\n</tr>\n<tr>\n<td>Activity reports a missing summary</td>\n<td>Inspect the actual source row and confirm the input uses the current request’s field token, not a literal or the wrong related row.</td>\n</tr>\n<tr>\n<td>Job succeeds but note stays blank</td>\n<td>Check whether the If branch matched. In <strong>Update Record</strong>, verify the target row and the output token from the activity. Returning an output does not save it.</td>\n</tr>\n<tr>\n<td>Activity returns text but the update fails</td>\n<td>Check the destination column length and the caller’s permission to update that row. Read the failure before retrying.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"change-it-safely\">Change it safely</h2>\n<ul>\n<li>Keep the class and its input/output names and types stable for a compatible fix. Test an <strong>assembly update</strong> against existing callers before releasing it. For a breaking change, prefer a new activity type and migrate callers deliberately.</li>\n<li>Keep the assembly and its calling workflows in the deployment solution. Review dependencies before renaming, replacing, or unregistering anything.</li>\n<li>For a Power Automate migration, decide whether the calculation can be rewritten as an expression or needs a supported Dataverse operation such as a <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations\">Custom API</a>. A <code>CodeActivity</code> is not a native cloud-flow step.</li>\n</ul>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions\" target=\"_blank\" rel=\"noreferrer\">Workflow activity registration and debugging</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/monitor-manage-processes\" target=\"_blank\" rel=\"noreferrer\">Find background System Jobs</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/monitor-manage-processes\" target=\"_blank\" rel=\"noreferrer\">Monitor real-time workflows</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "use-it-in-a-workflow",
+    "order": 19,
+    "type": "chapter",
+    "title": "Call it from a classic workflow",
+    "summary": "Add Build Follow-up Note to a guarded workflow, map the input from the request, and save the activity's output in a separate step.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--use-it-in-a-workflow",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Set up the parent workflow",
+        "id": "set-up-the-parent-workflow"
+      },
+      {
+        "level": 2,
+        "text": "Map the input into the activity",
+        "id": "map-the-input-into-the-activity"
+      },
+      {
+        "level": 2,
+        "text": "Save the activity output on the request",
+        "id": "save-the-activity-output-on-the-request"
+      },
+      {
+        "level": 2,
+        "text": "Run the parent workflow",
+        "id": "run-the-parent-workflow"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-apis-and-business-operations",
+    "order": 20,
+    "title": "20 - Custom APIs and business operations",
+    "summary": "Design, create, and call a named Dataverse operation with labeled screens, then compare it with plug-ins and classic workflows.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "readingTime": 18,
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations",
+    "recordFile": "chapter--dynamics-365-crm--custom-apis-and-business-operations",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose an action, binding, and justified business boundary",
+        "id": "step-1-choose-an-action-binding-and-justified-business-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Write the exact request, response, and repeat contract",
+        "id": "step-2-write-the-exact-request-response-and-repeat-contract"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Design authorization and the main-operation association",
+        "id": "step-3-design-authorization-and-the-main-operation-association"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Validate local input and implement the caller-scoped operation",
+        "id": "step-4-validate-local-input-and-implement-the-caller-scoped-operation"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Create the API definition and associate the reviewed build",
+        "id": "step-5-create-the-api-definition-and-associate-the-reviewed-build"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Invoke the same contract through the SDK, Web API, or a flow",
+        "id": "step-6-invoke-the-same-contract-through-the-sdk-web-api-or-a-flow"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test the operation, failures, repeat calls, and concurrency",
+        "id": "step-7-test-the-operation-failures-repeat-calls-and-concurrency"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item custom-operation evidence pack",
+        "id": "step-8-complete-the-eight-item-custom-operation-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "custom-api-vs-plug-in",
+        "order": 20,
+        "type": "chapter",
+        "title": "What is a Custom API? How is it different from a plug-in?",
+        "summary": "Compare calling a named Dataverse operation with running a plug-in on a standard operation, using one Service Request example.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-plug-in",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What is a Custom API?",
+            "id": "what-is-a-custom-api"
+          },
+          {
+            "level": 2,
+            "text": "Follow the same request two ways",
+            "id": "follow-the-same-request-two-ways"
+          },
+          {
+            "level": 2,
+            "text": "How they work together",
+            "id": "how-they-work-together"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "custom-api-vs-custom-action",
+        "order": 20,
+        "type": "chapter",
+        "title": "Custom API vs. Custom Action",
+        "summary": "Compare a classic Custom Process Action with a Custom API, and learn what Action and Function mean in the Web API.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-custom-action",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What does Action mean here?",
+            "id": "what-does-action-mean-here"
+          },
+          {
+            "level": 2,
+            "text": "Same business operation, two implementations",
+            "id": "same-business-operation-two-implementations"
+          },
+          {
+            "level": 2,
+            "text": "When to use each",
+            "id": "when-to-use-each"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "design-the-contract",
+        "order": 20,
+        "type": "chapter",
+        "title": "Design the Custom API contract",
+        "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What is a Custom API?",
+            "id": "what-is-a-custom-api"
+          },
+          {
+            "level": 2,
+            "text": "Choose Action or Function",
+            "id": "choose-action-or-function"
+          },
+          {
+            "level": 2,
+            "text": "Choose what the call targets",
+            "id": "choose-what-the-call-targets"
+          },
+          {
+            "level": 2,
+            "text": "Write the exact request and response",
+            "id": "write-the-exact-request-and-response"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "create-the-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Create the API and its parameters",
+        "summary": "Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--create-the-api",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Open the Custom API designer",
+            "id": "open-the-custom-api-designer"
+          },
+          {
+            "level": 2,
+            "text": "Add the request parameters",
+            "id": "add-the-request-parameters"
+          },
+          {
+            "level": 2,
+            "text": "Add the response properties",
+            "id": "add-the-response-properties"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "implement-the-custom-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Implement the Custom API",
+        "summary": "Walk through the Resolve Request C# handler from input validation to a version-checked write and a typed response.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--implement-the-custom-api",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What goes in the C# project?",
+            "id": "what-goes-in-the-c-project"
+          },
+          {
+            "level": 2,
+            "text": "1. Read and validate the inputs",
+            "id": "1-read-and-validate-the-inputs"
+          },
+          {
+            "level": 2,
+            "text": "2. Check who can act and what is saved",
+            "id": "2-check-who-can-act-and-what-is-saved"
+          },
+          {
+            "level": 2,
+            "text": "3. Write only when needed and verify the result",
+            "id": "3-write-only-when-needed-and-verify-the-result"
+          },
+          {
+            "level": 2,
+            "text": "4. Return the declared outputs",
+            "id": "4-return-the-declared-outputs"
+          },
+          {
+            "level": 2,
+            "text": "Build, attach, and test",
+            "id": "build-attach-and-test"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "connect-the-handler",
+        "order": 20,
+        "type": "chapter",
+        "title": "Connect the main plug-in",
+        "summary": "Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--connect-the-handler",
+        "readingTime": 2,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Attach the class to the message",
+            "id": "attach-the-class-to-the-message"
+          },
+          {
+            "level": 2,
+            "text": "Follow the values through Execute",
+            "id": "follow-the-values-through-execute"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "end-to-end-code",
+        "order": 20,
+        "type": "chapter",
+        "title": "End-to-end C# lab",
+        "summary": "Run the Resolve Request SDK caller and main plug-in locally, then see how to wire the same code to a Dataverse Custom API.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--end-to-end-code",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What you'll build",
+            "id": "what-youll-build"
+          },
+          {
+            "level": 2,
+            "text": "Save and run the five files",
+            "id": "save-and-run-the-five-files"
+          },
+          {
+            "level": 2,
+            "text": "Connect the code to a real Custom API after approval",
+            "id": "connect-the-code-to-a-real-custom-api-after-approval"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "call-the-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Call and verify the Custom API",
+        "summary": "See where to enter the row ID and inputs in Power Automate, the Web API, and the .NET SDK, then verify the result.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--call-the-api",
+        "readingTime": 3,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Send one request to the same operation",
+            "id": "send-one-request-to-the-same-operation"
+          },
+          {
+            "level": 2,
+            "text": "Call it from Power Automate",
+            "id": "call-it-from-power-automate"
+          },
+          {
+            "level": 2,
+            "text": "Call it from the Web API or .NET SDK",
+            "id": "call-it-from-the-web-api-or-net-sdk"
+          },
+          {
+            "level": 2,
+            "text": "Check the result, not just the success status",
+            "id": "check-the-result-not-just-the-success-status"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-3",
+        "slug": "workflow-plugin-or-custom-api",
+        "order": 20,
+        "type": "chapter",
+        "title": "Workflow, plug-in, or Custom API?",
+        "summary": "Choose between a classic process, a reusable workflow activity, and a named operation, and learn when a classic workflow can call a Custom API.",
+        "level": "intermediate",
+        "updated": "2026-12-16",
+        "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api",
+        "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--workflow-plugin-or-custom-api",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Start with what should call the logic",
+            "id": "start-with-what-should-call-the-logic"
+          },
+          {
+            "level": 2,
+            "text": "Call a Custom API from a classic workflow",
+            "id": "call-a-custom-api-from-a-classic-workflow"
+          },
+          {
+            "level": 2,
+            "text": "Custom API or classic Custom Process Action?",
+            "id": "custom-api-or-classic-custom-process-action"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

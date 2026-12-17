@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "plug-in-vs-workflow-activity",
+  "order": 19,
+  "type": "chapter",
+  "title": "Plug-in vs. custom workflow activity",
+  "summary": "See what starts each kind of C# code, compare their strengths and trade-offs, and choose the right option for Northstar.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity",
+  "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--plug-in-vs-workflow-activity",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What starts the code?",
+      "id": "what-starts-the-code"
+    },
+    {
+      "level": 2,
+      "text": "Compare them side by side",
+      "id": "compare-them-side-by-side"
+    },
+    {
+      "level": 2,
+      "text": "Where each one has an advantage",
+      "id": "where-each-one-has-an-advantage"
+    },
+    {
+      "level": 2,
+      "text": "Choose for a real requirement",
+      "id": "choose-for-a-real-requirement"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 19,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "19 - Custom workflow activities",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities"
+  },
+  "html": "<h2 id=\"what-starts-the-code\">What starts the code?</h2>\n<p><strong>A plug-in is code that Dataverse calls for a registered operation. A custom workflow activity is code that a classic workflow calls as one of its steps.</strong></p>\n<p>Imagine Casey saving a Service Request. A plug-in registered for that request’s <strong>Update</strong> operation can run as part of the save. The custom activity <strong>Build Follow-up Note</strong> doesn’t run just because Casey edits the request. In this lab, Casey runs the parent workflow, and the workflow calls the activity only if the note is blank.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-part19-compare-execution-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-part19-compare-execution-title\">Two ways Dataverse reaches the C# code</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part19-compare-execution-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part19-compare-execution-case-1\">Plug-in - Dataverse calls the code</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Save request</strong><span>A form or integration sends a matching Update operation.</span></li><li><strong>Match the registration</strong><span>Dataverse calls the registered synchronous plug-in.</span></li><li><strong>Validate</strong><span>Check that a request being resolved has a summary.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The plug-in can reject that save if the check fails.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-part19-compare-execution-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-part19-compare-execution-case-2\">Custom workflow activity - the workflow calls the code</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>Run Workflow</strong><span>The on-demand parent workflow starts in the background.</span></li><li><strong>Reach the custom step</strong><span>Only the blank-note branch passes the summary into the activity.</span></li><li><strong>Return the note</strong><span>The next Update Record step saves the text.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> If the parent skips the step, the activity does not run.</p>\n      </section>\n    </div><h2 id=\"compare-them-side-by-side\">Compare them side by side</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Question</th>\n<th>Dataverse plug-in</th>\n<th>Custom workflow activity</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>What starts it?</strong></td>\n<td>A supported Dataverse operation matches a registered step, such as <strong>Update</strong> on Service Request.</td>\n<td>A classic workflow or supported classic process reaches the custom step. The parent decides what starts the process.</td>\n</tr>\n<tr>\n<td><strong>What do you register?</strong></td>\n<td>Register the assembly, then register the message, table where applicable, stage, and execution mode for the event example. The class implements <code>IPlugin</code>.</td>\n<td>Register the assembly and name the <code>CodeActivity</code> so it appears under <strong>Add Step</strong>. There is <strong>no SDK message step</strong> to register for the activity.</td>\n</tr>\n<tr>\n<td><strong>Where do the inputs come from?</strong></td>\n<td>From the operation’s context, such as <code>Target</code> or a registered image where supported.</td>\n<td>From the workflow’s argument mappings, such as <strong>Resolution Summary</strong> from the current row.</td>\n</tr>\n<tr>\n<td><strong>What happens to the result?</strong></td>\n<td>A synchronous step can reject the operation. In <strong>PreOperation</strong>, the plug-in can change the fields being saved. A regular event step does not expose a workflow designer output.</td>\n<td>An <code>OutArgument</code> can be used by a later workflow step. In this lab, returning <strong>Follow-up Note</strong> does not write to the row.</td>\n</tr>\n<tr>\n<td><strong>Does the caller wait?</strong></td>\n<td>The caller waits for a <strong>synchronous</strong> step. An <strong>asynchronous</strong> step runs later and cannot reject the original save.</td>\n<td>The activity follows the parent process’s timing. A <strong>background</strong> workflow cannot reject the original save. A <strong>real-time</strong> workflow can run as part of a supported operation; the activity itself is not a separate event registration.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"where-each-one-has-an-advantage\">Where each one has an advantage</h2>\n<ul>\n<li><strong>A plug-in is better when the rule belongs to the operation itself.</strong> You can choose the precise event and stage. A matching server-side step does not depend on which form is open, so the same logic can apply to supported updates from a form or integration. The trade-off is that you must register and test every operation you intend to cover. Synchronous code also adds time to the save.</li>\n<li><strong>A custom workflow activity is better when an existing classic workflow already owns the process.</strong> Keep the start conditions, branches, and later actions in the designer; put just the reusable calculation in C#. Multiple classic workflows can use the same activity with different mappings. The trade-off is that it only runs when a calling process reaches it, and Power Automate cannot add it as a native cloud-flow step.</li>\n</ul>\n<p><strong>Neither is always faster or better.</strong> Pick the behavior you need first. Don’t add a plug-in just to do work a built-in step can do, or add a new classic workflow just to call a calculation that belongs in a modern cloud flow.</p>\n<h2 id=\"choose-for-a-real-requirement\">Choose for a real requirement</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How to choose between a plug-in and a custom workflow activity\n    accDescr: Prefer a built-in option when it meets the requirement. Choose a plug-in when a Dataverse operation must call the code, a custom workflow activity when an existing classic process is the caller, or consider a Custom API for an explicit app or flow call.\n    START{\"Can a built-in rule, step,&lt;br/&gt;or cloud flow do the job?\"}\n    START --&gt;|Yes| BUILTIN[\"Use that option first\"]\n    START --&gt;|No| WHEN{\"What should call the code?\"}\n    WHEN --&gt;|A Dataverse operation| PLUGIN[\"Plug-in&lt;br/&gt;Use a synchronous step if the save must wait\"]\n    WHEN --&gt;|An existing classic process step| ACTIVITY[\"Custom workflow activity&lt;br/&gt;Map its input and output\"]\n    WHEN --&gt;|An explicit call from an app or flow| API[\"Consider a Custom API&lt;br/&gt;Define a request and response\"]\n</pre></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Northstar requirement</th>\n<th>What I would use</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Block a save when a request would become <strong>Resolved</strong> with a whitespace-only summary, and configuration alone cannot handle it.</td>\n<td><strong>Synchronous plug-in</strong> on the relevant writes.</td>\n<td>The response must say the save was rejected, not report a problem after it succeeded. Test the actual messages used by the app and integration.</td>\n</tr>\n<tr>\n<td>Two existing classic workflows need to build the same note from different source fields.</td>\n<td><strong>Custom workflow activity</strong>.</td>\n<td>Both workflows can map different inputs to one C# step and decide what to do with the returned text.</td>\n</tr>\n<tr>\n<td>Send a Teams notification after a request is saved.</td>\n<td><strong>Power Automate cloud flow</strong>, if it meets the requirement.</td>\n<td>The save doesn’t need to wait for Teams, and no C# is needed for a straightforward notification.</td>\n</tr>\n<tr>\n<td>Let an app or flow explicitly request <strong>Resolve Request</strong> and receive a result.</td>\n<td><strong>Custom API</strong>.</td>\n<td>This is a named operation with inputs and outputs, not a reaction to every matching save or an internal classic workflow step.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Remember:</strong> <em>Enforce a rule during the save</em> and <em>calculate a value for a workflow</em> are different jobs. The first can call for a plug-in; the second is where a custom workflow activity fits.</p>\n<p>For an explicit named operation instead, see <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api\">Workflow, plug-in, or Custom API?</a>.</p>\n<p><strong>Continue learning:</strong> <a href=\"#/learn/dynamics-365-crm/plug-ins-and-server-side-logic#pipeline-stages\">Part 18: Plug-in stages and timing</a> · <a href=\"#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters\">Part 19: Input and output parameters</a> · <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations\">Part 20: Custom APIs</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/plug-ins\" target=\"_blank\" rel=\"noreferrer\">Dataverse plug-ins and when to use them</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/workflow/workflow-extensions\" target=\"_blank\" rel=\"noreferrer\">Workflow extensions, arguments, and registration</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/replace-workflows-with-flows\" target=\"_blank\" rel=\"noreferrer\">Classic workflows vs. cloud flows</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "how-it-works",
+    "order": 19,
+    "type": "chapter",
+    "title": "How a custom workflow activity works",
+    "summary": "Follow a request from Run Workflow to the background job, the C# calculation, and the separate Update Record step.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/how-it-works",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--how-it-works",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What starts the activity?",
+        "id": "what-starts-the-activity"
+      },
+      {
+        "level": 2,
+        "text": "See the two steps in the designer",
+        "id": "see-the-two-steps-in-the-designer"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "input-and-output-parameters",
+    "order": 19,
+    "type": "chapter",
+    "title": "Input and output parameters",
+    "summary": "Tell input from output, map each to the right source or destination, and learn what RequiredArgument and supported types mean.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters",
+    "recordFile": "topic--dynamics-365-crm--custom-workflow-activities--input-and-output-parameters",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Follow one value in and one value out",
+        "id": "follow-one-value-in-and-one-value-out"
+      },
+      {
+        "level": 2,
+        "text": "Match the code to Set Properties",
+        "id": "match-the-code-to-set-properties"
+      },
+      {
+        "level": 2,
+        "text": "Pick a compatible type",
+        "id": "pick-a-compatible-type"
+      }
+    ]
+  }
+}

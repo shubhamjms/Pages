@@ -1,0 +1,78 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "security-layers",
+  "order": 11,
+  "type": "chapter",
+  "title": "Security layers",
+  "summary": "See how environment, app, table, row, and column access affect what a person can do in a model-driven app.",
+  "level": "beginner",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/security-and-administration/security-layers",
+  "recordFile": "topic--dynamics-365-crm--security-and-administration--security-layers",
+  "readingTime": 1,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Follow one request through the security checks",
+      "id": "follow-one-request-through-the-security-checks"
+    },
+    {
+      "level": 3,
+      "text": "Form controls and views are not security",
+      "id": "form-controls-and-views-are-not-security"
+    },
+    {
+      "level": 3,
+      "text": "Auditing records activity; it does not grant access",
+      "id": "auditing-records-activity-it-does-not-grant-access"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 11,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "11 - Security and administration",
+    "route": "#/learn/dynamics-365-crm/security-and-administration"
+  },
+  "html": "<h2 id=\"follow-one-request-through-the-security-checks\">Follow one request through the security checks</h2>\n<p>Casey opens <strong>Northstar Service Requests</strong> and tries to read <strong>Manager Review</strong> on <strong>SR-101</strong>. If something is missing, work down these checks.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Security checks for reading a protected value in a model-driven app\n    accDescr: First check environment and model-driven app access. Then check the table Read privilege and access to the particular row. If the column is secured, check column Read permission as well.\n    ENV[\"1. Environment&lt;br/&gt;Can Casey sign in here?\"] --&gt; APP[\"2. App&lt;br/&gt;Can Casey open this app?\"]\n    APP --&gt; TABLE[\"3. Table privilege&lt;br/&gt;Read on Service Request?\"]\n    TABLE --&gt; ROW[\"4. Row access&lt;br/&gt;Does Read reach SR-101?\"]\n    ROW --&gt; COLUMN[\"5. Secured column&lt;br/&gt;Profile grants Read on Manager Review?\"]\n    COLUMN --&gt; RESULT[\"Display the permitted value\"]\n</pre></div><p>App sharing doesn’t grant business-table permissions. A column profile cannot open an app or grant access to a row. An API integration doesn’t open the app, but its own identity still needs data access.</p>\n<h3 id=\"form-controls-and-views-are-not-security\">Form controls and views are not security</h3>\n<p>Hiding <strong>Manager Review</strong> or filtering a view doesn’t remove data access. Test the actual operation as the intended user.</p>\n<h3 id=\"auditing-records-activity-it-does-not-grant-access\">Auditing records activity; it does not grant access</h3>\n<p>See the <a href=\"#/learn/dynamics-365-crm/security-and-administration#step-6-plan-auditing-and-administrative-responsibilities\">audit checklist</a> before changing logging or retention.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/share-model-driven-app\" target=\"_blank\" rel=\"noreferrer\">Share a model-driven app</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">How row access is determined</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column-level security</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "role-types",
+    "order": 11,
+    "type": "chapter",
+    "title": "Security role types",
+    "summary": "Compare direct user and team assignments, then see how team inheritance affects access to owned rows.",
+    "level": "beginner",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/role-types",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--role-types",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Which kind of role are you looking at?",
+        "id": "which-kind-of-role-are-you-looking-at"
+      },
+      {
+        "level": 2,
+        "text": "Check direct roles and roles from teams",
+        "id": "check-direct-roles-and-roles-from-teams"
+      },
+      {
+        "level": 3,
+        "text": "What changes with Basic Read?",
+        "id": "what-changes-with-basic-read"
+      },
+      {
+        "level": 2,
+        "text": "Pick a built-in role for the job",
+        "id": "pick-a-built-in-role-for-the-job"
+      }
+    ]
+  }
+}

@@ -1,10 +1,21 @@
 ---
 title: 20 - Custom APIs and business operations
-summary: define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.
+summary: Design, create, and call a named Dataverse operation with labeled screens, then compare it with plug-ins and classic workflows.
 type: chapter
 level: intermediate
-updated: "2026-12-01"
+updated: "2026-12-16"
 draft: false
+topics:
+  - custom-api-vs-plug-in
+  - custom-api-vs-custom-action
+  - design-the-contract
+  - create-the-api
+  - implement-the-custom-api
+  - connect-the-handler
+  - end-to-end-code
+  - call-the-api
+  - workflow-plugin-or-custom-api
+sequenceTopics: true
 legacyAnchors:
   start-here-18: start-here
   step-1-choose-an-action-binding-and-justified-business-boundary: step-1-choose-an-action-binding-and-justified-business-boundary
@@ -43,6 +54,20 @@ flowchart TD
 ## Start here
 
 A custom API defines a **named Dataverse message**, not just a public URL or a plug-in class. Its definition, request parameters, response properties, implementing plug-in type, and calling clients must agree.
+
+| Visual guide | What you'll learn |
+|---|---|
+| [What is a Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in) | Compare a named operation with a plug-in on a standard save. |
+| [Custom API vs. Custom Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) | Compare classic workflow-based Actions with Custom APIs, and see why a Custom API can also be an Action. |
+| [Design the Custom API contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract) | Choose Action or Function, binding, inputs, and outputs. |
+| [Create the API and its parameters](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) | Use the labeled PRT designer to set up the definition and add inputs and outputs. |
+| [Implement the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) | Walk through the C# handler: read inputs, check access, update with a version check, and set outputs. |
+| [Connect the main plug-in](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) | Find the **Plug-in Type** lookup in Power Apps and see what the handler does. |
+| [End-to-end C# lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) | Download the exact handler and SDK caller, then run them against a local test fixture. |
+| [Call and verify the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api) | Pass the same contract from Power Automate, Web API, SDK, or JavaScript. |
+| [Workflow, plug-in, or Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api) | Compare what triggers each, and see how a compatible Custom API can be called from classic workflow. |
+
+Use the visual guides first. The eight steps below keep the full Northstar implementation, approvals, and test checklist together. The screenshots are Microsoft Learn reference examples, not screenshots of a deployed Northstar API.
 
 This example resolves the learning **custom Service Request table** by changing the approved **Request Stage** from In Progress to Resolved and storing a meaningful **Resolution Summary**. It does not close a standard Case, change system Status, complete a BPF, create an approval, or notify an external service.
 
@@ -123,7 +148,7 @@ Use the supported .NET Framework/SDK/package approach from Part 18. Custom API m
 
 Start with this independent helper in `ResolutionInput.cs`:
 
-```csharp
+```csharp ResolutionInput.cs
 using System;
 
 namespace Learning.Plugins
@@ -155,9 +180,9 @@ namespace Learning.Plugins
 
 `IsRowVersion` checks only token shape; it does not prove the token is current or belongs to the target. Preserve the observed token exactly. The API's update uses the server's concurrency mechanism to check it.
 
-Add the following `ResolveRequest.cs` to the same approved plug-in project. Configure every `REPLACE_...` string and nullable mapping/length from actual metadata before environment association.
+Add the following `ResolveRequest.cs` to the same approved plug-in project. Configure every `REPLACE_...` string and nullable mapping/length from actual metadata before environment association. The conditional `RESOLVE_REQUEST_OFFLINE_LAB` block is **only** for the [offline console lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code); do not define that symbol in the deployable project.
 
-```csharp
+```csharp ResolveRequest.cs
 using System;
 using System.ServiceModel;
 using Microsoft.Crm.Sdk.Messages;
@@ -169,6 +194,15 @@ namespace Learning.Plugins
 {
     public sealed class ResolveRequest : IPlugin
     {
+#if RESOLVE_REQUEST_OFFLINE_LAB
+        private const string ApiName = "lab_ResolveRequest";
+        private const string TableName = "lab_servicerequest";
+        private const string StageColumn = "lab_requeststage";
+        private const string SummaryColumn = "lab_resolutionsummary";
+        private static readonly int? InProgressValue = 20;
+        private static readonly int? ResolvedValue = 30;
+        private static readonly int? SummaryLimit = 200;
+#else
         private const string ApiName = "REPLACE_API_UNIQUE_NAME";
         private const string TableName = "REPLACE_REQUEST_TABLE_LOGICAL_NAME";
         private const string StageColumn = "REPLACE_REQUEST_STAGE_LOGICAL_NAME";
@@ -176,6 +210,7 @@ namespace Learning.Plugins
         private static readonly int? InProgressValue = null;
         private static readonly int? ResolvedValue = null;
         private static readonly int? SummaryLimit = null;
+#endif
 
         public void Execute(IServiceProvider serviceProvider)
         {
@@ -327,7 +362,7 @@ Stop without approval. Use the supported PRT custom API designer or solution exp
 | Plugin Type | Reviewed `Learning.Plugins.ResolveRequest` type in the registered assembly/package |
 | Execute Privilege Name | Approved existing privilege name, verified separately from row/column permissions |
 | Is Private | False for this discoverable learning contract; never used as the authorization check |
-| Enabled for Workflow | Choose deliberately; not a substitute for testing connector discoverability/invocation |
+| Enabled for Workflow | No for this lab. Choose it at creation only if the API must be callable from a compatible classic workflow; it is not the Power Automate connector setting. |
 
 1. Register the reviewed assembly/package using Part 18's supported framework/dependency process.
 2. Create the API in the approved solution and select the main plug-in type. Do not register an extra main-operation processing step.
@@ -347,7 +382,7 @@ For a model-driven app caller, the [Part 17 Resolve Request action lab](#/learn/
 
 For an approved SDK client, construct the request with this local helper; it creates no connection and does not execute anything:
 
-```csharp
+```csharp ResolveRequestCall.cs
 using System;
 using Microsoft.Xrm.Sdk;
 

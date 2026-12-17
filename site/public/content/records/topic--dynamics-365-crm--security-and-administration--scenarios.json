@@ -1,0 +1,318 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "scenarios",
+  "order": 11,
+  "type": "chapter",
+  "title": "Security scenarios and answers",
+  "summary": "Practice diagnosing empty grids, read-only rows, lookup permissions, sharing, business unit scope, and protected columns.",
+  "level": "beginner",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/security-and-administration/scenarios",
+  "recordFile": "topic--dynamics-365-crm--security-and-administration--scenarios",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start with these practice rows",
+      "id": "start-with-these-practice-rows"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 1 - The app opens but the request list is empty",
+      "id": "scenario-1-the-app-opens-but-the-request-list-is-empty"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 2 - Read is wider than Write",
+      "id": "scenario-2-read-is-wider-than-write"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 3 - A note cannot be attached",
+      "id": "scenario-3-a-note-cannot-be-attached"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 4 - Give access without changing the owner",
+      "id": "scenario-4-give-access-without-changing-the-owner"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 5 - A manager can open West but not Finance",
+      "id": "scenario-5-a-manager-can-open-west-but-not-finance"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 6 - The row opens but Manager Review is protected",
+      "id": "scenario-6-the-row-opens-but-manager-review-is-protected"
+    },
+    {
+      "level": 2,
+      "text": "Scenario 7 - A narrow role did not reduce access",
+      "id": "scenario-7-a-narrow-role-did-not-reduce-access"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 11,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "11 - Security and administration",
+    "route": "#/learn/dynamics-365-crm/security-and-administration"
+  },
+  "html": "<h2 id=\"start-with-these-practice-rows\">Start with these practice rows</h2>\n<p>These are <strong>expected results</strong>, not live tests. Casey and Jordan have <strong>User</strong> Read and Write and no reviewer profile. Morgan has access to <strong>Support, East, and West</strong>, plus the reviewer profile. Assume no other grants unless stated.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Row</th>\n<th>Owning business unit</th>\n<th>Owner</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>SR-101</td>\n<td>East</td>\n<td>Casey</td>\n</tr>\n<tr>\n<td>SR-102</td>\n<td>East</td>\n<td>Jordan</td>\n</tr>\n<tr>\n<td>SR-103</td>\n<td>West</td>\n<td>Dispatch owner team</td>\n</tr>\n<tr>\n<td>SR-104</td>\n<td>Finance</td>\n<td>Finance owner team</td>\n</tr>\n</tbody>\n</table></div><p>Open a permitted row and look for <strong>Check Access</strong> on the command bar or overflow menu. An authorized administrator can check another user without broadening that user’s access.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part11-learn-check-access-callouts-3284d2f8de52.svg\" alt=\"Read the Check Access panel with labeled callouts.\" width=\"3304\" height=\"1636\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn shows administrator access. Verify your results with the intended non-admin user. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part11-learn-check-access.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Choose the user:</strong> In User lookup, an authorized admin can select the test user.</li><li><strong>Find what granted access:</strong> Read the role, team, and business unit. Check the granted actions.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"scenario-1-the-app-opens-but-the-request-list-is-empty\">Scenario 1 - The app opens but the request list is empty</h2>\n<p><strong>Problem:</strong> Casey can open the app but sees no requests.</p>\n<p><strong>Answer:</strong> Check the view filter, then <strong>Service Request Read</strong> and its scope. Opening the app doesn’t grant Read on the table.</p>\n<p><strong>Verify:</strong> In an unfiltered practice view, check <strong>SR-101</strong> (owned) and <strong>SR-102</strong> (unshared).</p>\n<h2 id=\"scenario-2-read-is-wider-than-write\">Scenario 2 - Read is wider than Write</h2>\n<p><strong>Problem:</strong> In this case only, Casey has <strong>Read = Business Unit</strong> and <strong>Write = User</strong>. Casey can open SR-102 but cannot edit its summary.</p>\n<p><strong>Answer:</strong> East is in Read scope. Write reaches Casey’s own row, not Jordan’s.</p>\n<p><strong>Verify:</strong> Edit an ordinary field on SR-101, then try the same change on SR-102.</p>\n<h2 id=\"scenario-3-a-note-cannot-be-attached\">Scenario 3 - A note cannot be attached</h2>\n<p><strong>Problem:</strong> Casey can open SR-101 and create a Note, but attaching that Note to the request fails.</p>\n<p><strong>Answer:</strong> Check <strong>Append on Note</strong> and <strong>Append To on Service Request</strong>, plus rights on both rows.</p>\n<p><strong>Verify:</strong> Attach a synthetic note to SR-101 and retest a row outside Casey’s access.</p>\n<h2 id=\"scenario-4-give-access-without-changing-the-owner\">Scenario 4 - Give access without changing the owner</h2>\n<p><strong>Problem:</strong> Jordan should read SR-101 for a handover, while Casey remains its owner.</p>\n<p><strong>Answer:</strong> <strong>Share</strong> Read on SR-101. Jordan still needs base Read on the table.</p>\n<p><strong>Verify:</strong> Jordan can read but not edit SR-101. Casey remains owner. Other unshared rows stay out of reach.</p>\n<h2 id=\"scenario-5-a-manager-can-open-west-but-not-finance\">Scenario 5 - A manager can open West but not Finance</h2>\n<p><strong>Problem:</strong> Morgan can open SR-103 in West but cannot open SR-104 in Finance.</p>\n<p><strong>Answer:</strong> <strong>Parent: Child Business Units</strong> reaches West from Support, not its sibling Finance.</p>\n<p><strong>Verify:</strong> Compare SR-103 and SR-104. If Finance opens, trace the extra grant.</p>\n<h2 id=\"scenario-6-the-row-opens-but-manager-review-is-protected\">Scenario 6 - The row opens but Manager Review is protected</h2>\n<p><strong>Problem:</strong> Casey opens SR-101 but cannot see a known nonblank Manager Review value.</p>\n<p><strong>Answer:</strong> Casey has row access but no column Read grant. Morgan needs both the row grant and profile.</p>\n<p><strong>Verify:</strong> Casey cannot read or edit the review. Morgan can do both on SR-101 but the profile does not open SR-104.</p>\n<h2 id=\"scenario-7-a-narrow-role-did-not-reduce-access\">Scenario 7 - A narrow role did not reduce access</h2>\n<p><strong>Problem:</strong> A narrower role was added for Casey, but Casey can still read a Finance request.</p>\n<p><strong>Answer:</strong> Grants are cumulative. A team role, a share, another direct role, or enabled hierarchy security can still provide that access.</p>\n<p><strong>Verify:</strong> Find the grant in Check Access and retest after an approved correction.</p>\n<p><strong>Evidence:</strong> Record user, row, action, expected and actual result, and grant source. Mark unavailable tests <strong>Not run</strong>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/user/access-checker\" target=\"_blank\" rel=\"noreferrer\">Check Access in a model-driven app</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined\" target=\"_blank\" rel=\"noreferrer\">Dataverse record access</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/field-level-security\" target=\"_blank\" rel=\"noreferrer\">Column security profiles</a>.</p>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "column-security-profiles",
+    "order": 11,
+    "type": "chapter",
+    "title": "Column security profiles",
+    "summary": "Secure an eligible Manager Review column, grant the right profile permissions, and test with non-admin users who can already open the row.",
+    "level": "beginner",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/column-security-profiles",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--column-security-profiles",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Protect a column without hiding the whole row",
+        "id": "protect-a-column-without-hiding-the-whole-row"
+      },
+      {
+        "level": 2,
+        "text": "Enable security on the eligible column",
+        "id": "enable-security-on-the-eligible-column"
+      },
+      {
+        "level": 2,
+        "text": "Set the profile and permissions",
+        "id": "set-the-profile-and-permissions"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "business-rules-and-validation",
+    "order": 12,
+    "title": "12 - Business rules and validation",
+    "summary": "Follow labeled Power Apps screenshots to make a summary required on a form, then learn how to reject a blank summary at the Dataverse table.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-15",
+    "readingTime": 13,
+    "route": "#/learn/dynamics-365-crm/business-rules-and-validation",
+    "recordFile": "chapter--dynamics-365-crm--business-rules-and-validation",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Start here",
+        "id": "start-here"
+      },
+      {
+        "level": 2,
+        "text": "Step 1 - Choose the correct mechanism",
+        "id": "step-1-choose-the-correct-mechanism"
+      },
+      {
+        "level": 2,
+        "text": "Step 2 - Prepare actual fields and acceptance criteria",
+        "id": "step-2-prepare-actual-fields-and-acceptance-criteria"
+      },
+      {
+        "level": 2,
+        "text": "Step 3 - Design conditions, branches, and scope",
+        "id": "step-3-design-conditions-branches-and-scope"
+      },
+      {
+        "level": 3,
+        "text": "Business rule designer tools",
+        "id": "business-rule-designer-tools"
+      },
+      {
+        "level": 3,
+        "text": "Types of business rule actions",
+        "id": "types-of-business-rule-actions"
+      },
+      {
+        "level": 3,
+        "text": "When business rules run (triggers)",
+        "id": "when-business-rules-run-triggers"
+      },
+      {
+        "level": 2,
+        "text": "Step 4 - Create the form guidance rule",
+        "id": "step-4-create-the-form-guidance-rule"
+      },
+      {
+        "level": 3,
+        "text": "A. Open the rule designer",
+        "id": "a-open-the-rule-designer"
+      },
+      {
+        "level": 3,
+        "text": "B. Set the name, scope, and condition",
+        "id": "b-set-the-name-scope-and-condition"
+      },
+      {
+        "level": 3,
+        "text": "C. Add what happens on Yes and No",
+        "id": "c-add-what-happens-on-yes-and-no"
+      },
+      {
+        "level": 2,
+        "text": "Step 5 - Add supported table validation when required",
+        "id": "step-5-add-supported-table-validation-when-required"
+      },
+      {
+        "level": 2,
+        "text": "Step 6 - Validate, save, activate, and verify lifecycle",
+        "id": "step-6-validate-save-activate-and-verify-lifecycle"
+      },
+      {
+        "level": 2,
+        "text": "Step 7 - Test normal, negative, and alternate-entry behavior",
+        "id": "step-7-test-normal-negative-and-alternate-entry-behavior"
+      },
+      {
+        "level": 2,
+        "text": "Step 8 - Complete the eight-item rule evidence pack",
+        "id": "step-8-complete-the-eight-item-rule-evidence-pack"
+      },
+      {
+        "level": 2,
+        "text": "Official references for this part",
+        "id": "official-references-for-this-part"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "action-gallery",
+        "order": 12,
+        "type": "chapter",
+        "title": "Business rule action gallery",
+        "summary": "See the settings and expected result for each of the seven business rule actions, using the same Northstar Service Request.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-rules-and-validation/action-gallery",
+        "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--action-gallery",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "How to use the gallery",
+            "id": "how-to-use-the-gallery"
+          },
+          {
+            "level": 2,
+            "text": "Set Field Value",
+            "id": "set-field-value"
+          },
+          {
+            "level": 2,
+            "text": "Set Default Value",
+            "id": "set-default-value"
+          },
+          {
+            "level": 2,
+            "text": "Show Error Message",
+            "id": "show-error-message"
+          },
+          {
+            "level": 2,
+            "text": "Lock or unlock a field",
+            "id": "lock-or-unlock-a-field"
+          },
+          {
+            "level": 2,
+            "text": "Set Visibility",
+            "id": "set-visibility"
+          },
+          {
+            "level": 2,
+            "text": "Set Business Required",
+            "id": "set-business-required"
+          },
+          {
+            "level": 2,
+            "text": "Recommendation",
+            "id": "recommendation"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-crm",
+        "partKey": "stage-2",
+        "slug": "scenarios",
+        "order": 12,
+        "type": "chapter",
+        "title": "Business rule scenarios and limitations",
+        "summary": "Eight Northstar scenarios show when a business rule fits, when to configure a default without a condition, and when a different tool is needed.",
+        "level": "beginner",
+        "updated": "2026-12-15",
+        "route": "#/learn/dynamics-365-crm/business-rules-and-validation/scenarios",
+        "recordFile": "topic--dynamics-365-crm--business-rules-and-validation--scenarios",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the simplest tool that meets the requirement",
+            "id": "choose-the-simplest-tool-that-meets-the-requirement"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 1 - Require a summary only on resolved requests",
+            "id": "scenario-1-require-a-summary-only-on-resolved-requests"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 2 - Set, default, or suggest a priority",
+            "id": "scenario-2-set-default-or-suggest-a-priority"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 3 - No condition: start every new request at Normal",
+            "id": "scenario-3-no-condition-start-every-new-request-at-normal"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 4 - Send an overdue reminder without a save",
+            "id": "scenario-4-send-an-overdue-reminder-without-a-save"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 5 - Check a related row before accepting a save",
+            "id": "scenario-5-check-a-related-row-before-accepting-a-save"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 6 - Protect a sensitive field",
+            "id": "scenario-6-protect-a-sensitive-field"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 7 - Use an unsupported condition column",
+            "id": "scenario-7-use-an-unsupported-condition-column"
+          },
+          {
+            "level": 2,
+            "text": "Scenario 8 - Check a transition, not just a current value",
+            "id": "scenario-8-check-a-transition-not-just-a-current-value"
+          },
+          {
+            "level": 2,
+            "text": "When a suitable form rule still does not run",
+            "id": "when-a-suitable-form-rule-still-does-not-run"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

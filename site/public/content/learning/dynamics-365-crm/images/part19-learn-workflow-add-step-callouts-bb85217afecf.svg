@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1063" height="212" viewBox="0 0 1063 212">
+  <title>Choose the registered activity</title>
+  <desc>Group and step name: The left menu opens the group. The right item adds the activity.</desc>
+  <rect x="520" width="543" height="212" fill="#f7fafb"/>
+  <rect width="520" height="212" fill="#eff5f8"/>
+  <image x="520" y="90" width="543" height="32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAh8AAAAgCAYAAACy7hqAAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARfSURBVHhe7du/btNQFIDxPF+XBvEyVZdafYduHYIiFlbGLiBQR6RKFAmWtAiJsRtUCOlyz/3jnGM7TWLs1Im/K/0EOPa1g0T89TpMiqJwAAAAuxLig8FgjGtcX1+7xWLhvny7A4CdIj4YjJEO4gPAcynj4/HPXwAjIvHx6vUbANgJ4gNAGR8MBoPR95DPGr3SSnwAI6Xj4+HhAQB6IYP4ABBU4+Pnw28A6FQ1Pm59eAjiAxgp4gNA34gPAAbxAaBvrePjfv7CTSaT5Ny9b9inK/fzczdbNL8GoFvEB4C+tYuPxdxNX87dfdNrPSA+gO18+v6r1PT6U4gPAH1rFx8fzt2kKT4kShpWQ96fvXAzHxBhezjuoyvSfsUHdezZR79vPt4fk4LDxIecOx07nf+I2wAYEh3yb6RNgAwvPt65k+nM3TS+Nlw3l8fu5KrpNf9+0mdY0OK9ydyT03dq2527mOY5C/dW7QsMUbv48GIkLAOhxkdCjoOwrw8L+X18XJPCRK+gpHApY0QFThkfKVDyOULUsCIC1OT4aBMgxEc3nowP9X7enk5W7NckhsvRaeEt40Ofqx4mwPC0jo8orWCYIIgfeEHabiJBRcnjnx9udqbiQ80T546RkuPDfs8kKmMFQEnHh9gmQAYdH7czf9OdLX/KN1GiVxTkp39ZDSjchdyMJ8fu4tbvc+U/2NI+R5d38Ti/7ehylo6N+0kQhP3MTVzNv+Z6QgDkfWshoONDrjGeU44pr8mr/tkI583z+jn8Ndi/B1Y/MGz1+Ig2jI9IgkMiQOKgDAsVE13GB49agPWq8SEOJj5ySPg/L1cN4mMHu4IQt5U3cHPDlmN1kKSbdZhfz5nPJb9XN/QQLH7elddjVyMsHUnq+mpR8kRAmPeijxNrjgUGoNP4yL/KtrBKsW18qO+J6OPLxy7yKEbtA6DZYa98qJUEHwHhBi/bzQ1Y2JuwWY1IwrE5JMJ+9kZ+c1nEsEhRYo6X61h1PeHYzR676BWOMoiq81aZ14kP7J928REiQP0jzCsWISDitumZj4ytVz7Oyy+i6i+06i+c2kcvhAjQRMfHNuEhDjk+lpGhbBoftfnT9v+MDzN3upbVxybmvP598tgFe6aTlY9O1B67AGgrx8e24SH2Mj5CaDQ9dlE3Yb9v4/8E2SQ+wg29Or/XQXzYKJLX/BzrVi4q560+7uELpxg64gM4QDk6tg0PsZ/xkV5Lqz36C6f6Jh5uzGafOMf6+PDM/Olmv8n11EIghkx5Hep8QkJieT0rVM+r56zMBwzRcOIDwCAMLz7GRIJp+QVW4FARHwAM4uN55FWZtasewAEgPgAYxAeAvtXi42tEfAAjRXwA6BvxAcAgPgD0jfgAYBAfAPpGfAAwiA8AfSM+ABjV+ACAPshYGR8MBmNcQ8cHg8Fg9DlyfHz24SGIDwZjpCPHBwDsAvHBYDBCfMiHAQDsCvHBYIx85PjIHwYAsCtlfAAAAOxG4f4Bu5vN1JwosZkAAAAASUVORK5CYII="/>
+  <g font-family="Arial, sans-serif">
+    <text x="24" y="50" fill="#173648" font-size="24" font-weight="700">Choose the registered activity</text>
+    <path d="M 452 136.5 L 466 136.5 L 495 105 H 506" fill="none" stroke="#286484" stroke-width="2.5"/>
+    <path d="M 515 105 l -10 -6 v 12 Z" fill="#286484"/>
+    <rect x="24" y="85" width="428" height="103" rx="9" fill="#fff" stroke="#9ebac9"/>
+    <text x="42" y="116" fill="#163a50" font-size="24" font-weight="700">Group and step name</text>
+    <text fill="#274553" font-size="21"><tspan x="42" y="145">The left menu opens the group. The</tspan><tspan x="42" y="170">right item adds the activity.</tspan></text>
+  </g>
+</svg>

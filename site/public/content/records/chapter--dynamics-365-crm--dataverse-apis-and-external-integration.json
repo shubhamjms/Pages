@@ -72,66 +72,31 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "custom-apis-and-business-operations",
+    "slug": "workflow-plugin-or-custom-api",
     "order": 20,
-    "title": "20 - Custom APIs and business operations",
-    "summary": "define/test the input, handler and invocation contract locally; only with explicit approval create/call the API and verify the eight evidence items against actual stored results.",
     "type": "chapter",
+    "title": "Workflow, plug-in, or Custom API?",
+    "summary": "Choose between a classic process, a reusable workflow activity, and a named operation, and learn when a classic workflow can call a Custom API.",
     "level": "intermediate",
-    "updated": "2026-12-01",
-    "readingTime": 17,
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations",
-    "recordFile": "chapter--dynamics-365-crm--custom-apis-and-business-operations",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--workflow-plugin-or-custom-api",
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
-        "text": "Start here",
-        "id": "start-here"
+        "text": "Start with what should call the logic",
+        "id": "start-with-what-should-call-the-logic"
       },
       {
         "level": 2,
-        "text": "Step 1 - Choose an action, binding, and justified business boundary",
-        "id": "step-1-choose-an-action-binding-and-justified-business-boundary"
+        "text": "Call a Custom API from a classic workflow",
+        "id": "call-a-custom-api-from-a-classic-workflow"
       },
       {
         "level": 2,
-        "text": "Step 2 - Write the exact request, response, and repeat contract",
-        "id": "step-2-write-the-exact-request-response-and-repeat-contract"
-      },
-      {
-        "level": 2,
-        "text": "Step 3 - Design authorization and the main-operation association",
-        "id": "step-3-design-authorization-and-the-main-operation-association"
-      },
-      {
-        "level": 2,
-        "text": "Step 4 - Validate local input and implement the caller-scoped operation",
-        "id": "step-4-validate-local-input-and-implement-the-caller-scoped-operation"
-      },
-      {
-        "level": 2,
-        "text": "Step 5 - Create the API definition and associate the reviewed build",
-        "id": "step-5-create-the-api-definition-and-associate-the-reviewed-build"
-      },
-      {
-        "level": 2,
-        "text": "Step 6 - Invoke the same contract through the SDK, Web API, or a flow",
-        "id": "step-6-invoke-the-same-contract-through-the-sdk-web-api-or-a-flow"
-      },
-      {
-        "level": 2,
-        "text": "Step 7 - Test the operation, failures, repeat calls, and concurrency",
-        "id": "step-7-test-the-operation-failures-repeat-calls-and-concurrency"
-      },
-      {
-        "level": 2,
-        "text": "Step 8 - Complete the eight-item custom-operation evidence pack",
-        "id": "step-8-complete-the-eight-item-custom-operation-evidence-pack"
-      },
-      {
-        "level": 2,
-        "text": "Official references for this part",
-        "id": "official-references-for-this-part"
+        "text": "Custom API or classic Custom Process Action?",
+        "id": "custom-api-or-classic-custom-process-action"
       }
     ]
   },

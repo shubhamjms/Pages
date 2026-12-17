@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\shujadhav\\source\\james\\Pages\\site\\public\\content\\labs\\resolve-request\\ResolveRequestLab.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\shujadhav\\source\\james\\Pages\\site\\public\\content\\labs\\resolve-request\\ResolveRequestLab.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\shujadhav\\source\\james\\Pages\\site\\public\\content\\labs\\resolve-request\\ResolveRequestLab.csproj",
+        "projectName": "ResolveRequestLab",
+        "projectPath": "C:\\Users\\shujadhav\\source\\james\\Pages\\site\\public\\content\\labs\\resolve-request\\ResolveRequestLab.csproj",
+        "packagesPath": "C:\\Users\\shujadhav\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\shujadhav\\source\\james\\Pages\\site\\public\\content\\labs\\resolve-request\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\shujadhav\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net48"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://packagefeedproxy.microsoft.io/nuget/v3/index.json": {}
+        },
+        "frameworks": {
+          "net48": {
+            "framework": "net48",
+            "targetAlias": "net48",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "11.0.100"
+      },
+      "frameworks": {
+        "net48": {
+          "framework": "net48",
+          "targetAlias": "net48",
+          "dependencies": {
+            "Microsoft.CrmSdk.CoreAssemblies": {
+              "target": "Package",
+              "version": "[9.0.2.60, )"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100\\RuntimeIdentifierGraph.json"
+        }
+      },
+      "runtimes": {
+        "win-x86": {
+          "#import": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "connect-the-handler",
+  "order": 20,
+  "type": "chapter",
+  "title": "Connect the main plug-in",
+  "summary": "Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--connect-the-handler",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Attach the class to the message",
+      "id": "attach-the-class-to-the-message"
+    },
+    {
+      "level": 2,
+      "text": "Follow the values through Execute",
+      "id": "follow-the-values-through-execute"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"attach-the-class-to-the-message\">Attach the class to the message</h2>\n<p>The Custom API definition is the <strong>contract</strong>. The <code>IPlugin</code> class is the <strong>implementation</strong>. For this lab, use the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-4-validate-local-input-and-implement-the-caller-scoped-operation\">reviewed ResolveRequest code</a> with the actual metadata mappings. Build against the supported .NET Framework and SDK, then register the assembly in the approved environment.</p>\n<p>See the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api\">C# implementation walkthrough</a> to read the handler in small steps. Use the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code\">end-to-end C# lab</a> to run the caller and handler together without Dataverse.</p>\n<p>In the API definition, select <code>Learning.Plugins.ResolveRequest</code> as the <strong>Plug-in Type</strong> and save. In PRT, use the <strong>Assembly</strong> and <strong>Plugin</strong> fields in the API designer to make the same association. Do <strong>not</strong> register an extra SDK message step for the main implementation. Dataverse calls this associated class at <strong>MainOperation (30)</strong> for the Custom API. That is different from selecting a normal plug-in stage for a standard <code>Update</code>.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part20-learn-api-plugin-type-callouts-8163143d2b3a.svg\" alt=\"Attach the main handler in Power Apps with labeled callouts.\" width=\"1439\" height=\"331\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the Plug-in Type lookup. Select your reviewed ResolveRequest class from the registered assembly, not the sample result. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part20-learn-api-plugin-type.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Plug-in Type lookup:</strong> Open the API definition and find the registered class.</li><li><strong>Registered class:</strong> Verify the exact type and assembly before selecting it.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"follow-the-values-through-execute\">Follow the values through Execute</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>In the contract</th>\n<th>In the plug-in</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Implicit <code>Target</code></td>\n<td>Read <code>InputParameters[\"Target\"]</code> as the row’s <code>EntityReference</code>.</td>\n</tr>\n<tr>\n<td>Two required strings</td>\n<td>Read <code>ResolutionSummary</code> and <code>ExpectedRowVersion</code> from <code>InputParameters</code> and validate them.</td>\n</tr>\n<tr>\n<td>Business check</td>\n<td>Use the reviewed caller-scoped service. Check permissions and the current request stage before trying the conditional update.</td>\n</tr>\n<tr>\n<td><code>RequestId</code> and <code>Outcome</code></td>\n<td>Set these exact keys in <code>OutputParameters</code> only for a valid result. Return an error on an invalid transition or conflict.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How the Resolve Request main plug-in works\n    accDescr: Dataverse calls the associated MainOperation plug-in. It validates the caller, input and state, uses a version-checked update when needed, and returns a declared result only on success.\n    MESSAGE[\"Resolve Request&lt;br/&gt;Dataverse message\"] --&gt; MAIN[\"MainOperation&lt;br/&gt;Associated IPlugin\"]\n    MAIN --&gt; CHECK{\"Caller, input and state valid?\"}\n    CHECK --&gt;|No| ERROR[\"Return an error&lt;br/&gt;Do not move the request\"]\n    CHECK --&gt;|Yes| STATE{\"What is already saved?\"}\n    STATE --&gt;|Resolved with matching summary| REPEAT[\"AlreadyResolved&lt;br/&gt;No second write\"]\n    STATE --&gt;|In Progress| UPDATE[\"Conditional Update&lt;br/&gt;Use the supplied version\"]\n    STATE --&gt;|Any other state or different summary| ERROR\n    UPDATE --&gt;|Verified| DONE[\"Resolved&lt;br/&gt;Return the request ID\"]\n    UPDATE --&gt;|Conflict or failure| ERROR\n</pre></div><p><strong>A registered API isn’t proof that its logic ran.</strong> If the API has no main plug-in, it can still be callable and return default output values. Check the association, then verify the actual saved row. Also test the API execution privilege separately from the caller’s row and column access. <strong>Is Private</strong> only affects discovery; it does not authorize or deny a call.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api#write-a-plug-in-for-your-custom-api\" target=\"_blank\" rel=\"noreferrer\">Implement a Custom API with a plug-in</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in\" target=\"_blank\" rel=\"noreferrer\">Register a plug-in assembly</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "implement-the-custom-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Implement the Custom API",
+    "summary": "Walk through the Resolve Request C# handler from input validation to a version-checked write and a typed response.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--implement-the-custom-api",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What goes in the C# project?",
+        "id": "what-goes-in-the-c-project"
+      },
+      {
+        "level": 2,
+        "text": "1. Read and validate the inputs",
+        "id": "1-read-and-validate-the-inputs"
+      },
+      {
+        "level": 2,
+        "text": "2. Check who can act and what is saved",
+        "id": "2-check-who-can-act-and-what-is-saved"
+      },
+      {
+        "level": 2,
+        "text": "3. Write only when needed and verify the result",
+        "id": "3-write-only-when-needed-and-verify-the-result"
+      },
+      {
+        "level": 2,
+        "text": "4. Return the declared outputs",
+        "id": "4-return-the-declared-outputs"
+      },
+      {
+        "level": 2,
+        "text": "Build, attach, and test",
+        "id": "build-attach-and-test"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "end-to-end-code",
+    "order": 20,
+    "type": "chapter",
+    "title": "End-to-end C# lab",
+    "summary": "Run the Resolve Request SDK caller and main plug-in locally, then see how to wire the same code to a Dataverse Custom API.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--end-to-end-code",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you'll build",
+        "id": "what-youll-build"
+      },
+      {
+        "level": 2,
+        "text": "Save and run the five files",
+        "id": "save-and-run-the-five-files"
+      },
+      {
+        "level": 2,
+        "text": "Connect the code to a real Custom API after approval",
+        "id": "connect-the-code-to-a-real-custom-api-after-approval"
+      }
+    ]
+  }
+}

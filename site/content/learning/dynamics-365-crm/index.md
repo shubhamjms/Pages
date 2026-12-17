@@ -512,15 +512,9 @@ flowchart TD
 
 **Prerequisites:** Parts 09-10 and approved test personas with the necessary entitlements.
 
-**Planned topics:**
+**Lesson:** [Open Part 11 - Security and administration](#/learn/dynamics-365-crm/security-and-administration). Start with **what a role allows** and **which rows it reaches**, then test the result.
 
-- **Users and teams:** business units, owner teams, access teams, and approved test personas.
-- **Roles and privileges:** access levels, least privilege, and separation of duties.
-- **Record access:** ownership, assignment, sharing, and team-based access.
-- **App and column access:** distinguish application access from table/record privileges; configure column-security profiles for users or teams where needed.
-- **Administration and verification:** auditing, allowed/denied permission tests, and access-denied troubleshooting.
-
-**Lesson:** [Open Part 11 - Security and administration](#/learn/dynamics-365-crm/security-and-administration). Sections, examples and exercises are on the lesson page.
+**Walkthroughs:** [Security layers](#/learn/dynamics-365-crm/security-and-administration/security-layers) · [Role types and assignments](#/learn/dynamics-365-crm/security-and-administration/role-types) · [Table privileges](#/learn/dynamics-365-crm/security-and-administration/table-privileges) · [Access levels](#/learn/dynamics-365-crm/security-and-administration/access-levels) · [Teams and sharing](#/learn/dynamics-365-crm/security-and-administration/teams-and-sharing) · [Column security profiles](#/learn/dynamics-365-crm/security-and-administration/column-security-profiles) · [Scenarios and answers](#/learn/dynamics-365-crm/security-and-administration/scenarios).
 
 ### 12 - Business rules and validation
 
@@ -756,6 +750,8 @@ flowchart LR
 
 **Lesson:** [Open Part 19 - Custom workflow activities](#/learn/dynamics-365-crm/custom-workflow-activities).
 
+**Walkthroughs:** [How it works](#/learn/dynamics-365-crm/custom-workflow-activities/how-it-works) · [Plug-in vs. custom workflow activity](#/learn/dynamics-365-crm/custom-workflow-activities/plug-in-vs-workflow-activity) · [Input and output parameters](#/learn/dynamics-365-crm/custom-workflow-activities/input-and-output-parameters) · [Build the C# activity](#/learn/dynamics-365-crm/custom-workflow-activities/build-the-activity) · [Register the assembly](#/learn/dynamics-365-crm/custom-workflow-activities/register-the-assembly) · [Call it from a classic workflow](#/learn/dynamics-365-crm/custom-workflow-activities/use-it-in-a-workflow) · [Test and troubleshoot](#/learn/dynamics-365-crm/custom-workflow-activities/test-and-troubleshoot).
+
 ### 20 - Custom APIs and business operations
 
 ```mermaid
@@ -781,6 +777,8 @@ flowchart TD
 - **Verification:** SDK/Web API/flow invocation, repeated calls, stored results, and solution/version boundaries.
 
 **Lesson:** [Open Part 20 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations). Sections, examples and exercises are on the lesson page.
+
+**Walkthroughs:** [What is a Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in) · [Custom API vs. Custom Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) · [Design the contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract) · [Create the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) · [Implement the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) · [Connect the handler](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) · [End-to-end C# lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) · [Call the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api) · [Compare workflows, plug-ins, and Custom APIs](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api).
 
 ### 21 - Dataverse APIs and external integration
 

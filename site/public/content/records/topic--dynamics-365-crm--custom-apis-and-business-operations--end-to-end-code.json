@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "end-to-end-code",
+  "order": 20,
+  "type": "chapter",
+  "title": "End-to-end C# lab",
+  "summary": "Run the Resolve Request SDK caller and main plug-in locally, then see how to wire the same code to a Dataverse Custom API.",
+  "level": "intermediate",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--end-to-end-code",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What you'll build",
+      "id": "what-youll-build"
+    },
+    {
+      "level": 2,
+      "text": "Save and run the five files",
+      "id": "save-and-run-the-five-files"
+    },
+    {
+      "level": 2,
+      "text": "Connect the code to a real Custom API after approval",
+      "id": "connect-the-code-to-a-real-custom-api-after-approval"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"what-youll-build\">What you’ll build</h2>\n<p>The <strong>Resolve Request</strong> Custom API takes a Service Request row, a resolution summary, and the version that the caller saw. Its plug-in checks the request, updates it only when allowed, and returns <code>RequestId</code> and <code>Outcome</code>. This exercise runs the real C# handler with a fake Dataverse service. <strong>It does not sign in, register anything, or update Dataverse.</strong></p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Run the SDK caller and handler together\n    accDescr: The SDK caller builds the named request. The main plug-in validates it and asks the local fixture to perform the version-checked write. The caller reads the response or gets an error.\n    CALL[\"1. Build SDK request&lt;br/&gt;Target, summary, version\"] --&gt; HANDLER[\"2. Run ResolveRequest.Execute&lt;br/&gt;Check access, input, and state\"]\n    HANDLER --&gt; ROW[\"3. Use the fake Dataverse service&lt;br/&gt;Verify any needed update\"]\n    ROW --&gt; RESULT[\"4. Check the response&lt;br/&gt;RequestId and Outcome, or error\"]\n</pre></div><h2 id=\"save-and-run-the-five-files\">Save and run the five files</h2>\n<p>Use Windows with a <strong>.NET SDK</strong> and the <strong>.NET Framework 4.8 Developer Pack</strong>. Save these five files with their exact names in one folder. If a link opens the file in the browser, use <strong>Save as</strong>. Restore uses the declared Dataverse SDK NuGet package, not a Dataverse connection.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>File</th>\n<th>What to read first</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"./content/labs/resolve-request/ResolutionInput.cs\">ResolutionInput.cs</a></td>\n<td>Trims the summary, rejects blank or oversized input, and checks the shape of the version string.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/resolve-request/ResolveRequest.cs\">ResolveRequest.cs</a></td>\n<td>Implements the Custom API’s <code>IPlugin.Execute</code> method and sets the output values.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/resolve-request/ResolveRequestCall.cs\">ResolveRequestCall.cs</a></td>\n<td>Builds the <code>OrganizationRequest</code> with the exact message name and three input keys. It does not execute the request.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/resolve-request/Program.cs\">Program.cs</a></td>\n<td>Supplies a fake caller and row, runs the handler, and checks the result and write count.</td>\n</tr>\n<tr>\n<td><a href=\"./content/labs/resolve-request/ResolveRequestLab.csproj\">ResolveRequestLab.csproj</a></td>\n<td>Builds the console runner with the offline fixture enabled. This is not a deployable plug-in project.</td>\n</tr>\n</tbody>\n</table></div><p>From that folder, run:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet run --project .\\ResolveRequestLab.csproj\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Check</th>\n<th>Expected result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Resolve a request with a valid summary and version</td>\n<td><code>Resolved</code>, exact request ID, one verified write with trimmed text.</td>\n</tr>\n<tr>\n<td>Repeat the same resolution</td>\n<td><code>AlreadyResolved</code>, no second write.</td>\n</tr>\n<tr>\n<td>Repeat with a different summary</td>\n<td>Error; the saved summary is unchanged.</td>\n</tr>\n<tr>\n<td>Repeat without write access</td>\n<td>Error, even though a matching repeat would not write.</td>\n</tr>\n<tr>\n<td>Submit a stale version</td>\n<td>Conflict, no retry and no saved write.</td>\n</tr>\n<tr>\n<td>Submit whitespace only</td>\n<td>Input error before reading or writing the row.</td>\n</tr>\n<tr>\n<td>Run outside a transaction</td>\n<td>Context error before accessing the row.</td>\n</tr>\n<tr>\n<td>Simulate a failure when checking the saved result</td>\n<td>Error with no success outputs. <strong>The fake does not model rollback.</strong></td>\n</tr>\n</tbody>\n</table></div><p>Read the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-4-validate-local-input-and-implement-the-caller-scoped-operation\">full handler walkthrough</a> or the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations#step-6-invoke-the-same-contract-through-the-sdk-web-api-or-a-flow\">SDK caller and Web API examples</a> in the chapter for the full listing and explanation.</p>\n<h2 id=\"connect-the-code-to-a-real-custom-api-after-approval\">Connect the code to a real Custom API after approval</h2>\n<ol>\n<li>In a separate <strong>signed .NET Framework 4.8 class library</strong>, add only <code>ResolutionInput.cs</code> and <code>ResolveRequest.cs</code> from this lab and reference the Dataverse SDK. Do <strong>not</strong> register the console executable or define <code>RESOLVE_REQUEST_OFFLINE_LAB</code> in the deployable project.</li>\n<li>Replace the <code>REPLACE_...</code> names and null configuration in <code>ResolveRequest.cs</code> with verified API and table names, Choice values, and summary length. The sample names <code>lab_...</code>, versions <code>100</code>/<code>101</code>, and Choice values <code>20</code>/<code>30</code> are for the fixture only. Build the signed Release DLL.</li>\n<li>Use the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api\">creation guide</a> to define an <strong>Entity-bound Action</strong>. Add required <code>String</code> inputs <code>ResolutionSummary</code> and <code>ExpectedRowVersion</code>; add <code>RequestId</code> (<code>Guid</code>) and <code>Outcome</code> (<code>String</code>) outputs. Dataverse supplies <code>Target</code>.</li>\n<li>Register the reviewed assembly and <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler\">set the API’s Plug-in Type</a> to <code>Learning.Plugins.ResolveRequest</code>. Do not register a separate message step for its main implementation.</li>\n<li>In a separately approved authenticated SDK client, use <code>ResolveRequestCall.Build</code> with the verified names and the version observed for the same row, then call <code>service.Execute</code>. Confirm the response ID and outcome and re-read the row. See <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api\">Call and verify the Custom API</a> for the equivalent Web API and Power Automate mappings.</li>\n</ol>\n<p>Passing the console checks confirms the request, handler, and response agree <strong>in the fixture</strong>. Live metadata, permissions, transaction rollback, and integration behavior require their own tests.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "connect-the-handler",
+    "order": 20,
+    "type": "chapter",
+    "title": "Connect the main plug-in",
+    "summary": "Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--connect-the-handler",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Attach the class to the message",
+        "id": "attach-the-class-to-the-message"
+      },
+      {
+        "level": 2,
+        "text": "Follow the values through Execute",
+        "id": "follow-the-values-through-execute"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "call-the-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Call and verify the Custom API",
+    "summary": "See where to enter the row ID and inputs in Power Automate, the Web API, and the .NET SDK, then verify the result.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--call-the-api",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Send one request to the same operation",
+        "id": "send-one-request-to-the-same-operation"
+      },
+      {
+        "level": 2,
+        "text": "Call it from Power Automate",
+        "id": "call-it-from-power-automate"
+      },
+      {
+        "level": 2,
+        "text": "Call it from the Web API or .NET SDK",
+        "id": "call-it-from-the-web-api-or-net-sdk"
+      },
+      {
+        "level": 2,
+        "text": "Check the result, not just the success status",
+        "id": "check-the-result-not-just-the-success-status"
+      }
+    ]
+  }
+}

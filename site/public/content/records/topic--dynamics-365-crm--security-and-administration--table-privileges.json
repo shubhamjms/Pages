@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-2",
+  "slug": "table-privileges",
+  "order": 11,
+  "type": "chapter",
+  "title": "Table privileges and what they do",
+  "summary": "Learn all eight Dataverse table privileges, including how Append and Append To work together and how Assign differs from Share.",
+  "level": "beginner",
+  "updated": "2026-12-16",
+  "route": "#/learn/dynamics-365-crm/security-and-administration/table-privileges",
+  "recordFile": "topic--dynamics-365-crm--security-and-administration--table-privileges",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Privilege means what action is allowed",
+      "id": "privilege-means-what-action-is-allowed"
+    },
+    {
+      "level": 2,
+      "text": "Append and Append To work as a pair",
+      "id": "append-and-append-to-work-as-a-pair"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the role, not just its name",
+      "id": "inspect-the-role-not-just-its-name"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 2 - Configure, Secure and Automate",
+  "position": 11,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "11 - Security and administration",
+    "route": "#/learn/dynamics-365-crm/security-and-administration"
+  },
+  "html": "<h2 id=\"privilege-means-what-action-is-allowed\">Privilege means what action is allowed</h2>\n<p>Read a role setting as <strong>table + privilege + access level</strong>. For example, <strong>Service Request + Read + Business Unit</strong> lets Casey read requests in the role’s unit. It doesn’t give her <strong>Write</strong> at the same level.</p>\n<p><img src=\"./content/learning/dynamics-365-crm/images/part11-role-grid-example.svg\" alt=\"Teaching diagram: 1. Table is Service Request; 2. Privilege is Read; 3. Access level is Business Unit. Casey can read requests in that unit, but this grant does not let her edit them.\" loading=\"lazy\" /></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Privilege</th>\n<th>What it lets you do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Create</strong></td>\n<td>Make a new request.</td>\n</tr>\n<tr>\n<td><strong>Read</strong></td>\n<td>View a request’s permitted data.</td>\n</tr>\n<tr>\n<td><strong>Write</strong></td>\n<td>Change an existing request. Secured columns may need another grant.</td>\n</tr>\n<tr>\n<td><strong>Delete</strong></td>\n<td>Remove a request, not just close it.</td>\n</tr>\n<tr>\n<td><strong>Append</strong></td>\n<td>Attach this row to another row.</td>\n</tr>\n<tr>\n<td><strong>Append To</strong></td>\n<td>Let another row attach to this row.</td>\n</tr>\n<tr>\n<td><strong>Assign</strong></td>\n<td>Change the owner of the request.</td>\n</tr>\n<tr>\n<td><strong>Share</strong></td>\n<td>Give access to a request without changing its owner.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"append-and-append-to-work-as-a-pair\">Append and Append To work as a pair</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    accTitle: Append is on the note and Append To is on the request\n    accDescr: The note is the row being attached, so it needs Append. The Service Request is the receiving row, so it needs Append To. The operation must also satisfy the applicable access and Create or Write requirements.\n    NOTE[\"Note: the row you attach&lt;br/&gt;Needs Append\"] --&gt;|Attach note to request| REQUEST[\"Request: the receiving row&lt;br/&gt;Needs Append To\"]\n</pre></div><p>Check the applicable <strong>Create</strong> or <strong>Write</strong> permission as well. For many-to-many links, use <strong>Append on both tables</strong>, not the Note pattern.</p>\n<h2 id=\"inspect-the-role-not-just-its-name\">Inspect the role, not just its name</h2>\n<p>In <strong>Security roles &gt; Tables</strong>, check each privilege on the selected table. A <strong>Permission Settings</strong> preset can change multiple grants at once. Tasks like activating rules or exporting to Excel are separate privileges.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/security-and-administration/access-levels\">See which rows each access level reaches</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse privileges and levels</a> · <a href=\"https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined#privilege-check\" target=\"_blank\" rel=\"noreferrer\">Privilege checks before row access</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "role-types",
+    "order": 11,
+    "type": "chapter",
+    "title": "Security role types",
+    "summary": "Compare direct user and team assignments, then see how team inheritance affects access to owned rows.",
+    "level": "beginner",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/role-types",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--role-types",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Which kind of role are you looking at?",
+        "id": "which-kind-of-role-are-you-looking-at"
+      },
+      {
+        "level": 2,
+        "text": "Check direct roles and roles from teams",
+        "id": "check-direct-roles-and-roles-from-teams"
+      },
+      {
+        "level": 3,
+        "text": "What changes with Basic Read?",
+        "id": "what-changes-with-basic-read"
+      },
+      {
+        "level": 2,
+        "text": "Pick a built-in role for the job",
+        "id": "pick-a-built-in-role-for-the-job"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-2",
+    "slug": "access-levels",
+    "order": 11,
+    "type": "chapter",
+    "title": "Access levels and business units",
+    "summary": "Compare None, User, Business Unit, Parent Child Business Units, and Organization on the same Service Request rows.",
+    "level": "beginner",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/security-and-administration/access-levels",
+    "recordFile": "topic--dynamics-365-crm--security-and-administration--access-levels",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Access level means which rows",
+        "id": "access-level-means-which-rows"
+      },
+      {
+        "level": 2,
+        "text": "Compare the same Read privilege at each level",
+        "id": "compare-the-same-read-privilege-at-each-level"
+      }
+    ]
+  }
+}

@@ -1957,6 +1957,24 @@ function generateSeoFiles(blog) {
   fs.writeFileSync(path.join(projectRoot, "public", "sitemap.xml"), sitemap);
 }
 
+function publishResolveRequestLab() {
+  const chapter = readMarkdown("learning/dynamics-365-crm/chapters/20-custom-apis-and-business-operations.md");
+  const tokens = new MarkdownIt().parse(chapter.body, {});
+  const output = path.join(publicContentRoot, "labs", "resolve-request");
+  fs.mkdirSync(output, { recursive: true });
+
+  for (const file of ["ResolutionInput.cs", "ResolveRequest.cs", "ResolveRequestCall.cs"]) {
+    const blocks = tokens.filter((token) => token.type === "fence" && token.info === `csharp ${file}`);
+    if (blocks.length !== 1 || !blocks[0].content.trim()) {
+      throw new Error(`${chapter.sourcePath}: expected one C# code block for ${file}.`);
+    }
+    fs.writeFileSync(path.join(output, file), blocks[0].content);
+  }
+  for (const file of ["ResolveRequestLab.csproj", "Program.cs"]) {
+    fs.copyFileSync(path.join(projectRoot, "labs", "resolve-request", file), path.join(output, file));
+  }
+}
+
 export function generateContent() {
   fs.rmSync(generatedRoot, { recursive: true, force: true });
   fs.rmSync(publicContentRoot, { recursive: true, force: true });
@@ -1973,6 +1991,7 @@ export function generateContent() {
   const articles = buildArticles(topicSlugs);
   const linkedinArticles = buildLinkedInArticles();
   const guides = buildGuides();
+  publishResolveRequestLab();
   const toolLibrary = buildTools(new Set(articles.map((article) => article.slug)));
   validateHome(
     homeSource.data,
