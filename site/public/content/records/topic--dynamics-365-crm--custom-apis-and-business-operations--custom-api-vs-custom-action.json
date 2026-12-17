@@ -41,67 +41,62 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "custom-api-vs-plug-in",
+    "slug": "events-and-callbacks",
     "order": 20,
     "type": "chapter",
-    "title": "What is a Custom API? How is it different from a plug-in?",
-    "summary": "Compare calling a named Dataverse operation with running a plug-in on a standard operation, using one Service Request example.",
+    "title": "Custom APIs, business events, and callbacks",
+    "summary": "Separate calls from subscriptions, see how to configure a cataloged Action trigger, and design reliable completion notifications.",
     "level": "intermediate",
-    "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-plug-in",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/events-and-callbacks",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--events-and-callbacks",
     "readingTime": 3,
     "headings": [
       {
         "level": 2,
-        "text": "What is a Custom API?",
-        "id": "what-is-a-custom-api"
+        "text": "Calling an Action and listening for it are different",
+        "id": "calling-an-action-and-listening-for-it-are-different"
       },
       {
         "level": 2,
-        "text": "Follow the same request two ways",
-        "id": "follow-the-same-request-two-ways"
+        "text": "Trigger a flow from a Dataverse business event",
+        "id": "trigger-a-flow-from-a-dataverse-business-event"
       },
       {
         "level": 2,
-        "text": "How they work together",
-        "id": "how-they-work-together"
+        "text": "Design a callback that can recover",
+        "id": "design-a-callback-that-can-recover"
       }
     ]
   },
   "next": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "design-the-contract",
+    "slug": "workflow-plugin-or-custom-api",
     "order": 20,
     "type": "chapter",
-    "title": "Design the Custom API contract",
-    "summary": "Choose an Action or Function, decide what it is bound to, and define the inputs and results for Northstar's Resolve Request operation.",
+    "title": "Workflow, plug-in, or Custom API?",
+    "summary": "Choose between a classic process, a reusable workflow activity, and a named operation, and learn when a classic workflow can call a Custom API.",
     "level": "intermediate",
     "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--design-the-contract",
-    "readingTime": 3,
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--workflow-plugin-or-custom-api",
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
-        "text": "What is a Custom API?",
-        "id": "what-is-a-custom-api"
+        "text": "Start with what should call the logic",
+        "id": "start-with-what-should-call-the-logic"
       },
       {
         "level": 2,
-        "text": "Choose Action or Function",
-        "id": "choose-action-or-function"
+        "text": "Call a Custom API from a classic workflow",
+        "id": "call-a-custom-api-from-a-classic-workflow"
       },
       {
         "level": 2,
-        "text": "Choose what the call targets",
-        "id": "choose-what-the-call-targets"
-      },
-      {
-        "level": 2,
-        "text": "Write the exact request and response",
-        "id": "write-the-exact-request-and-response"
+        "text": "Custom API or classic Custom Process Action?",
+        "id": "custom-api-or-classic-custom-process-action"
       }
     ]
   }

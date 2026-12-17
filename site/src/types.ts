@@ -59,6 +59,7 @@ export interface ChapterSummary {
   recordFile: string;
   headings: HeadingRecord[];
   topics?: ChapterSummary[];
+  topicGroups?: { title: string; topics: string[] }[];
   sequenceTopics?: boolean;
   sectionRoutes?: Partial<Record<string, string>>;
 }

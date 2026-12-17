@@ -1,0 +1,98 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "first-custom-api",
+  "order": 20,
+  "type": "chapter",
+  "title": "Create your first Custom API",
+  "summary": "Register and call a small Global Action with no handler or business data, then follow the standard build order for a real operation.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/first-custom-api",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--first-custom-api",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start with one call and no business logic",
+      "id": "start-with-one-call-and-no-business-logic"
+    },
+    {
+      "level": 3,
+      "text": "1. Create the message",
+      "id": "1-create-the-message"
+    },
+    {
+      "level": 3,
+      "text": "2. Call it and verify the result",
+      "id": "2-call-it-and-verify-the-result"
+    },
+    {
+      "level": 2,
+      "text": "Standard build order for a real Custom API",
+      "id": "standard-build-order-for-a-real-custom-api"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"start-with-one-call-and-no-business-logic\">Start with one call and no business logic</h2>\n<p>Make a practice Action called <strong>Check API Connection</strong>. It takes no inputs, returns no outputs, and changes no business rows. This lets you learn the portal fields and the call before dealing with C#, table bindings, or security rules for a real operation. Use a dedicated unmanaged solution in an approved practice environment; these steps save API metadata even though the call itself does not write business data.</p>\n<h3 id=\"1-create-the-message\">1. Create the message</h3>\n<p>Open <a href=\"https://make.powerapps.com\" target=\"_blank\" rel=\"noreferrer\">Power Apps</a>, verify the environment, and open <strong>Solutions → your practice solution → New → More → Other → Custom API</strong>. Set these fields, then save:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>Practice setting</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Display Name / Name</strong></td>\n<td><code>Check API Connection</code></td>\n</tr>\n<tr>\n<td><strong>Unique Name</strong></td>\n<td>Your solution publisher’s prefix plus <code>_CheckApiConnection</code>, for example <code>learn_CheckApiConnection</code>. Copy the exact name you save.</td>\n</tr>\n<tr>\n<td><strong>Description</strong></td>\n<td><code>Confirms the caller can reach a Dataverse Action. Does not change rows.</code></td>\n</tr>\n<tr>\n<td><strong>Owner</strong></td>\n<td>Leave the form’s default owner unless your practice solution requires a different owner.</td>\n</tr>\n<tr>\n<td><strong>Binding Type / Bound Entity Logical Name</strong></td>\n<td>Select <strong>Global</strong> and leave the table field blank. No row ID is needed.</td>\n</tr>\n<tr>\n<td><strong>Is Function / Is Private</strong></td>\n<td><strong>No</strong> for both: this is a discoverable Action.</td>\n</tr>\n<tr>\n<td><strong>Enabled for Workflow</strong></td>\n<td><strong>No</strong>. This check is not called by a classic workflow.</td>\n</tr>\n<tr>\n<td><strong>Allowed Custom Processing Step Type</strong></td>\n<td><strong>None</strong>.</td>\n</tr>\n<tr>\n<td><strong>Execute Privilege Name</strong></td>\n<td>Leave blank for this check only; it has no business logic or data access.</td>\n</tr>\n<tr>\n<td><strong>Plug-in Type</strong></td>\n<td>Leave blank for this check only.</td>\n</tr>\n<tr>\n<td><strong>Request parameters / Response properties</strong></td>\n<td>Add none.</td>\n</tr>\n</tbody>\n</table></div><p>See the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-settings#read-the-power-apps-definition-form\">labeled Power Apps form</a> for field locations. Its callouts describe the <strong>next</strong> exercise, so use the values in the table above for this Global Action. If you’re working in the Plug-in Registration Tool instead, see the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api#open-the-custom-api-designer\">labeled PRT form</a>.</p>\n<h3 id=\"2-call-it-and-verify-the-result\">2. Call it and verify the result</h3>\n<p>From an approved, authenticated Web API client, send the following request to the <strong>Dataverse organization URL</strong>, not <code>make.powerapps.com</code>. Substitute the exact unique name you saved. For caller identity and permissions, see <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity\">Check who is calling Dataverse</a>.</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">POST [Org URI]/api/data/v9.2/[ApiUniqueName]\nContent-Type: application/json\n\n{}\n</code></pre>\n<p>Expect <strong>204 No Content</strong>. There’s no JSON to read because the Action has no response properties. If Dataverse can’t find it, check the organization, exact name, and Action/Global settings in the service’s <code>$metadata</code>. For an access error, check the caller’s permissions rather than switching to an administrator to make the test pass.</p>\n<p><strong>What this proves:</strong> Dataverse recognized the message and accepted the call from that caller. It does <strong>not</strong> prove that a plug-in ran, a row changed, or a business rule passed.</p>\n<h2 id=\"standard-build-order-for-a-real-custom-api\">Standard build order for a real Custom API</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Standard order for a plug-in-backed Custom API\n    accDescr: Design the contract, write and test the handler, register the assembly, create the definition and parameters, attach the handler, then call and verify the operation.\n    DESIGN[\"1. Design the contract&lt;br/&gt;Action or Function, binding, inputs, outputs, access\"] --&gt; BUILD[\"2. Build and test locally&lt;br/&gt;Visual Studio and the offline lab\"]\n    BUILD --&gt; REGISTER[\"3. Register the assembly&lt;br/&gt;Plug-in Registration Tool\"]\n    REGISTER --&gt; CREATE[\"4. Create the API and its parameters&lt;br/&gt;Power Apps solution or PRT\"]\n    CREATE --&gt; LINK[\"5. Attach the class&lt;br/&gt;Set Plug-in Type; no separate main step\"]\n    LINK --&gt; VERIFY[\"6. Call and verify&lt;br/&gt;Client or flow, actual outcome and saved data\"]\n</pre></div><p>Next, look at the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-components\">solution components</a> before designing the Resolve Request contract. Unlike the first exercise, it is <strong>Entity-bound</strong>, has typed inputs and outputs, and needs a C# handler. You can save the API definition before the assembly is ready, but attach the registered <strong>Plug-in Type</strong> before testing any business behavior. If you select the class while creating the API, the attachment step is just a verification.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-custom-api-maker-portal\" target=\"_blank\" rel=\"noreferrer\">Create a Custom API in Power Apps</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Invoke a Custom API without a plug-in</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions\" target=\"_blank\" rel=\"noreferrer\">Call Actions through the Dataverse Web API</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "custom-api-vs-plug-in",
+    "order": 20,
+    "type": "chapter",
+    "title": "What is a Custom API? How is it different from a plug-in?",
+    "summary": "Compare calling a named Dataverse operation with running a plug-in on a standard operation, using one Service Request example.",
+    "level": "intermediate",
+    "updated": "2026-12-16",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--custom-api-vs-plug-in",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is a Custom API?",
+        "id": "what-is-a-custom-api"
+      },
+      {
+        "level": 2,
+        "text": "Follow the same request two ways",
+        "id": "follow-the-same-request-two-ways"
+      },
+      {
+        "level": 2,
+        "text": "How they work together",
+        "id": "how-they-work-together"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "api-components",
+    "order": 20,
+    "type": "chapter",
+    "title": "Custom API solution components",
+    "summary": "See what belongs in the solution and how the API definition, parameters, plug-in assembly, and callers fit together.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/api-components",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--api-components",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What goes in the solution?",
+        "id": "what-goes-in-the-solution"
+      }
+    ]
+  }
+}

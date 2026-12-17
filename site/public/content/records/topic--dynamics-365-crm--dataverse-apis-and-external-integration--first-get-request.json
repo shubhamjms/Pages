@@ -1,0 +1,63 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "first-get-request",
+  "order": 21,
+  "type": "chapter",
+  "title": "Read one row with the Web API",
+  "summary": "Read a single synthetic Service Request and identify the entity set, row GUID, selected columns, and returned version.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/first-get-request",
+  "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--first-get-request",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What goes into a GET request?",
+      "id": "what-goes-into-a-get-request"
+    },
+    {
+      "level": 2,
+      "text": "Read the response",
+      "id": "read-the-response"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 21,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "21 - Dataverse APIs and external integration",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration"
+  },
+  "html": "<h2 id=\"what-goes-into-a-get-request\">What goes into a GET request?</h2>\n<p>Start with one question: <strong>What is the reference of this Service Request?</strong> <code>GET</code> reads a row; it does not change it. The example uses Northstar fixture names and a deliberately non-routable <code>.invalid</code> address. Read it on paper; you don’t need a tenant or a token.</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">GET https://learning.example.invalid/api/data/v9.2/fixture_requests(00000000-0000-0000-0000-000000000001)?$select=fixtureid,reference\nAccept: application/json\n</code></pre>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Read one Service Request by its row GUID\n    accDescr: GET selects the Dataverse environment and API version, then the entity set and row GUID. The select option requests the ID and reference. The synthetic response is one object containing those fields and the row's ETag.\n    HOST[\"1. Environment and API version&lt;br/&gt;learning.example.invalid / v9.2\"] --&gt; SET[\"2. Entity set&lt;br/&gt;fixture_requests\"]\n    SET --&gt; ID[\"3. Row GUID&lt;br/&gt;The value in parentheses\"]\n    ID --&gt; SELECT[\"4. Requested columns&lt;br/&gt;fixtureid and reference\"]\n    SELECT --&gt; RESPONSE[\"200 OK&lt;br/&gt;One JSON object, not a value array\"]\n</pre></div><p><strong>Entity set vs. table name:</strong> The friendly table label is <strong>Service Request</strong>. Web API URLs use the <strong>entity set name</strong>. For a real table, verify it in the maker portal or in the Web API service document; don’t just add an <code>s</code> to the logical name.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-crm/images/part21-learn-copy-set-name-callouts-f7e23aa05caf.svg\" alt=\"Find the Web API entity set name with labeled callouts.\" width=\"966\" height=\"450\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn reference shows the Contact table in Power Apps. Open your own table to find its set name; fixture_requests is only the name in this exercise. Used with permission from Microsoft. <a href=\"./content/learning/dynamics-365-crm/images/part21-learn-copy-set-name.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Table properties and Tools:</strong> Open the Tools menu on the table page.</li><li><strong>Copy set name:</strong> Use this value in the Web API path.</li><li><strong>Copy logical name:</strong> This is a different value, used in places such as SDK requests.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"read-the-response\">Read the response</h2>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"@odata.etag\": \"W/\\\"100\\\"\",\n  \"fixtureid\": \"00000000-0000-0000-0000-000000000001\",\n  \"reference\": \"LEARN-001\"\n}\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What came back</th>\n<th>What it means</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>fixtureid</code></td>\n<td>The row GUID. Use it to address this exact record. <code>LEARN-001</code> is the human-readable reference, not the GUID.</td>\n</tr>\n<tr>\n<td><code>reference</code></td>\n<td>The business field we asked to read.</td>\n</tr>\n<tr>\n<td><code>@odata.etag</code></td>\n<td>An opaque version tag. Preserve it exactly; don’t calculate the next version from the digits.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Quick check:</strong> Which part changes to read a <em>different row</em> in the same table? The GUID. Which part changes to request <em>different columns</em> on the same row? <code>$select</code>.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity\">Choose the caller identity</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/retrieve-table-row\" target=\"_blank\" rel=\"noreferrer\">Read a table row</a> · <a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/update#set-lookup-fields\" target=\"_blank\" rel=\"noreferrer\">Find the entity set name</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "caller-identity",
+    "order": 21,
+    "type": "chapter",
+    "title": "Who is calling Dataverse?",
+    "summary": "Compare a signed-in user, an application user, and a flow connection; see how access is decided separately from sign-in.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--caller-identity",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Sign-in and permission answer different questions",
+        "id": "sign-in-and-permission-answer-different-questions"
+      },
+      {
+        "level": 2,
+        "text": "If a read fails, check identity before retrying",
+        "id": "if-a-read-fails-check-identity-before-retrying"
+      }
+    ]
+  }
+}

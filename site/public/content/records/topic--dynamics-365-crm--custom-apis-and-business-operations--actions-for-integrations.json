@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "actions-for-integrations",
+  "order": 20,
+  "type": "chapter",
+  "title": "Actions for integrations, callbacks, and errors",
+  "summary": "Choose the right Dataverse operation, distinguish an immediate response from a later callback, and recover safely when a write has an unknown outcome.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/actions-for-integrations",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--actions-for-integrations",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "When should an integration call an Action?",
+      "id": "when-should-an-integration-call-an-action"
+    },
+    {
+      "level": 2,
+      "text": "Response, client callback, or later notification?",
+      "id": "response-client-callback-or-later-notification"
+    },
+    {
+      "level": 2,
+      "text": "Handle faults without repeating a write blindly",
+      "id": "handle-faults-without-repeating-a-write-blindly"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"when-should-an-integration-call-an-action\">When should an integration call an Action?</h2>\n<p>Use an Action when the caller wants <strong>one named business operation</strong>, not just a row change. Northstar’s portal, app, and flow can all call <strong>Resolve Request</strong> instead of each deciding how to validate the stage, save the summary, and handle a repeat.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Scenario</th>\n<th>Choose</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Read a request or edit an ordinary field</td>\n<td><strong>Standard CRUD</strong></td>\n<td>No custom message is needed for routine row operations.</td>\n</tr>\n<tr>\n<td>Calculate resolution readiness without saving anything</td>\n<td><strong>Custom API Function</strong> if a standard read isn’t enough</td>\n<td>It’s a read-only operation with a declared result.</td>\n</tr>\n<tr>\n<td>Resolve a request from several callers</td>\n<td><strong>Custom API Action</strong></td>\n<td>One typed contract owns the checks, write, and outcome.</td>\n</tr>\n<tr>\n<td>Reject an invalid save, even when the caller sends a direct Update</td>\n<td><strong>Plug-in on the standard event</strong></td>\n<td>Direct Update does not call Resolve Request or apply its checks.</td>\n</tr>\n<tr>\n<td>An existing integration already calls a working classic Action</td>\n<td><strong>Keep the Custom Process Action</strong> unless there’s a reason to migrate</td>\n<td>Check existing callers, parameters, security, and faults before changing it.</td>\n</tr>\n<tr>\n<td>Notify a partner after a resolution or wait for an external system</td>\n<td><strong>Flow, queue, or configured webhook</strong></td>\n<td>Separate external delivery and recovery from the short Dataverse transaction.</td>\n</tr>\n</tbody>\n</table></div><p>See <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/choose-an-operation\">standard operations vs. a Custom API</a> and <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action\">Custom API vs. Custom Action</a> for the selection rules in more depth.</p>\n<p>For the practical paths, see <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/external-service-integration\">call a Custom API from an external service</a> and <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/events-and-callbacks\">subscribe to an Action or send a callback</a>.</p>\n<h2 id=\"response-client-callback-or-later-notification\">Response, client callback, or later notification?</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Immediate Action response and separate asynchronous completion\n    accDescr: In Northstar today the caller receives the Resolve Request result or fault in the same call. In a separate asynchronous design the caller receives a job ID, and a worker later records completion for polling or notification.\n    SYNC[\"Northstar today&lt;br/&gt;Caller sends Resolve Request\"] --&gt; RESOLVE[\"Dataverse validates and resolves\"]\n    RESOLVE --&gt; RESPONSE[\"Same call&lt;br/&gt;Result or fault\"]\n    ASYNC[\"Separate design for long work&lt;br/&gt;Caller submits a request\"] --&gt; ACCEPT[\"Save a job&lt;br/&gt;Return its ID, not completion\"]\n    ACCEPT --&gt; WORK[\"After commit&lt;br/&gt;Worker processes and saves status\"]\n    WORK --&gt; NOTIFY[\"Later&lt;br/&gt;Caller polls, or receives a notification\"]\n</pre></div><ul>\n<li><strong>Response to this call:</strong> Web API returns a response or an error; .NET SDK <code>Execute</code> returns a result or throws a fault. Read the actual <code>RequestId</code> and <code>Outcome</code> before you report success. In Power Automate, put the next business step on the action’s success path and configure a separate <strong>run after</strong> path for failure or timeout.</li>\n<li><strong>JavaScript callback:</strong> <code>.then(...)</code> or <code>await</code> handles the response in the model-driven app. That code runs in the caller, not as a second request from Dataverse. See the <a href=\"#/learn/dynamics-365-crm/client-side-customization/javascript-custom-action\">working JavaScript caller</a>.</li>\n<li><strong>Later callback:</strong> When a partner needs the result after longer work, design that separately. A job ID means <strong>accepted, not completed</strong>. Let the partner poll an authorized status endpoint or deliver a notification to an authenticated, preconfigured receiver. Keep a stable operation ID to match the job, retries, and notification; handle duplicate deliveries at the receiver. Save the final status so a missed notification can be reconciled. The Northstar lab sends <strong>no webhook or completion notification</strong>.</li>\n</ul>\n<h2 id=\"handle-faults-without-repeating-a-write-blindly\">Handle faults without repeating a write blindly</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>What happened</th>\n<th>What to do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Blank summary, missing input, or invalid transition</td>\n<td>Fix the input or business state first. Don’t retry the same invalid command.</td>\n</tr>\n<tr>\n<td>Caller lacks the required access</td>\n<td>Check the calling identity, API execution privilege, and applicable row and column access. Don’t elevate the caller to bypass the error.</td>\n</tr>\n<tr>\n<td>Version conflict</td>\n<td>Re-read the same row. Decide again using the new state; don’t just replace the version and resubmit the old decision.</td>\n</tr>\n<tr>\n<td>Throttled or temporarily unavailable <strong>read</strong></td>\n<td>Retry within a time and attempt limit; honor <code>Retry-After</code> when supplied and within budget. See the <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/query-and-page\">Part 21 paging guide</a>.</td>\n</tr>\n<tr>\n<td>Timeout, lost response, or transport failure after sending a <strong>write</strong></td>\n<td>Treat it as an <strong>unknown outcome</strong>. Re-read the row or consult a durable operation receipt before deciding whether to retry. Never apply a read retry policy to a write.</td>\n</tr>\n</tbody>\n</table></div><p><strong>Server-side:</strong> Return an actionable <code>InvalidPluginExecutionException</code> for an expected business rejection. Never report <code>Resolved</code> after a failed write or expose raw exception details to the caller. A fault from a synchronous plug-in rolls back Dataverse work in its transaction; it cannot undo a message or other side effect already sent to a different system. Keep external delivery out of the synchronous handler. Use approved diagnostics to record the operation/correlation ID and error category, not tokens or the resolution text.</p>\n<p><strong>Northstar example:</strong> A call times out after sending <code>Replaced the charger.</code> If an authorized re-read finds <strong>Resolved</strong> with the matching summary, the desired state is already present; don’t write it again. That’s not proof of which call saved it. If the summary differs, the version changed, or you can’t read the row, don’t automatically resubmit. An integration that must identify the exact attempt needs a durable receipt and a repeat-safe contract keyed by operation ID. The lab’s <code>AlreadyResolved</code> path checks matching <strong>state</strong>, not a delivery receipt.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/handle-exceptions\" target=\"_blank\" rel=\"noreferrer\">Handle exceptions in a plug-in</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute\" target=\"_blank\" rel=\"noreferrer\">Model-driven app <code>execute</code> callbacks</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/business-events\" target=\"_blank\" rel=\"noreferrer\">Dataverse business events and delivery options</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "call-the-api",
+    "order": 20,
+    "type": "chapter",
+    "title": "Call and verify the Custom API",
+    "summary": "Follow one Resolve Request case from a model-driven app button, Power Automate, the Web API, and the .NET SDK.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--call-the-api",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Send one request to the same operation",
+        "id": "send-one-request-to-the-same-operation"
+      },
+      {
+        "level": 2,
+        "text": "Call it from a model-driven app button",
+        "id": "call-it-from-a-model-driven-app-button"
+      },
+      {
+        "level": 2,
+        "text": "Call it from Power Automate",
+        "id": "call-it-from-power-automate"
+      },
+      {
+        "level": 2,
+        "text": "Call it from the Web API or .NET SDK",
+        "id": "call-it-from-the-web-api-or-net-sdk"
+      },
+      {
+        "level": 2,
+        "text": "Check the result, not just the success status",
+        "id": "check-the-result-not-just-the-success-status"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "external-service-integration",
+    "order": 20,
+    "type": "chapter",
+    "title": "Call a Custom API from an external service",
+    "summary": "Walk through Northstar's inbound integration: authenticate, read the current row, call the bound Action, and interpret the response.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/external-service-integration",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--external-service-integration",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What the Custom API buys you",
+        "id": "what-the-custom-api-buys-you"
+      },
+      {
+        "level": 2,
+        "text": "Make the inbound call",
+        "id": "make-the-inbound-call"
+      },
+      {
+        "level": 2,
+        "text": "What to verify before handing it to a partner",
+        "id": "what-to-verify-before-handing-it-to-a-partner"
+      }
+    ]
+  }
+}

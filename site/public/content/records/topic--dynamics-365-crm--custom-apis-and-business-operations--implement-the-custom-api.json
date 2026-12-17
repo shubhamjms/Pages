@@ -56,57 +56,67 @@
   "previous": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "create-the-api",
+    "slug": "request-and-response-fields",
     "order": 20,
     "type": "chapter",
-    "title": "Create the API and its parameters",
-    "summary": "Use the Plug-in Registration Tool designer to create the message, two inputs, and two outputs inside the right solution.",
+    "title": "Request parameters and response properties",
+    "summary": "Read both Power Apps forms, choose the right field types, and map exactly what the caller sends and receives.",
     "level": "intermediate",
-    "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--create-the-api",
-    "readingTime": 4,
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/request-and-response-fields",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--request-and-response-fields",
+    "readingTime": 5,
     "headings": [
       {
         "level": 2,
-        "text": "Open the Custom API designer",
-        "id": "open-the-custom-api-designer"
+        "text": "Request parameter: what the caller sends",
+        "id": "request-parameter-what-the-caller-sends"
       },
       {
         "level": 2,
-        "text": "Add the request parameters",
-        "id": "add-the-request-parameters"
+        "text": "Response property: what the handler returns",
+        "id": "response-property-what-the-handler-returns"
       },
       {
         "level": 2,
-        "text": "Add the response properties",
-        "id": "add-the-response-properties"
+        "text": "Fields on the two forms",
+        "id": "fields-on-the-two-forms"
+      },
+      {
+        "level": 2,
+        "text": "Choose a data type",
+        "id": "choose-a-data-type"
       }
     ]
   },
   "next": {
     "guideSlug": "dynamics-365-crm",
     "partKey": "stage-3",
-    "slug": "connect-the-handler",
+    "slug": "end-to-end-code",
     "order": 20,
     "type": "chapter",
-    "title": "Connect the main plug-in",
-    "summary": "Attach the IPlugin class through Plug-in Type and see how it reads inputs, enforces the rule, and sets the response.",
+    "title": "End-to-end C# lab",
+    "summary": "Run the Resolve Request SDK caller and main plug-in locally, then see how to wire the same code to a Dataverse Custom API.",
     "level": "intermediate",
     "updated": "2026-12-16",
-    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler",
-    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--connect-the-handler",
-    "readingTime": 2,
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--end-to-end-code",
+    "readingTime": 3,
     "headings": [
       {
         "level": 2,
-        "text": "Attach the class to the message",
-        "id": "attach-the-class-to-the-message"
+        "text": "What you'll build",
+        "id": "what-youll-build"
       },
       {
         "level": 2,
-        "text": "Follow the values through Execute",
-        "id": "follow-the-values-through-execute"
+        "text": "Save and run the five files",
+        "id": "save-and-run-the-five-files"
+      },
+      {
+        "level": 2,
+        "text": "Connect the code to a real Custom API after approval",
+        "id": "connect-the-code-to-a-real-custom-api-after-approval"
       }
     ]
   }

@@ -1,0 +1,17 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "attribution": "Used with permission from Microsoft.",
+  "changes": "None. Complete original documentation image with a separate callout rail.",
+  "retrieved": "2026-12-17",
+  "screenshots": [
+    {
+      "file": "part21-learn-copy-set-name.png",
+      "source": "https://learn.microsoft.com/en-us/power-automate/dataverse/update#set-lookup-fields",
+      "originalImage": "https://learn.microsoft.com/en-us/power-automate/dataverse/media/set-complex-fields/copy-contact-entity-set-name.png",
+      "width": 446,
+      "height": 294,
+      "sha256": "a4d0b99b1abceed73a9ef17aeea08a1d60b6023cad6ee30865252ce0105a9dfd"
+    }
+  ]
+}

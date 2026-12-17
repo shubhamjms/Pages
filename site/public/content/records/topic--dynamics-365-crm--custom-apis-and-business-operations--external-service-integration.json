@@ -1,0 +1,103 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "external-service-integration",
+  "order": 20,
+  "type": "chapter",
+  "title": "Call a Custom API from an external service",
+  "summary": "Walk through Northstar's inbound integration: authenticate, read the current row, call the bound Action, and interpret the response.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/external-service-integration",
+  "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--external-service-integration",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What the Custom API buys you",
+      "id": "what-the-custom-api-buys-you"
+    },
+    {
+      "level": 2,
+      "text": "Make the inbound call",
+      "id": "make-the-inbound-call"
+    },
+    {
+      "level": 2,
+      "text": "What to verify before handing it to a partner",
+      "id": "what-to-verify-before-handing-it-to-a-partner"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 20,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "20 - Custom APIs and business operations",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations"
+  },
+  "html": "<h2 id=\"what-the-custom-api-buys-you\">What the Custom API buys you</h2>\n<p>A partner service needs to tell Northstar a repair is finished. A direct <code>PATCH</code> can set fields, but it doesn’t run the <strong>Resolve Request</strong> message. With the Custom API, the service asks for a business outcome and leaves Dataverse in charge of validating it. The model-driven app and Power Automate can call the same contract without reimplementing the rules.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: How a partner service resolves a Northstar request\n    accDescr: The partner authenticates as an application user, reads the target row and version, calls Resolve Request, then checks the result or reconciles an unknown outcome.\n    AUTH[\"1. Authenticate&lt;br/&gt;Application user in the target environment\"] --&gt; READ[\"2. Read the Service Request&lt;br/&gt;Get its row ID and ETag\"]\n    READ --&gt; SEND[\"3. POST the bound Action&lt;br/&gt;Row ID, summary, observed version\"]\n    SEND --&gt; VERIFY[\"4. Verify the response&lt;br/&gt;RequestId and Outcome, or handle the fault\"]\n</pre></div><h2 id=\"make-the-inbound-call\">Make the inbound call</h2>\n<ol>\n<li><strong>Verify the caller.</strong> For unattended execution, use a Microsoft Entra application identity mapped to a Dataverse application user in the target environment. Grant the reviewed execution privilege and minimum Read/Write and applicable column access. A valid token is not sufficient. See <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity\">caller identity and permissions</a>.</li>\n<li><strong>Read the target.</strong> Resolve the approved business reference to the correct Service Request GUID. Read only the fields you need to make the decision. For this API, take the digits from the exact row’s observed <code>W/\"digits\"</code> ETag for <code>ExpectedRowVersion</code>.</li>\n<li><strong>Invoke by exact name.</strong> Use the target environment’s organization URL, the actual entity-set name and row GUID, and the fully qualified Action name. Send <code>ResolutionSummary</code> and <code>ExpectedRowVersion</code> in the JSON body. Do not send a second <code>Target</code>. Follow the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api#call-it-from-the-web-api-or-net-sdk\">Web API request template</a>.</li>\n<li><strong>Read the business result.</strong> Verify <code>RequestId</code> is the row you targeted. <code>Resolved</code> means the transition succeeded; <code>AlreadyResolved</code> means the saved summary already matched. For a known fault, follow the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/actions-for-integrations#handle-faults-without-repeating-a-write-blindly\">failure guide</a>. If the write may have run but you lost the response, reconcile before retrying.</li>\n</ol>\n<h2 id=\"what-to-verify-before-handing-it-to-a-partner\">What to verify before handing it to a partner</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Test</th>\n<th>What you should observe</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Approved caller with a current version and valid summary</td>\n<td><code>Resolved</code>, matching request ID, and the expected saved values.</td>\n</tr>\n<tr>\n<td>Same request and same summary again, with access</td>\n<td><code>AlreadyResolved</code>, no second write. This is a state check, not an attempt receipt.</td>\n</tr>\n<tr>\n<td>Forbidden caller, wrong stage, or stale version on a needed write</td>\n<td>A fault, not success. Check that the operation didn’t make the prohibited change.</td>\n</tr>\n<tr>\n<td>Response lost after the write may have committed</td>\n<td>A permitted re-read or durable receipt before any decision to retry.</td>\n</tr>\n</tbody>\n</table></div><p>Use the <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code\">offline C# lab</a> to practice the contract first; credentials, authorization, HTTP response handling, and metadata need separate integration tests. If the partner only needs notification, see <a href=\"#/learn/dynamics-365-crm/custom-apis-and-business-operations/events-and-callbacks\">events and callbacks</a> instead.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth\" target=\"_blank\" rel=\"noreferrer\">Authenticate to Dataverse with OAuth</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/use-web-api-actions\" target=\"_blank\" rel=\"noreferrer\">Invoke a bound Web API Action</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "actions-for-integrations",
+    "order": 20,
+    "type": "chapter",
+    "title": "Actions for integrations, callbacks, and errors",
+    "summary": "Choose the right Dataverse operation, distinguish an immediate response from a later callback, and recover safely when a write has an unknown outcome.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/actions-for-integrations",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--actions-for-integrations",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "When should an integration call an Action?",
+        "id": "when-should-an-integration-call-an-action"
+      },
+      {
+        "level": 2,
+        "text": "Response, client callback, or later notification?",
+        "id": "response-client-callback-or-later-notification"
+      },
+      {
+        "level": 2,
+        "text": "Handle faults without repeating a write blindly",
+        "id": "handle-faults-without-repeating-a-write-blindly"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "events-and-callbacks",
+    "order": 20,
+    "type": "chapter",
+    "title": "Custom APIs, business events, and callbacks",
+    "summary": "Separate calls from subscriptions, see how to configure a cataloged Action trigger, and design reliable completion notifications.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/custom-apis-and-business-operations/events-and-callbacks",
+    "recordFile": "topic--dynamics-365-crm--custom-apis-and-business-operations--events-and-callbacks",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Calling an Action and listening for it are different",
+        "id": "calling-an-action-and-listening-for-it-are-different"
+      },
+      {
+        "level": 2,
+        "text": "Trigger a flow from a Dataverse business event",
+        "id": "trigger-a-flow-from-a-dataverse-business-event"
+      },
+      {
+        "level": 2,
+        "text": "Design a callback that can recover",
+        "id": "design-a-callback-that-can-recover"
+      }
+    ]
+  }
+}

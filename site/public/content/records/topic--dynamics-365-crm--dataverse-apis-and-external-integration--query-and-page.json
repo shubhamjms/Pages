@@ -1,0 +1,83 @@
+{
+  "guideSlug": "dynamics-365-crm",
+  "partKey": "stage-3",
+  "slug": "query-and-page",
+  "order": 21,
+  "type": "chapter",
+  "title": "Query and page through rows",
+  "summary": "Select, filter, and sort a collection, then use the exact continuation URL to read every page.",
+  "level": "intermediate",
+  "updated": "2026-12-17",
+  "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/query-and-page",
+  "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--query-and-page",
+  "readingTime": 2,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Decide what rows and columns you need",
+      "id": "decide-what-rows-and-columns-you-need"
+    },
+    {
+      "level": 2,
+      "text": "Follow the link instead of building page numbers",
+      "id": "follow-the-link-instead-of-building-page-numbers"
+    }
+  ],
+  "guideTitle": "Microsoft Dynamics 365",
+  "partTitle": "Stage 3 - Develop and Integrate",
+  "position": 21,
+  "chapterCount": 30,
+  "parentChapter": {
+    "title": "21 - Dataverse APIs and external integration",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration"
+  },
+  "html": "<h2 id=\"decide-what-rows-and-columns-you-need\">Decide what rows and columns you need</h2>\n<p>Remove the GUID from the single-row URL to request a <strong>collection</strong>. The first page in this teaching example asks for two columns on synthetic rows with a learning reference.</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">GET https://learning.example.invalid/api/data/v9.2/fixture_requests?$select=fixtureid,reference&amp;$filter=startswith(reference,'LEARN-')&amp;$orderby=fixtureid%20asc\nAccept: application/json\nPrefer: odata.maxpagesize=2\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Part</th>\n<th>Job</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>$select=fixtureid,reference</code></td>\n<td>Which <strong>columns</strong> to return.</td>\n</tr>\n<tr>\n<td><code>$filter=startswith(reference,'LEARN-')</code></td>\n<td>Which <strong>rows</strong> match. This prefix is an example, not authorization or proof that these are the approved fixture IDs.</td>\n</tr>\n<tr>\n<td><code>$orderby=fixtureid%20asc</code></td>\n<td>Which <strong>order</strong> to use. The GUID is unique; <code>%20</code> encodes a space.</td>\n</tr>\n<tr>\n<td><code>Prefer: odata.maxpagesize=2</code></td>\n<td>The requested maximum rows <strong>per page</strong>, not across the whole query.</td>\n</tr>\n</tbody>\n</table></div><p>A collection response puts the rows in a <strong><code>value</code> array</strong>. If more rows are available, Dataverse includes <strong><code>@odata.nextLink</code></strong>. No next link means the query has ended; it doesn’t prove the query covered the intended business scope.</p>\n<h2 id=\"follow-the-link-instead-of-building-page-numbers\">Follow the link instead of building page numbers</h2>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Collect three pages before sending the five-record fixture\n    accDescr: The example returns two rows on page one, two on page two, and one on page three. Check the trusted destination before each continuation request and send the returned next link unchanged. On the final page confirm all five approved IDs.\n    FIRST[\"Page 1: 2 rows\"] --&gt;|Next link unchanged| SECOND[\"Page 2: 2 rows\"]\n    SECOND --&gt;|Next link unchanged| THIRD[\"Page 3: 1 row\"]\n    THIRD --&gt;|No next link| CHECK[\"Confirm 5 distinct approved rows&lt;br/&gt;Then prepare the export\"]\n</pre></div><p>Keep the same page-size preference on each request. Verify the next link stays on the approved HTTPS origin and entity-set path before sending it. Pass the original URL unchanged: don’t decode its skip token, add filters, invent <code>$skip</code> offsets, or combine <code>$top</code> with the page-size preference.</p>\n<p><strong>Quick check:</strong> If page 2 fails, have you collected all five rows? <strong>No.</strong> Treat the read as incomplete and do not send a partial export.</p>\n<p><strong>Next:</strong> <a href=\"#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export\">See the bounded retry rules and receipt checks in the offline lab</a>.</p>\n<p><strong>References:</strong> <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/overview\" target=\"_blank\" rel=\"noreferrer\">Dataverse OData query options</a> · <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/page-results\" target=\"_blank\" rel=\"noreferrer\">Page results with nextLink</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "caller-identity",
+    "order": 21,
+    "type": "chapter",
+    "title": "Who is calling Dataverse?",
+    "summary": "Compare a signed-in user, an application user, and a flow connection; see how access is decided separately from sign-in.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--caller-identity",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Sign-in and permission answer different questions",
+        "id": "sign-in-and-permission-answer-different-questions"
+      },
+      {
+        "level": 2,
+        "text": "If a read fails, check identity before retrying",
+        "id": "if-a-read-fails-check-identity-before-retrying"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-crm",
+    "partKey": "stage-3",
+    "slug": "choose-an-operation",
+    "order": 21,
+    "type": "chapter",
+    "title": "Standard operations or a Custom API?",
+    "summary": "Choose the standard Web API for ordinary reads and edits, and use the Resolve Request Custom API when you need the full business operation.",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "route": "#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/choose-an-operation",
+    "recordFile": "topic--dynamics-365-crm--dataverse-apis-and-external-integration--choose-an-operation",
+    "readingTime": 2,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Choose the operation from the business need",
+        "id": "choose-the-operation-from-the-business-need"
+      }
+    ]
+  }
+}

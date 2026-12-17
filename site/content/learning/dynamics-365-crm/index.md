@@ -768,17 +768,15 @@ flowchart TD
     OPERATION --> RESPONSE["Response or error"]
 ```
 
-**Prerequisites:** Part 16 C#/HTTP foundations, Part 18 pipeline/registration knowledge for plug-in-backed operations, Part 08 solutions, and Part 11 security.
+**Prerequisites:** Part 08 solutions and Part 16 HTTP basics. The C# build also uses Part 11 security and Part 18 plug-in registration.
 
-**Planned topics:**
+**Lesson:** [Open Part 20 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations). If you're new, start with the first two pages, before the C# build.
 
-- **Operation contract:** choose an action and binding, then define exact typed inputs and outputs.
-- **Implementation:** caller-scoped authorization, valid state transitions, conditional updates, and explicit failures.
-- **Verification:** SDK/Web API/flow invocation, repeated calls, stored results, and solution/version boundaries.
-
-**Lesson:** [Open Part 20 - Custom APIs and business operations](#/learn/dynamics-365-crm/custom-apis-and-business-operations). Sections, examples and exercises are on the lesson page.
-
-**Walkthroughs:** [What is a Custom API?](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-plug-in) · [Custom API vs. Custom Action](#/learn/dynamics-365-crm/custom-apis-and-business-operations/custom-api-vs-custom-action) · [Design the contract](#/learn/dynamics-365-crm/custom-apis-and-business-operations/design-the-contract) · [Create the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/create-the-api) · [Implement the Custom API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/implement-the-custom-api) · [Connect the handler](#/learn/dynamics-365-crm/custom-apis-and-business-operations/connect-the-handler) · [End-to-end C# lab](#/learn/dynamics-365-crm/custom-apis-and-business-operations/end-to-end-code) · [Call the API](#/learn/dynamics-365-crm/custom-apis-and-business-operations/call-the-api) · [Compare workflows, plug-ins, and Custom APIs](#/learn/dynamics-365-crm/custom-apis-and-business-operations/workflow-plugin-or-custom-api).
+1. [Start with the basics](#/learn/dynamics-365-crm/custom-apis-and-business-operations#1-start-with-the-basics) — Call a simple API with no plug-in and no business writes.
+2. [Design Resolve Request](#/learn/dynamics-365-crm/custom-apis-and-business-operations#2-design-resolve-request) — Choose the options and read the labeled forms.
+3. [Build, connect, and test](#/learn/dynamics-365-crm/custom-apis-and-business-operations#3-build-connect-and-test) — Test C# locally, then register, connect, and verify in the approved environment.
+4. [Use it in integrations](#/learn/dynamics-365-crm/custom-apis-and-business-operations#4-use-it-in-integrations) — Handle responses, errors, and later notifications.
+5. [Compare the alternatives](#/learn/dynamics-365-crm/custom-apis-and-business-operations#5-compare-the-alternatives) — Check when a workflow, plug-in, or classic Action fits better.
 
 ### 21 - Dataverse APIs and external integration
 
@@ -806,6 +804,8 @@ flowchart TD
 - **Integration choices:** connectors before custom infrastructure; test failures, receipts, and recovery without exposing credentials.
 
 **Lesson:** [Open Part 21 - Dataverse APIs and external integration](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration). Sections, examples and exercises are on the lesson page.
+
+**Walkthroughs:** [Read one row](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/first-get-request) · [Caller identity](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/caller-identity) · [Query and page through rows](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/query-and-page) · [Standard operations or a Custom API?](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/choose-an-operation) · [Run the five-record export offline](#/learn/dynamics-365-crm/dataverse-apis-and-external-integration/five-record-export).
 
 ### 22 - PCF components
 
