@@ -1,5 +1,5 @@
 ---
-title: 08 - Webhooks
+title: 15 - Webhooks
 summary: Register the webhook first, choose a supported authentication type, and then register the step that posts the execution context.
 type: chapter
 level: intermediate
@@ -25,6 +25,23 @@ flowchart TD
     AUTH --> REG["Register New Web Hook"]
     REG --> SAVE["Save the webhook"]
     SAVE --> STEP["Register New Step on that webhook"]
+```
+
+An Azure Function HTTP trigger is registered on [Function HTTP trigger](./12-endpoint-function-http.md), using this webhook dialog. A function that only listens to a queue, topic, or event hub is not registered here. Open [Function on a queue or hub](./13-endpoint-function-listener.md). Event Grid is not this dialog. Open [Event Grid](./14-endpoint-event-grid.md).
+
+```screenshot-callouts
+image: ../images/prt-webhook-menu.png
+title: Register the function here
+caption: Microsoft Learn Register menu. An Azure Function HTTP trigger uses Register New Web Hook. Register New Service Endpoint is for Service Bus or Event Hubs, not the function URL.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook
+labelsExpanded: true
+callouts:
+  - y: 332
+    title: Not the function
+    detail: Service Bus or Event Hubs. Not an Azure Function URL.
+  - y: 371
+    title: Azure Function
+    detail: Register the HTTP trigger here. Shortcut Ctrl+W.
 ```
 
 1. Confirm the URL. HTTP must use port 80. HTTPS must use port 443. No other port can be registered.
@@ -71,6 +88,16 @@ The value area changes with the authentication type. Its on-screen caption will 
 | **HttpQueryString** | One or more query pairs. | Those pairs on the URL. |
 
 The stored authentication value can be set here, but it cannot be read back from the registration. If you lose it, set a new value. Do not include the value in a screenshot.
+
+## Azure Functions
+
+There is no Register New Azure Function command. Open the page that matches the function you built:
+
+| Function | Open this page |
+| --- | --- |
+| HTTP trigger | [Function HTTP trigger](./12-endpoint-function-http.md). It uses this webhook dialog and **WebhookKey**. |
+| Service Bus or Event Hub trigger | [Function on a queue or hub](./13-endpoint-function-listener.md). Register the entity, not the function. |
+| Event Grid trigger | [Event Grid](./14-endpoint-event-grid.md). It is not this dialog. |
 
 Any request that does not carry the expected authentication should fail at the endpoint. Dataverse does not check your business rules. The endpoint does.
 
@@ -119,11 +146,6 @@ callouts:
 
 ## Still to capture
 
-The Register menu and webhook step above are labeled. The webhook registration dialog is not. Capture it with the secret cropped:
-
-| Screenshot | Labels to place |
-| --- | --- |
-| Webhook dialog with **WebhookKey** selected | Name; Endpoint URL; Authentication; value area, with the secret cropped out |
-| Same dialog with **HttpHeader** selected | Header value area, so the label difference is visible |
+The Register menu and webhook step above are labeled. Microsoft Learn has not published the webhook registration dialog, so there is no official image of the **WebhookKey** value area or of a separate Azure Function form. Do not invent one. The secret must stay out of any later capture. |
 
 Sources: [Register a WebHook](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook) and [Use webhooks](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks).

@@ -1,0 +1,159 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-function-listener",
+  "order": 13,
+  "title": "13 - Function on a queue or hub",
+  "summary": "When an Azure Function listens to Service Bus or Event Hubs, register that entity, not the function app.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/plugin-registration-tool/endpoint-function-listener",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-function-listener",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 13,
+  "chapterCount": 17,
+  "html": "<p>This page is the split between a function URL and a function that only listens. Do not open <strong>Register New Web Hook</strong> for a Service Bus or Event Hub trigger. Register the entity the function listens to.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Set this</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td><strong>Register New Service Endpoint</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td>The designation of the entity, not a function designation.</td>\n</tr>\n<tr>\n<td>What you register</td>\n<td>The queue, topic, or event hub. Not the function app and not the function URL.</td>\n</tr>\n<tr>\n<td>What the function does</td>\n<td>It listens to that entity after Dataverse has posted.</td>\n</tr>\n<tr>\n<td>HTTP trigger instead</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-function-http\">Function HTTP trigger</a></td>\n</tr>\n<tr>\n<td>Event Grid trigger instead</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-event-grid\">Event Grid</a></td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Register the entity a function listens to\n    accDescr: A function triggered by a queue, topic, or event hub is not registered. Register that entity, then register a step on it. The function reads the posted event.\n    FN[\"Function trigger type\"] --&gt; KIND{\"What triggers the function?\"}\n    KIND --&gt;|Queue| Q[\"Queue endpoint page\"]\n    KIND --&gt;|Topic| T[\"Topic endpoint page\"]\n    KIND --&gt;|Event Hub| H[\"Event Hub endpoint page\"]\n    Q --&gt; STEP[\"Register New Step on that endpoint\"]\n    T --&gt; STEP\n    H --&gt; STEP\n    STEP --&gt; LISTEN[\"Function reads the entity\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<p>Create the queue, topic, or event hub, and deploy the function so its trigger points at that same entity. The function binding is an Azure setting. The Plug-in Registration Tool does not store it. The two connection strings are not interchangeable. <a href=\"#where-to-get-these-values\">Where to get these values</a> keeps them apart.</p>\n<h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>Dataverse and the function use different strings for the same entity. Register only the string Dataverse uses to post.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Who uses it</th>\n<th>Where to copy it</th>\n<th>Which claim</th>\n<th>Enter it in the tool?</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse</td>\n<td>The entity policy on the queue, topic, or event hub page</td>\n<td><strong>Send</strong></td>\n<td>Yes. Paste it on that entity’s page.</td>\n</tr>\n<tr>\n<td>The function</td>\n<td>The function trigger connection, or the app setting that trigger uses</td>\n<td><strong>Listen</strong></td>\n<td>No. A Service Bus or Event Hub trigger is not a webhook and not a second endpoint.</td>\n</tr>\n</tbody>\n</table></div><p>Open the entity page for the portal steps:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Function trigger</th>\n<th>Where Dataverse gets the string</th>\n<th>Designation</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Service Bus queue</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-queue#where-to-get-these-values\">Queue endpoint</a></td>\n<td><strong>Queue</strong></td>\n</tr>\n<tr>\n<td>Service Bus topic</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-topic#where-to-get-these-values\">Topic endpoint</a></td>\n<td><strong>Topic</strong></td>\n</tr>\n<tr>\n<td>Event Hubs</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-event-hub#where-to-get-these-values\">Event Hub endpoint</a></td>\n<td><strong>Event Hub</strong></td>\n</tr>\n</tbody>\n</table></div><p>The name in the function binding must be the same <code>EntityPath</code> you register. For a topic trigger, the binding also names a subscription. Create that subscription on the topic. Do not type it into the Plug-in Registration Tool. For an event hub trigger, the binding may name a consumer group. The default is <code>$Default</code>. That is also not a field on the registration form.</p>\n<p>Do not copy <strong>Get function URL</strong> for this trigger. That URL belongs to <a href=\"#/learn/plugin-registration-tool/endpoint-function-http\">Function HTTP trigger</a>.</p>\n<h2 id=\"set-these-values\">Set these values</h2>\n<p>Open the page for the entity. Use the same sections on each page: what to create, what to set, what the listener does, and what not to register.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Function trigger</th>\n<th>Open this page</th>\n<th>Designation</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Service Bus queue</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-queue\">Queue endpoint</a></td>\n<td><strong>Queue</strong></td>\n</tr>\n<tr>\n<td>Service Bus topic</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-topic\">Topic endpoint</a></td>\n<td><strong>Topic</strong></td>\n</tr>\n<tr>\n<td>Event Hubs</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-event-hub\">Event Hub endpoint</a></td>\n<td><strong>Event Hub</strong></td>\n</tr>\n</tbody>\n</table></div><p>Then register a step on that saved endpoint. The shared step is in <a href=\"#/learn/plugin-registration-tool/service-endpoints#register-the-endpoint-step\">Common endpoint details</a>.</p>\n<h2 id=\"listener\">Listener</h2>\n<p>The function is the listener, but it is not a registration record. Dataverse posts to the queue, topic, or event hub. The function runs when that entity receives the event. A queue or topic post can succeed before the function is running. An event hub consumer reads retained events. None of these posts is a reply that can reject the original Dataverse save.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Register the function app as a service endpoint</td>\n<td>The app is not a queue, topic, relay, or event hub.</td>\n</tr>\n<tr>\n<td>Paste the function URL into <strong>Register New Web Hook</strong></td>\n<td>That URL is not what this trigger calls. Web Hook is for an HTTP trigger.</td>\n</tr>\n<tr>\n<td>Register both the entity and the function URL for the same trigger</td>\n<td>One destination receives the post. Register the entity.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>Confirm the function trigger uses the same queue, topic, or event hub you registered. Then cause the Dataverse operation and read the system job named for that endpoint.</p>\n<p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Walkthrough: Configure Microsoft Azure (SAS)</a> and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/work-event-data-azure-event-hub-solution\" target=\"_blank\" rel=\"noreferrer\">Work with Dataverse event data in your Azure Event Hub solution</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-function-http",
+    "order": 12,
+    "title": "12 - Azure Function HTTP trigger",
+    "summary": "Register an HTTP-triggered Azure Function as a webhook with WebhookKey, not as a service-endpoint designation.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-function-http",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-function-http",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-event-grid",
+    "order": 14,
+    "title": "14 - Event Grid",
+    "summary": "Event Grid is not a designation on the published service-endpoint form and is not a webhook.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/plugin-registration-tool/endpoint-event-grid",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-event-grid",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  }
+}

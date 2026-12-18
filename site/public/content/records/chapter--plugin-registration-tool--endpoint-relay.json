@@ -1,0 +1,159 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-relay",
+  "order": 10,
+  "title": "10 - Relay endpoint",
+  "summary": "Register a Service Bus relay as OneWay, TwoWay, or Rest, and have the listener running before Dataverse posts.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 5,
+  "route": "#/learn/plugin-registration-tool/endpoint-relay",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-relay",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 10,
+  "chapterCount": 17,
+  "html": "<p>Read the shared screens in <a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a> first. A relay is one Azure object and three designations. Pick the row that matches what the listener does. There is no fourth relay dialog.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>OneWay</th>\n<th>TwoWay</th>\n<th>Rest</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td><strong>Register New Service Endpoint</strong></td>\n<td><strong>Register New Service Endpoint</strong></td>\n<td><strong>Register New Service Endpoint</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td><strong>OneWay</strong></td>\n<td><strong>TwoWay</strong></td>\n<td><strong>Rest</strong></td>\n</tr>\n<tr>\n<td>Stored contract</td>\n<td><code>1</code></td>\n<td><code>4</code></td>\n<td><code>3</code></td>\n</tr>\n<tr>\n<td>Azure object</td>\n<td>Service Bus relay</td>\n<td>Service Bus relay</td>\n<td>REST relay</td>\n</tr>\n<tr>\n<td>Policy rights</td>\n<td><strong>Send</strong></td>\n<td><strong>Send</strong> and <strong>Listen</strong></td>\n<td><strong>Send</strong> and <strong>Listen</strong></td>\n</tr>\n<tr>\n<td>Message format</td>\n<td><strong>.NET Binary</strong>, <strong>JSON</strong>, or <strong>XML</strong></td>\n<td><strong>.NET Binary</strong>, <strong>JSON</strong>, or <strong>XML</strong></td>\n<td><strong>.NET Binary</strong>, <strong>JSON</strong>, or <strong>XML</strong></td>\n</tr>\n<tr>\n<td>Listener at post time</td>\n<td>Must already be listening</td>\n<td>Must already be listening</td>\n<td>Must already be listening</td>\n</tr>\n<tr>\n<td>What the listener returns</td>\n<td>Nothing</td>\n<td>A string. The out-of-box endpoint plug-in does not use it.</td>\n<td>A string. The out-of-box endpoint plug-in does not use it.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Choose a relay designation\n    accDescr: A relay that returns nothing is OneWay. A relay that can return a string is TwoWay. The same return pattern against a REST relay is Rest. All three must be listening when Dataverse posts.\n    RELAY[\"Relay is already created\"] --&gt; RETURN{\"Can the listener return a string?\"}\n    RETURN --&gt;|No| ONE[\"OneWay, policy Send\"]\n    RETURN --&gt;|Yes, Service Bus relay| TWO[\"TwoWay, policy Send and Listen\"]\n    RETURN --&gt;|Yes, REST relay| REST[\"Rest, policy Send and Listen\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<ol>\n<li>Create the relay in a namespace that uses SAS authorization.</li>\n<li>For <strong>OneWay</strong>, the policy needs <strong>Send</strong>.</li>\n<li>For <strong>TwoWay</strong> or <strong>Rest</strong>, the policy needs <strong>Send</strong> and <strong>Listen</strong> before you copy the string.</li>\n<li>Copy the relay string from <a href=\"#where-to-get-these-values\">Where to get these values</a>, not only the namespace.</li>\n</ol>\n<p><strong>Listen</strong> is the extra right. A queue does not need it. A two-way or REST relay does.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/plugin-registration-tool/images/prt-endpoint-policy-callouts-37661ccdb9f3.svg\" alt=\"Relay policy rights with labeled callouts.\" width=\"1950\" height=\"563\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn Azure Service Bus policy. Send is required for every relay. Listen is also required for TwoWay and Rest. Copy Primary Connection String. The keys are masked. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/plugin-registration-tool/images/prt-endpoint-policy.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Send:</strong> Required for OneWay, TwoWay, and Rest.</li><li><strong>Listen:</strong> Required for TwoWay and Rest. OneWay does not need it.</li><li><strong>Connection string:</strong> Copy the relay string, not only the namespace.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>A relay used by this form is a WCF relay, not a hybrid connection and not a queue. Current Azure portal puts it under <strong>Relays</strong>. Older relays can still appear under a Service Bus namespace. The path is the relay name in either place. The shared string parts are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#how-the-connection-string-fills-the-form\">How the connection string fills the form</a>.</p>\n<ol>\n<li>Sign in to the <a href=\"https://portal.azure.com\" target=\"_blank\" rel=\"noreferrer\">Azure portal</a>.</li>\n<li>Search for <strong>Relays</strong> and open the Relay namespace. Do not open <strong>Hybrid Connections</strong>.</li>\n<li>Open <strong>WCF Relays</strong>. If the relay does not exist, create it. Its name is the path you must see after <strong>Next</strong>.</li>\n<li>On the Relay namespace page, select <strong>Shared access policies</strong> on the left menu.</li>\n<li>Select the policy. <strong>OneWay</strong> needs <strong>Send</strong>. <strong>TwoWay</strong> and <strong>Rest</strong> need <strong>Send</strong> and <strong>Listen</strong>. <strong>RootManageSharedAccessKey</strong> includes both, because <strong>Manage</strong> covers them. A narrower policy is enough when it has the claims this designation needs.</li>\n<li>Copy <strong>Primary Connection String</strong>. Do not copy only <strong>Primary Key</strong>.</li>\n<li>If the relay already lives under a Service Bus namespace instead of a Relay namespace, open that relay there and copy its connection string. The path is still the relay name.</li>\n</ol>\n<p>The labeled image on this page is the namespace policy blade. It shows where <strong>Send</strong>, <strong>Listen</strong>, and <strong>Primary Connection String</strong> are. A namespace string may not include <code>EntityPath</code>. After <strong>Next</strong>, if the path is empty, type the WCF relay name from step 3. Do not type a hybrid connection name, a queue name, or a topic name.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Azure value</th>\n<th>Where it is</th>\n<th>What it fills</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace host</td>\n<td>Relay namespace name plus <code>.servicebus.windows.net</code></td>\n<td><strong>Namespace Address</strong></td>\n</tr>\n<tr>\n<td>Relay name</td>\n<td><strong>WCF Relays</strong></td>\n<td>The path. Not a queue name.</td>\n</tr>\n<tr>\n<td>Policy name</td>\n<td><strong>Shared access policies</strong></td>\n<td><strong>SAS Key Name</strong></td>\n</tr>\n<tr>\n<td>Policy secret</td>\n<td>Inside <strong>Primary Connection String</strong></td>\n<td><strong>SAS Key</strong></td>\n</tr>\n<tr>\n<td><strong>Send</strong></td>\n<td>The same policy</td>\n<td>Required for <strong>OneWay</strong>, <strong>TwoWay</strong>, and <strong>Rest</strong>. Not a form field.</td>\n</tr>\n<tr>\n<td><strong>Listen</strong></td>\n<td>The same policy</td>\n<td>Required for <strong>TwoWay</strong> and <strong>Rest</strong>. <strong>OneWay</strong> does not need it.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"set-these-values\">Set these values</h2>\n<ol>\n<li>Select <strong>Register &gt; Register New Service Endpoint</strong> and paste the relay connection string.</li>\n<li>Set <strong>Designation Type</strong> to <strong>OneWay</strong>, <strong>TwoWay</strong>, or <strong>Rest</strong>. Do not leave <strong>Queue</strong>, which is what the published form shows.</li>\n<li>Confirm the path is the relay path from the connection string.</li>\n<li>Set <strong>Message Format</strong>, keep <strong>SASKey</strong>, and leave <strong>User Information Sent</strong> as <strong>None</strong> unless the listener is approved to receive the caller.</li>\n<li>Select <strong>Save</strong>.</li>\n</ol>\n<p><strong>Rest</strong> is the two-way pattern against a REST relay. It is not a way to register an arbitrary website. An HTTP URL you host is <a href=\"#/learn/plugin-registration-tool/endpoint-function-http\">Function HTTP trigger</a> or <a href=\"#/learn/plugin-registration-tool/webhooks\">Webhooks</a>.</p>\n<h2 id=\"listener\">Listener</h2>\n<p>One-way, two-way, and REST listeners must already be listening when Dataverse posts. If nothing is listening, Dataverse cannot post the message. A queue or topic does not have this limit. A relay does.</p>\n<p>The <strong>OneWay</strong> listener’s <code>Execute</code> method returns nothing. <strong>TwoWay</strong> and <strong>Rest</strong> can return a string. The out-of-box endpoint plug-in does not use that string, so do not register TwoWay or Rest in order to send a result back into the original Dataverse save.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Register a relay as <strong>Queue</strong></td>\n<td>The queue holds a message. A relay needs a running listener.</td>\n</tr>\n<tr>\n<td>Omit <strong>Listen</strong> on TwoWay or Rest</td>\n<td>The post cannot complete the two-way contract.</td>\n</tr>\n<tr>\n<td>Expect the returned string to change the Dataverse row</td>\n<td>The out-of-box plug-in does not use it.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>Start the listener before you rely on the post. Then register the step on the saved relay node. The shared step fields are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#register-the-endpoint-step\">Common endpoint details</a>.</p>\n<p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Walkthrough: Configure Microsoft Azure (SAS)</a>, <a href=\"https://learn.microsoft.com/en-us/azure/azure-relay/relay-create-namespace-portal\" target=\"_blank\" rel=\"noreferrer\">Create a Relay namespace</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-listener-application-azure-solution\" target=\"_blank\" rel=\"noreferrer\">Write a listener application</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-topic",
+    "order": 9,
+    "title": "09 - Topic endpoint",
+    "summary": "Register a Service Bus topic as designation Topic, then attach the step that posts the execution context.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-topic",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-topic",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-event-hub",
+    "order": 11,
+    "title": "11 - Event Hub endpoint",
+    "summary": "Register an event hub as designation Event Hub, with XML or JSON and SAS authorization only.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-event-hub",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-event-hub",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  }
+}

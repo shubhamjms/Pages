@@ -1,0 +1,159 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-function-http",
+  "order": 12,
+  "title": "12 - Azure Function HTTP trigger",
+  "summary": "Register an HTTP-triggered Azure Function as a webhook with WebhookKey, not as a service-endpoint designation.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/plugin-registration-tool/endpoint-function-http",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-function-http",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 12,
+  "chapterCount": 17,
+  "html": "<p>This is not <strong>Register New Service Endpoint</strong>. An HTTP-triggered Azure Function is a webhook. Read the shared webhook fields in <a href=\"#/learn/plugin-registration-tool/webhooks\">Webhooks</a> after you confirm this is the function you built.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Set this</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td><strong>Register New Web Hook</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td>None. There is no Azure Function designation.</td>\n</tr>\n<tr>\n<td>Stored contract</td>\n<td><code>8</code>, because a webhook is a service endpoint with that contract.</td>\n</tr>\n<tr>\n<td>Azure object</td>\n<td>An Azure Function with an HTTP trigger</td>\n</tr>\n<tr>\n<td>Authentication</td>\n<td><strong>WebhookKey</strong>. Enter only the secret value.</td>\n</tr>\n<tr>\n<td>URL</td>\n<td>HTTPS on port 443, or HTTP on port 80. No other port can be registered.</td>\n</tr>\n<tr>\n<td>Listener at post time</td>\n<td>The function must accept the POST. A synchronous step waits. An asynchronous step records a system job.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Register an HTTP-triggered Azure Function\n    accDescr: Copy the function URL and key, register a webhook with WebhookKey, enter only the key value, and then register a step on that webhook.\n    COPY[\"Copy the function URL and key\"] --&gt; HOOK[\"Register New Web Hook\"]\n    HOOK --&gt; KEY[\"WebhookKey, value only\"]\n    KEY --&gt; SAVE[\"Save the webhook\"]\n    SAVE --&gt; STEP[\"Register New Step\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<ol>\n<li>Create the HTTP-triggered function and confirm it accepts a POST body.</li>\n<li>Copy the function URL and its key from <a href=\"#where-to-get-these-values\">Where to get these values</a>.</li>\n<li>Remove any <code>?code=</code> suffix from the URL before you paste it. Dataverse adds <code>?code=</code> itself.</li>\n</ol>\n<h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>An HTTP function does not use a Service Bus connection string. The URL and the key come from the function. <strong>WebhookKey</strong> sends the key as <code>?code=</code>. You enter only the secret.</p>\n<ol>\n<li>Sign in to the <a href=\"https://portal.azure.com\" target=\"_blank\" rel=\"noreferrer\">Azure portal</a>.</li>\n<li>Search for the function app and open it.</li>\n<li>Select <strong>Functions</strong>, then open the HTTP-triggered function.</li>\n<li>Select <strong>Get function URL</strong>. The copied URL has this shape: <code>https://&lt;app&gt;.azurewebsites.net/api/&lt;function&gt;?code=&lt;key&gt;</code>.</li>\n<li>Split that URL before you open the Plug-in Registration Tool.</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Piece of the function URL</th>\n<th>Enter it here</th>\n<th>Do not enter</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>https://&lt;app&gt;.azurewebsites.net/api/&lt;function&gt;</code></td>\n<td><strong>Endpoint URL</strong></td>\n<td>The <code>?code=</code> suffix</td>\n</tr>\n<tr>\n<td>The value after <code>code=</code></td>\n<td><strong>WebhookKey</strong>, value only</td>\n<td>The word <code>code</code>, or <code>?code=</code></td>\n</tr>\n<tr>\n<td><code>code</code></td>\n<td>Nothing. <strong>WebhookKey</strong> sends that name.</td>\n<td>A second query name</td>\n</tr>\n</tbody>\n</table></div><p>If you need the secret without the URL, open <strong>Function keys</strong> on that function and copy the <code>default</code> key value. A host key from <strong>App keys</strong> on the function app also works, and it can call every function in the app. Do not copy the master key named <code>_master</code>. That key is an administrator secret, not the value this registration should store.</p>\n<p>The <code>azurewebsites.net</code> URL is HTTPS on port 443. A custom domain must still be port 443 for HTTPS or port 80 for HTTP. No other port can be registered.</p>\n<h2 id=\"set-these-values\">Set these values</h2>\n<ol>\n<li>Select <strong>Register &gt; Register New Web Hook</strong>. The documented shortcut is Ctrl+W.</li>\n<li>Set <strong>Name</strong> and <strong>Endpoint URL</strong>.</li>\n<li>Set <strong>Authentication</strong> to <strong>WebhookKey</strong>.</li>\n<li>Paste only the key value. Do not type the name <code>code</code>, and do not type <code>?code=</code>.</li>\n<li>Save the webhook. It still receives nothing until it has a step.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/plugin-registration-tool/images/prt-webhook-menu-callouts-893b06c11ee3.svg\" alt=\"Function uses Web Hook with labeled callouts.\" width=\"1156\" height=\"526\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn Register menu. An HTTP-triggered Azure Function uses Register New Web Hook. Register New Service Endpoint is for a queue, topic, relay, or event hub. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/plugin-registration-tool/images/prt-webhook-menu.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Not this function:</strong> Service Bus or Event Hubs. Not the function URL.</li><li><strong>HTTP function:</strong> Register the HTTP trigger here. Shortcut Ctrl+W.</li></ul>\n      </figcaption>\n    </figure><p>Microsoft has not published the webhook registration dialog or an Azure Function registration dialog. Do not invent one. The authentication fields are in <a href=\"#/learn/plugin-registration-tool/webhooks\">Webhooks</a>.</p>\n<h2 id=\"listener\">Listener</h2>\n<p>The function is the listener. It must reject a request that does not carry the expected <code>code</code> value. Dataverse does not apply your business rules.</p>\n<p>A synchronous step reports an endpoint-unavailable error to the user if the function cannot be reached. An asynchronous step records success or failure in a system job. If the function accepts the post and the Dataverse operation later rolls back, the remote post cannot be recalled.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Paste the function URL into <strong>Register New Service Endpoint</strong></td>\n<td>There is no Azure Function designation on that form.</td>\n</tr>\n<tr>\n<td>Append <code>?code=</code> to the URL</td>\n<td><strong>WebhookKey</strong> sends that query name. Typing it yourself duplicates it.</td>\n</tr>\n<tr>\n<td>Use this page for a Service Bus or Event Hub trigger</td>\n<td>Register the entity on <a href=\"#/learn/plugin-registration-tool/endpoint-function-listener\">Function on a queue or hub</a>.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>Register a step on the saved webhook. The step fields, including filtering attributes and synchronous or asynchronous mode, are in <a href=\"#/learn/plugin-registration-tool/webhooks#register-the-webhook-step\">Webhooks</a>.</p>\n<p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noreferrer\">Register a WebHook</a> and <a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to\" target=\"_blank\" rel=\"noreferrer\">Azure Functions access keys</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-event-hub",
+    "order": 11,
+    "title": "11 - Event Hub endpoint",
+    "summary": "Register an event hub as designation Event Hub, with XML or JSON and SAS authorization only.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-event-hub",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-event-hub",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-function-listener",
+    "order": 13,
+    "title": "13 - Function on a queue or hub",
+    "summary": "When an Azure Function listens to Service Bus or Event Hubs, register that entity, not the function app.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-function-listener",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-function-listener",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  }
+}

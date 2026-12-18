@@ -41,7 +41,7 @@
   "guideTitle": "Plug-in Registration Tool",
   "partTitle": "Register plug-in code",
   "position": 6,
-  "chapterCount": 10,
+  "chapterCount": 17,
   "html": "<h2 id=\"why-an-image-exists\">Why an image exists</h2>\n<p>An Update request contains the columns the caller sent. It does not contain the previous value of a column that was omitted. A <strong>pre-image</strong> is a snapshot of selected columns as they were before the operation. A <strong>post-image</strong> is a snapshot of selected columns after the operation. The plug-in reads the snapshot by the <strong>entity alias</strong> you register.</p>\n<p>Do not retrieve the whole row from <code>IOrganizationService</code> merely to recover one previous value. Register the image instead. Do not accept the default of every column. Microsoft warns that all columns hurt performance.</p>\n<div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Choose an image type\n    accDescr: Use a pre-image when the step needs values from before the operation. Use a post-image when it needs the row after the operation. Use both only when the same step needs both snapshots. Select columns explicitly.\n    NEED{\"Which snapshot does the code read?\"}\n    NEED --&gt;|\"Values before the change\"| PRE[\"Pre Image\"]\n    NEED --&gt;|\"Values after the change\"| POST[\"Post Image\"]\n    NEED --&gt;|\"Both, in one step\"| BOTH[\"Both\"]\n    PRE --&gt; ALIAS[\"Name and entity alias match the code\"]\n    POST --&gt; ALIAS\n    BOTH --&gt; ALIAS\n    ALIAS --&gt; COLS[\"Select only required columns\"]\n    COLS --&gt; SAVE[\"Register Image\"]\n</pre></div><h2 id=\"image-fields\">Image fields</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Field</th>\n<th>What it means</th>\n<th>How to set it</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Image Type</strong> / <strong>Pre Image</strong></td>\n<td>Snapshot taken before the operation.</td>\n<td>Use it for an Update or Delete step that must see the previous row. Create has no previous row, so a pre-image is not the tool for a new record.</td>\n</tr>\n<tr>\n<td><strong>Post Image</strong></td>\n<td>Snapshot taken after the operation.</td>\n<td>Use it when the step needs columns that were not in the request but exist after the platform operation.</td>\n</tr>\n<tr>\n<td><strong>Both</strong></td>\n<td>Registers the before and after snapshots for this step.</td>\n<td>Use it only when the same step reads both. The dialog stores the same name and alias for both snapshots. The code looks up that alias in <code>PreEntityImages</code> and <code>PostEntityImages</code>.</td>\n</tr>\n<tr>\n<td><strong>Name</strong></td>\n<td>The image name stored on the step.</td>\n<td>Use a stable name such as <code>Before</code> or <code>After</code>. Changing it later breaks code that looks up that name.</td>\n</tr>\n<tr>\n<td><strong>Entity Alias</strong></td>\n<td>The key in <code>PreEntityImages</code> or <code>PostEntityImages</code>.</td>\n<td>Match the alias in the plug-in exactly, including case. <code>Before</code> and <code>before</code> are not interchangeable if the code looks up one of them.</td>\n</tr>\n<tr>\n<td><strong>Parameters</strong> / attribute list</td>\n<td>Columns copied into the snapshot.</td>\n<td>Clear <strong>All Attributes</strong>. Select only columns the step reads.</td>\n</tr>\n<tr>\n<td><strong>All Attributes</strong></td>\n<td>Copies every available column.</td>\n<td>Leave it cleared. It is the default behavior Microsoft says not to use.</td>\n</tr>\n<tr>\n<td><strong>Register Image</strong></td>\n<td>Saves the image under the selected step.</td>\n<td>Confirm the parent step before selecting it.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"messages-that-can-have-an-image\">Messages that can have an image</h2>\n<p>Microsoft documents image support for these messages: <code>Assign</code>, <code>Create</code>, <code>Delete</code>, <code>DeliverIncoming</code>, <code>DeliverPromote</code>, <code>Merge</code>, <code>Route</code>, <code>Send</code>, <code>SetState</code>, and <code>Update</code>. Other messages do not gain image support because a dialog still opens. If the message is not in that list, do not plan the plug-in around an image.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Message</th>\n<th>What the image represents</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>Create</code></td>\n<td>The created row. A post-image is the meaningful snapshot.</td>\n</tr>\n<tr>\n<td><code>Update</code></td>\n<td>The updated row. Use a pre-image for previous values and a post-image for the resulting row.</td>\n</tr>\n<tr>\n<td><code>Delete</code></td>\n<td>The row being deleted. Use a pre-image. There is no row to snapshot afterward.</td>\n</tr>\n<tr>\n<td><code>Assign</code></td>\n<td>The assigned row.</td>\n</tr>\n<tr>\n<td><code>SetState</code></td>\n<td>The row whose state is being set.</td>\n</tr>\n<tr>\n<td><code>Merge</code></td>\n<td>The parent target or the subordinate row being merged.</td>\n</tr>\n<tr>\n<td><code>Send</code></td>\n<td>The fax, email, or template being sent.</td>\n</tr>\n<tr>\n<td><code>Route</code></td>\n<td>The item being routed.</td>\n</tr>\n<tr>\n<td><code>DeliverIncoming</code>, <code>DeliverPromote</code></td>\n<td>The delivered email.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"register-it\">Register it</h2>\n<ol>\n<li>Right-click the step, not the assembly, and select <strong>Register New Image</strong>.</li>\n<li>Choose <strong>Pre Image</strong>, <strong>Post Image</strong>, or <strong>Both</strong>.</li>\n<li>Set <strong>Name</strong> and <strong>Entity Alias</strong> to the values the code expects.</li>\n<li>Select the required columns. Leave the primary name, status, and audit columns unselected unless the code reads them.</li>\n<li>Select <strong>Register Image</strong> and confirm the image node under that step.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/plugin-registration-tool/images/prt-image-dialog-callouts-8086bc53e220.svg\" alt=\"Register a selected image with labeled callouts.\" width=\"1116\" height=\"832\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn image dialog. The example selects one column, name. Do not copy account or the alias a. Select only the columns your step reads. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#define-entity-images\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/plugin-registration-tool/images/prt-image-dialog.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Parent step:</strong> The image belongs to this step, not to the assembly.</li><li><strong>Pre Image:</strong> Snapshot before the operation. Post Image is the other box.</li><li><strong>Name:</strong> A label for the image. The alias is the key the code uses.</li><li><strong>Entity Alias:</strong> This exact value is the key in PreEntityImages or PostEntityImages.</li><li><strong>Parameters:</strong> Select only the columns the step reads. Do not select all.</li><li><strong>Register Image:</strong> Save the image under the step you selected.</li></ul>\n      </figcaption>\n    </figure><p>The alias is not a display label. It is the dictionary key the plug-in uses. A readable name with a mismatched alias still fails at runtime.</p>\n<h2 id=\"still-to-capture\">Still to capture</h2>\n<p>The image dialog above is labeled. The attribute picker, with All Attributes cleared, and the image node under the step still need a live capture.</p>\n<p>Source: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in#define-entity-images\" target=\"_blank\" rel=\"noreferrer\">Define entity images</a>.</p>\n",
   "hasMermaid": true,
   "previous": {
@@ -92,15 +92,15 @@
   },
   "next": {
     "guideSlug": "plugin-registration-tool",
-    "partKey": "endpoints-and-actions",
+    "partKey": "service-endpoints",
     "slug": "service-endpoints",
     "order": 7,
-    "title": "07 - Service endpoints",
-    "summary": "Register the Azure endpoint first, choose a supported contract, and only then attach the step that posts the execution context.",
+    "title": "07 - Common endpoint details",
+    "summary": "Use the shared registration screens and fields, then open the scenario page that matches the destination.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-17",
-    "readingTime": 8,
+    "updated": "2026-12-18",
+    "readingTime": 10,
     "route": "#/learn/plugin-registration-tool/service-endpoints",
     "recordFile": "chapter--plugin-registration-tool--service-endpoints",
     "headings": [
@@ -111,13 +111,18 @@
       },
       {
         "level": 2,
-        "text": "Supported types",
-        "id": "supported-types"
+        "text": "How the connection string fills the form",
+        "id": "how-the-connection-string-fills-the-form"
       },
       {
         "level": 2,
-        "text": "What can be registered as an endpoint",
-        "id": "what-can-be-registered-as-an-endpoint"
+        "text": "Shared fields",
+        "id": "shared-fields"
+      },
+      {
+        "level": 2,
+        "text": "What this command does not register",
+        "id": "what-this-command-does-not-register"
       },
       {
         "level": 2,

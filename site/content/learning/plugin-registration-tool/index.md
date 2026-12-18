@@ -18,11 +18,12 @@ flowchart TD
     WINDOW --> ASM["04 Assembly or package"]
     ASM --> STEP["05 Step"]
     STEP --> IMAGE["06 Image"]
-    WINDOW --> ENDPOINT["07 Service endpoint"]
-    WINDOW --> HOOK["08 Webhook"]
-    ASM --> ACTION["09 Actions, activities, packages"]
-    STEP --> AFTER["10 Solutions and updates"]
-    ENDPOINT --> AFTER
+    WINDOW --> ENDPOINT["07 Common endpoint details"]
+    ENDPOINT --> SCENARIO["08-14 One page per destination"]
+    WINDOW --> HOOK["15 Webhook"]
+    ASM --> ACTION["16 Actions, activities, packages"]
+    STEP --> AFTER["17 Solutions and updates"]
+    SCENARIO --> AFTER
     HOOK --> AFTER
     IMAGE --> AFTER
     ACTION --> AFTER
@@ -32,7 +33,7 @@ flowchart TD
 
 - How to launch the tool and sign in, including the organization list.
 - What each registration object is, and which menu action creates it.
-- Every field on the assembly, step, image, service endpoint, and webhook dialogs.
+- The shared service-endpoint screens, then one page for queue, topic, relay, Event Hub, an Azure Function, or Event Grid.
 - How custom workflow activities, classic actions, custom APIs, and plug-in packages differ.
 - What the tool does not do, especially choosing a solution at registration time.
 

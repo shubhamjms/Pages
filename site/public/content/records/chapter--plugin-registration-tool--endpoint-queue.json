@@ -1,0 +1,154 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-queue",
+  "order": 8,
+  "title": "08 - Queue endpoint",
+  "summary": "Register a Service Bus queue as designation Queue, then attach the step that posts the execution context.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/plugin-registration-tool/endpoint-queue",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-queue",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 8,
+  "chapterCount": 17,
+  "html": "<p>Read the shared screens in <a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a> first. This page changes only the values that belong to a queue.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Set this</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td><strong>Register New Service Endpoint</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td><strong>Queue</strong></td>\n</tr>\n<tr>\n<td>Stored contract</td>\n<td><code>2</code></td>\n</tr>\n<tr>\n<td>Azure object</td>\n<td>A Service Bus queue</td>\n</tr>\n<tr>\n<td>Policy rights</td>\n<td><strong>Send</strong></td>\n</tr>\n<tr>\n<td>Message format</td>\n<td><strong>.NET Binary</strong>, <strong>JSON</strong>, or <strong>XML</strong>. The listener must read the same one.</td>\n</tr>\n<tr>\n<td>Listener at post time</td>\n<td>No. The queue holds the message until a listener reads it.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Register a queue endpoint\n    accDescr: Create the Service Bus queue, paste its SAS connection string, set designation Queue, save, and then register a step.\n    CREATE[\"Create the queue\"] --&gt; STRING[\"Copy the queue SAS string\"]\n    STRING --&gt; FORM[\"Designation Queue\"]\n    FORM --&gt; SAVE[\"Save\"]\n    SAVE --&gt; STEP[\"Register New Step\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<ol>\n<li>Create the Service Bus queue in a namespace that uses SAS authorization.</li>\n<li>Add a shared-access policy with <strong>Send</strong>. A queue does not need <strong>Listen</strong>.</li>\n<li>Copy the queue string from <a href=\"#where-to-get-these-values\">Where to get these values</a>. Do not copy only the namespace string.</li>\n</ol>\n<h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>These values come from the queue in the Azure portal. The tool splits the connection string. <a href=\"#/learn/plugin-registration-tool/service-endpoints#how-the-connection-string-fills-the-form\">How the connection string fills the form</a> shows the shared parts.</p>\n<ol>\n<li>Sign in to the <a href=\"https://portal.azure.com\" target=\"_blank\" rel=\"noreferrer\">Azure portal</a>.</li>\n<li>Search for <strong>Service Bus</strong> and open the namespace that should receive the Dataverse post.</li>\n<li>On the left menu, expand <strong>Entities</strong> and select <strong>Queues</strong>. If the queue does not exist, select <strong>+ Queue</strong> and enter its name. That name is the path.</li>\n<li>Open that queue. On its left menu, select <strong>Shared access policies</strong>.</li>\n<li>A queue has no default policy. Select <strong>Add</strong>, name the policy, and select <strong>Send</strong>. A queue does not need <strong>Listen</strong>.</li>\n<li>Open the policy and copy <strong>Primary Connection String</strong>. Do not copy only <strong>Primary Key</strong>.</li>\n<li>Before you paste, confirm the string contains <code>EntityPath=</code> and the queue name from step 3.</li>\n</ol>\n<p><strong>RootManageSharedAccessKey</strong> is on the Service Bus namespace, not on the queue. Its string has no <code>EntityPath</code>. The published policy image is that namespace blade. Use it to recognize <strong>Send</strong> and <strong>Primary Connection String</strong>, then copy the string from the queue policy.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Azure value</th>\n<th>Where it is</th>\n<th>What it fills</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace host</td>\n<td>Namespace name plus <code>.servicebus.windows.net</code></td>\n<td><strong>Namespace Address</strong>, as <code>sb://</code> plus that host</td>\n</tr>\n<tr>\n<td>Queue name</td>\n<td><strong>Entities &gt; Queues</strong></td>\n<td><strong>Queue Name</strong>. This is <code>EntityPath</code>.</td>\n</tr>\n<tr>\n<td>Policy name</td>\n<td><strong>Shared access policies</strong> on the queue</td>\n<td><strong>SAS Key Name</strong>. This is <code>SharedAccessKeyName</code>.</td>\n</tr>\n<tr>\n<td>Policy secret</td>\n<td>Inside <strong>Primary Connection String</strong></td>\n<td><strong>SAS Key</strong>. Do not paste the key by itself.</td>\n</tr>\n<tr>\n<td><strong>Send</strong></td>\n<td>The same policy</td>\n<td>Not a form field. The post fails later if this claim is missing.</td>\n</tr>\n</tbody>\n</table></div><p><code>Endpoint=sb://&lt;namespace&gt;.servicebus.windows.net/;SharedAccessKeyName=&lt;policy&gt;;SharedAccessKey=&lt;secret&gt;;EntityPath=&lt;queue&gt;</code></p>\n<p>After <strong>Next</strong>, compare the form with that string. If <strong>Queue Name</strong> is empty, you pasted the namespace string. Go back and copy the queue policy string. Do not save the sample name <code>myqueue</code>.</p>\n<h2 id=\"set-these-values\">Set these values</h2>\n<ol>\n<li>Select <strong>Register &gt; Register New Service Endpoint</strong>.</li>\n<li>Select <strong>Let’s Start with the connection string from the Azure Service Bus Portal</strong> and paste the queue string.</li>\n<li>Select <strong>Next</strong>.</li>\n<li>Set <strong>Designation Type</strong> to <strong>Queue</strong>. The published form labels the path <strong>Queue Name</strong>. Confirm it matches the queue in the connection string.</li>\n<li>Set <strong>Message Format</strong>. <strong>JSON</strong> is the usual choice when the listener is not .NET.</li>\n<li>Leave <strong>Authorization Type</strong> as <strong>SASKey</strong>. Do not choose ACS.</li>\n<li>Leave <strong>User Information Sent</strong> as <strong>None</strong> unless the listener is approved to receive the caller.</li>\n<li>Select <strong>Save</strong>.</li>\n</ol>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/plugin-registration-tool/images/prt-endpoint-registration-callouts-68af12476381.svg\" alt=\"Queue on the shared form with labeled callouts.\" width=\"970\" height=\"688\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn Service Endpoint Registration form. This published example is a queue named myqueue. Use your own queue name. The SAS key is masked. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/plugin-registration-tool/images/prt-endpoint-registration.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Designation Queue:</strong> This page uses Queue. Do not leave a relay or topic here.</li><li><strong>Queue name:</strong> The queue path from the connection string. Not the namespace.</li><li><strong>Message format:</strong> JSON in the example. The listener must read this same format.</li><li><strong>SASKey:</strong> Keep SASKey. Do not choose ACS for a SAS namespace.</li><li><strong>Save:</strong> Saves the queue endpoint. It still needs a step.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"listener\">Listener</h2>\n<p>The queue holds the message. Dataverse can post before your listener is running. A queue listener must use the Azure SDK. It does not need to be a running Service Bus relay.</p>\n<p>If an Azure Function is triggered by this queue, do not register the function. Register this queue, then read <a href=\"#/learn/plugin-registration-tool/endpoint-function-listener\">Function on a queue or hub</a>.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Paste a topic, relay, or event hub string and leave <strong>Queue</strong> selected</td>\n<td>The designation must match the entity in the string.</td>\n</tr>\n<tr>\n<td>Register the function URL on this page</td>\n<td>An HTTP function is <a href=\"#/learn/plugin-registration-tool/endpoint-function-http\">Function HTTP trigger</a>.</td>\n</tr>\n<tr>\n<td>Copy the sample name <code>myqueue</code></td>\n<td>It is Microsoft’s example, not your queue.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>The endpoint appears in the tree and still receives nothing. Register the step on that node. The shared step fields are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#register-the-endpoint-step\">Common endpoint details</a>.</p>\n<p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Walkthrough: Configure Microsoft Azure (SAS)</a>, <a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quickstart-portal\" target=\"_blank\" rel=\"noreferrer\">Create a Service Bus queue in the portal</a>, and <a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-sas\" target=\"_blank\" rel=\"noreferrer\">Service Bus shared access signatures</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "service-endpoints",
+    "order": 7,
+    "title": "07 - Common endpoint details",
+    "summary": "Use the shared registration screens and fields, then open the scenario page that matches the destination.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 10,
+    "route": "#/learn/plugin-registration-tool/service-endpoints",
+    "recordFile": "chapter--plugin-registration-tool--service-endpoints",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Register the endpoint first",
+        "id": "register-the-endpoint-first"
+      },
+      {
+        "level": 2,
+        "text": "How the connection string fills the form",
+        "id": "how-the-connection-string-fills-the-form"
+      },
+      {
+        "level": 2,
+        "text": "Shared fields",
+        "id": "shared-fields"
+      },
+      {
+        "level": 2,
+        "text": "What this command does not register",
+        "id": "what-this-command-does-not-register"
+      },
+      {
+        "level": 2,
+        "text": "Register the endpoint step",
+        "id": "register-the-endpoint-step"
+      },
+      {
+        "level": 2,
+        "text": "Still to capture",
+        "id": "still-to-capture"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-topic",
+    "order": 9,
+    "title": "09 - Topic endpoint",
+    "summary": "Register a Service Bus topic as designation Topic, then attach the step that posts the execution context.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-topic",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-topic",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  }
+}

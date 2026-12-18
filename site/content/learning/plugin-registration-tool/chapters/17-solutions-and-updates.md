@@ -1,5 +1,5 @@
 ---
-title: 10 - Solutions and updates
+title: 17 - Solutions and updates
 summary: Add the registration to a solution, update code without losing steps, and use the capture list for the screenshot pass.
 type: chapter
 level: intermediate

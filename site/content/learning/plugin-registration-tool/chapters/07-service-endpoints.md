@@ -1,9 +1,9 @@
 ---
-title: 07 - Service endpoints
-summary: Register the Azure endpoint first, choose a supported contract, and only then attach the step that posts the execution context.
+title: 07 - Common endpoint details
+summary: Use the shared registration screens and fields, then open the scenario page that matches the destination.
 type: chapter
 level: intermediate
-updated: "2026-12-17"
+updated: "2026-12-18"
 draft: false
 ---
 
@@ -12,6 +12,33 @@ draft: false
 **Register New Service Endpoint** stores an Azure destination. It does not upload a DLL, and it does not start your listener. Register this destination before **Register New Step**. A step cannot post to an endpoint that is not already in the tree.
 
 Use this command for Azure Service Bus or Event Hubs. Use **Register New Web Hook** when the destination is an HTTP or HTTPS URL you host. Both are stored as service-endpoint records, but they are different dialogs and different contracts.
+
+This page is the shared form. Open only the scenario that matches the destination you created. Each later page uses the same sections, so the differences sit in the same place.
+
+| Open this page | Destination | Command | Designation |
+| --- | --- | --- | --- |
+| [Queue](./08-endpoint-queue.md) | Service Bus queue | **Register New Service Endpoint** | **Queue** |
+| [Topic](./09-endpoint-topic.md) | Service Bus topic | **Register New Service Endpoint** | **Topic** |
+| [Relay](./10-endpoint-relay.md) | Service Bus relay | **Register New Service Endpoint** | **OneWay**, **TwoWay**, or **Rest** |
+| [Event Hub](./11-endpoint-event-hub.md) | Event hub | **Register New Service Endpoint** | **Event Hub** |
+| [Function HTTP trigger](./12-endpoint-function-http.md) | Azure Function HTTP trigger | **Register New Web Hook** | Not a designation. Use **WebhookKey**. |
+| [Function on a queue or hub](./13-endpoint-function-listener.md) | Function triggered by Service Bus or Event Hubs | **Register New Service Endpoint** | Register the queue, topic, or event hub. Not the function. |
+| [Event Grid](./14-endpoint-event-grid.md) | Event Grid subscription or Event Grid function | Neither dialog | Not a choice on the published form. |
+
+```screenshot-callouts
+image: ../images/prt-webhook-menu.png
+title: Two endpoint commands
+caption: Microsoft Learn Register menu. Service Endpoint covers queue, topic, relay, and event hub. Web Hook covers an HTTP URL, including an Azure Function. There is no Azure Function command on this menu.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook
+labelsExpanded: true
+callouts:
+  - y: 332
+    title: Service Endpoint
+    detail: Queue, topic, relay, or event hub. Not a function URL.
+  - y: 371
+    title: Web Hook
+    detail: HTTP or HTTPS URL, including an Azure Function.
+```
 
 ```mermaid
 ---
@@ -39,12 +66,12 @@ flowchart TD
 
 Registered service endpoints support only port 80 for HTTP and port 443 for HTTPS.
 
-The Azure policy must allow **Send** before you copy the string. A two-way relay also needs **Listen**. Copy **Primary Connection String** for the queue, topic, relay, or event hub. Do not copy only the namespace, and do not copy the key into a note.
+The Azure policy must allow **Send** before you copy the string. A two-way relay also needs **Listen**. Copy the messaging-entity connection string, not the namespace string and not the key alone. [How the connection string fills the form](#how-the-connection-string-fills-the-form) shows which part fills which field. Each scenario page names the portal blade.
 
 ```screenshot-callouts
 image: ../images/prt-endpoint-policy.png
 title: Copy the Azure string
-caption: Microsoft Learn Azure Service Bus policy. Send is required. Copy Primary Connection String for the messaging entity, not the namespace alone. The keys are masked.
+caption: Microsoft Learn Shared access policies blade for a Service Bus namespace. Send is required. Primary Connection String on this namespace blade has no EntityPath. Copy the queue, topic, relay, or event hub policy string instead. The keys are masked.
 learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration
 labelsExpanded: true
 railSide: right
@@ -57,7 +84,7 @@ callouts:
     detail: Also required for a two-way relay. A queue does not need it.
   - y: 358
     title: Connection string
-    detail: Copy Primary Connection String. Do not copy only the namespace.
+    detail: Primary Connection String. A namespace policy has no EntityPath.
 ```
 
 ```screenshot-callouts
@@ -132,30 +159,52 @@ callouts:
     detail: The ServiceEndpoint node. Select it, then register its step.
 ```
 
-## Supported types
+## How the connection string fills the form
 
-**Designation Type** is the contract. It must match the Azure entity whose connection string you pasted. A queue contract does not post to a relay.
+You do not type the namespace, path, or SAS key by hand. **Next** splits the pasted string. Each scenario page says which Azure blade to open. This section says what the parts mean.
 
-| Designation | Stored contract | Azure entity | Must a listener be running? |
-| --- | --- | --- | --- |
-| **Queue** | `2` | Service Bus queue | No. The queue holds the message until a listener reads it. |
-| **Topic** | `5` | Service Bus topic | No. A subscription receives the message. The post can succeed before your subscriber is running. |
-| **OneWay** | `1` | Service Bus relay | Yes. If nothing is listening, Dataverse cannot post the message. The listener's `Execute` method returns nothing. |
-| **TwoWay** | `4` | Service Bus relay | Yes. The listener can return a string. The out-of-box endpoint plug-in does not use that string. |
-| **Rest** | `3` | REST relay | Yes. This is the two-way pattern against a REST endpoint. The out-of-box plug-in does not use the returned string. |
-| **Event Hub** | `7` | Event Hubs | No active relay is required. A consumer reads retained events. This is not a reply to the original Dataverse save. |
+A namespace string, such as **RootManageSharedAccessKey** on the namespace blade above, has three parts:
 
-Queue and topic listeners must use the Azure SDK. One-way, two-way, and REST listeners must already be listening when Dataverse posts.
+`Endpoint=sb://<namespace>.servicebus.windows.net/;SharedAccessKeyName=<policy>;SharedAccessKey=<secret>`
 
-The same table can store other contract values. Do not select them in this dialog unless the captured form shows them:
+The messaging-entity string adds the name of the queue, topic, relay, or event hub:
 
-| Stored contract | Value | Use this dialog? |
+`Endpoint=sb://<namespace>.servicebus.windows.net/;SharedAccessKeyName=<policy>;SharedAccessKey=<secret>;EntityPath=<name>`
+
+| String part | Form field | If it is missing |
 | --- | --- | --- |
-| **Queue (Persistent)** | `6` | Only if the live designation list shows it. Do not guess it from the Queue row. |
-| **Webhook** | `8` | No. Use **Register New Web Hook**. |
-| **Event Grid** | `9` | No. This value is not part of the Service Bus registration walkthrough. |
-| **Managed Data Lake** | `10` | No. Not a Service Bus destination. |
-| **Container Storage** | `11` | No. Not a Service Bus destination. |
+| `Endpoint` | **Namespace Address** | You did not paste a connection string. Copy the string again. Do not paste the key alone. |
+| `SharedAccessKeyName` | **SAS Key Name** | The policy name was not in the string. |
+| `SharedAccessKey` | **SAS Key** | Do not type a key you saved in a note. Copy the connection string again. |
+| `EntityPath` | **Queue Name**, or the path for a topic, relay, or event hub | You copied the namespace string. Open the entity and copy its policy string. |
+
+Service Bus and Relay label the copy button **Primary Connection String**. Event Hubs labels it **Connection string-primary key**. Both are the connection string. Neither button is **Primary Key** by itself.
+
+Do not paste the sample string from the published screenshots. Those names are examples, and the secrets are masked.
+
+| Destination | Where the values are |
+| --- | --- |
+| Queue | [Queue endpoint](./08-endpoint-queue.md#where-to-get-these-values) |
+| Topic | [Topic endpoint](./09-endpoint-topic.md#where-to-get-these-values) |
+| Relay | [Relay endpoint](./10-endpoint-relay.md#where-to-get-these-values) |
+| Event hub | [Event Hub endpoint](./11-endpoint-event-hub.md#where-to-get-these-values) |
+| HTTP function | [Function HTTP trigger](./12-endpoint-function-http.md#where-to-get-these-values) |
+| Function that listens | [Function on a queue or hub](./13-endpoint-function-listener.md#where-to-get-these-values) |
+| Event Grid | [Event Grid](./14-endpoint-event-grid.md#where-to-get-these-values) |
+
+## Shared fields
+
+**Designation Type** is the only field that changes between queue, topic, relay, and event hub. Set it on the scenario page. A queue contract does not post to a relay. Microsoft Learn has not published the open designation list. The form above shows **Queue**. Do not invent a second form.
+
+The same table can store other contract values. Do not select them here:
+
+| Stored contract | Value | Where it belongs |
+| --- | --- | --- |
+| **Queue (Persistent)** | `6` | Only if the live designation list shows it. Do not guess it from the Queue page. |
+| **Webhook** | `8` | [Webhooks](./15-webhooks.md), or an HTTP function on [Function HTTP trigger](./12-endpoint-function-http.md). |
+| **Event Grid** | `9` | [Event Grid](./14-endpoint-event-grid.md). Not this form. |
+| **Managed Data Lake** | `10` | Not a Service Bus destination. |
+| **Container Storage** | `11` | Not a Service Bus destination. |
 
 **Message Format** is independent of the designation. The listener must read the same format:
 
@@ -167,25 +216,20 @@ The same table can store other contract values. Do not select them in this dialo
 
 **User Information Sent** is stored as the user claim: `None`, `UserId`, or `UserInfo`. Use `None` unless the listener is approved to receive the caller's identifier.
 
-## What can be registered as an endpoint
+Event Hub is the exception to the format list. Its page allows **XML** or **JSON** only. Do not select **.NET Binary** there.
 
-This command registers the Azure destination, not your listener program and not a Dataverse table.
+## What this command does not register
 
-| Can be registered here | What you supply |
+The destination list is the table at the top of this page. This command still does not register any of these:
+
+| Not this command | Use instead |
 | --- | --- |
-| Service Bus queue | Entity connection string, designation **Queue** |
-| Service Bus topic | Entity connection string, designation **Topic** |
-| Service Bus relay | Entity connection string, designation **OneWay**, **TwoWay**, or **Rest** |
-| Event hub | Entity connection string, designation **Event Hub** |
-
-| Cannot be registered here | Use instead |
-| --- | --- |
-| An HTTP or HTTPS URL you host | **Register New Web Hook** |
+| An HTTP URL or an Azure Function HTTP trigger | [Function HTTP trigger](./12-endpoint-function-http.md), then [Webhooks](./15-webhooks.md) for the authentication fields. |
+| An Event Grid subscription | [Event Grid](./14-endpoint-event-grid.md) |
 | A compiled plug-in DLL | **Register New Assembly**, then a step on the plug-in type |
 | A virtual-table external database | **Register New Data Provider**, after the provider assembly is registered |
 | A Service Bus namespace with no queue, topic, relay, or event hub | Create the messaging entity first, then paste that entity's connection string |
-| An endpoint on a port other than 80 or 443 | Change the Azure address. Another port is not a valid registration. |
-| A listener that has not been deployed | You can still register a queue, topic, or event hub. A relay registration will fail at post time until the listener is running. |
+| An address on a port other than 80 or 443 | Change the Azure address. Another port is not a valid registration. |
 
 The connection string fills the address and SAS authorization. Confirm these stored values rather than retyping the secret:
 
@@ -244,8 +288,10 @@ The post happens after the operation is queued. Microsoft's walkthrough says to 
 
 The endpoint step above is labeled. These screens are not in the current image set:
 
-| Screenshot | Labels to place |
+| Screenshot | Why it is not shown here |
 | --- | --- |
-| System Jobs list | Job whose name matches the endpoint; status |
+| Open Designation Type list | Microsoft Learn has not published it. The published form shows **Queue**. The other types are choices on that same field. |
+| Separate Event Hub or Azure Function dialog | Neither exists as a second registration form in the documented walkthrough. |
+| System Jobs list | Not in the current official image set. The job name matches the endpoint name. |
 
 Sources: [Walkthrough: Configure Microsoft Azure (SAS)](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration), [Walkthrough: Register an Azure-aware plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-azure-aware-plug-in-using-plug-in-registration-tool), [Write a listener application](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-listener-application-azure-solution), and [serviceendpoint EntityType](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/serviceendpoint?view=dataverse-latest).

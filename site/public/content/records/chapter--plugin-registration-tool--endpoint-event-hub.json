@@ -1,0 +1,159 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-event-hub",
+  "order": 11,
+  "title": "11 - Event Hub endpoint",
+  "summary": "Register an event hub as designation Event Hub, with XML or JSON and SAS authorization only.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/plugin-registration-tool/endpoint-event-hub",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-event-hub",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 11,
+  "chapterCount": 17,
+  "html": "<p>Read the shared screens in <a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a> first. An event hub uses the same Service Endpoint Registration form. Microsoft has not published a separate Event Hub dialog. The published form shows <strong>Queue</strong>. Change the designation.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Set this</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td><strong>Register New Service Endpoint</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td><strong>Event Hub</strong></td>\n</tr>\n<tr>\n<td>Stored contract</td>\n<td><code>7</code></td>\n</tr>\n<tr>\n<td>Azure object</td>\n<td>An event hub</td>\n</tr>\n<tr>\n<td>Policy rights</td>\n<td>SAS authorization only. Copy the event hub connection string.</td>\n</tr>\n<tr>\n<td>Message format</td>\n<td><strong>XML</strong> or <strong>JSON</strong> only. Do not select <strong>.NET Binary</strong>.</td>\n</tr>\n<tr>\n<td>Listener at post time</td>\n<td>No active relay is required. A consumer reads retained events. This is not a reply to the original Dataverse save.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Register an event hub endpoint\n    accDescr: Create the event hub, paste its SAS connection string, set designation Event Hub and XML or JSON, save, and then register a step.\n    CREATE[\"Create the event hub\"] --&gt; STRING[\"Copy the event hub SAS string\"]\n    STRING --&gt; FORM[\"Designation Event Hub\"]\n    FORM --&gt; FORMAT[\"XML or JSON\"]\n    FORMAT --&gt; STEP[\"Register New Step\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<ol>\n<li>Create the event hub in Azure. An Azure subscription and an event hub license are required.</li>\n<li>Copy the event hub connection string. Do not copy a Service Bus queue, topic, or relay string.</li>\n<li>Confirm the namespace uses SAS. ACS is not permitted for this designation. Copy the event hub string from <a href=\"#where-to-get-these-values\">Where to get these values</a>.</li>\n</ol>\n<h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>Copy the string for the event hub, not the string for the Event Hubs namespace. The namespace string can post to every event hub in that namespace, and it does not name this one. The shared string parts are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#how-the-connection-string-fills-the-form\">How the connection string fills the form</a>.</p>\n<ol>\n<li>Sign in to the <a href=\"https://portal.azure.com\" target=\"_blank\" rel=\"noreferrer\">Azure portal</a>.</li>\n<li>In the search box, enter <strong>Event Hubs</strong>, and then select <strong>Event Hubs</strong>.</li>\n<li>Open your Event Hubs namespace.</li>\n<li>On the left menu, select <strong>Event Hubs</strong> under <strong>Entities</strong>, and then select the event hub. Its name is the path.</li>\n<li>On the event hub page, select <strong>Shared access policies</strong> under <strong>Settings</strong>.</li>\n<li>An event hub has no default policy. Create a policy with <strong>Send</strong>. <strong>Listen</strong> is for a consumer. Dataverse only needs <strong>Send</strong> to post. <strong>Manage</strong> is more access than this registration needs.</li>\n<li>Select the policy, then select the copy button next to <strong>Connection string-primary key</strong>. Event Hubs uses that label. It is the same kind of string that Service Bus calls <strong>Primary Connection String</strong>.</li>\n<li>Confirm the copied string contains <code>EntityPath=</code> and the event hub name. Do not copy <strong>RootManageSharedAccessKey</strong> from the namespace page. That string has no <code>EntityPath</code>.</li>\n</ol>\n<p>A consumer group is not a field on this form. A function or other consumer chooses it. The default name is <code>$Default</code>. Do not look for it on <strong>Service Endpoint Registration</strong>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Azure value</th>\n<th>Where it is</th>\n<th>What it fills</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace host</td>\n<td>Event Hubs namespace name plus <code>.servicebus.windows.net</code></td>\n<td><strong>Namespace Address</strong></td>\n</tr>\n<tr>\n<td>Event hub name</td>\n<td><strong>Entities &gt; Event Hubs</strong></td>\n<td>The path. This is <code>EntityPath</code>.</td>\n</tr>\n<tr>\n<td>Policy name</td>\n<td><strong>Shared access policies</strong> on that event hub</td>\n<td><strong>SAS Key Name</strong></td>\n</tr>\n<tr>\n<td>Policy secret</td>\n<td>Inside <strong>Connection string-primary key</strong></td>\n<td><strong>SAS Key</strong></td>\n</tr>\n<tr>\n<td><strong>Send</strong></td>\n<td>The same policy</td>\n<td>Not a form field. Required for the post.</td>\n</tr>\n<tr>\n<td>Consumer group</td>\n<td>The event hub, or the function binding</td>\n<td>Nothing in this tool.</td>\n</tr>\n</tbody>\n</table></div><p><code>Endpoint=sb://&lt;namespace&gt;.servicebus.windows.net/;SharedAccessKeyName=&lt;policy&gt;;SharedAccessKey=&lt;secret&gt;;EntityPath=&lt;event-hub&gt;</code></p>\n<p>After <strong>Next</strong>, set <strong>Designation Type</strong> to <strong>Event Hub</strong> and <strong>Message Format</strong> to <strong>XML</strong> or <strong>JSON</strong>. The string does not choose those two fields.</p>\n<h2 id=\"set-these-values\">Set these values</h2>\n<ol>\n<li>Select <strong>Register &gt; Register New Service Endpoint</strong>.</li>\n<li>Paste the event hub connection string and select <strong>Next</strong>.</li>\n<li>Set <strong>Designation Type</strong> to <strong>Event Hub</strong>. Do not leave <strong>Queue</strong>.</li>\n<li>Set <strong>Message Format</strong> to <strong>XML</strong> or <strong>JSON</strong>.</li>\n<li>Keep SAS authorization. Do not choose another authorization type.</li>\n<li>Leave <strong>User Information Sent</strong> as <strong>None</strong> unless the consumer is approved to receive the caller.</li>\n<li>Select <strong>Save</strong>.</li>\n</ol>\n<p>The labeled form is on <a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a>. Use it for the field positions. Change <strong>Designation Type</strong> and restrict <strong>Message Format</strong> as this page says.</p>\n<h2 id=\"listener\">Listener</h2>\n<p>A consumer reads retained events. Dataverse does not wait for a relay listener, and the event is not a reply that can reject the original save. Register a step for the table and message that should publish the event. That step is the same shared step as the other service endpoints.</p>\n<p>If an Azure Function is triggered by this event hub, register the event hub here. Do not register the function. Continue in <a href=\"#/learn/plugin-registration-tool/endpoint-function-listener\">Function on a queue or hub</a>.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Select <strong>.NET Binary</strong></td>\n<td>Event Hub allows <strong>XML</strong> or <strong>JSON</strong> only.</td>\n</tr>\n<tr>\n<td>Choose <strong>Event Hub</strong> for an Event Grid function</td>\n<td>Event Grid is <a href=\"#/learn/plugin-registration-tool/endpoint-event-grid\">Event Grid</a>.</td>\n</tr>\n<tr>\n<td>Expect a separate Event Hub registration form</td>\n<td>Microsoft documents the same PRT form and a contract type of <strong>Event Hub</strong>.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>Register the step on the saved event hub node. The shared step fields are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#register-the-endpoint-step\">Common endpoint details</a>. Check the system job with the same name as the endpoint. A failed job is the first place to read the error.</p>\n<p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/work-event-data-azure-event-hub-solution\" target=\"_blank\" rel=\"noreferrer\">Work with Dataverse event data in your Azure Event Hub solution</a>, <a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-get-connection-string\" target=\"_blank\" rel=\"noreferrer\">Get an Event Hubs connection string</a>, and <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Walkthrough: Configure Microsoft Azure (SAS)</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-relay",
+    "order": 10,
+    "title": "10 - Relay endpoint",
+    "summary": "Register a Service Bus relay as OneWay, TwoWay, or Rest, and have the listener running before Dataverse posts.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 5,
+    "route": "#/learn/plugin-registration-tool/endpoint-relay",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-relay",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-function-http",
+    "order": 12,
+    "title": "12 - Azure Function HTTP trigger",
+    "summary": "Register an HTTP-triggered Azure Function as a webhook with WebhookKey, not as a service-endpoint designation.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-function-http",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-function-http",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  }
+}
