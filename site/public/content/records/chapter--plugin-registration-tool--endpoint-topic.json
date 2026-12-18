@@ -1,0 +1,159 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-topic",
+  "order": 9,
+  "title": "09 - Topic endpoint",
+  "summary": "Register a Service Bus topic as designation Topic, then attach the step that posts the execution context.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/plugin-registration-tool/endpoint-topic",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-topic",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 9,
+  "chapterCount": 17,
+  "html": "<p>Read the shared screens in <a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a> first. This page changes only the values that belong to a topic. The published form shows a queue. There is no separate topic dialog.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Set this</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td><strong>Register New Service Endpoint</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td><strong>Topic</strong></td>\n</tr>\n<tr>\n<td>Stored contract</td>\n<td><code>5</code></td>\n</tr>\n<tr>\n<td>Azure object</td>\n<td>A Service Bus topic</td>\n</tr>\n<tr>\n<td>Policy rights</td>\n<td><strong>Send</strong></td>\n</tr>\n<tr>\n<td>Message format</td>\n<td><strong>.NET Binary</strong>, <strong>JSON</strong>, or <strong>XML</strong>. The listener must read the same one.</td>\n</tr>\n<tr>\n<td>Listener at post time</td>\n<td>No. A subscription receives the message. The post can succeed before your subscriber is running.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Register a topic endpoint\n    accDescr: Create the Service Bus topic, paste its SAS connection string, set designation Topic, save, and then register a step.\n    CREATE[\"Create the topic\"] --&gt; STRING[\"Copy the topic SAS string\"]\n    STRING --&gt; FORM[\"Designation Topic\"]\n    FORM --&gt; SAVE[\"Save\"]\n    SAVE --&gt; STEP[\"Register New Step\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<ol>\n<li>Create the Service Bus topic in a namespace that uses SAS authorization.</li>\n<li>Add a shared-access policy with <strong>Send</strong>. A topic does not need <strong>Listen</strong>.</li>\n<li>Create the subscription that should receive the message. Dataverse posts to the topic, not to a subscription name.</li>\n<li>Copy the topic string from <a href=\"#where-to-get-these-values\">Where to get these values</a>. Do not copy the queue string or only the namespace string.</li>\n</ol>\n<h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>These values come from the topic in the Azure portal. The subscription is a listener setting. It is not a field on the registration form. The shared string parts are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#how-the-connection-string-fills-the-form\">How the connection string fills the form</a>.</p>\n<ol>\n<li>Sign in to the <a href=\"https://portal.azure.com\" target=\"_blank\" rel=\"noreferrer\">Azure portal</a>.</li>\n<li>Search for <strong>Service Bus</strong> and open the namespace that should receive the Dataverse post.</li>\n<li>On the left menu, expand <strong>Entities</strong> and select <strong>Topics</strong>. If the topic does not exist, create it. The topic name is the path. It is not a queue name.</li>\n<li>Open that topic. On its left menu, select <strong>Shared access policies</strong>.</li>\n<li>A topic has no default policy. Select <strong>Add</strong>, name the policy, and select <strong>Send</strong>. A topic does not need <strong>Listen</strong>.</li>\n<li>Open the policy and copy <strong>Primary Connection String</strong>. Do not copy only <strong>Primary Key</strong>.</li>\n<li>Before you paste, confirm <code>EntityPath=</code> is the topic name. It must not be a subscription name, and it must not be <code>topic/Subscriptions/&lt;name&gt;</code>.</li>\n</ol>\n<p>Create the subscription for the listener on the same topic. Open the topic, select <strong>Subscriptions</strong>, and select <strong>+ Subscription</strong>. The name you enter there is what the subscriber or function binding reads. Dataverse posts to the topic. Do not type the subscription name into the Plug-in Registration Tool.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Azure value</th>\n<th>Where it is</th>\n<th>What it fills</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace host</td>\n<td>Namespace name plus <code>.servicebus.windows.net</code></td>\n<td><strong>Namespace Address</strong></td>\n</tr>\n<tr>\n<td>Topic name</td>\n<td><strong>Entities &gt; Topics</strong></td>\n<td>The path. This is <code>EntityPath</code>.</td>\n</tr>\n<tr>\n<td>Subscription name</td>\n<td><strong>Subscriptions</strong> on that topic</td>\n<td>Nothing in this tool. The listener uses it.</td>\n</tr>\n<tr>\n<td>Policy name</td>\n<td><strong>Shared access policies</strong> on the topic</td>\n<td><strong>SAS Key Name</strong></td>\n</tr>\n<tr>\n<td>Policy secret</td>\n<td>Inside <strong>Primary Connection String</strong></td>\n<td><strong>SAS Key</strong></td>\n</tr>\n<tr>\n<td><strong>Send</strong></td>\n<td>The same policy</td>\n<td>Not a form field. Required before the post can succeed.</td>\n</tr>\n</tbody>\n</table></div><p><code>Endpoint=sb://&lt;namespace&gt;.servicebus.windows.net/;SharedAccessKeyName=&lt;policy&gt;;SharedAccessKey=&lt;secret&gt;;EntityPath=&lt;topic&gt;</code></p>\n<p>After <strong>Next</strong>, the path must be the topic. If it is empty, you pasted the namespace string. If it is a queue name, you pasted the wrong entity.</p>\n<h2 id=\"set-these-values\">Set these values</h2>\n<ol>\n<li>Select <strong>Register &gt; Register New Service Endpoint</strong>.</li>\n<li>Paste the topic connection string and select <strong>Next</strong>.</li>\n<li>Set <strong>Designation Type</strong> to <strong>Topic</strong>. Do not leave the published example value <strong>Queue</strong>.</li>\n<li>Confirm the path is the topic from that string. Do not treat the <strong>Queue Name</strong> caption on the published screenshot as a second field you must fill with a queue.</li>\n<li>Set <strong>Message Format</strong>, keep <strong>SASKey</strong>, and leave <strong>User Information Sent</strong> as <strong>None</strong> unless the subscriber is approved to receive the caller.</li>\n<li>Select <strong>Save</strong>.</li>\n</ol>\n<p>The labeled form is on <a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a>. Its <strong>Designation Type</strong> shows <strong>Queue</strong> because that is the published example. Change that field to <strong>Topic</strong>.</p>\n<h2 id=\"listener\">Listener</h2>\n<p>A topic listener must use the Azure SDK. The subscriber reads a subscription. Dataverse does not wait for that subscriber to be running.</p>\n<p>If an Azure Function is triggered by this topic, register the topic here. Do not register the function. Continue in <a href=\"#/learn/plugin-registration-tool/endpoint-function-listener\">Function on a queue or hub</a>.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Select <strong>Queue</strong> because the published screenshot says Queue</td>\n<td>That screenshot is an example. This destination is a topic.</td>\n</tr>\n<tr>\n<td>Paste a queue connection string</td>\n<td>The path would not be the topic.</td>\n</tr>\n<tr>\n<td>Register an HTTP function URL here</td>\n<td>That is <a href=\"#/learn/plugin-registration-tool/endpoint-function-http\">Function HTTP trigger</a>.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>Register the step on the saved topic node. The shared step fields are in <a href=\"#/learn/plugin-registration-tool/service-endpoints#register-the-endpoint-step\">Common endpoint details</a>.</p>\n<p>Sources: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Walkthrough: Configure Microsoft Azure (SAS)</a>, <a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dotnet-how-to-use-topics-subscriptions\" target=\"_blank\" rel=\"noreferrer\">Service Bus topics and subscriptions</a>, and <a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-sas\" target=\"_blank\" rel=\"noreferrer\">Service Bus shared access signatures</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-queue",
+    "order": 8,
+    "title": "08 - Queue endpoint",
+    "summary": "Register a Service Bus queue as designation Queue, then attach the step that posts the execution context.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-queue",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-queue",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-relay",
+    "order": 10,
+    "title": "10 - Relay endpoint",
+    "summary": "Register a Service Bus relay as OneWay, TwoWay, or Rest, and have the listener running before Dataverse posts.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 5,
+    "route": "#/learn/plugin-registration-tool/endpoint-relay",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-relay",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  }
+}

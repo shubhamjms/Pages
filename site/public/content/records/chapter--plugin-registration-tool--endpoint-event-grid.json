@@ -1,0 +1,154 @@
+{
+  "guideSlug": "plugin-registration-tool",
+  "partKey": "service-endpoints",
+  "slug": "endpoint-event-grid",
+  "order": 14,
+  "title": "14 - Event Grid",
+  "summary": "Event Grid is not a designation on the published service-endpoint form and is not a webhook.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/plugin-registration-tool/endpoint-event-grid",
+  "recordFile": "chapter--plugin-registration-tool--endpoint-event-grid",
+  "headings": [
+    {
+      "level": 2,
+      "text": "This scenario",
+      "id": "this-scenario"
+    },
+    {
+      "level": 2,
+      "text": "Create this first",
+      "id": "create-this-first"
+    },
+    {
+      "level": 2,
+      "text": "Where to get these values",
+      "id": "where-to-get-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Set these values",
+      "id": "set-these-values"
+    },
+    {
+      "level": 2,
+      "text": "Listener",
+      "id": "listener"
+    },
+    {
+      "level": 2,
+      "text": "Do not",
+      "id": "do-not"
+    },
+    {
+      "level": 2,
+      "text": "After you save",
+      "id": "after-you-save"
+    }
+  ],
+  "guideTitle": "Plug-in Registration Tool",
+  "partTitle": "Service endpoints",
+  "position": 14,
+  "chapterCount": 17,
+  "html": "<p>Use this page to avoid the wrong dialog. Event Grid is a stored service-endpoint contract. It is not a choice in the Service Bus registration walkthrough, and it is not <strong>Register New Web Hook</strong>.</p>\n<h2 id=\"this-scenario\">This scenario</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Set this</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Command</td>\n<td>Neither <strong>Register New Service Endpoint</strong> nor <strong>Register New Web Hook</strong></td>\n</tr>\n<tr>\n<td>Designation</td>\n<td>None on the published form</td>\n</tr>\n<tr>\n<td>Stored contract</td>\n<td><code>9</code></td>\n</tr>\n<tr>\n<td>Azure object</td>\n<td>An Event Grid subscription or a function with an Event Grid trigger</td>\n</tr>\n<tr>\n<td>What this course can show</td>\n<td>Why the other pages do not apply. Microsoft has not published a Plug-in Registration Tool dialog for this contract.</td>\n</tr>\n<tr>\n<td>Closest wrong choice</td>\n<td><strong>Event Hub</strong>. That posts to Event Hubs, not Event Grid.</td>\n</tr>\n</tbody>\n</table></div><div class=\"mermaid-shell\"><pre class=\"mermaid\" aria-label=\"Diagram\">---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n    accTitle: Event Grid is not either registration command\n    accDescr: An Event Grid destination is not registered as a service endpoint designation and not as a webhook. Event Hub and an HTTP function are different destinations.\n    GRID[\"Event Grid destination\"] --&gt; STOP[\"Do not use the two endpoint commands\"]\n    STOP --&gt; HUB[\"Event Hub is a different page\"]\n    STOP --&gt; HTTP[\"An HTTP function is a different page\"]\n</pre></div><h2 id=\"create-this-first\">Create this first</h2>\n<p>Do not create a Service Bus queue, topic, relay, or event hub in order to represent Event Grid. Those are the other pages in this part. Creating one of them does not deliver an Event Grid event.</p>\n<h2 id=\"where-to-get-these-values\">Where to get these values</h2>\n<p>An Event Grid topic has its own endpoint and access key in the Azure portal. Those values are not a Service Bus connection string, and they are not the <strong>Primary Connection String</strong> on the other pages. Do not paste them into <strong>Register New Service Endpoint</strong>.</p>\n<p>An Event Grid trigger also has a function URL. Do not register that URL with <strong>Register New Web Hook</strong> unless the function is an HTTP trigger. An Event Grid trigger is not called as a Dataverse webhook. Microsoft has not published a Plug-in Registration Tool dialog for contract <code>9</code>, so this course does not turn those Azure values into registration steps.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>If the Azure value you found is</th>\n<th>It belongs on</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>A Service Bus <strong>Primary Connection String</strong> with a queue or topic <code>EntityPath</code></td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-queue#where-to-get-these-values\">Queue</a> or <a href=\"#/learn/plugin-registration-tool/endpoint-topic#where-to-get-these-values\">Topic</a></td>\n</tr>\n<tr>\n<td>An Event Hubs <strong>Connection string-primary key</strong></td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-event-hub#where-to-get-these-values\">Event Hub</a></td>\n</tr>\n<tr>\n<td>A function URL with <code>?code=</code></td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-function-http#where-to-get-these-values\">Function HTTP trigger</a></td>\n</tr>\n<tr>\n<td>An Event Grid topic endpoint or key</td>\n<td>Nowhere in the two endpoint dialogs</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"set-these-values\">Set these values</h2>\n<p>There is no published form to fill in for this contract. Do not add Event Grid to the <strong>Designation Type</strong> list from memory. The published form shows <strong>Queue</strong>, and the documented choices for that walkthrough are queue, topic, relay, and event hub.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>If you actually need</th>\n<th>Open this page</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>An event hub</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-event-hub\">Event Hub endpoint</a></td>\n</tr>\n<tr>\n<td>An HTTP-triggered function</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-function-http\">Function HTTP trigger</a></td>\n</tr>\n<tr>\n<td>A function that listens to a queue, topic, or event hub</td>\n<td><a href=\"#/learn/plugin-registration-tool/endpoint-function-listener\">Function on a queue or hub</a></td>\n</tr>\n<tr>\n<td>The shared Service Bus form</td>\n<td><a href=\"#/learn/plugin-registration-tool/service-endpoints\">Common endpoint details</a></td>\n</tr>\n</tbody>\n</table></div><h2 id=\"listener\">Listener</h2>\n<p>An Event Grid function listens for Event Grid events. Registering an event hub, a webhook, or a Service Bus entity does not create that subscription. This course does not invent the missing registration steps.</p>\n<h2 id=\"do-not\">Do not</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Do not</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Select <strong>Event Hub</strong> and expect Event Grid delivery</td>\n<td>Contract <code>7</code> and contract <code>9</code> are different destinations.</td>\n</tr>\n<tr>\n<td>Register the function URL as a webhook unless the function is an HTTP trigger</td>\n<td>An Event Grid trigger is not called as a Dataverse webhook.</td>\n</tr>\n<tr>\n<td>Copy a Service Bus connection string onto this scenario</td>\n<td>That string belongs to <a href=\"#/learn/plugin-registration-tool/endpoint-queue\">Queue</a>, <a href=\"#/learn/plugin-registration-tool/endpoint-topic\">Topic</a>, <a href=\"#/learn/plugin-registration-tool/endpoint-relay\">Relay</a>, or <a href=\"#/learn/plugin-registration-tool/endpoint-event-hub\">Event Hub</a>.</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"after-you-save\">After you save</h2>\n<p>There is nothing to save in the Plug-in Registration Tool for this scenario. If a service-endpoint record with contract <code>9</code> already exists in the environment, do not edit it from the Service Bus walkthrough. Confirm what created it before you change it.</p>\n<p>Source: <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/serviceendpoint?view=dataverse-latest\" target=\"_blank\" rel=\"noreferrer\">serviceendpoint EntityType</a>.</p>\n",
+  "hasMermaid": true,
+  "previous": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "service-endpoints",
+    "slug": "endpoint-function-listener",
+    "order": 13,
+    "title": "13 - Function on a queue or hub",
+    "summary": "When an Azure Function listens to Service Bus or Event Hubs, register that entity, not the function app.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/plugin-registration-tool/endpoint-function-listener",
+    "recordFile": "chapter--plugin-registration-tool--endpoint-function-listener",
+    "headings": [
+      {
+        "level": 2,
+        "text": "This scenario",
+        "id": "this-scenario"
+      },
+      {
+        "level": 2,
+        "text": "Create this first",
+        "id": "create-this-first"
+      },
+      {
+        "level": 2,
+        "text": "Where to get these values",
+        "id": "where-to-get-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Set these values",
+        "id": "set-these-values"
+      },
+      {
+        "level": 2,
+        "text": "Listener",
+        "id": "listener"
+      },
+      {
+        "level": 2,
+        "text": "Do not",
+        "id": "do-not"
+      },
+      {
+        "level": 2,
+        "text": "After you save",
+        "id": "after-you-save"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "plugin-registration-tool",
+    "partKey": "endpoints-and-actions",
+    "slug": "webhooks",
+    "order": 15,
+    "title": "15 - Webhooks",
+    "summary": "Register the webhook first, choose a supported authentication type, and then register the step that posts the execution context.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-17",
+    "readingTime": 6,
+    "route": "#/learn/plugin-registration-tool/webhooks",
+    "recordFile": "chapter--plugin-registration-tool--webhooks",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Register the webhook first",
+        "id": "register-the-webhook-first"
+      },
+      {
+        "level": 2,
+        "text": "What can be registered as a webhook",
+        "id": "what-can-be-registered-as-a-webhook"
+      },
+      {
+        "level": 2,
+        "text": "Supported authentication types",
+        "id": "supported-authentication-types"
+      },
+      {
+        "level": 2,
+        "text": "Azure Functions",
+        "id": "azure-functions"
+      },
+      {
+        "level": 2,
+        "text": "Register the webhook step",
+        "id": "register-the-webhook-step"
+      },
+      {
+        "level": 2,
+        "text": "Still to capture",
+        "id": "still-to-capture"
+      }
+    ]
+  }
+}

@@ -19,11 +19,22 @@ parts:
       - register-an-assembly
       - register-a-step
       - register-an-image
-  - key: endpoints-and-actions
-    title: Endpoints, actions, and follow-up
-    summary: Register Azure service endpoints, webhooks, and virtual-table data sources, distinguish actions from activities, and know what still has to be done in a solution.
+  - key: service-endpoints
+    title: Service endpoints
+    summary: Learn the shared registration screens, then open the page for the destination you are registering.
     chapters:
       - service-endpoints
+      - endpoint-queue
+      - endpoint-topic
+      - endpoint-relay
+      - endpoint-event-hub
+      - endpoint-function-http
+      - endpoint-function-listener
+      - endpoint-event-grid
+  - key: endpoints-and-actions
+    title: Webhooks, actions, and follow-up
+    summary: Register an HTTP webhook, distinguish actions from activities, and finish the registration in a solution.
+    chapters:
       - webhooks
       - actions-packages-and-activities
       - solutions-and-updates

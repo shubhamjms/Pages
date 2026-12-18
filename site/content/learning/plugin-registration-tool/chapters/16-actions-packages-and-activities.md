@@ -1,5 +1,5 @@
 ---
-title: 09 - Actions, packages, and activities
+title: 16 - Actions, packages, and activities
 summary: Choose the right registration for a classic action, custom API, workflow activity, plug-in package, or data source provider.
 type: chapter
 level: intermediate
