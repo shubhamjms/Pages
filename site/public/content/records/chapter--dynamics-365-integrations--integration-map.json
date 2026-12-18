@@ -1,0 +1,119 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "foundations",
+  "slug": "integration-map",
+  "order": 1,
+  "title": "01 - The CRM / CE integration map",
+  "summary": "Start with Customer Engagement and Dataverse, identify the connection boundary, and keep ERP-specific tracks optional.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 5,
+  "route": "#/learn/dynamics-365-integrations/integration-map",
+  "recordFile": "chapter--dynamics-365-integrations--integration-map",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 3,
+      "text": "Read the product map",
+      "id": "read-the-product-map"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Give each component one job",
+      "id": "give-each-component-one-job"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Trace the three arrows",
+      "id": "trace-the-three-arrows"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE foundations and design",
+  "position": 1,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>An integration lets independently operated systems exchange information or request business work. The main subject here is <strong>Dynamics 365 CRM / Customer Engagement (CE)</strong>: Sales, Customer Service, and Field Service running on Microsoft Dataverse online.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>CRM / CE layer</th>\n<th>Examples</th>\n<th>Integration responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Customer Engagement apps</td>\n<td>Sales, Customer Service, Field Service</td>\n<td>Business records, processes, and user experiences</td>\n</tr>\n<tr>\n<td>Dataverse</td>\n<td>Tables, security, event framework, business operations</td>\n<td>Web API, SDKs, Custom APIs, events, and supported external-data capabilities</td>\n</tr>\n<tr>\n<td>Connection layer</td>\n<td>API client, connector, flow, optional Azure components</td>\n<td>Authentication, mapping, orchestration, delivery, and tracking</td>\n</tr>\n<tr>\n<td>External system</td>\n<td>Warehouse, partner API, another business application</td>\n<td>Its own contract, permissions, and business outcome</td>\n</tr>\n</tbody>\n</table></div><p>Finance and Operations and Business Central are different product families. Their APIs and security models are not interchangeable with Dataverse. They are covered in the <a href=\"#/learn/dynamics-365-integrations/finance-integration-patterns\">optional ERP appendices</a>, after the main CRM path.</p>\n<h3 id=\"read-the-product-map\">Read the product map</h3>\n<p><img src=\"./content/learning/dynamics-365-integrations/images/product-integration-map.svg\" alt=\"CRM and Customer Engagement on Dataverse form the main learning path; a direct or optional Azure connection reaches external systems, with ERP-specific appendices at the end.\" loading=\"lazy\" /></p>\n<p><em>Original teaching illustration, not a product screenshot. The numbered cards show responsibilities in the CRM connection; they do not mean every integration must use Azure. Use the image’s expand control for a closer view.</em></p>\n<p>Read the labels this way:</p>\n<ol>\n<li><strong>CRM / CE on Dataverse:</strong> choose an inbound API/business operation or an outbound event mechanism. Dataverse business-event catalogs belong to this platform; they are not restricted to F&amp;O.</li>\n<li><strong>Connection layer:</strong> connect directly where possible. Add a flow, Azure worker, orchestrator, or broker when its specific responsibility is needed.</li>\n<li><strong>External system:</strong> authenticate to its supported interface, honor its contract, and track its actual business result.</li>\n</ol>\n<p>The small ERP boxes at the bottom are optional further study, not dependencies for the CRM scenario. Azure is optional; the system boundary is not.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Identify the exact application and deployment first. Next identify the source system, destination system, and direction of travel. Finally ask whether the integration exchanges records, business commands, events, documents, or analytical data.</p>\n<p>Built-in SharePoint document management, Exchange server-side synchronization, and supported product-to-product integrations also belong on the map. A native feature can be preferable to building a custom replacement.</p>\n<h3 id=\"give-each-component-one-job\">Give each component one job</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Plain-English responsibility</th>\n<th>Do not assume</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dynamics application</td>\n<td>Owns business records and permitted business operations</td>\n<td>Saving a record automatically updates every external system</td>\n</tr>\n<tr>\n<td>Supported interface</td>\n<td>The agreed door into or out of the product</td>\n<td>All Dynamics products share the same door</td>\n</tr>\n<tr>\n<td>API client, connector, or flow</td>\n<td>Authenticates and invokes an operation</td>\n<td>A connector hosts the destination API</td>\n</tr>\n<tr>\n<td>Optional Azure processing</td>\n<td>Transforms, orchestrates, or routes work where needed</td>\n<td>Every integration needs a Function and a Logic App</td>\n</tr>\n<tr>\n<td>Optional message broker</td>\n<td>Retains accepted work for an independent consumer</td>\n<td>A queued message proves the destination finished</td>\n</tr>\n<tr>\n<td>External system</td>\n<td>Applies its own contract and business rules</td>\n<td>Its changes roll back with a Dataverse transaction</td>\n</tr>\n</tbody>\n</table></div><p><strong>Use a direct connection</strong> when a supported API or native feature meets the timing, security, and support requirements. <strong>Avoid adding middleware just for the diagram.</strong> Add a component only when you can state its responsibility.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<p>Northstar’s Sales application stores customer engagement data in Dataverse. Its warehouse has a separate API. Creating an order in Sales does not automatically create a warehouse order. We must choose and configure that connection.</p>\n<p>If Northstar later adopts an ERP product, investigate its own interfaces in the appendices. The CRM-to-warehouse scenario does not require Finance, Business Central, or dual-write.</p>\n<h3 id=\"trace-the-three-arrows\">Trace the three arrows</h3>\n<p><img src=\"./content/learning/dynamics-365-integrations/images/northstar-order-route.svg\" alt=\"Northstar order NS-1001 travels from Sales and Dataverse through configured event delivery to Service Bus, then an Azure Function calls the warehouse API.\" loading=\"lazy\" /></p>\n<p><em>Original concept illustration. Nothing is deployed or called by this page. Authentication, registration, recovery, and reconciliation need their own configuration and are developed in later lessons.</em></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Arrow</th>\n<th>What moves</th>\n<th>What success proves</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>1. Event delivery</strong></td>\n<td>Configured Dataverse event data is delivered to the queue</td>\n<td>The broker accepted a message, not that the warehouse created an order</td>\n</tr>\n<tr>\n<td><strong>2. Receive and process</strong></td>\n<td>The worker receives context and builds the warehouse request</td>\n<td>Processing started; mapping and validation can still fail</td>\n</tr>\n<tr>\n<td><strong>3. HTTPS business request</strong></td>\n<td>The worker sends the warehouse’s expected contract</td>\n<td>Only the destination’s documented result can confirm its business outcome</td>\n</tr>\n</tbody>\n</table></div><p>The Function is the worker; Service Bus is the broker. The worker must interpret the actual event payload rather than assume it contains every order line. A complete production design also tracks missing or uncertain outcomes.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can we assume the Dataverse Web API exposes every Finance and Business Central operation?</p>\n<p><strong>Answer:</strong> No. Each product has its own supported surfaces. Some configured integrations expose selected ERP data through Dataverse, but that is not universal API equivalence.</p>\n<p><strong>Question:</strong> The queue accepted <code>NS-1001</code>. Can Sales show “Warehouse accepted” immediately?</p>\n<p><strong>Answer:</strong> No. It can show that submission is pending. Warehouse acceptance requires evidence from the warehouse operation.</p>\n<p><strong>Question:</strong> Must a simple supported customer lookup use the Azure route in the picture?</p>\n<p><strong>Answer:</strong> No. The picture illustrates one background-work requirement. A direct authorized API call may be sufficient for a lookup.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/training/paths/integrate-dataverse-external-services/\" target=\"_blank\" rel=\"noreferrer\">Integrate Dataverse with external services</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview\" target=\"_blank\" rel=\"noreferrer\">Dataverse Web API</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/business-events\" target=\"_blank\" rel=\"noreferrer\">Dataverse business events</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "foundations",
+    "slug": "integration-patterns",
+    "order": 2,
+    "title": "02 - Understand the integration patterns",
+    "summary": "Compare immediate requests, background work, events, batches, synchronization, and virtualization.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 5,
+    "route": "#/learn/dynamics-365-integrations/integration-patterns",
+    "recordFile": "chapter--dynamics-365-integrations--integration-patterns",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Follow the operational patterns",
+        "id": "follow-the-operational-patterns"
+      },
+      {
+        "level": 3,
+        "text": "Follow the data-access patterns",
+        "id": "follow-the-data-access-patterns"
+      },
+      {
+        "level": 3,
+        "text": "When to use and when to avoid",
+        "id": "when-to-use-and-when-to-avoid"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

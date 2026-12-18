@@ -1,0 +1,133 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "publish-and-secure-crm-api",
+  "order": 14,
+  "type": "chapter",
+  "title": "Publish a CRM-facing API with separate trust boundaries",
+  "summary": "Configure caller validation, APIM managed identity, the protected Function backend, and a readable policy without weakening the sample's key requirement.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api",
+  "recordFile": "topic--dynamics-365-integrations--api-management--publish-and-secure-crm-api",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What this training route exposes",
+      "id": "what-this-training-route-exposes"
+    },
+    {
+      "level": 2,
+      "text": "Configure the backend before publishing it",
+      "id": "configure-the-backend-before-publishing-it"
+    },
+    {
+      "level": 2,
+      "text": "Enable APIM's identity",
+      "id": "enable-apims-identity"
+    },
+    {
+      "level": 2,
+      "text": "Publish one narrow operation",
+      "id": "publish-one-narrow-operation"
+    },
+    {
+      "level": 2,
+      "text": "Explain the policy before pasting it",
+      "id": "explain-the-policy-before-pasting-it"
+    },
+    {
+      "level": 2,
+      "text": "Named values to provision",
+      "id": "named-values-to-provision"
+    },
+    {
+      "level": 2,
+      "text": "What must remain true",
+      "id": "what-must-remain-true"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 14,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "14 - Azure API Management",
+    "route": "#/learn/dynamics-365-integrations/api-management"
+  },
+  "html": "<h2 id=\"what-this-training-route-exposes\">What this training route exposes</h2>\n<p>A partner invokes a governed API. APIM validates the <strong>partner token</strong>, then calls the validation-only Function with an <strong>APIM backend token</strong> and the Function key still required by the existing sample.</p>\n<p>The route ends with <code>ValidatedOnly</code>, not warehouse acceptance and not a CRM write. A real order-submission API needs its own durable-acceptance, operation-status and repeat contract.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Two tokens protect two different audiences</strong><p>The partner token is validated before APIM replaces Authorization with its backend token. Dataverse authorization would be another boundary.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/api-management/figures/integration-apim-separated-tokens-3415c44a4619.svg\" alt=\"Two tokens protect two different audiences. Partner application to APIM gateway to Function platform auth to Validation handler.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Partner application:</strong> Gets a token for the gateway <em>Next: Calls the published API.</em></li><li><strong>APIM gateway:</strong> Validates caller and claims <em>Next: Gets its backend token.</em></li><li><strong>Function platform auth:</strong> Allows the intended workload <em>Next: Checks the Function key.</em></li><li><strong>Validation handler:</strong> Returns its limited outcome</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"configure-the-backend-before-publishing-it\">Configure the backend before publishing it</h2>\n<ol>\n<li>Deploy the approved training Function to a supported app/plan. Do not bind its queue listener to business traffic.</li>\n<li>Configure Function/App Service <strong>Authentication</strong> to require the intended Entra identity provider, issuer/tenant, audience and allowed workload.</li>\n<li>Configure authorization so the backend accepts the intended APIM identity, not merely any token from the tenant.</li>\n<li>Keep the existing handler’s <code>AuthorizationLevel.Function</code> requirement. Store the required Function key through the approved named-value/Key Vault path.</li>\n<li>Restrict direct backend access appropriately and verify its network route.</li>\n</ol>\n<p>Do not silently change the sample to an anonymously callable Function. An intentionally Entra-only backend is a separate reviewed design: handler key behavior and platform enforcement must be changed and verified together.</p>\n<h2 id=\"enable-apims-identity\">Enable APIM’s identity</h2>\n<p>Open the APIM instance and its <strong>Security &gt; Managed identities</strong> configuration. Enable and save the intended system-assigned identity, or follow the documented user-assigned setup.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-apim-identity-callouts-65bfde3aa9e3.svg\" alt=\"Enable the APIM identity with labeled callouts.\" width=\"1728\" height=\"871\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn documentation screenshot. The publisher highlights the tab, Save button, and On status. Enable the intended identity and save; this screen alone grants neither backend access nor a Key Vault role. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-apim-identity.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>System assigned:</strong> This identity belongs to the APIM instance.</li><li><strong>Save changes:</strong> Persist the configuration after enabling the identity.</li><li><strong>Status On:</strong> Enabling an identity does not assign target permissions.</li></ul>\n      </figcaption>\n    </figure><p>The image is a documentation example, not your tenant. The labels follow screen position, not click order.</p>\n<h2 id=\"publish-one-narrow-operation\">Publish one narrow operation</h2>\n<p>In the approved API Management instance, create/import a small HTTP API for the training backend, then define a <strong>POST</strong> operation such as <code>/training/orders/validate</code>.</p>\n<p>Record:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Value</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Public API path</td>\n<td>The route partners call on the APIM gateway</td>\n</tr>\n<tr>\n<td>Backend base URL</td>\n<td>The trusted Function app base URL; not supplied by an arbitrary caller</td>\n</tr>\n<tr>\n<td>Backend route</td>\n<td><code>/api/training/orders/validate</code> in this C# project</td>\n</tr>\n<tr>\n<td>Partner API audience</td>\n<td>The audience expected on inbound partner tokens</td>\n</tr>\n<tr>\n<td>Allowed partner client</td>\n<td>The approved caller application ID for this training operation</td>\n</tr>\n<tr>\n<td>Backend audience</td>\n<td>The resource/audience accepted by Function platform authentication</td>\n</tr>\n<tr>\n<td>APIM identity</td>\n<td>The workload permitted to call that backend</td>\n</tr>\n</tbody>\n</table></div><p>APIM subscription keys can identify/limit a subscription where configured, but they are not a replacement for the partner’s workload identity and authorization.</p>\n<h2 id=\"explain-the-policy-before-pasting-it\">Explain the policy before pasting it</h2>\n<p>The following is a training <strong>API/operation policy</strong>, not a deployment template. Create the named values listed below first, review inherited policies, and substitute environment values only through approved configuration.</p>\n<pre aria-label=\"xml code sample\"><code class=\"language-xml\">&lt;policies&gt;\n  &lt;inbound&gt;\n    &lt;base /&gt;\n    &lt;validate-azure-ad-token tenant-id=\"{{tenant-id}}\"\n                            header-name=\"Authorization\"\n                            failed-validation-httpcode=\"401\"\n                            failed-validation-error-message=\"Unauthorized\"&gt;\n      &lt;client-application-ids&gt;\n        &lt;application-id&gt;{{partner-client-id}}&lt;/application-id&gt;\n      &lt;/client-application-ids&gt;\n      &lt;audiences&gt;\n        &lt;audience&gt;{{partner-api-audience}}&lt;/audience&gt;\n      &lt;/audiences&gt;\n      &lt;required-claims&gt;\n        &lt;claim name=\"roles\" match=\"any\"&gt;\n          &lt;value&gt;TrainingOrders.Validate&lt;/value&gt;\n        &lt;/claim&gt;\n      &lt;/required-claims&gt;\n    &lt;/validate-azure-ad-token&gt;\n    &lt;set-backend-service base-url=\"{{function-base-url}}\" /&gt;\n    &lt;rewrite-uri template=\"/api/training/orders/validate\"\n                 copy-unmatched-params=\"false\" /&gt;\n    &lt;set-header name=\"x-functions-key\" exists-action=\"override\"&gt;\n      &lt;value&gt;{{training-function-key}}&lt;/value&gt;\n    &lt;/set-header&gt;\n    &lt;authentication-managed-identity resource=\"{{function-api-audience}}\"\n                                     ignore-error=\"false\" /&gt;\n  &lt;/inbound&gt;\n  &lt;backend&gt;\n    &lt;base /&gt;\n  &lt;/backend&gt;\n  &lt;outbound&gt;\n    &lt;base /&gt;\n  &lt;/outbound&gt;\n  &lt;on-error&gt;\n    &lt;base /&gt;\n  &lt;/on-error&gt;\n&lt;/policies&gt;\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Policy element</th>\n<th>Why it is present</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>&lt;base /&gt;</code></td>\n<td>Applies inherited policy at that position; inspect the effective policy rather than assuming it is harmless</td>\n</tr>\n<tr>\n<td><code>validate-azure-ad-token</code></td>\n<td>Validates the intended tenant/client/audience and the required <strong>application role</strong></td>\n</tr>\n<tr>\n<td><code>set-backend-service</code></td>\n<td>Routes to a trusted configured backend</td>\n</tr>\n<tr>\n<td><code>rewrite-uri</code></td>\n<td>Maps the public operation to the existing Function route without forwarding unrelated query parameters</td>\n</tr>\n<tr>\n<td><code>set-header ... override</code></td>\n<td>Supplies the approved backend Function key; the caller cannot choose it</td>\n</tr>\n<tr>\n<td><code>authentication-managed-identity</code></td>\n<td>Obtains APIM’s backend resource token and sets the outgoing Bearer header</td>\n</tr>\n<tr>\n<td><code>ignore-error=\"false\"</code></td>\n<td>Token acquisition failure does not silently continue as an unauthenticated success path</td>\n</tr>\n</tbody>\n</table></div><p><code>TrainingOrders.Validate</code> is an example <strong>application role you must define and assign</strong> for the approved app-only caller. A delegated <code>scp</code> claim is not the same thing; a delegated design needs its own explicit claim/authorization policy.</p>\n<p>The backend resource value must be the one its authentication configuration accepts. Do not put an OAuth <code>/.default</code> scope string or the Key Vault audience here just because those appeared in another SDK example.</p>\n<h2 id=\"named-values-to-provision\">Named values to provision</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Display name used by the policy</th>\n<th>Type / source</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>tenant-id</code></td>\n<td>Plain, approved tenant ID</td>\n</tr>\n<tr>\n<td><code>partner-client-id</code></td>\n<td>Plain, approved application/client ID, not its object ID</td>\n</tr>\n<tr>\n<td><code>partner-api-audience</code></td>\n<td>Plain, actual expected inbound audience</td>\n</tr>\n<tr>\n<td><code>function-base-url</code></td>\n<td>Plain, trusted HTTPS backend root</td>\n</tr>\n<tr>\n<td><code>function-api-audience</code></td>\n<td>Plain, expected backend resource/audience</td>\n</tr>\n<tr>\n<td><code>training-function-key</code></td>\n<td>Key Vault-backed secret named value</td>\n</tr>\n</tbody>\n</table></div><p>Follow <a href=\"#/learn/dynamics-365-integrations/api-management/named-values-and-key-vault\">Named values and Key Vault</a> for access and rotation. An identity used to resolve that secret also needs its own vault permission; the backend token does not supply it.</p>\n<h2 id=\"what-must-remain-true\">What must remain true</h2>\n<ul>\n<li>Inbound partner authorization happens <strong>before</strong> its Authorization header is replaced for the backend.</li>\n<li>The backend rejects unauthorized direct callers; APIM is not its only trust assumption.</li>\n<li>A valid APIM token does not itself grant Dataverse table access.</li>\n<li>The unchanged Function key remains protected and required in this combined example.</li>\n<li>Backend HTTP 400 or a missing/invalid response is not rewritten into <code>ValidatedOnly</code>.</li>\n</ul>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can the partner’s gateway-audience token be forwarded as if it were the Function’s backend token?</p>\n<p><strong>Answer:</strong> Not unless the backend was explicitly designed to accept it. This example deliberately uses separate audiences and identities.</p>\n<p><strong>Question:</strong> Does the policy create the app role, resource, identity, or named values?</p>\n<p><strong>Answer:</strong> No. Those prerequisites must be configured and verified separately.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy\" target=\"_blank\" rel=\"noreferrer\">Validate Entra tokens policy</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/authentication-managed-identity-policy\" target=\"_blank\" rel=\"noreferrer\">Managed-identity authentication policy</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity\" target=\"_blank\" rel=\"noreferrer\">APIM managed identities</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad\" target=\"_blank\" rel=\"noreferrer\">Function/App Service Entra authentication</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies\" target=\"_blank\" rel=\"noreferrer\">Policy configuration and inheritance</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "named-values-and-key-vault",
+    "order": 14,
+    "type": "chapter",
+    "title": "APIM named values and Key Vault secrets",
+    "summary": "Configure the resolver identity, secret-read authorization, versionless references, refresh behavior, and network constraints.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/api-management/named-values-and-key-vault",
+    "recordFile": "topic--dynamics-365-integrations--api-management--named-values-and-key-vault",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Named value is the APIM configuration mechanism",
+        "id": "named-value-is-the-apim-configuration-mechanism"
+      },
+      {
+        "level": 2,
+        "text": "Prepare access, not an administrator shortcut",
+        "id": "prepare-access-not-an-administrator-shortcut"
+      },
+      {
+        "level": 2,
+        "text": "Add the Key Vault-backed named value",
+        "id": "add-the-key-vault-backed-named-value"
+      },
+      {
+        "level": 2,
+        "text": "Three reference syntaxes that must not be mixed",
+        "id": "three-reference-syntaxes-that-must-not-be-mixed"
+      },
+      {
+        "level": 2,
+        "text": "Rotation and refresh",
+        "id": "rotation-and-refresh"
+      },
+      {
+        "level": 2,
+        "text": "Network-specific caveats",
+        "id": "network-specific-caveats"
+      },
+      {
+        "level": 2,
+        "text": "Diagnose the right boundary",
+        "id": "diagnose-the-right-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

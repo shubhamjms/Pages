@@ -1,0 +1,134 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "data",
+  "slug": "virtual-tables",
+  "order": 21,
+  "title": "21 - Virtual tables",
+  "summary": "Access external data through Dataverse definitions without assuming full local-table behavior.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 2,
+  "route": "#/learn/dynamics-365-integrations/virtual-tables",
+  "recordFile": "chapter--dynamics-365-integrations--virtual-tables",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE data integration and analytics",
+  "position": 21,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A virtual table defines a Dataverse table whose records come from an external data source through a provider. The ordinary Dataverse table definition exists, but the external system remains the data source rather than every row being normally replicated into Dataverse.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Identify an available provider or assess a custom provider. Map external columns and stable row identifiers, configure the source identity, and test the actual application experience.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Check</th>\n<th>Why it matters</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Supported operations</td>\n<td>Read and write capabilities vary by provider</td>\n</tr>\n<tr>\n<td>Security model</td>\n<td>External access must match the intended user/data boundary</td>\n</tr>\n<tr>\n<td>Query and relationship support</td>\n<td>Normal-table features may not all apply</td>\n</tr>\n<tr>\n<td>Availability and latency</td>\n<td>An external outage can affect the screen</td>\n</tr>\n<tr>\n<td>Feature limitations</td>\n<td>Auditing, offline behavior, automation, and other features need explicit verification</td>\n</tr>\n</tbody>\n</table></div><p>Virtualization is not a universal performance shortcut. It trades replication work for runtime dependency on the external source.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Access external data without an ordinary copy</strong><p>Results return along the request path. Provider capabilities, source security, availability, and query performance remain relevant.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-virtual-data-read-c569b10b68f5.svg\" alt=\"Access external data without an ordinary copy. Model-driven app to Dataverse definition to Data provider to External stock system.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Model-driven app:</strong> Requests external stock data <em>Next: Reads the virtual table.</em></li><li><strong>Dataverse definition:</strong> Describes the external rows <em>Next: Calls its provider.</em></li><li><strong>Data provider:</strong> Applies supported mappings <em>Next: Queries the source.</em></li><li><strong>External stock system:</strong> Remains the source of data</li></ol></details>\n      </figcaption>\n    </figure><p>Salespeople view current warehouse stock through a virtual table. Northstar first verifies the provider’s query performance and access model. Historical stock reporting uses a separate analytical design.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does a virtual table automatically support every normal Dataverse feature?</p>\n<p><strong>Answer:</strong> No. Check the current provider and platform limitations for the exact operations and application features required.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/virtual-entities/get-started-ve\" target=\"_blank\" rel=\"noreferrer\">Get started with virtual tables</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-virtual-entities\" target=\"_blank\" rel=\"noreferrer\">Create and edit virtual tables</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "data",
+    "slug": "storage-and-integration-state",
+    "order": 20,
+    "title": "20 - Storage and integration state",
+    "summary": "Give files, checkpoints, identifier mappings, and deduplication records appropriate homes.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/storage-and-integration-state",
+    "recordFile": "chapter--dynamics-365-integrations--storage-and-integration-state",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure the state lifecycle",
+        "id": "configure-the-state-lifecycle"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "data",
+    "slug": "synapse-link-and-fabric",
+    "order": 22,
+    "title": "22 - Synapse Link, Fabric, and analytics",
+    "summary": "Separate analytical access from operational transactions and write-back.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/synapse-link-and-fabric",
+    "recordFile": "chapter--dynamics-365-integrations--synapse-link-and-fabric",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

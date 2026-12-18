@@ -1,0 +1,139 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "web-api-and-sdk",
+  "order": 6,
+  "title": "06 - Dataverse APIs and SDKs",
+  "summary": "Choose the Web API or a supported SDK, then plan bulk operations, paging, concurrency, and service-protection handling.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/web-api-and-sdk",
+  "recordFile": "chapter--dynamics-365-integrations--web-api-and-sdk",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Bulk operations are not all the same",
+      "id": "bulk-operations-are-not-all-the-same"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 6,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>The Dataverse Web API is an HTTPS interface based on OData. The .NET SDK exposes Dataverse operations through .NET types and messages, commonly using <code>ServiceClient</code>. Both access the supported platform, including its security and business logic.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Approach</th>\n<th>Useful when</th>\n<th>Learn first</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Web API</td>\n<td>Calling from JavaScript backends, Java, Python, or another HTTP-capable platform</td>\n<td>URLs, headers, entity sets, JSON, status codes, OData</td>\n</tr>\n<tr>\n<td>.NET SDK</td>\n<td>Building a C# integration</td>\n<td>Client lifecycle, entity attributes, requests, responses, faults</td>\n</tr>\n<tr>\n<td>Python SDK</td>\n<td>Using Microsoft’s documented Python interface for Dataverse workloads</td>\n<td>Supported SDK operations, Azure identity credentials, package/runtime requirements, and paging/retry behavior</td>\n</tr>\n</tbody>\n</table></div><p>Microsoft now documents a Dataverse SDK for Python as well as the Web API and .NET SDK. Check the current SDK capabilities rather than assuming every client exposes exactly the same helpers.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>A small integration typically authenticates, selects only required columns, processes the response, and records the outcome.</p>\n<p>For larger workloads, follow server-provided paging links, handle service-protection responses, and bound concurrency. Use alternate keys or a deliberate identifier mapping instead of matching records by display name.</p>\n<p>Batch requests group operations, but not every grouping has the same transaction semantics. Optimistic concurrency protects against overwriting a row changed by someone else; retries do not remove the need for that decision.</p>\n<p>The Dataverse TDS endpoint supports read-only querying. It is not direct SQL write access. Client-side form scripts and PCF controls are user-experience components, not durable background workers.</p>\n<h3 id=\"bulk-operations-are-not-all-the-same\">Bulk operations are not all the same</h3>\n<p>Microsoft documents <code>CreateMultiple</code>, <code>UpdateMultiple</code>, and <code>UpsertMultiple</code> for same-table bulk work. Verify message availability and behavior for the actual target table. <code>DeleteMultiple</code> is documented for elastic tables only; do not assume it applies to ordinary CRM tables.</p>\n<p>These are different from Web API <code>$batch</code> and SDK <code>ExecuteMultiple</code>, which group requests. Transaction and partial-failure semantics depend on the chosen operation and table type. Keep required validation and business logic intact.</p>\n<p>For service protection, the Web API can return <code>429 Too Many Requests</code>. Honor applicable <code>Retry-After</code> guidance, bound concurrency, and design safe retries. API entitlement/licensing limits are a separate planning concern.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>One authorized CRM API request</strong><p>The Web API and SDK use supported platform operations. A client never gains direct SQL write access.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-api-request-99901dd7f77a.svg\" alt=\"One authorized CRM API request. API client to Dataverse platform to Request result.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>API client:</strong> Sends the agreed request <em>Next: HTTPS plus access token.</em></li><li><strong>Dataverse platform:</strong> Checks rights and executes <em>Next: Applies business rules.</em></li><li><strong>Request result:</strong> Returns data or an error</li></ol></details>\n      </figcaption>\n    </figure><p>A website backend creates a lead through the Web API. A C# worker reads an order through the SDK. Neither needs direct database access, and both must have suitable privileges.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> If the first response contains only one page, is the export complete?</p>\n<p><strong>Answer:</strong> Not necessarily. Follow the documented continuation mechanism until no next page remains, and record failures rather than silently accepting a partial export.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview\" target=\"_blank\" rel=\"noreferrer\">Use the Dataverse Web API</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview\" target=\"_blank\" rel=\"noreferrer\">Use the Dataverse SDK for .NET</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/sdk-python/overview\" target=\"_blank\" rel=\"noreferrer\">Dataverse SDK for Python</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations\" target=\"_blank\" rel=\"noreferrer\">Bulk operation messages</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/optimize-performance-create-update\" target=\"_blank\" rel=\"noreferrer\">Bulk performance guidance</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service protection limits</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "identity-and-access",
+    "order": 5,
+    "title": "05 - Identity and Dataverse access",
+    "summary": "Separate token acquisition, application identity, environment access, and record permissions.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/identity-and-access",
+    "recordFile": "chapter--dynamics-365-integrations--identity-and-access",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "custom-apis-and-plugins",
+    "order": 7,
+    "title": "07 - Custom APIs and plug-in boundaries",
+    "summary": "Expose business operations and keep external side effects out of fragile synchronous paths.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/custom-apis-and-plugins",
+    "recordFile": "chapter--dynamics-365-integrations--custom-apis-and-plugins",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse business events",
+        "id": "dataverse-business-events"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

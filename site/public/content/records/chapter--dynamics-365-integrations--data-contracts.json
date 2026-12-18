@@ -1,0 +1,159 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "foundations",
+  "slug": "data-contracts",
+  "order": 4,
+  "title": "04 - Define the data contract",
+  "summary": "Agree identifiers, field meaning, ownership, versions, and success before implementing a connection.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/dynamics-365-integrations/data-contracts",
+  "recordFile": "chapter--dynamics-365-integrations--data-contracts",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Read the annotated order",
+      "id": "read-the-annotated-order"
+    },
+    {
+      "level": 3,
+      "text": "Define ownership and results",
+      "id": "define-ownership-and-results"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Compare a retry with a new operation",
+      "id": "compare-a-retry-with-a-new-operation"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE foundations and design",
+  "position": 4,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A data contract is the agreement between producer and consumer. It defines what is sent, what the fields mean, which values are required, and how the receiver reports the result.</p>\n<p>An API accepting JSON does not tell us whether <code>customerId</code> means a Dataverse GUID, an ERP account number, or a warehouse identifier.</p>\n<p>The contract includes <strong>field meaning, types, ownership, repetition, and outcomes</strong>, not just a list of property names. Agree it before implementation so the producer and consumer interpret the same message the same way.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Contract element</th>\n<th>Northstar decision</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Business identifier</td>\n<td>Order <code>NS-1001</code>; customer <code>C-104</code></td>\n</tr>\n<tr>\n<td>Operation identifier</td>\n<td>Unique submission ID reused when retrying that submission</td>\n</tr>\n<tr>\n<td>Correlation identifier</td>\n<td>Trace value carried across the complete journey</td>\n</tr>\n<tr>\n<td>Version</td>\n<td>Explicit contract version, separate from the order number</td>\n</tr>\n<tr>\n<td>Data meaning</td>\n<td>Quantity is a number; money includes currency; timestamps define a time zone</td>\n</tr>\n<tr>\n<td>Ownership</td>\n<td>Sales owns requested items; warehouse owns fulfillment status</td>\n</tr>\n<tr>\n<td>Result</td>\n<td>Accepted, completed, rejected, or awaiting retry are different states</td>\n</tr>\n</tbody>\n</table></div><p>Map Dataverse lookups, choices, currencies, and nulls deliberately. A label shown in a form is not necessarily the value expected by an API. Decide whether an absent field means “unchanged” and whether an explicit null means “clear.”</p>\n<h3 id=\"read-the-annotated-order\">Read the annotated order</h3>\n<p><img src=\"./content/learning/dynamics-365-integrations/images/order-contract-labels.svg\" alt=\"Six numbered labels identify schema version, business records, operation identity, correlation, types and units, and UTC time in the Northstar order message.\" loading=\"lazy\" /></p>\n<p><em>Original teaching illustration. The labels explain the valid JSON below; they are not extra fields to add to it. This is a fictional external warehouse contract, not a Dataverse table schema or a product screenshot.</em></p>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"schemaVersion\": \"1.0\",\n  \"operationId\": \"SUB-NS1001-01\",\n  \"correlationId\": \"TRACE-NS1001\",\n  \"orderNumber\": \"NS-1001\",\n  \"customerNumber\": \"C-104\",\n  \"requestedAt\": \"2026-12-18T09:00:00Z\",\n  \"lines\": [\n    {\n      \"productNumber\": \"LAP-14\",\n      \"quantity\": 2,\n      \"unitPrice\": \"850.00\",\n      \"currency\": \"GBP\"\n    }\n  ]\n}\n</code></pre>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Label</th>\n<th>Fields in the example</th>\n<th>Meaning and rule</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>1. Shape</strong></td>\n<td><code>schemaVersion</code></td>\n<td><code>\"1.0\"</code> identifies the agreed contract shape, not the order revision or Dynamics version</td>\n</tr>\n<tr>\n<td><strong>2. Business records</strong></td>\n<td><code>orderNumber</code>, <code>customerNumber</code>, <code>productNumber</code></td>\n<td>Stable business references; configure real key mappings rather than assuming these are Dataverse GUIDs</td>\n</tr>\n<tr>\n<td><strong>3. Operation</strong></td>\n<td><code>operationId</code></td>\n<td>Identifies this submission; preserve it on retry and agree how the receiver handles repetition</td>\n</tr>\n<tr>\n<td><strong>4. Journey</strong></td>\n<td><code>correlationId</code></td>\n<td>Helps trace related processing; it is not permission to process and not automatically an idempotency key</td>\n</tr>\n<tr>\n<td><strong>5. Types and units</strong></td>\n<td><code>quantity</code>, <code>unitPrice</code>, <code>currency</code></td>\n<td>Quantity is a number; this example deliberately uses a decimal string for price; GBP identifies the currency</td>\n</tr>\n<tr>\n<td><strong>6. Time</strong></td>\n<td><code>requestedAt</code></td>\n<td>A timestamp with <code>Z</code>, explicitly UTC; do not reinterpret it as an unspecified local time</td>\n</tr>\n</tbody>\n</table></div><p>The price is a string <strong>because this illustrative contract chooses that representation</strong>. A real destination may require another decimal format. Validate the agreed schema and use appropriate decimal handling rather than guessing from the screen.</p>\n<h3 id=\"define-ownership-and-results\">Define ownership and results</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Decision</th>\n<th>Northstar’s rule</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Requested items and quantities</td>\n<td>Sales owns the request until an agreed amendment process changes it</td>\n</tr>\n<tr>\n<td>Fulfillment status</td>\n<td>The warehouse owns its fulfillment result</td>\n</tr>\n<tr>\n<td>Accepted</td>\n<td>The receiver has accepted work according to its contract; identify whether that is durable acceptance or completed business processing</td>\n</tr>\n<tr>\n<td>Completed</td>\n<td>The defined business operation finished, supported by a stored result</td>\n</tr>\n<tr>\n<td>Rejected</td>\n<td>Business validation failed; retain the reason for correction</td>\n</tr>\n<tr>\n<td>Unconfirmed</td>\n<td>A timeout or unusable response leaves the outcome uncertain; investigate or reconcile</td>\n</tr>\n</tbody>\n</table></div><p><strong>Use an explicit contract</strong> whenever systems exchange business meaning. <strong>Avoid copying a UI label or sample JSON into production as an assumed schema.</strong> A property named <code>operationId</code> does not itself implement deduplication; the destination must support the agreed behavior.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<p>The first submission of <code>NS-1001</code> and a later amendment must have different operation IDs. A network retry of the first submission keeps its original operation ID. Using only the order number as a deduplication key would incorrectly reject legitimate amendments.</p>\n<p>Store cross-system identifiers where support staff and automated reconciliation can find them.</p>\n<h3 id=\"compare-a-retry-with-a-new-operation\">Compare a retry with a new operation</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Situation</th>\n<th>Order number</th>\n<th>Operation ID</th>\n<th>Why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Initial submission</td>\n<td><code>NS-1001</code></td>\n<td><code>SUB-NS1001-01</code></td>\n<td>First request to submit this version of the order</td>\n</tr>\n<tr>\n<td>Network retry of that submission</td>\n<td><code>NS-1001</code></td>\n<td><code>SUB-NS1001-01</code></td>\n<td>Same intended business effect; use the destination’s agreed repeat/outcome-check behavior</td>\n</tr>\n<tr>\n<td>Approved amendment</td>\n<td><code>NS-1001</code></td>\n<td><code>SUB-NS1001-02</code></td>\n<td>New business operation; reuse of the old key could suppress it incorrectly</td>\n</tr>\n</tbody>\n</table></div><p>The readable IDs here are synthetic examples. Production identifiers need uniqueness appropriate to the producer and operation scope. Related operations can share a correlation value while retaining distinct operation IDs.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Are a correlation ID and an idempotency key always the same?</p>\n<p><strong>Answer:</strong> No. Correlation groups related work for tracing. An idempotency key identifies the specific operation whose repeated execution must not repeat its business effect.</p>\n<p><strong>Question:</strong> Are <code>2</code> and <code>\"2\"</code> the same JSON type?</p>\n<p><strong>Answer:</strong> No. The first is a number; the second is a string. A receiver must validate the type promised by the contract, not silently coerce arbitrary input.</p>\n<p><strong>Question:</strong> The submission timed out. Should we create a new operation ID and try again?</p>\n<p><strong>Answer:</strong> Not blindly. The original operation may already have succeeded. Follow the destination’s outcome-query or repeat contract using the original operation identity where supported.</p>\n<p><strong>Question:</strong> Should the warehouse overwrite Sales quantities when it reports shipment?</p>\n<p><strong>Answer:</strong> Not unless the contract explicitly defines that behavior. A warehouse fulfillment result and the original sales request have different ownership.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-alternate-key-reference-record\" target=\"_blank\" rel=\"noreferrer\">Use alternate keys with Dataverse</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert records</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "foundations",
+    "slug": "choose-an-approach",
+    "order": 3,
+    "title": "03 - Choose an integration approach",
+    "summary": "Turn timing, volume, ownership, and support requirements into a defensible technology choice.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/dynamics-365-integrations/choose-an-approach",
+    "recordFile": "chapter--dynamics-365-integrations--choose-an-approach",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Walk the decision tree",
+        "id": "walk-the-decision-tree"
+      },
+      {
+        "level": 3,
+        "text": "Compare implementation starting points",
+        "id": "compare-implementation-starting-points"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Apply the tree to three requirements",
+        "id": "apply-the-tree-to-three-requirements"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "identity-and-access",
+    "order": 5,
+    "title": "05 - Identity and Dataverse access",
+    "summary": "Separate token acquisition, application identity, environment access, and record permissions.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/identity-and-access",
+    "recordFile": "chapter--dynamics-365-integrations--identity-and-access",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

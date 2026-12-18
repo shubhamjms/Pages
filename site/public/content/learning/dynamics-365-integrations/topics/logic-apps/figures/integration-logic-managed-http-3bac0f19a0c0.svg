@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="722" viewBox="0 0 480 722" role="img" aria-labelledby="logic-managed-http-title logic-managed-http-description">
+  <title id="logic-managed-http-title">A workflow identity calls a protected backend</title>
+  <desc id="logic-managed-http-description">1. Logic App HTTP action: Selects a managed identity Next: Requests a resource token. 2. Microsoft Entra ID: Issues the backend token Next: Action sends Bearer token. 3. Function platform auth: Checks issuer and audience Next: Authorizes the workload. 4. Function handler: Validates the input contract</desc>
+  <defs><marker id="logic-managed-http-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="722" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Logic App HTTP action</text>
+    <text x="42" y="106">Selects a managed identity</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#logic-managed-http-arrow)"/><text x="84" y="186">Requests a resource token</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">Microsoft Entra ID</text>
+    <text x="42" y="288">Issues the backend token</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#logic-managed-http-arrow)"/><text x="84" y="368">Action sends Bearer token</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Function platform auth</text>
+    <text x="42" y="470">Checks issuer and audience</text>
+    <path d="M52 524V560" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#logic-managed-http-arrow)"/><text x="84" y="550">Authorizes the workload</text>
+    <rect x="24" y="570" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="606" r="19" fill="#245b7e"/>
+    <text x="52" y="615" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="84" y="615" font-weight="700">Function handler</text>
+    <text x="42" y="652">Validates the input</text>
+    <text x="42" y="684">contract</text>
+    
+  </g>
+</svg>

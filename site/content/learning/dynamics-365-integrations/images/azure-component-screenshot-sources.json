@@ -1,0 +1,58 @@
+{
+  "copyright": "Microsoft",
+  "permissions": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Used with permission from Microsoft.",
+  "retrieved": "2026-12-18",
+  "changes": "Original documentation PNGs are unchanged, including publisher highlights. Separate callout rails are generated at build time. Images are documentation examples, not captures of the reader's tenant.",
+  "screenshots": [
+    {
+      "file": "learn-sb-create-namespace.png",
+      "source": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quickstart-portal",
+      "originalImage": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/includes/media/service-bus-create-namespace-portal/create-namespace.png",
+      "width": 1153,
+      "height": 740,
+      "sha256": "10a0807b73522aac87706594717571b15d77cf4a1a282f4fc2af23262580d1eb"
+    },
+    {
+      "file": "learn-sb-create-queue.png",
+      "source": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quickstart-portal",
+      "originalImage": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/includes/media/service-bus-create-queue-portal/create-queue.png",
+      "width": 1115,
+      "height": 1040,
+      "sha256": "ba7008dcfa920a2e892788fede5fed702c5c2abab8aed8dbbe5e35b0d106495e"
+    },
+    {
+      "file": "learn-logic-scope.png",
+      "source": "https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-control-flow-run-steps-group-scopes",
+      "originalImage": "https://learn.microsoft.com/en-us/azure/logic-apps/media/logic-apps-control-flow-run-steps-group-scopes/scope-actions.png",
+      "width": 800,
+      "height": 470,
+      "sha256": "33ad5a2c8560818e6e4de6300605436b76db1aedebd28ed3a4072addfc69d0ae"
+    },
+    {
+      "file": "learn-logic-identity.png",
+      "source": "https://learn.microsoft.com/en-us/azure/logic-apps/authenticate-with-managed-identity",
+      "originalImage": "https://learn.microsoft.com/en-us/azure/logic-apps/media/authenticate-with-managed-identity/add-user-assigned-identity-logic-app-standard.png",
+      "width": 800,
+      "height": 600,
+      "sha256": "c9d032252729c474c77c159f574a6ad8ab31ad6972ae32fe56c6c405465898c4"
+    },
+    {
+      "file": "learn-apim-identity.png",
+      "source": "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity",
+      "originalImage": "https://learn.microsoft.com/en-us/azure/api-management/media/api-management-howto-use-managed-service-identity/enable-system-identity.png",
+      "width": 1078,
+      "height": 871,
+      "sha256": "3c3b821cea9090e4a61799781953821521e3a6d0b31fc2b71e668f83114c4141"
+    },
+    {
+      "file": "learn-apim-named-value.png",
+      "source": "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties",
+      "originalImage": "https://learn.microsoft.com/en-us/azure/api-management/media/api-management-howto-properties/add-property.png",
+      "width": 988,
+      "height": 622,
+      "sha256": "e121df06f65ed67db26ac89f690b5c9a9c0c940c1809efafc7f56c549d137a82"
+    }
+  ]
+}

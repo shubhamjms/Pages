@@ -1,0 +1,355 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "api-management",
+  "order": 14,
+  "title": "14 - Azure API Management",
+  "summary": "Put a governed front door in front of APIs without treating the gateway as the integration engine.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/api-management",
+  "recordFile": "chapter--dynamics-365-integrations--api-management",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Open the gateway implementation guides",
+      "id": "open-the-gateway-implementation-guides"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Configure each trust boundary",
+      "id": "configure-each-trust-boundary"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "publish-and-secure-crm-api",
+      "order": 14,
+      "type": "chapter",
+      "title": "Publish a CRM-facing API with separate trust boundaries",
+      "summary": "Configure caller validation, APIM managed identity, the protected Function backend, and a readable policy without weakening the sample's key requirement.",
+      "level": "intermediate",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api",
+      "recordFile": "topic--dynamics-365-integrations--api-management--publish-and-secure-crm-api",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What this training route exposes",
+          "id": "what-this-training-route-exposes"
+        },
+        {
+          "level": 2,
+          "text": "Configure the backend before publishing it",
+          "id": "configure-the-backend-before-publishing-it"
+        },
+        {
+          "level": 2,
+          "text": "Enable APIM's identity",
+          "id": "enable-apims-identity"
+        },
+        {
+          "level": 2,
+          "text": "Publish one narrow operation",
+          "id": "publish-one-narrow-operation"
+        },
+        {
+          "level": 2,
+          "text": "Explain the policy before pasting it",
+          "id": "explain-the-policy-before-pasting-it"
+        },
+        {
+          "level": 2,
+          "text": "Named values to provision",
+          "id": "named-values-to-provision"
+        },
+        {
+          "level": 2,
+          "text": "What must remain true",
+          "id": "what-must-remain-true"
+        },
+        {
+          "level": 2,
+          "text": "Check your understanding",
+          "id": "check-your-understanding"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "named-values-and-key-vault",
+      "order": 14,
+      "type": "chapter",
+      "title": "APIM named values and Key Vault secrets",
+      "summary": "Configure the resolver identity, secret-read authorization, versionless references, refresh behavior, and network constraints.",
+      "level": "intermediate",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/api-management/named-values-and-key-vault",
+      "recordFile": "topic--dynamics-365-integrations--api-management--named-values-and-key-vault",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Named value is the APIM configuration mechanism",
+          "id": "named-value-is-the-apim-configuration-mechanism"
+        },
+        {
+          "level": 2,
+          "text": "Prepare access, not an administrator shortcut",
+          "id": "prepare-access-not-an-administrator-shortcut"
+        },
+        {
+          "level": 2,
+          "text": "Add the Key Vault-backed named value",
+          "id": "add-the-key-vault-backed-named-value"
+        },
+        {
+          "level": 2,
+          "text": "Three reference syntaxes that must not be mixed",
+          "id": "three-reference-syntaxes-that-must-not-be-mixed"
+        },
+        {
+          "level": 2,
+          "text": "Rotation and refresh",
+          "id": "rotation-and-refresh"
+        },
+        {
+          "level": 2,
+          "text": "Network-specific caveats",
+          "id": "network-specific-caveats"
+        },
+        {
+          "level": 2,
+          "text": "Diagnose the right boundary",
+          "id": "diagnose-the-right-boundary"
+        },
+        {
+          "level": 2,
+          "text": "Check your understanding",
+          "id": "check-your-understanding"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "policies-testing-and-release",
+      "order": 14,
+      "type": "chapter",
+      "title": "Test, observe, and release the gateway safely",
+      "summary": "Verify effective policies and business outcomes across caller, gateway, backend, and Dataverse boundaries.",
+      "level": "intermediate",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/api-management/policies-testing-and-release",
+      "recordFile": "topic--dynamics-365-integrations--api-management--policies-testing-and-release",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Test the effective policy, not one XML fragment",
+          "id": "test-the-effective-policy-not-one-xml-fragment"
+        },
+        {
+          "level": 2,
+          "text": "Run a boundary-by-boundary verification matrix",
+          "id": "run-a-boundary-by-boundary-verification-matrix"
+        },
+        {
+          "level": 2,
+          "text": "Do not add a blanket retry to order writes",
+          "id": "do-not-add-a-blanket-retry-to-order-writes"
+        },
+        {
+          "level": 2,
+          "text": "Preserve the distinction between 200 and 202",
+          "id": "preserve-the-distinction-between-200-and-202"
+        },
+        {
+          "level": 2,
+          "text": "Diagnostics without credential leakage",
+          "id": "diagnostics-without-credential-leakage"
+        },
+        {
+          "level": 2,
+          "text": "Release checklist",
+          "id": "release-checklist"
+        },
+        {
+          "level": 2,
+          "text": "Check your understanding",
+          "id": "check-your-understanding"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 14,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure API Management, or APIM, publishes and governs APIs. Its gateway receives requests, applies configured policies, and routes requests to backends.</p>\n<p>It does not replace the Function, Logic App, or application that performs the business work. It also does not replace Dataverse security roles.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<h3 id=\"open-the-gateway-implementation-guides\">Open the gateway implementation guides</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Page</th>\n<th>What you will configure or inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api\">Publish and secure the CRM-facing API</a></td>\n<td>Caller token validation, the Function backend, managed identity, and an explained XML policy</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/api-management/named-values-and-key-vault\">Named values and Key Vault</a></td>\n<td>Plain settings versus secrets, APIM identity, secret-read access, rotation, and networking</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/api-management/policies-testing-and-release\">Policies, testing, and release</a></td>\n<td>Policy order/inheritance, failure preservation, a verification matrix, diagnostics, and controlled rollout</td>\n</tr>\n</tbody>\n</table></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Capability</th>\n<th>Integration use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Token validation</td>\n<td>Verify expected issuer, audience, and required claims</td>\n</tr>\n<tr>\n<td>Quotas and rate policies</td>\n<td>Control consumption at the gateway</td>\n</tr>\n<tr>\n<td>Routing</td>\n<td>Send requests to an approved backend</td>\n</tr>\n<tr>\n<td>Transformation</td>\n<td>Adapt supported headers or payload shapes</td>\n</tr>\n<tr>\n<td>Versions and revisions</td>\n<td>Manage contract evolution and controlled changes</td>\n</tr>\n<tr>\n<td>Diagnostics</td>\n<td>Trace gateway behavior without exposing sensitive data</td>\n</tr>\n</tbody>\n</table></div><p>Separate caller authentication from backend authentication. A caller permitted through the gateway does not automatically have authority in Dataverse.</p>\n<p>Do not use a subscription key as a substitute for workload identity where strong identity is required. Gateway rate limits also do not eliminate downstream Dataverse throttling.</p>\n<p>Check tier-specific networking and availability features. APIM is optional when a simple integration does not need API publication or governance.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-each-trust-boundary\">Configure each trust boundary</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Boundary</th>\n<th>What to configure</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Caller -&gt; gateway</td>\n<td>Published API/version, JWT issuer/audience/claims, allowed operations, quotas and rate policies</td>\n</tr>\n<tr>\n<td>Gateway -&gt; Function</td>\n<td>Supported backend authentication, target URL, timeout and network reachability</td>\n</tr>\n<tr>\n<td>Function -&gt; Dataverse</td>\n<td>Separate resource token and environment-specific authorization</td>\n</tr>\n<tr>\n<td>Contract</td>\n<td>Request schema, validation, version compatibility and explicit asynchronous status semantics</td>\n</tr>\n<tr>\n<td>Diagnostics</td>\n<td>Correlation, latency, backend status and sanitized errors; do not log keys/tokens</td>\n</tr>\n</tbody>\n</table></div><p>APIM can use supported managed-identity backend patterns, but the backend must validate the intended audience and identity. Enabling gateway identity alone does not grant Dataverse privileges.</p>\n<p>A Function key can be stored using an approved secret mechanism where that backend pattern is required; do not embed it in a browser script or public policy example. Prefer the appropriate identity-based design when supported.</p>\n<p>Return a stable operation reference when the backend durably accepts work for later processing. Do not have a gateway transformation turn a failed backend response into a success-shaped order confirmation.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Caller and backend identity are separate</strong><p>APIM validates and governs the external API. Its backend still needs an appropriate identity and Dataverse role.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-api-gateway-route-821a00a27688.svg\" alt=\"Caller and backend identity are separate. Partner caller to API Management to Function backend to Dataverse.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Partner caller:</strong> Presents an approved token <em>Next: Sends an API request.</em></li><li><strong>API Management:</strong> Validates and routes calls <em>Next: Uses backend credentials.</em></li><li><strong>Function backend:</strong> Applies the business contract <em>Next: Uses its Dataverse access.</em></li><li><strong>Dataverse:</strong> Authorizes the operation</li></ol></details>\n      </figcaption>\n    </figure><p>Several partners submit orders to one Northstar API. APIM provides the stable external contract and access policy; a backend validates the business request and durably accepts work.</p>\n<p>The public API returns an operation reference rather than pretending warehouse fulfillment finished during submission.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> If APIM accepts the caller’s token, can the backend ignore authorization?</p>\n<p><strong>Answer:</strong> No. Each trust boundary needs appropriate authorization, and the backend identity must have only the permissions it needs.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts\" target=\"_blank\" rel=\"noreferrer\">API Management overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies\" target=\"_blank\" rel=\"noreferrer\">API Management policies</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "scopes-retries-and-observability",
+    "order": 13,
+    "type": "chapter",
+    "title": "Scopes, retries, and honest workflow results",
+    "summary": "Build and test failure handling without turning a successful notification into a false business success.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/logic-apps/scopes-retries-and-observability",
+    "recordFile": "topic--dynamics-365-integrations--logic-apps--scopes-retries-and-observability",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Name the business outcome separately",
+        "id": "name-the-business-outcome-separately"
+      },
+      {
+        "level": 2,
+        "text": "Read a real scope screenshot carefully",
+        "id": "read-a-real-scope-screenshot-carefully"
+      },
+      {
+        "level": 2,
+        "text": "Configure run-after explicitly",
+        "id": "configure-run-after-explicitly"
+      },
+      {
+        "level": 2,
+        "text": "No-external-call scope exercise",
+        "id": "no-external-call-scope-exercise"
+      },
+      {
+        "level": 2,
+        "text": "Make retries safe before enabling them",
+        "id": "make-retries-safe-before-enabling-them"
+      },
+      {
+        "level": 2,
+        "text": "Observe without leaking data",
+        "id": "observe-without-leaking-data"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "publish-and-secure-crm-api",
+    "order": 14,
+    "type": "chapter",
+    "title": "Publish a CRM-facing API with separate trust boundaries",
+    "summary": "Configure caller validation, APIM managed identity, the protected Function backend, and a readable policy without weakening the sample's key requirement.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api",
+    "recordFile": "topic--dynamics-365-integrations--api-management--publish-and-secure-crm-api",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What this training route exposes",
+        "id": "what-this-training-route-exposes"
+      },
+      {
+        "level": 2,
+        "text": "Configure the backend before publishing it",
+        "id": "configure-the-backend-before-publishing-it"
+      },
+      {
+        "level": 2,
+        "text": "Enable APIM's identity",
+        "id": "enable-apims-identity"
+      },
+      {
+        "level": 2,
+        "text": "Publish one narrow operation",
+        "id": "publish-one-narrow-operation"
+      },
+      {
+        "level": 2,
+        "text": "Explain the policy before pasting it",
+        "id": "explain-the-policy-before-pasting-it"
+      },
+      {
+        "level": 2,
+        "text": "Named values to provision",
+        "id": "named-values-to-provision"
+      },
+      {
+        "level": 2,
+        "text": "What must remain true",
+        "id": "what-must-remain-true"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

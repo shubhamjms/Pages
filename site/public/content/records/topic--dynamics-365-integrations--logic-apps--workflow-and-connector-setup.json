@@ -1,0 +1,123 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "workflow-and-connector-setup",
+  "order": 13,
+  "type": "chapter",
+  "title": "Choose and configure the Logic Apps workflow",
+  "summary": "Separate the hosting model, workflow state, trigger, and connector before connecting CRM to a backend.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/logic-apps/workflow-and-connector-setup",
+  "recordFile": "topic--dynamics-365-integrations--logic-apps--workflow-and-connector-setup",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What this page builds toward",
+      "id": "what-this-page-builds-toward"
+    },
+    {
+      "level": 2,
+      "text": "Four choices, not one checkbox",
+      "id": "four-choices-not-one-checkbox"
+    },
+    {
+      "level": 2,
+      "text": "Know where an action executes",
+      "id": "know-where-an-action-executes"
+    },
+    {
+      "level": 2,
+      "text": "Create an approved sandbox workflow",
+      "id": "create-an-approved-sandbox-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Define the training API call",
+      "id": "define-the-training-api-call"
+    },
+    {
+      "level": 2,
+      "text": "What to inspect before enabling a real trigger",
+      "id": "what-to-inspect-before-enabling-a-real-trigger"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 13,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "13 - Azure Logic Apps",
+    "route": "#/learn/dynamics-365-integrations/logic-apps"
+  },
+  "html": "<h2 id=\"what-this-page-builds-toward\">What this page builds toward</h2>\n<p>Northstar wants an orchestrated path from a relevant CRM event to a small validation API, with an explicit failure outcome. The workflow is not automatically a durable warehouse integration merely because a designer shows green actions.</p>\n<p>The <a href=\"#/learn/dynamics-365-integrations/logic-apps/managed-identity-and-key-vault\">next page</a> configures the identity and secret boundary. The <a href=\"#/learn/dynamics-365-integrations/logic-apps/scopes-retries-and-observability\">failure-handling page</a> supplies a no-external-call exercise before connecting real services.</p>\n<h2 id=\"four-choices-not-one-checkbox\">Four choices, not one checkbox</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Choice</th>\n<th>Consumption</th>\n<th>Standard</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Resource model</td>\n<td>A Consumption resource normally contains one workflow</td>\n<td>A Standard app can contain multiple workflows</td>\n</tr>\n<tr>\n<td>Execution environment</td>\n<td>Multitenant service model</td>\n<td>Single-tenant runtime/app model; other deployment options have their own support matrix</td>\n</tr>\n<tr>\n<td>Workflow kind</td>\n<td>Stateful Consumption behavior</td>\n<td>Stateful or stateless according to the supported design</td>\n</tr>\n<tr>\n<td>Configuration/deployment</td>\n<td>Workflow resource and managed connections</td>\n<td>App settings, workflow files, local tooling, connections and supported application hosting</td>\n</tr>\n<tr>\n<td>Network planning</td>\n<td>Check trigger/connector/service execution paths</td>\n<td>Check app VNet/private access <strong>and</strong> whether an action is built-in or a managed connector</td>\n</tr>\n<tr>\n<td>Cost</td>\n<td>Actions/connector usage and applicable charges</td>\n<td>Provisioned/runtime capacity plus storage/connector and other applicable charges</td>\n</tr>\n</tbody>\n</table></div><p>Use the currently documented plan and regional capabilities. “Standard” is not a synonym for “every connector runs privately inside my VNet.”</p>\n<h2 id=\"know-where-an-action-executes\">Know where an action executes</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Meaning</th>\n<th>What to verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Trigger</td>\n<td>Starts a workflow run</td>\n<td>Polling/push/request behavior, filters, permissions, concurrency</td>\n</tr>\n<tr>\n<td>Built-in action</td>\n<td>Runs through the applicable workflow runtime capability</td>\n<td>Runtime support, local/private connectivity, authentication options</td>\n</tr>\n<tr>\n<td>Managed connector</td>\n<td>Uses the connector’s service/connection infrastructure</td>\n<td>Supported auth, connection identity, service reachability and limits</td>\n</tr>\n<tr>\n<td>Custom connector</td>\n<td>Describes an external API for supported consumption</td>\n<td>The API still needs hosting, security and an actual network route</td>\n</tr>\n<tr>\n<td>Child workflow / Function</td>\n<td>Delegates a defined responsibility</td>\n<td>Input/output contract, source authentication and timeout/failure handling</td>\n</tr>\n</tbody>\n</table></div><p><strong>Request</strong> is the callable inbound trigger. A built-in <strong>HTTP action</strong> sends an outbound request. An <strong>HTTP polling trigger</strong> is a different mechanism again. Read the operation type, not just an icon labeled HTTP.</p>\n<h2 id=\"create-an-approved-sandbox-workflow\">Create an approved sandbox workflow</h2>\n<ol>\n<li>Select the intended subscription, resource group, region and workflow hosting model. Review charges first.</li>\n<li>For Standard, configure the required storage/runtime/deployment settings and create an explicitly named workflow such as <code>TrainingOrderValidation</code>.</li>\n<li>Use a stateful workflow for this teaching path so persisted run status can be inspected. This is a choice for the exercise, not a rule that stateless is always wrong.</li>\n<li>Start with the no-external-call exercise rather than immediately enabling a broad CRM trigger.</li>\n<li>Add the intended source only after its permissions and filters are understood.</li>\n</ol>\n<p>For a Dataverse connector trigger, choose the correct environment/table/event and the connector’s supported authentication mode. Do not assume the managed identity option available on HTTP exists for every Dataverse connector operation.</p>\n<p>If using a native Dataverse webhook and a Request trigger instead, protect the endpoint and map <strong>execution-context JSON</strong>. That is not the same body as the custom validation API.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A workflow delegates a bounded validation step</strong><p>The Function's response means validation only. The workflow must not rename that result to warehouse acceptance.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/logic-apps/figures/integration-logic-validator-route-23ad764ca8bf.svg\" alt=\"A workflow delegates a bounded validation step. Relevant CRM event to Logic App to Validation Function to Training run status.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Relevant CRM event:</strong> Starts an approved workflow <em>Next: Workflow builds lab input.</em></li><li><strong>Logic App:</strong> Coordinates the chosen steps <em>Next: Calls the protected API.</em></li><li><strong>Validation Function:</strong> Returns ValidatedOnly <em>Next: Workflow checks the result.</em></li><li><strong>Training run status:</strong> Records its limited outcome</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"define-the-training-api-call\">Define the training API call</h2>\n<p>Use the existing synthetic contract:</p>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"orderNumber\": \"TRAINING-1001\",\n  \"customerNumber\": \"TRAINING-C104\",\n  \"quantity\": 2\n}\n</code></pre>\n<p>The HTTP Function’s route is <code>/api/training/orders/validate</code>. Its expected result is <strong>HTTP 200</strong>, <code>outcome = ValidatedOnly</code>, and <code>warehouseCalled = false</code>.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Check</th>\n<th>Why it matters</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Body type and required data</td>\n<td>Wrong schema is not fixed by a successful connection</td>\n</tr>\n<tr>\n<td>HTTP status</td>\n<td>An HTTP action returning 400/500 must not become a completed business order</td>\n</tr>\n<tr>\n<td>Outcome fields</td>\n<td>A 200 response with a different or missing contract is not the promised training result</td>\n</tr>\n<tr>\n<td>Authentication</td>\n<td>The caller identity and any required Function key are explicit</td>\n</tr>\n<tr>\n<td>Retry policy</td>\n<td>The validation exercise is harmless, but real writes need a repeat/uncertain-outcome contract</td>\n</tr>\n<tr>\n<td>Payload/history protection</td>\n<td>Do not put credentials in Compose actions or diagnostic messages</td>\n</tr>\n</tbody>\n</table></div><p>Do not pass the live CRM event body unchanged into this validation endpoint. Build the three synthetic fields for the lab; a production mapper needs its own defined contract and tests.</p>\n<h2 id=\"what-to-inspect-before-enabling-a-real-trigger\">What to inspect before enabling a real trigger</h2>\n<ul>\n<li>Which identity reads CRM and which identity calls the backend?</li>\n<li>Can a status update retrigger the same flow indefinitely?</li>\n<li>Are split-on, concurrency, pagination and loops creating more runs/calls than expected?</li>\n<li>Is every accepted operation eventually completed, rejected, or explicitly pending?</li>\n<li>Does a successful notification action hide an earlier business failure?</li>\n</ul>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does a managed connector always execute from the Standard app’s VNet?</p>\n<p><strong>Answer:</strong> No. Verify the selected operation’s execution and networking model.</p>\n<p><strong>Question:</strong> Does calling a Function make the surrounding workflow transactional with Dataverse?</p>\n<p><strong>Answer:</strong> No. Each external operation retains its own failure and side-effect boundary.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/create-single-tenant-workflows-azure-portal\" target=\"_blank\" rel=\"noreferrer\">Create a Standard workflow</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/quickstart-create-example-consumption-workflow\" target=\"_blank\" rel=\"noreferrer\">Create a Consumption workflow</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare\" target=\"_blank\" rel=\"noreferrer\">Single-tenant and multitenant differences</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-workflow-actions-triggers\" target=\"_blank\" rel=\"noreferrer\">Trigger and action schema</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "managed-identity-and-key-vault",
+    "order": 13,
+    "type": "chapter",
+    "title": "Logic Apps identity, backend access, and Key Vault",
+    "summary": "Follow each connection's effective identity and distinguish Standard app-setting references from connector secret retrieval.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/logic-apps/managed-identity-and-key-vault",
+    "recordFile": "topic--dynamics-365-integrations--logic-apps--managed-identity-and-key-vault",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Draw the permission boundary first",
+        "id": "draw-the-permission-boundary-first"
+      },
+      {
+        "level": 2,
+        "text": "System-assigned and user-assigned setup",
+        "id": "system-assigned-and-user-assigned-setup"
+      },
+      {
+        "level": 2,
+        "text": "Authenticate to the training Function",
+        "id": "authenticate-to-the-training-function"
+      },
+      {
+        "level": 2,
+        "text": "Standard HTTP action fragment",
+        "id": "standard-http-action-fragment"
+      },
+      {
+        "level": 2,
+        "text": "Two Key Vault paths",
+        "id": "two-key-vault-paths"
+      },
+      {
+        "level": 2,
+        "text": "Verify every hop",
+        "id": "verify-every-hop"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540" role="img" aria-labelledby="http-validation-lab-title http-validation-lab-description">
+  <title id="http-validation-lab-title">This lab validates a custom request only</title>
+  <desc id="http-validation-lab-description">1. Test HTTP client: Sends synthetic JSON data Next: POSTs the custom contract. 2. HTTP Function: Parses and validates input Next: Returns the lab outcome. 3. Test client: Sees ValidatedOnly or error</desc>
+  <defs><marker id="http-validation-lab-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="540" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Test HTTP client</text>
+    <text x="42" y="106">Sends synthetic JSON data</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#http-validation-lab-arrow)"/><text x="84" y="186">POSTs the custom contract</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">HTTP Function</text>
+    <text x="42" y="288">Parses and validates input</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#http-validation-lab-arrow)"/><text x="84" y="368">Returns the lab outcome</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Test client</text>
+    <text x="42" y="470">Sees ValidatedOnly or</text>
+    <text x="42" y="502">error</text>
+    
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="970" viewBox="0 0 480 970" role="img" aria-labelledby="contract-labels-title contract-labels-description">
+  <title id="contract-labels-title">Six labels explain the Northstar order message</title>
+  <desc id="contract-labels-description">Label 1 identifies schemaVersion 1.0, the message shape. Label 2 identifies order NS-1001 and customer C-104, the business records. Label 3 identifies operation SUB-NS1001-01, which stays the same on a retry. Label 4 identifies correlation TRACE-NS1001 for tracing the journey. Label 5 explains quantity 2 as a number, unitPrice 850.00 as a decimal string, and GBP as currency. Label 6 identifies requestedAt 2026-12-18T09:00:00Z as a UTC timestamp. These values belong to the fictional external message, not a Dataverse default schema.</desc>
+  <rect width="480" height="970" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <text x="24" y="42" font-size="30" font-weight="700">Order contract labels</text>
+    <text x="24" y="80">Numbers explain the JSON below.</text>
+    <rect x="20" y="108" width="440" height="108" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="146" r="21" fill="#245b7e"/>
+    <text x="52" y="155" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="88" y="155" font-size="28" font-weight="700">Shape / version</text>
+    <text x="40" y="194">schemaVersion: 1.0</text>
+    <rect x="20" y="230" width="440" height="110" rx="12" fill="#e9f6f0" stroke="#81b7a3" stroke-width="2"/>
+    <circle cx="52" cy="268" r="21" fill="#28624d"/>
+    <text x="52" y="277" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="88" y="277" font-size="28" font-weight="700">Business records</text>
+    <text x="40" y="318">NS-1001 / C-104</text>
+    <rect x="20" y="354" width="440" height="110" rx="12" fill="#fff5e3" stroke="#c3a46e" stroke-width="2"/>
+    <circle cx="52" cy="392" r="21" fill="#805d22"/>
+    <text x="52" y="401" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="88" y="401" font-size="28" font-weight="700">One operation</text>
+    <text x="40" y="442">SUB-NS1001-01</text>
+    <rect x="20" y="478" width="440" height="110" rx="12" fill="#f2eefb" stroke="#b09bce" stroke-width="2"/>
+    <circle cx="52" cy="516" r="21" fill="#684991"/>
+    <text x="52" y="525" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="88" y="525" font-size="28" font-weight="700">Trace the journey</text>
+    <text x="40" y="566">TRACE-NS1001</text>
+    <rect x="20" y="602" width="440" height="170" rx="12" fill="#ffffff" stroke="#7b98a4" stroke-width="2"/>
+    <circle cx="52" cy="640" r="21" fill="#245b7e"/>
+    <text x="52" y="649" text-anchor="middle" fill="#ffffff" font-weight="700">5</text>
+    <text x="88" y="649" font-size="28" font-weight="700">Types and units</text>
+    <text x="40" y="688">quantity: 2 (number)</text>
+    <text x="40" y="722">unitPrice: 850.00 (string)</text>
+    <text x="40" y="756">currency: GBP</text>
+    <rect x="20" y="786" width="440" height="112" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="824" r="21" fill="#245b7e"/>
+    <text x="52" y="833" text-anchor="middle" fill="#ffffff" font-weight="700">6</text>
+    <text x="88" y="833" font-size="28" font-weight="700">Time / time zone</text>
+    <text x="40" y="876">2026-12-18T09:00:00Z</text>
+    <text x="24" y="946">Z means UTC, not local time.</text>
+  </g>
+</svg>

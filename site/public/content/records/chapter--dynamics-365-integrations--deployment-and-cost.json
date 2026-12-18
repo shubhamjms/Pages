@@ -1,0 +1,129 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "production",
+  "slug": "deployment-and-cost",
+  "order": 26,
+  "title": "26 - Deployment, testing, and cost",
+  "summary": "Move configuration safely between environments and understand what drives the bill.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 2,
+  "route": "#/learn/dynamics-365-integrations/deployment-and-cost",
+  "recordFile": "chapter--dynamics-365-integrations--deployment-and-cost",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE production and worked architecture",
+  "position": 26,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Application lifecycle management covers source control, testing, deployment, configuration, and supported change. An integration spans more than a Function app: Dataverse solutions, endpoint settings, identities, connections, and infrastructure must remain compatible.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Deployment responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse solution</td>\n<td>Appropriate tables, Custom APIs, plug-ins, and solution-aware components</td>\n</tr>\n<tr>\n<td>Environment variables</td>\n<td>Non-secret environment-specific values</td>\n</tr>\n<tr>\n<td>Connection references</td>\n<td>Target-environment connection bindings</td>\n</tr>\n<tr>\n<td>Azure infrastructure</td>\n<td>Repeatable resource configuration using suitable infrastructure as code</td>\n</tr>\n<tr>\n<td>Worker/API code</td>\n<td>Versioned build artifact and controlled release</td>\n</tr>\n<tr>\n<td>Identities and secrets</td>\n<td>Approved access, target-specific configuration, and rotation</td>\n</tr>\n<tr>\n<td>CI/CD</td>\n<td>GitHub Actions, Azure DevOps, or an existing approved delivery system</td>\n</tr>\n</tbody>\n</table></div><p>Validate how endpoint registrations, steps, and credentials move in the selected solution/deployment process. Do not assume a solution import configures every Azure resource or preserves a working target credential.</p>\n<p>Test mappings and failure decisions locally, API contracts against controlled test services, and the complete journey in a sandbox. Include redelivery, throttling, expired credentials, destination outages, and partial success.</p>\n<p>Estimate hosting, messaging operations, workflow actions, connector licensing, storage, network transfer, telemetry, and analytical capacity. Check current pricing rather than embedding prices that quickly become stale.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Promote tested configuration and code</strong><p>Resource creation, identities, connections, and application deployment are separate release responsibilities. Nothing on this page deploys them automatically.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-controlled-release-1ee12c617db2.svg\" alt=\"Promote tested configuration and code. Versioned source to Build and validation to Approved test to Production release.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Versioned source:</strong> Includes code and contracts <em>Next: Runs controlled checks.</em></li><li><strong>Build and validation:</strong> Produces a release artifact <em>Next: Deploys to a sandbox.</em></li><li><strong>Approved test:</strong> Verifies failure scenarios <em>Next: Requires release approval.</em></li><li><strong>Production release:</strong> Uses target-specific access</li></ol></details>\n      </figcaption>\n    </figure><p>Development and production have separate queues and identities. A release verifies one synthetic order in test, checks backward-compatible contracts, and documents how to stop new delivery without losing pending work.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is rolling back code always enough after a contract or data change?</p>\n<p><strong>Answer:</strong> No. Old consumers, queued messages, schema changes, and irreversible business effects need a compatible recovery plan.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">Power Platform ALM overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/\" target=\"_blank\" rel=\"noreferrer\">Azure Well-Architected cost optimization</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "monitoring-and-support",
+    "order": 25,
+    "title": "25 - Monitoring and support",
+    "summary": "Trace technical delivery and business completion across Dynamics, Azure, and the destination.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/monitoring-and-support",
+    "recordFile": "chapter--dynamics-365-integrations--monitoring-and-support",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "end-to-end-order",
+    "order": 27,
+    "title": "27 - Follow an order end to end",
+    "summary": "Bring the course together in a no-deployment architecture exercise for Northstar's order integration.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/end-to-end-order",
+    "recordFile": "chapter--dynamics-365-integrations--end-to-end-order",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

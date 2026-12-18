@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="950" viewBox="0 0 480 950" role="img" aria-labelledby="decision-tree-title decision-tree-description">
+  <title id="decision-tree-title">Choose an integration pattern one requirement at a time</title>
+  <desc id="decision-tree-description">Follow No downward; a Yes chooses the indicated starting point. Question 1: reporting or analysis only, choose an analytical link. Question 2: show external data without a local copy, consider a supported virtual table. Question 3: bulk or scheduled exchange, consider a pipeline or product batch API. Question 4: need a final answer now, use a supported request-response API or connector. Otherwise distinguish background work, using a queue and worker, from a fact that happened, using an event and subscribers. Verify the product interface and constraints before implementation.</desc>
+  <defs>
+    <marker id="decision-tree-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#32697a"/>
+    </marker>
+  </defs>
+  <rect width="480" height="950" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <text x="24" y="42" font-size="30" font-weight="700">Choose an approach</text>
+    <text x="24" y="80">Follow NO; a YES exits the path.</text>
+    <rect x="20" y="108" width="440" height="116" rx="12" fill="#ffffff" stroke="#7b98a4" stroke-width="2"/>
+    <text x="40" y="150" font-weight="700">1. Reporting / analysis only?</text>
+    <rect x="36" y="168" width="408" height="40" rx="7" fill="#e9f6f0"/>
+    <text x="52" y="197">YES: Analytical link</text>
+    <path d="M240 226V250" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#decision-tree-arrow)"/>
+    <text x="268" y="249">NO</text>
+    <rect x="20" y="260" width="440" height="116" rx="12" fill="#ffffff" stroke="#7b98a4" stroke-width="2"/>
+    <text x="40" y="302" font-weight="700">2. Read external data in place?</text>
+    <rect x="36" y="320" width="408" height="40" rx="7" fill="#e9f6f0"/>
+    <text x="52" y="349">YES: Virtual table if supported</text>
+    <path d="M240 378V402" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#decision-tree-arrow)"/>
+    <text x="268" y="401">NO</text>
+    <rect x="20" y="412" width="440" height="116" rx="12" fill="#ffffff" stroke="#7b98a4" stroke-width="2"/>
+    <text x="40" y="454" font-weight="700">3. Bulk or scheduled exchange?</text>
+    <rect x="36" y="472" width="408" height="40" rx="7" fill="#e9f6f0"/>
+    <text x="52" y="501">YES: Pipeline / batch API</text>
+    <path d="M240 530V554" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#decision-tree-arrow)"/>
+    <text x="268" y="553">NO</text>
+    <rect x="20" y="564" width="440" height="116" rx="12" fill="#ffffff" stroke="#7b98a4" stroke-width="2"/>
+    <text x="40" y="606" font-weight="700">4. Need a final answer now?</text>
+    <rect x="36" y="624" width="408" height="40" rx="7" fill="#e9f6f0"/>
+    <text x="52" y="653">YES: API / connector request</text>
+    <path d="M240 682V706" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#decision-tree-arrow)"/>
+    <text x="268" y="705">NO</text>
+    <rect x="20" y="716" width="440" height="182" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <text x="40" y="758" font-size="28" font-weight="700">5. Background requirement?</text>
+    <rect x="36" y="776" width="408" height="44" rx="7" fill="#ffffff"/>
+    <text x="52" y="807">Work: Queue + worker</text>
+    <rect x="36" y="832" width="408" height="44" rx="7" fill="#ffffff"/>
+    <text x="52" y="863">Fact: Event + subscribers</text>
+    <text x="24" y="934">Verify the product interface.</text>
+  </g>
+</svg>

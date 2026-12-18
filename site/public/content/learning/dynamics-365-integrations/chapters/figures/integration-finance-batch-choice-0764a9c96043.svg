@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540" role="img" aria-labelledby="finance-batch-choice-title finance-batch-choice-description">
+  <title id="finance-batch-choice-title">An ERP batch has its own completion model</title>
+  <desc id="finance-batch-choice-description">1. External integrator: Prepares an ERP data package Next: Schedules a package job. 2. F&amp;O data management: Processes entities in batch Next: Reports execution status. 3. Integration monitor: Inspects staging and results</desc>
+  <defs><marker id="finance-batch-choice-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="540" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">External integrator</text>
+    <text x="42" y="106">Prepares an ERP data</text>
+    <text x="42" y="138">package</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#finance-batch-choice-arrow)"/><text x="84" y="186">Schedules a package job</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">F&amp;O data management</text>
+    <text x="42" y="288">Processes entities in</text>
+    <text x="42" y="320">batch</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#finance-batch-choice-arrow)"/><text x="84" y="368">Reports execution status</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Integration monitor</text>
+    <text x="42" y="470">Inspects staging and</text>
+    <text x="42" y="502">results</text>
+    
+  </g>
+</svg>

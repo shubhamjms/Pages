@@ -1,0 +1,173 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "identity-and-dataverse-delivery",
+  "order": 15,
+  "type": "chapter",
+  "title": "Service Bus identity, Dataverse delivery, and Key Vault",
+  "summary": "Configure the CRM sender and Function receiver independently and follow each credential and network boundary.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery",
+  "recordFile": "topic--dynamics-365-integrations--service-bus--identity-and-dataverse-delivery",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "One namespace, several distinct callers",
+      "id": "one-namespace-several-distinct-callers"
+    },
+    {
+      "level": 2,
+      "text": "Configure the Function's identity-based connection",
+      "id": "configure-the-functions-identity-based-connection"
+    },
+    {
+      "level": 2,
+      "text": "Configure native Dataverse delivery separately",
+      "id": "configure-native-dataverse-delivery-separately"
+    },
+    {
+      "level": 2,
+      "text": "Where a SAS key and Key Vault fit",
+      "id": "where-a-sas-key-and-key-vault-fit"
+    },
+    {
+      "level": 2,
+      "text": "Network and access checks",
+      "id": "network-and-access-checks"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 15,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "15 - Azure Service Bus",
+    "route": "#/learn/dynamics-365-integrations/service-bus"
+  },
+  "html": "<h2 id=\"one-namespace-several-distinct-callers\">One namespace, several distinct callers</h2>\n<p>There is no single “integration permission” that configures every hop. Identify who sends, who receives, who manages the resource, and who reads any necessary secret.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Caller</th>\n<th>Resource operation</th>\n<th>Appropriate starting point</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Modern custom producer</td>\n<td>Send to an approved queue/topic</td>\n<td>Entra identity with <strong>Azure Service Bus Data Sender</strong>, scoped deliberately</td>\n</tr>\n<tr>\n<td>Function trigger / consumer</td>\n<td>Receive and settle</td>\n<td>Its configured identity with <strong>Azure Service Bus Data Receiver</strong></td>\n</tr>\n<tr>\n<td>Resource administrator</td>\n<td>Create/change broker resources</td>\n<td>Required management-plane permissions; not automatically send/receive authorization</td>\n</tr>\n<tr>\n<td>Native Dataverse Azure endpoint</td>\n<td>Post execution context</td>\n<td>The authentication/endpoint contract documented for that integration, including the SAS setup in the official walkthrough</td>\n</tr>\n<tr>\n<td>App resolving a Key Vault reference</td>\n<td>Read the referenced secret</td>\n<td>Its selected vault identity with the needed secret data-plane rights and network access</td>\n</tr>\n</tbody>\n</table></div><p>Prefer Entra-based access for modern Service Bus applications when supported. Do not assume that choosing managed identity in a Function also changes the native Dataverse producer’s credentials.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Native CRM delivery and a managed-identity consumer</strong><p>The native sender and Function consumer use separately configured access. No arrow means a Dataverse security role becomes an Azure role.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/service-bus/figures/integration-bus-identity-boundaries-11ae6a3e5985.svg\" alt=\"Native CRM delivery and a managed-identity consumer. Dataverse async service to Service Bus queue to Function trigger host to C# integration worker.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse async service:</strong> Uses its saved endpoint setup <em>Next: Sends execution context.</em></li><li><strong>Service Bus queue:</strong> Authorizes the producer <em>Next: Receiver presents identity.</em></li><li><strong>Function trigger host:</strong> Has receiver data-plane rights <em>Next: Invokes worker code.</em></li><li><strong>C# integration worker:</strong> Maps the received contract</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"configure-the-functions-identity-based-connection\">Configure the Function’s identity-based connection</h2>\n<p>For the <a href=\"#/learn/dynamics-365-integrations/azure-functions/build-queue-function\">training queue Function</a>, configure:</p>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">TrainingQueue = training-orders\nTrainingBus__fullyQualifiedNamespace = &lt;approved-name&gt;.servicebus.windows.net\n</code></pre>\n<p>These are application-setting names and values, not commands. <code>Connection = \"TrainingBus\"</code> in the trigger selects the prefix. <code>%TrainingQueue%</code> resolves the entity name.</p>\n<ol>\n<li>Enable the Function app’s intended managed identity.</li>\n<li>Grant it the required receiver role on the approved scope.</li>\n<li>Configure the prefix and queue name in the Function app’s settings.</li>\n<li>Verify the supported binding-extension version, host-storage requirements, and network route.</li>\n<li>In local development, sign in with an approved developer identity and grant <strong>that</strong> identity only the required training access.</li>\n</ol>\n<p>For a user-assigned identity, current extension guidance uses settings such as <code>TrainingBus__credential = managedidentity</code> and <code>TrainingBus__clientId = &lt;identity-client-id&gt;</code> in the deployed app. Verify support for the specific host/binding version. Do not substitute an object ID or resource ID where a client ID is required, and do not force the cloud-only managed-identity endpoint in a workstation test.</p>\n<p>An exact-match <code>TrainingBus</code> connection-string setting can take precedence over prefix-based identity settings. Do not leave an old secret setting beside the new configuration and assume the app has switched to identity.</p>\n<h2 id=\"configure-native-dataverse-delivery-separately\">Configure native Dataverse delivery separately</h2>\n<p>Use a <strong>separate context queue</strong>, such as <code>crm-order-context</code>.</p>\n<ol>\n<li>Create the Azure destination and its approved sender authorization.</li>\n<li>In the Plug-in Registration Tool, register the supported service endpoint and select the intended queue/topic contract.</li>\n<li>Configure a narrowly scoped asynchronous event step for the required message and table.</li>\n<li>Verify delivery through Dataverse System Jobs and the broker.</li>\n<li>Point a compatible consumer at that context queue and map the received data deliberately.</li>\n</ol>\n<p>The <a href=\"#/learn/plugin-registration-tool/service-endpoints\">existing endpoint walkthrough</a> explains the registration dialogs. The Function validation sample accepts a custom <code>TrainingOrder</code>; it does <strong>not</strong> deserialize <code>RemoteExecutionContext</code> or create a warehouse document.</p>\n<p>Native Dataverse context can omit attributes or be reduced by its documented <strong>192 KB</strong> payload behavior. Do not promise that a complete order with all lines always arrives. Check the context, version, truncation indicators, and permitted follow-up reads.</p>\n<h2 id=\"where-a-sas-key-and-key-vault-fit\">Where a SAS key and Key Vault fit</h2>\n<p>For a native endpoint configured with SAS, use the narrowly scoped required rights rather than a namespace management key by default. Keep the primary/secondary keys out of logs, source control, screenshots, and browser code. Plan rotation and verification for every registration using them.</p>\n<p><strong>Disabling local/SAS authentication on the namespace can break a producer that still relies on SAS.</strong> Do not toggle it merely because the Function consumer uses Entra ID. Either retain the approved native configuration or design and validate a supported replacement path.</p>\n<p>Key Vault storage does not automatically make a native registration understand a reference string:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Mechanism</th>\n<th>Who resolves it?</th>\n<th>What it does not do</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Function app <code>@Microsoft.KeyVault(...)</code> setting</td>\n<td>App Service/Functions platform</td>\n<td>Does not configure Dataverse endpoint credentials</td>\n</tr>\n<tr>\n<td><code>SecretClient</code> in custom code</td>\n<td>Your workload identity</td>\n<td>Does not change Service Bus authorization</td>\n</tr>\n<tr>\n<td>Saved native endpoint SAS settings</td>\n<td>Native Dataverse integration</td>\n<td>Does not automatically resolve an App Service Key Vault reference</td>\n</tr>\n<tr>\n<td>Identity-based Function connection</td>\n<td>Host extension and Entra</td>\n<td>Does not need a Service Bus key when supported/configured correctly</td>\n</tr>\n</tbody>\n</table></div><p>Use the <a href=\"#/learn/dynamics-365-integrations/security-and-networking/key-vault-access\">Key Vault guide</a> for secret-read roles, rotation, reference refresh, and private DNS. Do not add a vault secret to a route that can already authenticate without one.</p>\n<h2 id=\"network-and-access-checks\">Network and access checks</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>Investigate at the correct hop</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Native post fails</td>\n<td>Endpoint address/contract, SAS or configured sender access, Dataverse job details, payload limits, destination reachability</td>\n</tr>\n<tr>\n<td>Function listener cannot start</td>\n<td>Host connection prefix, receiver identity/role, entity name, host storage, DNS/firewall</td>\n</tr>\n<tr>\n<td>Resource visible in portal but sends fail</td>\n<td>Management access versus data-plane rights, selected caller identity, network restrictions</td>\n</tr>\n<tr>\n<td>Works locally only</td>\n<td>Workstation identity/network differs from the deployed workload</td>\n</tr>\n<tr>\n<td>Private broker inaccessible from CRM</td>\n<td>Native SaaS connectivity is not established by placing a Function in a VNet</td>\n</tr>\n</tbody>\n</table></div><p>A private endpoint on Service Bus does not automatically give Dataverse SaaS a route to it. Validate the specific service/tier and supported access architecture; do not make resources public as an unexplained troubleshooting shortcut.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does Data Receiver allow the sample CLI to send messages?</p>\n<p><strong>Answer:</strong> No. The sender needs its own send authorization.</p>\n<p><strong>Question:</strong> Can we paste <code>@Microsoft.KeyVault(...)</code> into a native endpoint key field and expect App Service resolution?</p>\n<p><strong>Answer:</strong> No. That syntax belongs to a different configuration mechanism.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/authenticate-application\" target=\"_blank\" rel=\"noreferrer\">Entra authorization for Service Bus</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-sas\" target=\"_blank\" rel=\"noreferrer\">Shared access signatures and preferred authorization</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus\" target=\"_blank\" rel=\"noreferrer\">Function Service Bus connections</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration\" target=\"_blank\" rel=\"noreferrer\">Native Dataverse Azure integration</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Configure the Dataverse SAS endpoint</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "namespace-queues-and-topics",
+    "order": 15,
+    "type": "chapter",
+    "title": "Create the namespace, queue, and topic design",
+    "summary": "Read the real portal fields, separate competing consumers from fan-out, and choose broker settings deliberately.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/service-bus/namespace-queues-and-topics",
+    "recordFile": "topic--dynamics-365-integrations--service-bus--namespace-queues-and-topics",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What we are building",
+        "id": "what-we-are-building"
+      },
+      {
+        "level": 2,
+        "text": "Create the namespace",
+        "id": "create-the-namespace"
+      },
+      {
+        "level": 2,
+        "text": "Create the dedicated training queue",
+        "id": "create-the-dedicated-training-queue"
+      },
+      {
+        "level": 2,
+        "text": "Queue versus topic: what changes?",
+        "id": "queue-versus-topic-what-changes"
+      },
+      {
+        "level": 2,
+        "text": "Topic and subscription checklist",
+        "id": "topic-and-subscription-checklist"
+      },
+      {
+        "level": 2,
+        "text": "Verify before connecting CRM",
+        "id": "verify-before-connecting-crm"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "message-contract-and-sender",
+    "order": 15,
+    "type": "chapter",
+    "title": "Write and inspect a C# training sender",
+    "summary": "Send an explicit synthetic contract with stable message identity and distinguish broker acceptance from business success.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/service-bus/message-contract-and-sender",
+    "recordFile": "topic--dynamics-365-integrations--service-bus--message-contract-and-sender",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "The sample's boundary",
+        "id": "the-samples-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Body and broker metadata are different",
+        "id": "body-and-broker-metadata-are-different"
+      },
+      {
+        "level": 2,
+        "text": "Read the compiled sender",
+        "id": "read-the-compiled-sender"
+      },
+      {
+        "level": 2,
+        "text": "Where the command runs",
+        "id": "where-the-command-runs"
+      },
+      {
+        "level": 2,
+        "text": "Only after approved Azure setup",
+        "id": "only-after-approved-azure-setup"
+      },
+      {
+        "level": 2,
+        "text": "What the result means",
+        "id": "what-the-result-means"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

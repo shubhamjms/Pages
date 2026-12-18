@@ -1,0 +1,148 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "call-dataverse",
+  "order": 11,
+  "type": "chapter",
+  "title": "Call Dataverse from a Function",
+  "summary": "Follow the token audience and environment permissions through a read-only C# WhoAmI check.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/azure-functions/call-dataverse",
+  "recordFile": "topic--dynamics-365-integrations--azure-functions--call-dataverse",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Establish four separate things",
+      "id": "establish-four-separate-things"
+    },
+    {
+      "level": 2,
+      "text": "Read the configuration guard",
+      "id": "read-the-configuration-guard"
+    },
+    {
+      "level": 2,
+      "text": "Read the exact function",
+      "id": "read-the-exact-function"
+    },
+    {
+      "level": 2,
+      "text": "Configure access before calling",
+      "id": "configure-access-before-calling"
+    },
+    {
+      "level": 2,
+      "text": "Diagnose the boundary",
+      "id": "diagnose-the-boundary"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 11,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "11 - Azure Functions",
+    "route": "#/learn/dynamics-365-integrations/azure-functions"
+  },
+  "html": "<h2 id=\"establish-four-separate-things\">Establish four separate things</h2>\n<ol>\n<li><strong>Network reachability:</strong> the Function can reach the intended Dataverse endpoint.</li>\n<li><strong>Workload identity:</strong> the code can obtain a token using the selected supported credential.</li>\n<li><strong>Correct audience:</strong> the token is for the intended Dataverse resource, not Key Vault or Azure Resource Manager.</li>\n<li><strong>Dataverse authorization:</strong> the identity is represented and granted appropriate environment permissions.</li>\n</ol>\n<p>Managed identity does not mean “all Microsoft services trust this app automatically.” Configure the supported Dataverse application-user path and security roles for the actual identity and environment.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A Function proves its Dataverse identity</strong><p>WhoAmI is a read-only identity check. It does not prove permission for every table or authorize a later write.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/azure-functions/figures/integration-function-dataverse-identity-a43bba06be79.svg\" alt=\"A Function proves its Dataverse identity. Function worker to Microsoft Entra ID to Dataverse WhoAmI to Training response.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Function worker:</strong> Uses its selected credential <em>Next: Requests a Dataverse token.</em></li><li><strong>Microsoft Entra ID:</strong> Issues the resource token <em>Next: Worker sends Bearer token.</em></li><li><strong>Dataverse WhoAmI:</strong> Resolves the caller identity <em>Next: Returns the user identity.</em></li><li><strong>Training response:</strong> Does not change CRM records</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"read-the-configuration-guard\">Read the configuration guard</h2>\n<p><code>DataverseUrl</code> is a trusted application setting containing the HTTPS environment root. It is not a request parameter. The sample rejects a missing value, credentials in the URL, query/fragment, or a non-root path and logs the configuration category.</p>\n<p class=\"code-download\"><strong>TrainingSettings.cs</strong> · <a href=\"./content/labs/crm-functions/TrainingSettings.cs\" download=\"TrainingSettings.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using Microsoft.Extensions.Configuration;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmIntegrationTraining;\r\n\r\npublic sealed class TrainingSettings(\r\n    IConfiguration configuration,\r\n    ILogger&lt;TrainingSettings&gt; logger)\r\n{\r\n    public string Required(string name)\r\n    {\r\n        var value = configuration[name];\r\n        if (!string.IsNullOrWhiteSpace(value)) return value;\r\n        logger.LogError(\"Required training setting {Setting} is missing.\", name);\r\n        throw new InvalidOperationException($\"Configure the {name} app setting.\");\r\n    }\r\n\r\n    public Uri HttpsRoot(string name)\r\n    {\r\n        var value = Required(name);\r\n        if (Uri.TryCreate(value, UriKind.Absolute, out var uri)\r\n            &amp;&amp; uri.Scheme == Uri.UriSchemeHttps\r\n            &amp;&amp; uri.AbsolutePath == \"/\"\r\n            &amp;&amp; uri.UserInfo.Length == 0\r\n            &amp;&amp; uri.Query.Length == 0\r\n            &amp;&amp; uri.Fragment.Length == 0)\r\n            return uri;\r\n        logger.LogError(\"Training setting {Setting} must be an HTTPS service root.\", name);\r\n        throw new InvalidOperationException($\"Configure {name} with an HTTPS service root.\");\r\n    }\r\n}\r\n</code></pre><h2 id=\"read-the-exact-function\">Read the exact function</h2>\n<p class=\"code-download\"><strong>DataverseIdentityFunction.cs</strong> · <a href=\"./content/labs/crm-functions/DataverseIdentityFunction.cs\" download=\"DataverseIdentityFunction.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Net;\r\nusing System.Net.Http.Headers;\r\nusing System.Text.Json;\r\nusing Azure.Core;\r\nusing Microsoft.Azure.Functions.Worker;\r\nusing Microsoft.Azure.Functions.Worker.Http;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmIntegrationTraining;\r\n\r\npublic sealed class DataverseIdentityFunction(\r\n    TrainingSettings settings,\r\n    TokenCredential credential,\r\n    IHttpClientFactory clients,\r\n    ILogger&lt;DataverseIdentityFunction&gt; logger)\r\n{\r\n    [Function(\"CheckDataverseIdentity\")]\r\n    public async Task&lt;HttpResponseData&gt; Run(\r\n        [HttpTrigger(AuthorizationLevel.Function, \"get\", Route = \"training/dataverse/whoami\")]\r\n        HttpRequestData request,\r\n        CancellationToken cancellationToken)\r\n    {\r\n        var root = settings.HttpsRoot(\"DataverseUrl\");\r\n        var scope = $\"{root.GetLeftPart(UriPartial.Authority)}/.default\";\r\n        var token = await credential.GetTokenAsync(\r\n            new TokenRequestContext([scope]), cancellationToken);\r\n        using var outgoing = new HttpRequestMessage(HttpMethod.Get,\r\n            new Uri(root, \"api/data/v9.2/WhoAmI()\"));\r\n        outgoing.Headers.Authorization = new AuthenticationHeaderValue(\"Bearer\", token.Token);\r\n        outgoing.Headers.Accept.ParseAdd(\"application/json\");\r\n        using var result = await clients.CreateClient(\"Dataverse\").SendAsync(\r\n            outgoing, HttpCompletionOption.ResponseHeadersRead, cancellationToken);\r\n        if (!result.IsSuccessStatusCode)\r\n        {\r\n            logger.LogError(\"Dataverse identity check failed with HTTP {Status}.\", (int)result.StatusCode);\r\n            return await Responses.Json(request, HttpStatusCode.BadGateway,\r\n                new { error = \"DataverseIdentityCheckFailed\", upstreamStatus = (int)result.StatusCode },\r\n                cancellationToken);\r\n        }\r\n\r\n        using var data = await JsonDocument.ParseAsync(\r\n            await result.Content.ReadAsStreamAsync(cancellationToken),\r\n            cancellationToken: cancellationToken);\r\n        if (!data.RootElement.TryGetProperty(\"UserId\", out var user)\r\n            || !user.TryGetGuid(out var userId))\r\n        {\r\n            logger.LogError(\"Dataverse returned an unexpected WhoAmI result.\");\r\n            return await Responses.Json(request, HttpStatusCode.BadGateway,\r\n                new { error = \"UnexpectedDataverseResult\" }, cancellationToken);\r\n        }\r\n        return await Responses.Json(request, HttpStatusCode.OK,\r\n            new { outcome = \"ReadOnlyIdentityCheck\", userId }, cancellationToken);\r\n    }\r\n}\r\n</code></pre><p>The code derives the resource scope from the configured root, acquires a token, sends a <code>GET</code> to <code>api/data/v9.2/WhoAmI()</code>, and returns only the verified caller ID with <code>ReadOnlyIdentityCheck</code>.</p>\n<p>The HTTP client factory reuses connections and sets a bounded timeout. Tokens and upstream payloads are not logged. HTTP failures return an explicit upstream-failure category rather than an invented successful result.</p>\n<p>An SDK client is another valid implementation. This example uses authenticated HTTP so the audience, route, verb, and response remain visible to the learner.</p>\n<h2 id=\"configure-access-before-calling\">Configure access before calling</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Place</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Function app Identity</td>\n<td>The intended system-assigned identity is enabled, or the chosen user-assigned identity is attached</td>\n</tr>\n<tr>\n<td>Dataverse environment</td>\n<td>The supported application-user/identity setup is present for that environment</td>\n</tr>\n<tr>\n<td>Security roles</td>\n<td>Required privileges are deliberately assigned; do not use administrator access as a default troubleshooting fix</td>\n</tr>\n<tr>\n<td>Local development</td>\n<td>Developer credentials may resolve to a different identity with different rights</td>\n</tr>\n<tr>\n<td>Production configuration</td>\n<td>The URL points to the intended environment; network and identity selection are not inherited from a workstation</td>\n</tr>\n</tbody>\n</table></div><p>Invoke <code>GET /api/training/dataverse/whoami</code> only after setup. In deployed use, satisfy the Function’s own inbound controls as well.</p>\n<h2 id=\"diagnose-the-boundary\">Diagnose the boundary</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>Investigate</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Token acquisition fails</td>\n<td>Credential availability, tenant/identity configuration, network access to identity endpoints</td>\n</tr>\n<tr>\n<td>Dataverse 401</td>\n<td>Audience/resource, token, identity/environment mismatch</td>\n</tr>\n<tr>\n<td>Dataverse 403</td>\n<td>Application-user setup, role, access scope, or other target authorization</td>\n</tr>\n<tr>\n<td>429 on data work</td>\n<td>Service protection, concurrency and <code>Retry-After</code> guidance</td>\n</tr>\n<tr>\n<td>Timeout</td>\n<td>DNS/network/service latency and the actual destination</td>\n</tr>\n<tr>\n<td>WhoAmI succeeds but a table request fails</td>\n<td>Operation-specific privileges; WhoAmI was never proof of universal access</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-single-tenant-server-server-authentication\" target=\"_blank\" rel=\"noreferrer\">Dataverse server-to-server authentication</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users\" target=\"_blank\" rel=\"noreferrer\">Manage application users</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview\" target=\"_blank\" rel=\"noreferrer\">Dataverse Web API</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dotnet/api/overview/azure/identity-readme\" target=\"_blank\" rel=\"noreferrer\">Azure Identity credentials</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "build-queue-function",
+    "order": 11,
+    "type": "chapter",
+    "title": "Build a Service Bus-triggered C# function",
+    "summary": "Configure identity-based consumption, validate synthetic messages, and settle or dead-letter explicitly.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/build-queue-function",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--build-queue-function",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Keep the training queue separate",
+        "id": "keep-the-training-queue-separate"
+      },
+      {
+        "level": 2,
+        "text": "Configure the source and identity",
+        "id": "configure-the-source-and-identity"
+      },
+      {
+        "level": 2,
+        "text": "Read the exact consumer",
+        "id": "read-the-exact-consumer"
+      },
+      {
+        "level": 2,
+        "text": "Configure delivery behavior deliberately",
+        "id": "configure-delivery-behavior-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Observe the expected cases",
+        "id": "observe-the-expected-cases"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "deployment-and-operations",
+    "order": 11,
+    "type": "chapter",
+    "title": "Deploy and operate the Function connection",
+    "summary": "Make configuration, identity, host storage, networking, monitoring, and recovery part of the implementation.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--deployment-and-operations",
+    "readingTime": 3,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Deployment is more than publishing the DLL",
+        "id": "deployment-is-more-than-publishing-the-dll"
+      },
+      {
+        "level": 2,
+        "text": "Configuration ownership",
+        "id": "configuration-ownership"
+      },
+      {
+        "level": 2,
+        "text": "Safe release sequence",
+        "id": "safe-release-sequence"
+      },
+      {
+        "level": 2,
+        "text": "Do not confuse these timeouts",
+        "id": "do-not-confuse-these-timeouts"
+      },
+      {
+        "level": 2,
+        "text": "Monitoring that proves something useful",
+        "id": "monitoring-that-proves-something-useful"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

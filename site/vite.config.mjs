@@ -5,7 +5,7 @@ export default defineConfig({
   base: "/Pages/",
   server: {
     watch: {
-      ignored: ["**/public/**", "**/dist/**", "**/*.png"],
+      ignored: ["**/public/**", "**/dist/**", "**/*.png", "**/labs/**/obj/**", "**/labs/**/bin/**"],
     },
   },
   plugins: [

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="904" viewBox="0 0 480 904" role="img" aria-labelledby="complete-order-path-title complete-order-path-description">
+  <title id="complete-order-path-title">Follow one safely identified order submission</title>
+  <desc id="complete-order-path-description">1. Dataverse intent: Records submission durably Next: Dispatcher retries sending. 2. Service Bus queue: Retains the identified work Next: Worker receives a message. 3. Integration Function: Validates and maps payload Next: Uses the same operation ID. 4. Warehouse API: Applies its repeat contract Next: Worker persists the result. 5. Dataverse status: Reflects confirmed evidence</desc>
+  <defs><marker id="complete-order-path-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="904" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Dataverse intent</text>
+    <text x="42" y="106">Records submission durably</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#complete-order-path-arrow)"/><text x="84" y="186">Dispatcher retries sending</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">Service Bus queue</text>
+    <text x="42" y="288">Retains the identified</text>
+    <text x="42" y="320">work</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#complete-order-path-arrow)"/><text x="84" y="368">Worker receives a message</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Integration Function</text>
+    <text x="42" y="470">Validates and maps payload</text>
+    <path d="M52 524V560" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#complete-order-path-arrow)"/><text x="84" y="550">Uses the same operation ID</text>
+    <rect x="24" y="570" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="606" r="19" fill="#245b7e"/>
+    <text x="52" y="615" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="84" y="615" font-weight="700">Warehouse API</text>
+    <text x="42" y="652">Applies its repeat</text>
+    <text x="42" y="684">contract</text>
+    <path d="M52 706V742" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#complete-order-path-arrow)"/><text x="84" y="732">Worker persists the result</text>
+    <rect x="24" y="752" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="788" r="19" fill="#245b7e"/>
+    <text x="52" y="797" text-anchor="middle" fill="#ffffff" font-weight="700">5</text>
+    <text x="84" y="797" font-weight="700">Dataverse status</text>
+    <text x="42" y="834">Reflects confirmed</text>
+    <text x="42" y="866">evidence</text>
+    
+  </g>
+</svg>

@@ -1,0 +1,148 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "deployment-and-operations",
+  "order": 11,
+  "type": "chapter",
+  "title": "Deploy and operate the Function connection",
+  "summary": "Make configuration, identity, host storage, networking, monitoring, and recovery part of the implementation.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations",
+  "recordFile": "topic--dynamics-365-integrations--azure-functions--deployment-and-operations",
+  "readingTime": 3,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Deployment is more than publishing the DLL",
+      "id": "deployment-is-more-than-publishing-the-dll"
+    },
+    {
+      "level": 2,
+      "text": "Configuration ownership",
+      "id": "configuration-ownership"
+    },
+    {
+      "level": 2,
+      "text": "Safe release sequence",
+      "id": "safe-release-sequence"
+    },
+    {
+      "level": 2,
+      "text": "Do not confuse these timeouts",
+      "id": "do-not-confuse-these-timeouts"
+    },
+    {
+      "level": 2,
+      "text": "Monitoring that proves something useful",
+      "id": "monitoring-that-proves-something-useful"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 11,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "11 - Azure Functions",
+    "route": "#/learn/dynamics-365-integrations/azure-functions"
+  },
+  "html": "<h2 id=\"deployment-is-more-than-publishing-the-dll\">Deployment is more than publishing the DLL</h2>\n<p>Build first, then verify the target plan/runtime, infrastructure, configuration, and permissions. This page is an implementation checklist; it does not provision or deploy anything automatically.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A release promotes code and verifies its connections</strong><p>Publishing code does not create a queue, a Dataverse application user, a vault role, or a working network route.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/azure-functions/figures/integration-function-release-route-e6428917531b.svg\" alt=\"A release promotes code and verifies its connections. Tested source to Azure configuration to Sandbox verification to Operated integration.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Tested source:</strong> Produces a build artifact <em>Next: Targets an approved app.</em></li><li><strong>Azure configuration:</strong> Binds runtime and resources <em>Next: Applies identity and roles.</em></li><li><strong>Sandbox verification:</strong> Checks permitted scenarios <em>Next: Requires release approval.</em></li><li><strong>Operated integration:</strong> Has alerts and a runbook</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"configuration-ownership\">Configuration ownership</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting or resource</th>\n<th>Who consumes it</th>\n<th>What to verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Runtime/stack and plan</td>\n<td>Azure platform</td>\n<td>Supported OS, .NET target, worker model, scaling/deployment support</td>\n</tr>\n<tr>\n<td><code>host.json</code></td>\n<td>Functions host</td>\n<td>Extension settings, concurrency, logging and trigger behavior</td>\n</tr>\n<tr>\n<td><code>AzureWebJobsStorage</code></td>\n<td>Host and relevant extensions</td>\n<td>Required data-plane permissions, network access, durability and plan-specific requirements</td>\n</tr>\n<tr>\n<td><code>TrainingBus__fullyQualifiedNamespace</code></td>\n<td>Service Bus host extension</td>\n<td>Namespace, identity and receiver rights</td>\n</tr>\n<tr>\n<td><code>DataverseUrl</code></td>\n<td>Worker code</td>\n<td>Approved environment root and its application-user authorization</td>\n</tr>\n<tr>\n<td><code>KeyVaultUri</code>, <code>PartnerSecretName</code></td>\n<td>Worker SecretClient example</td>\n<td>Correct vault/name, identity, secret-read permission and network</td>\n</tr>\n<tr>\n<td><code>APPLICATIONINSIGHTS_CONNECTION_STRING</code></td>\n<td>Configured telemetry integration</td>\n<td>Correct resource, collection configuration, access and retention</td>\n</tr>\n<tr>\n<td>Function keys / Entra inbound controls</td>\n<td>HTTP entry boundary</td>\n<td>Supported caller authentication, authorization, rotation, and public/private exposure</td>\n</tr>\n</tbody>\n</table></div><p>Code’s managed-identity selection and the host binding’s connection settings are related but separate configurations. Do not assume changing <code>DefaultAzureCredential</code> changes a Service Bus trigger connection.</p>\n<h2 id=\"safe-release-sequence\">Safe release sequence</h2>\n<ol>\n<li>Build the project and run the offline validation checks.</li>\n<li>Create an approved Function app on a supported plan/runtime.</li>\n<li>Create <strong>dedicated training</strong> resources before starting this sample’s listener.</li>\n<li>Configure identity, target data-plane roles, and the Dataverse environment access.</li>\n<li>Configure host storage and network/DNS requirements.</li>\n<li>Set non-secret configuration and approved secret references/SDK access.</li>\n<li>Publish using current supported Functions tooling or a controlled pipeline.</li>\n<li>Verify function discovery, HTTP behavior, queue handling, and read-only access checks.</li>\n<li>Exercise permission failure, invalid input, redelivery, and missing configuration.</li>\n<li>Configure alerts, retention, ownership, and a safe stop/replay procedure before real business work.</li>\n</ol>\n<h2 id=\"do-not-confuse-these-timeouts\">Do not confuse these timeouts</h2>\n<ul>\n<li>HTTP caller deadline and gateway limits.</li>\n<li>Function execution timeout for the selected hosting plan.</li>\n<li>External HTTP-client timeout.</li>\n<li>Message lock duration and renewal.</li>\n<li>Business completion target.</li>\n</ul>\n<p>A larger function timeout does not make a caller wait forever, keep a message lock forever, or make side effects exactly once.</p>\n<h2 id=\"monitoring-that-proves-something-useful\">Monitoring that proves something useful</h2>\n<p>Log a correlation/operation identifier, stage, attempt, duration, and safe error category. The training sample avoids payload and secret logging. Real systems need business status as well as technical delivery evidence.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>First checks</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>No functions discovered</td>\n<td>Build output, supported worker/SDK versions, extension metadata, target runtime</td>\n</tr>\n<tr>\n<td>Listener fails to start</td>\n<td>Host storage, namespace/queue setting, host-binding identity, receiver role, network</td>\n</tr>\n<tr>\n<td>Repeated messages</td>\n<td>Exceptions, lock expiry, settlement failure, or expected redelivery</td>\n</tr>\n<tr>\n<td>Queue backlog grows</td>\n<td>Destination throughput, consumer concurrency, failures, scaling and throttling</td>\n</tr>\n<tr>\n<td>Secret reference remains literal</td>\n<td>Reference syntax, selected reference identity, role, DNS/network, and resolution status</td>\n</tr>\n<tr>\n<td>Healthy executions but missing orders</td>\n<td>Business outcome tracking and reconciliation, not merely invocation counts</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-technologies\" target=\"_blank\" rel=\"noreferrer\">Functions deployment technologies</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-app-settings\" target=\"_blank\" rel=\"noreferrer\">Functions app settings</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options\" target=\"_blank\" rel=\"noreferrer\">Functions networking</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-monitoring\" target=\"_blank\" rel=\"noreferrer\">Functions monitoring</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "call-dataverse",
+    "order": 11,
+    "type": "chapter",
+    "title": "Call Dataverse from a Function",
+    "summary": "Follow the token audience and environment permissions through a read-only C# WhoAmI check.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/call-dataverse",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--call-dataverse",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Establish four separate things",
+        "id": "establish-four-separate-things"
+      },
+      {
+        "level": 2,
+        "text": "Read the configuration guard",
+        "id": "read-the-configuration-guard"
+      },
+      {
+        "level": 2,
+        "text": "Read the exact function",
+        "id": "read-the-exact-function"
+      },
+      {
+        "level": 2,
+        "text": "Configure access before calling",
+        "id": "configure-access-before-calling"
+      },
+      {
+        "level": 2,
+        "text": "Diagnose the boundary",
+        "id": "diagnose-the-boundary"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "durable-functions",
+    "order": 12,
+    "title": "12 - Durable Functions",
+    "summary": "Coordinate long-running work without confusing orchestration state with business transactions.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/durable-functions",
+    "recordFile": "chapter--dynamics-365-integrations--durable-functions",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure the orchestration boundary",
+        "id": "configure-the-orchestration-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

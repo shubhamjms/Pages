@@ -1,0 +1,139 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "ce-finance",
+  "slug": "dual-write",
+  "order": 31,
+  "title": "31 - Dual-write between CRM / CE and F&O",
+  "summary": "Understand mapped cross-product synchronization, its prerequisites, and the coupling it introduces.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/dual-write",
+  "recordFile": "chapter--dynamics-365-integrations--dual-write",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Optional B - Connecting CRM / CE with F&O",
+  "position": 31,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Dual-write is Microsoft’s tightly coupled integration between Finance and Operations apps and Dataverse. It provides near-real-time, bidirectional interaction through configured mappings. Its live data flow is synchronous; initial synchronization and pause/catch-up operations are separate lifecycle concerns.</p>\n<p>This is <strong>not a prerequisite for general CRM / CE integration</strong>, not a generic message bus, and not automatic synchronization of every table.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Design area</th>\n<th>What to establish</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Environment prerequisites</td>\n<td>Supported, linked F&amp;O and Dataverse environments with the required solutions and access</td>\n</tr>\n<tr>\n<td>Maps and dependencies</td>\n<td>Supported standard or custom table maps, dependent reference data, filters, transformations</td>\n</tr>\n<tr>\n<td>Keys and identity</td>\n<td>Matching business identifiers and rules for existing records</td>\n</tr>\n<tr>\n<td>Ownership</td>\n<td>Which application owns each field and how conflicting edits are handled</td>\n</tr>\n<tr>\n<td>Initial synchronization</td>\n<td>Source of truth, load sequence, duplicates, and validation before live operation</td>\n</tr>\n<tr>\n<td>Live coupling</td>\n<td>How a mapping or destination failure affects the connected business operation</td>\n</tr>\n<tr>\n<td>Operations</td>\n<td>Error logs, alerts, pause/resume/catch-up procedures, reconciliation, and change management</td>\n</tr>\n</tbody>\n</table></div><p>Select it when the business genuinely needs selected records maintained in both products. Do not select it just to display one ERP lookup in a CE form: compare the <a href=\"#/learn/dynamics-365-integrations/finance-virtual-tables\">F&amp;O virtual-table provider</a> for that requirement.</p>\n<p>Dataverse business-event catalogs, F&amp;O business events, and dual-write are distinct capabilities. Emitting an event does not create a dual-write map; configuring dual-write does not replace a general integration contract with another external system.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>One direction of a mapped dual-write change</strong><p>Configured live synchronization is bidirectional and tightly coupled. This picture follows one mapped change, not every table or every possible failure.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-dual-write-map-ce05c86ddf3b.svg\" alt=\"One direction of a mapped dual-write change. Finance customer to Dual-write mapping to Dataverse customer.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Finance customer:</strong> Changes an agreed field <em>Next: Applies a configured map.</em></li><li><strong>Dual-write mapping:</strong> Uses keys and dependencies <em>Next: Writes the mapped change.</em></li><li><strong>Dataverse customer:</strong> Holds the synchronized data</li></ol></details>\n      </figcaption>\n    </figure><p>If Northstar adopts Finance and needs a supported shared customer master, it assesses dual-write maps and their dependencies. Sales still owns selected customer-engagement fields; Finance owns agreed financial fields. Existing records must be matched before live synchronization.</p>\n<p>A separate external warehouse may continue using an API and queue. Dual-write is not a universal route for that warehouse.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does “bidirectional” mean either system can overwrite every field without a conflict policy?</p>\n<p><strong>Answer:</strong> No. Map configuration and ownership must reflect the business requirement.</p>\n<p><strong>Question:</strong> Can we treat dual-write as an offline queue for any external system?</p>\n<p><strong>Answer:</strong> No. It is a specific cross-product integration with supported lifecycle modes and synchronous live coupling, not a general-purpose broker.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/dual-write/dual-write-overview\" target=\"_blank\" rel=\"noreferrer\">Dual-write overview and infrastructure</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/integration-overview\" target=\"_blank\" rel=\"noreferrer\">F&amp;O integration overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/power-platform/virtual-entities-overview\" target=\"_blank\" rel=\"noreferrer\">F&amp;O virtual entities overview</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "finance-operations",
+    "slug": "finance-events-and-dual-write",
+    "order": 30,
+    "title": "30 - Finance and Operations business and data events",
+    "summary": "Choose ERP business notifications or entity-change events without confusing either with dual-write.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-events-and-dual-write",
+    "recordFile": "chapter--dynamics-365-integrations--finance-events-and-dual-write",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Business events",
+        "id": "business-events"
+      },
+      {
+        "level": 3,
+        "text": "Data events",
+        "id": "data-events"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "ce-finance",
+    "slug": "finance-virtual-tables",
+    "order": 32,
+    "title": "32 - F&O virtual tables through Dataverse",
+    "summary": "Access Finance and Operations data from CE without maintaining ordinary replicated Dataverse rows.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-virtual-tables",
+    "recordFile": "chapter--dynamics-365-integrations--finance-virtual-tables",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

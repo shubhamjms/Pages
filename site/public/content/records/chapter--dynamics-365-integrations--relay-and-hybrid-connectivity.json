@@ -1,0 +1,144 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "relay-and-hybrid-connectivity",
+  "order": 18,
+  "title": "18 - Relay and hybrid connectivity",
+  "summary": "Distinguish a running relay listener, a data gateway, and a pipeline integration runtime.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/relay-and-hybrid-connectivity",
+  "recordFile": "chapter--dynamics-365-integrations--relay-and-hybrid-connectivity",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Ask where the call actually executes",
+      "id": "ask-where-the-call-actually-executes"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 18,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Hybrid integration connects cloud workloads with systems outside the public cloud. Azure Relay helps reach listening services through outbound connections, without treating the relay as a durable store.</p>\n<p>Similar-looking connectivity components solve different problems.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Used for</th>\n<th>Not the same as</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Azure Relay</td>\n<td>Connecting to an active service through supported relay technologies</td>\n<td>A queue that waits for an offline listener</td>\n</tr>\n<tr>\n<td>On-premises data gateway</td>\n<td>Giving supported Power Platform/Logic Apps connectors access to on-premises sources</td>\n<td>A general network tunnel for every application</td>\n</tr>\n<tr>\n<td>Self-hosted integration runtime</td>\n<td>Running supported Data Factory data movement against reachable sources</td>\n<td>A Power Automate connection</td>\n</tr>\n<tr>\n<td>VPN / ExpressRoute</td>\n<td>Providing network connectivity for a designed topology</td>\n<td>Application authentication or a message broker</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Identify which application initiates the connection and which protocols it needs. Then check firewall rules, DNS, authentication, host availability, and the chosen service’s support matrix.</p>\n<p>For Dataverse’s historical OneWay, TwoWay, and Rest relay endpoint contracts, use the matching supported listener contract. A WCF relay registration is not interchangeable with an Azure Relay Hybrid Connection.</p>\n<p>The existing <a href=\"#/learn/plugin-registration-tool/endpoint-relay\">Relay endpoint lesson</a> explains those registration distinctions.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"ask-where-the-call-actually-executes\">Ask where the call actually executes</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Choice</th>\n<th>What must exist</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>WCF relay</td>\n<td>Matching supported contract, authorized sender/listener, and an available listener process</td>\n</tr>\n<tr>\n<td>Relay Hybrid Connection</td>\n<td>Its own compatible client/listener setup; not a replacement name for a WCF relay</td>\n</tr>\n<tr>\n<td>Data gateway</td>\n<td>Supported connector configuration, gateway installation/cluster, reachable source and source credentials</td>\n</tr>\n<tr>\n<td>Self-hosted integration runtime</td>\n<td>Registered runtime host with the required data-source connectivity and permissions</td>\n</tr>\n<tr>\n<td>Private network route</td>\n<td>Correct routing, DNS, firewall and workload identity; it still does not provide a work queue</td>\n</tr>\n</tbody>\n</table></div><p>Avoid confusing the identity administering a gateway with the identity used to query a data source. Test least-privilege access using the actual runtime path, not only an administrator’s workstation.</p>\n<p>Monitor listener/gateway/runtime health and use an approved high-availability design where required. If the on-premises destination can be offline, decide whether work needs a durable queue before attempting delivery.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>One supported gateway route to on-premises data</strong><p>This example uses a configured custom connector and data gateway. It is not a WCF relay or a generic network tunnel; verify connector support.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-gateway-route-ff6aac2d29af.svg\" alt=\"One supported gateway route to on-premises data. Custom connector to Data gateway to On-premises API.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Custom connector:</strong> Defines an approved API call <em>Next: Uses its gateway setup.</em></li><li><strong>Data gateway:</strong> Runs in the approved network <em>Next: Connects to the local API.</em></li><li><strong>On-premises API:</strong> Enforces its own permissions</li></ol></details>\n      </figcaption>\n    </figure><p>The warehouse API remains on premises. Northstar evaluates supported connector/gateway access or another approved connectivity design. If orders must survive a warehouse outage, durable messaging is still needed; network reachability alone does not buffer work.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can a relay deliver later if no listener is available now?</p>\n<p><strong>Answer:</strong> Do not rely on that. A relay needs an available listener. Choose durable messaging when offline buffering is required.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-relay/relay-what-is-it\" target=\"_blank\" rel=\"noreferrer\">Azure Relay overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/data-integration/gateway/service-gateway-onprem\" target=\"_blank\" rel=\"noreferrer\">On-premises data gateway</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime\" target=\"_blank\" rel=\"noreferrer\">Data Factory integration runtime</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "event-hubs",
+    "order": 17,
+    "title": "17 - Azure Event Hubs",
+    "summary": "Understand partitions, consumer groups, checkpoints, and replay for event streams.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/event-hubs",
+    "recordFile": "chapter--dynamics-365-integrations--event-hubs",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure a stream-processing application",
+        "id": "configure-a-stream-processing-application"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "data",
+    "slug": "data-factory-and-dataflows",
+    "order": 19,
+    "title": "19 - Data Factory, dataflows, and ETL",
+    "summary": "Build controlled batch movement with mapping, incremental extraction, and reconciliation.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/data-factory-and-dataflows",
+    "recordFile": "chapter--dynamics-365-integrations--data-factory-and-dataflows",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure an incremental CRM data pipeline",
+        "id": "configure-an-incremental-crm-data-pipeline"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

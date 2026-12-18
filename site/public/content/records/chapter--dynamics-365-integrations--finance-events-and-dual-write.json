@@ -1,0 +1,144 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "finance-operations",
+  "slug": "finance-events-and-dual-write",
+  "order": 30,
+  "title": "30 - Finance and Operations business and data events",
+  "summary": "Choose ERP business notifications or entity-change events without confusing either with dual-write.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/finance-events-and-dual-write",
+  "recordFile": "chapter--dynamics-365-integrations--finance-events-and-dual-write",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Business events",
+      "id": "business-events"
+    },
+    {
+      "level": 3,
+      "text": "Data events",
+      "id": "data-events"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Optional A - Finance and Operations integration patterns",
+  "position": 30,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>This optional F&amp;O lesson separates business-process notifications from entity data changes. These are ERP event capabilities, not the Dataverse event catalog covered in the main CRM path.</p>\n<p>Dual-write now has a <a href=\"#/learn/dynamics-365-integrations/dual-write\">dedicated lesson</a>. This page retains its existing route so earlier links still work.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Capability</th>\n<th>Responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Business events</td>\n<td>Notify consumers that a meaningful business operation occurred</td>\n</tr>\n<tr>\n<td>Data events</td>\n<td>Notify consumers of supported entity data changes</td>\n</tr>\n<tr>\n<td>Event endpoint and consumer</td>\n<td>Deliver and handle a configured event; define retries, duplicates, and monitoring</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<h3 id=\"business-events\">Business events</h3>\n<p>Use the F&amp;O business event catalog to find an implemented business event, read its description, and download its payload schema. Microsoft explicitly describes business events as lightweight notifications, not a bulk data-export mechanism.</p>\n<p>Configure a supported endpoint and activate the intended event. If the consumer needs more data, design an authorized follow-up read rather than assuming a notification contains a complete business document.</p>\n<h3 id=\"data-events\">Data events</h3>\n<p>F&amp;O data events notify create, update, and delete changes for supported OData-enabled entities. The documented payload contains the corresponding entity record. <strong>Microsoft Power Platform integration must be enabled</strong>, and data events are inactive until configured and activated.</p>\n<p>Check the environment’s data event catalog and eligibility/limitations, choose the endpoint, and scope company-specific events to the intended legal entities. High-volume imports can generate a large event volume; plan throughput and monitoring before activation.</p>\n<p>Neither event mechanism maintains a synchronized Dataverse copy automatically. Compare <a href=\"#/learn/dynamics-365-integrations/dual-write\">dual-write</a> for mapped synchronization and <a href=\"#/learn/dynamics-365-integrations/finance-virtual-tables\">F&amp;O virtual tables</a> for access without ordinary replication.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>An ERP milestone notifies an independent consumer</strong><p>A business event is a lightweight fact, not a complete export. F&amp;O data events have a separate entity-change contract.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-finance-business-event-96293306f605.svg\" alt=\"An ERP milestone notifies an independent consumer. F&amp;O business process to Configured endpoint to Downstream consumer.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>F&amp;O business process:</strong> Posts an invoice milestone <em>Next: Emits an activated event.</em></li><li><strong>Configured endpoint:</strong> Receives the defined schema <em>Next: Delivers to a subscriber.</em></li><li><strong>Downstream consumer:</strong> Handles retries and outcomes</li></ol></details>\n      </figcaption>\n    </figure><p>If Northstar adopts Finance, a posted-invoice business event can notify a downstream system. A separate data event can report a supported customer-entity change. The consumer must know whether it received a business milestone or a record-change payload.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Should a business event carry an entire nightly product export?</p>\n<p><strong>Answer:</strong> No. Use the supported batch/export interfaces for that requirement. A lightweight event can signal that a batch is ready.</p>\n<p><strong>Question:</strong> Does activating an ERP data event configure dual-write?</p>\n<p><strong>Answer:</strong> No. Event delivery and mapped cross-product synchronization are separate capabilities.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/business-events/home-page\" target=\"_blank\" rel=\"noreferrer\">Business events overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/business-events/data-events\" target=\"_blank\" rel=\"noreferrer\">Data events</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "finance-operations",
+    "slug": "finance-and-scm-apis",
+    "order": 29,
+    "title": "29 - Finance and Supply Chain APIs",
+    "summary": "Choose data entities, custom services, or asynchronous data-management jobs for ERP work.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-and-scm-apis",
+    "recordFile": "chapter--dynamics-365-integrations--finance-and-scm-apis",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Choose the correct ERP interface",
+        "id": "choose-the-correct-erp-interface"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "ce-finance",
+    "slug": "dual-write",
+    "order": 31,
+    "title": "31 - Dual-write between CRM / CE and F&O",
+    "summary": "Understand mapped cross-product synchronization, its prerequisites, and the coupling it introduces.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/dual-write",
+    "recordFile": "chapter--dynamics-365-integrations--dual-write",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

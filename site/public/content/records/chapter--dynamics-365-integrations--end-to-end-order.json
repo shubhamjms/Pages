@@ -1,0 +1,134 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "production",
+  "slug": "end-to-end-order",
+  "order": 27,
+  "title": "27 - Follow an order end to end",
+  "summary": "Bring the course together in a no-deployment architecture exercise for Northstar's order integration.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/end-to-end-order",
+  "recordFile": "chapter--dynamics-365-integrations--end-to-end-order",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE production and worked architecture",
+  "position": 27,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>This is a worked design exercise, not an executable lab. Northstar needs order <code>NS-1001</code> to reach its warehouse even when that system is temporarily offline. Salespeople need an honest status, and support needs a recoverable failure path.</p>\n<p>This completes the main <strong>CRM / CE path</strong>. The warehouse can be any approved external system; this design does not require Finance and Operations, Business Central, or dual-write. The next sections are optional ERP appendices.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Required behavior</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Confirm</td>\n<td>Validate the order and record delivery intent using an appropriate transaction boundary</td>\n</tr>\n<tr>\n<td>Dispatch</td>\n<td>Retry sending pending intent; tolerate duplicate sends</td>\n</tr>\n<tr>\n<td>Consume</td>\n<td>Validate the version and map stable customer/product identifiers</td>\n</tr>\n<tr>\n<td>Submit</td>\n<td>Use the warehouse’s supported idempotency or outcome-query strategy</td>\n</tr>\n<tr>\n<td>Record result</td>\n<td>Distinguish warehouse acceptance from successful message delivery</td>\n</tr>\n<tr>\n<td>Recover</td>\n<td>Retain failed work, alert an owner, and reconcile missing outcomes</td>\n</tr>\n</tbody>\n</table></div><p>The dispatcher and durable-intent mechanism require implementation in a later lab. A normal row update followed by an unrelated send is not automatically atomic.</p>\n<p>If using native Dataverse service endpoints instead, preserve their supported delivery behavior and add monitoring/reconciliation appropriate to that design. Native endpoint registration does not automatically add the durable-intent mechanism described here.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Follow one safely identified order submission</strong><p>This linear path is only the delivery route. Result recording, exceptions, and reconciliation described above are also required.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-complete-order-path-9b29a6a355af.svg\" alt=\"Follow one safely identified order submission. Dataverse intent to Service Bus queue to Integration Function to Warehouse API to Dataverse status.\" width=\"480\" height=\"904\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse intent:</strong> Records submission durably <em>Next: Dispatcher retries sending.</em></li><li><strong>Service Bus queue:</strong> Retains the identified work <em>Next: Worker receives a message.</em></li><li><strong>Integration Function:</strong> Validates and maps payload <em>Next: Uses the same operation ID.</em></li><li><strong>Warehouse API:</strong> Applies its repeat contract <em>Next: Worker persists the result.</em></li><li><strong>Dataverse status:</strong> Reflects confirmed evidence</li></ol></details>\n      </figcaption>\n    </figure><p>The warehouse accepts the order, then the worker crashes before updating Dataverse. On redelivery, the same operation ID lets the destination return or identify the existing result where supported. Northstar records that result without creating another warehouse order.</p>\n<p>Without destination-side support, investigate and reconcile the uncertain outcome rather than blindly promising exactly-once behavior.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Which services are deliberately absent?</p>\n<p><strong>Answer:</strong> APIM, Event Grid, Event Hubs, and Durable Functions are not required by this simple scenario. Add them only when publication, event fan-out, streaming, or long-running orchestration is actually needed.</p>\n<p><strong>Practice:</strong> Write down the owner, identifier, retry rule, success evidence, and recovery action for each step. The table above is the starting answer; a later lab will turn it into tested configuration and code.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/integration/integration-get-started\" target=\"_blank\" rel=\"noreferrer\">Azure integration architecture</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Service Bus message settlement</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/retry\" target=\"_blank\" rel=\"noreferrer\">Retry pattern</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "deployment-and-cost",
+    "order": 26,
+    "title": "26 - Deployment, testing, and cost",
+    "summary": "Move configuration safely between environments and understand what drives the bill.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/deployment-and-cost",
+    "recordFile": "chapter--dynamics-365-integrations--deployment-and-cost",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "finance-operations",
+    "slug": "finance-integration-patterns",
+    "order": 28,
+    "title": "28 - Finance and Operations integration patterns",
+    "summary": "Start the optional ERP track by choosing between operational APIs, batch exchange, events, and cross-product data access.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-integration-patterns",
+    "recordFile": "chapter--dynamics-365-integrations--finance-integration-patterns",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Do not choose only by record count",
+        "id": "do-not-choose-only-by-record-count"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

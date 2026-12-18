@@ -1,0 +1,174 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "foundations",
+  "slug": "integration-patterns",
+  "order": 2,
+  "title": "02 - Understand the integration patterns",
+  "summary": "Compare immediate requests, background work, events, batches, synchronization, and virtualization.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 5,
+  "route": "#/learn/dynamics-365-integrations/integration-patterns",
+  "recordFile": "chapter--dynamics-365-integrations--integration-patterns",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Follow the operational patterns",
+      "id": "follow-the-operational-patterns"
+    },
+    {
+      "level": 3,
+      "text": "Follow the data-access patterns",
+      "id": "follow-the-data-access-patterns"
+    },
+    {
+      "level": 3,
+      "text": "When to use and when to avoid",
+      "id": "when-to-use-and-when-to-avoid"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE foundations and design",
+  "position": 2,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A pattern describes how systems interact. It is not a product name. Here we apply the patterns to CRM / CE and Dataverse. Azure Functions can participate in several patterns; choosing Functions alone does not define the architecture. F&amp;O has its own optional pattern-selection lesson at the end of the course.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Pattern</th>\n<th>What the caller expects</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request-response</td>\n<td>A result from the current request</td>\n<td>Retrieve a customer’s current credit status</td>\n</tr>\n<tr>\n<td>Asynchronous messaging</td>\n<td>Work accepted for later processing</td>\n<td>Submit an order to a queue</td>\n</tr>\n<tr>\n<td>Event-driven</td>\n<td>Interested consumers react to a change</td>\n<td>Notify subscribers that an order was confirmed</td>\n</tr>\n<tr>\n<td>Batch</td>\n<td>A group of records processed together</td>\n<td>Load a nightly supplier file</td>\n</tr>\n<tr>\n<td>Synchronization</td>\n<td>Selected records remain aligned</td>\n<td>Exchange customer changes between CRM and ERP</td>\n</tr>\n<tr>\n<td>Virtualization</td>\n<td>External data is accessed through a local definition</td>\n<td>Display external stock through a virtual table</td>\n</tr>\n<tr>\n<td>Analytics</td>\n<td>Data is made available for analysis</td>\n<td>Combine sales and finance trends</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Choose the business timing first. Does a person need the final answer before continuing, or can the interface show a pending status?</p>\n<p>An HTTP response saying “accepted” is not proof that the warehouse completed an order. Similarly, using an asynchronous programming method in a client does not change a server-side operation into a durable background job.</p>\n<p>Synchronization also needs rules for ownership, deletion, conflicts, and repeated delivery. It is more than running a copy every minute.</p>\n<h3 id=\"follow-the-operational-patterns\">Follow the operational patterns</h3>\n<p>These are responsive diagrams: the numbered steps run left to right on a wide screen and top to bottom on a narrow screen. Each path ends with the meaning of its result.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-integrations-operational-patterns-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-integrations-operational-patterns-title\">Four ways to exchange operational work</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-operational-patterns-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-operational-patterns-case-1\">Request-response - ask and wait</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Caller asks</strong><span>A backend requests the current credit status using a supported API.</span></li><li><strong>2. Service processes</strong><span>The service authorizes the operation and produces a result or error.</span></li><li><strong>3. Caller receives</strong><span>The caller waits within a bounded deadline and interprets the response.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use when the next decision needs this answer. A timeout can leave the outcome of a write uncertain.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-operational-patterns-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-operational-patterns-case-2\">Queue - submit business work</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Producer submits</strong><span>A producer sends an identified order operation to a durable queue.</span></li><li><strong>2. Broker retains</strong><span>Accepted work waits for a consumer within configured retention limits.</span></li><li><strong>3. Worker handles</strong><span>A worker calls the destination and tracks completion or an exception.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use for independent processing and outage buffering. Queue acceptance is not business completion.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-operational-patterns-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-operational-patterns-case-3\">Event - announce a fact</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Fact occurs</strong><span>The warehouse confirms an order and publishes an acceptance event.</span></li><li><strong>2. Route to subscribers</strong><span>Configured subscribers receive the matching notification.</span></li><li><strong>3. Consumers react</strong><span>Notifications and analytics react without resubmitting the original order.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use when interested systems react to a fact. Define delivery, repetition and ordering behavior.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-operational-patterns-case-4\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-operational-patterns-case-4\">Batch - process a group</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Collect records</strong><span>A schedule or file arrival identifies the product data to process.</span></li><li><strong>2. Validate and load</strong><span>A pipeline maps keys and records accepted and rejected rows.</span></li><li><strong>3. Reconcile</strong><span>Compare expected rows with successful and explicitly failed outcomes.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use when grouped processing and its delay are acceptable. Scheduling a job is not proof every row loaded.</p>\n      </section>\n    </div><h3 id=\"follow-the-data-access-patterns\">Follow the data-access patterns</h3>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-integrations-data-patterns-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-integrations-data-patterns-title\">Three different relationships with external data</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-data-patterns-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-data-patterns-case-1\">Synchronization - keep selected copies aligned</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Detect changes</strong><span>Read changes using a supported event or incremental extraction mechanism.</span></li><li><strong>2. Match and map</strong><span>Apply external identifiers, field ownership and conflict rules.</span></li><li><strong>3. Apply and checkpoint</strong><span>Persist results and advance recovery-safe progress tracking.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Copies exist in more than one system. Decide how to handle deletes, missed work and update loops.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-data-patterns-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-data-patterns-case-2\">Virtualization - access data in place</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. App requests</strong><span>The user opens supported external data through a virtual table definition.</span></li><li><strong>2. Provider queries</strong><span>The configured provider accesses the external system under its access model.</span></li><li><strong>3. App displays</strong><span>The supported result is returned without an ordinary replicated local table.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Useful when external data should remain external. Runtime latency, availability and provider limits still matter.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-data-patterns-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-data-patterns-case-3\">Analytics - make data available for analysis</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Link or extract</strong><span>Configure a supported analytical link or export for the relevant product.</span></li><li><strong>2. Combine and model</strong><span>Authorized analytical tools combine sales and warehouse information.</span></li><li><strong>3. Report insights</strong><span>A report shows trends with an explicitly understood freshness delay.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Use for analysis, not as the only confirmation of a just-completed operational write.</p>\n      </section>\n    </div><h3 id=\"when-to-use-and-when-to-avoid\">When to use and when to avoid</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Pattern</th>\n<th>Good fit</th>\n<th>Avoid this assumption</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Request-response</td>\n<td>The caller genuinely needs a result before proceeding</td>\n<td>A slow dependency can never affect the user</td>\n</tr>\n<tr>\n<td>Queue</td>\n<td>Work must be processed independently of the caller</td>\n<td>Message redelivery cannot happen</td>\n</tr>\n<tr>\n<td>Event</td>\n<td>Multiple consumers react to a fact</td>\n<td>Every subscriber sees events once and in the same order</td>\n</tr>\n<tr>\n<td>Batch</td>\n<td>Volume or scheduling favors grouped exchange</td>\n<td>A successful job submission means all rows succeeded</td>\n</tr>\n<tr>\n<td>Synchronization</td>\n<td>Both systems need selected local data</td>\n<td>Two-way copy is safe without ownership rules</td>\n</tr>\n<tr>\n<td>Virtualization</td>\n<td>A supported provider can meet runtime needs</td>\n<td>External data gains every normal Dataverse feature</td>\n</tr>\n<tr>\n<td>Analytics</td>\n<td>Historical analysis and reporting</td>\n<td>Reporting freshness equals operational transaction timing</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"northstar-example\">Northstar example</h2>\n<p>Northstar can submit <code>NS-1001</code> in the background because a short warehouse delay is acceptable. A salesperson sees “Awaiting warehouse” until confirmation arrives. Analytics refresh separately and do not control order acceptance.</p>\n<p>One business journey can use several patterns: queue the order command, receive an acceptance event, and later analyze fulfillment times. Keep the responsibilities separate even when the same Azure subscription hosts them.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does near-real-time mean immediate and guaranteed?</p>\n<p><strong>Answer:</strong> No. Processing, connectivity, retries, and backlog affect latency. Define an observable business target and what happens when it is missed.</p>\n<p><strong>Question:</strong> Is a virtual table the same as a synchronization job that runs very frequently?</p>\n<p><strong>Answer:</strong> No. Synchronization maintains selected copies. A virtual table accesses an external source through a provider and has different runtime dependencies.</p>\n<p><strong>Question:</strong> Is “Create this warehouse order” the same contract as “This warehouse order was accepted”?</p>\n<p><strong>Answer:</strong> No. The first requests work; the second announces a fact. Name and handle them accordingly.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/integration/integration-get-started\" target=\"_blank\" rel=\"noreferrer\">Azure integration architecture</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/business-events\" target=\"_blank\" rel=\"noreferrer\">Dataverse business events</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "foundations",
+    "slug": "integration-map",
+    "order": 1,
+    "title": "01 - The CRM / CE integration map",
+    "summary": "Start with Customer Engagement and Dataverse, identify the connection boundary, and keep ERP-specific tracks optional.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 5,
+    "route": "#/learn/dynamics-365-integrations/integration-map",
+    "recordFile": "chapter--dynamics-365-integrations--integration-map",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 3,
+        "text": "Read the product map",
+        "id": "read-the-product-map"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Give each component one job",
+        "id": "give-each-component-one-job"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Trace the three arrows",
+        "id": "trace-the-three-arrows"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "foundations",
+    "slug": "choose-an-approach",
+    "order": 3,
+    "title": "03 - Choose an integration approach",
+    "summary": "Turn timing, volume, ownership, and support requirements into a defensible technology choice.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/dynamics-365-integrations/choose-an-approach",
+    "recordFile": "chapter--dynamics-365-integrations--choose-an-approach",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Walk the decision tree",
+        "id": "walk-the-decision-tree"
+      },
+      {
+        "level": 3,
+        "text": "Compare implementation starting points",
+        "id": "compare-implementation-starting-points"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Apply the tree to three requirements",
+        "id": "apply-the-tree-to-three-requirements"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

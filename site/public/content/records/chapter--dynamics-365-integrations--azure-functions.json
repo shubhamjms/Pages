@@ -1,0 +1,448 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "azure-functions",
+  "order": 11,
+  "title": "11 - Azure Functions",
+  "summary": "Choose function types and hosting, compare CRM integration routes, and build C# isolated-worker HTTP, queue, Dataverse, and Key Vault examples.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/azure-functions",
+  "recordFile": "chapter--dynamics-365-integrations--azure-functions",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Read the detailed pages in order",
+      "id": "read-the-detailed-pages-in-order"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "triggers-bindings-hosting",
+      "order": 11,
+      "type": "chapter",
+      "title": "Function types, triggers, bindings, and hosting",
+      "summary": "Separate what starts a function, how it connects, how C# runs, and where the app is hosted.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting",
+      "recordFile": "topic--dynamics-365-integrations--azure-functions--triggers-bindings-hosting",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Four different decisions",
+          "id": "four-different-decisions"
+        },
+        {
+          "level": 2,
+          "text": "Trigger catalog for integration work",
+          "id": "trigger-catalog-for-integration-work"
+        },
+        {
+          "level": 2,
+          "text": "Durable Functions is a coordination model",
+          "id": "durable-functions-is-a-coordination-model"
+        },
+        {
+          "level": 2,
+          "text": "Choose a hosting plan",
+          "id": "choose-a-hosting-plan"
+        },
+        {
+          "level": 2,
+          "text": "C# worker and runtime choice",
+          "id": "c-worker-and-runtime-choice"
+        },
+        {
+          "level": 2,
+          "text": "Check your understanding",
+          "id": "check-your-understanding"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "crm-integration-options",
+      "order": 11,
+      "type": "chapter",
+      "title": "All main CRM-to-Function integration routes",
+      "summary": "Choose HTTP, brokered events, orchestration, scheduled reads, or outbound Dataverse calls without confusing their contracts.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/azure-functions/crm-integration-options",
+      "recordFile": "topic--dynamics-365-integrations--azure-functions--crm-integration-options",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Start with direction and the actual payload",
+          "id": "start-with-direction-and-the-actual-payload"
+        },
+        {
+          "level": 2,
+          "text": "Route A: HTTP delivery",
+          "id": "route-a-http-delivery"
+        },
+        {
+          "level": 2,
+          "text": "Route B: durable brokered delivery",
+          "id": "route-b-durable-brokered-delivery"
+        },
+        {
+          "level": 2,
+          "text": "Route C: a scheduled pull",
+          "id": "route-c-a-scheduled-pull"
+        },
+        {
+          "level": 2,
+          "text": "What should the Function actually do?",
+          "id": "what-should-the-function-actually-do"
+        },
+        {
+          "level": 2,
+          "text": "Check your understanding",
+          "id": "check-your-understanding"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "build-http-function",
+      "order": 11,
+      "type": "chapter",
+      "title": "Build a C# isolated HTTP function",
+      "summary": "Build and inspect a complete validation-only training project without pretending a warehouse integration is implemented.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/azure-functions/build-http-function",
+      "recordFile": "topic--dynamics-365-integrations--azure-functions--build-http-function",
+      "readingTime": 8,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What this lab does and does not do",
+          "id": "what-this-lab-does-and-does-not-do"
+        },
+        {
+          "level": 2,
+          "text": "Get the complete project",
+          "id": "get-the-complete-project"
+        },
+        {
+          "level": 2,
+          "text": "Project and startup",
+          "id": "project-and-startup"
+        },
+        {
+          "level": 2,
+          "text": "Define and validate the contract",
+          "id": "define-and-validate-the-contract"
+        },
+        {
+          "level": 2,
+          "text": "Write the HTTP entry point",
+          "id": "write-the-http-entry-point"
+        },
+        {
+          "level": 2,
+          "text": "Build and run the offline checks",
+          "id": "build-and-run-the-offline-checks"
+        },
+        {
+          "level": 2,
+          "text": "Start the Functions host only after setup",
+          "id": "start-the-functions-host-only-after-setup"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "build-queue-function",
+      "order": 11,
+      "type": "chapter",
+      "title": "Build a Service Bus-triggered C# function",
+      "summary": "Configure identity-based consumption, validate synthetic messages, and settle or dead-letter explicitly.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/azure-functions/build-queue-function",
+      "recordFile": "topic--dynamics-365-integrations--azure-functions--build-queue-function",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Keep the training queue separate",
+          "id": "keep-the-training-queue-separate"
+        },
+        {
+          "level": 2,
+          "text": "Configure the source and identity",
+          "id": "configure-the-source-and-identity"
+        },
+        {
+          "level": 2,
+          "text": "Read the exact consumer",
+          "id": "read-the-exact-consumer"
+        },
+        {
+          "level": 2,
+          "text": "Configure delivery behavior deliberately",
+          "id": "configure-delivery-behavior-deliberately"
+        },
+        {
+          "level": 2,
+          "text": "Observe the expected cases",
+          "id": "observe-the-expected-cases"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "call-dataverse",
+      "order": 11,
+      "type": "chapter",
+      "title": "Call Dataverse from a Function",
+      "summary": "Follow the token audience and environment permissions through a read-only C# WhoAmI check.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/azure-functions/call-dataverse",
+      "recordFile": "topic--dynamics-365-integrations--azure-functions--call-dataverse",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Establish four separate things",
+          "id": "establish-four-separate-things"
+        },
+        {
+          "level": 2,
+          "text": "Read the configuration guard",
+          "id": "read-the-configuration-guard"
+        },
+        {
+          "level": 2,
+          "text": "Read the exact function",
+          "id": "read-the-exact-function"
+        },
+        {
+          "level": 2,
+          "text": "Configure access before calling",
+          "id": "configure-access-before-calling"
+        },
+        {
+          "level": 2,
+          "text": "Diagnose the boundary",
+          "id": "diagnose-the-boundary"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "deployment-and-operations",
+      "order": 11,
+      "type": "chapter",
+      "title": "Deploy and operate the Function connection",
+      "summary": "Make configuration, identity, host storage, networking, monitoring, and recovery part of the implementation.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations",
+      "recordFile": "topic--dynamics-365-integrations--azure-functions--deployment-and-operations",
+      "readingTime": 3,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Deployment is more than publishing the DLL",
+          "id": "deployment-is-more-than-publishing-the-dll"
+        },
+        {
+          "level": 2,
+          "text": "Configuration ownership",
+          "id": "configuration-ownership"
+        },
+        {
+          "level": 2,
+          "text": "Safe release sequence",
+          "id": "safe-release-sequence"
+        },
+        {
+          "level": 2,
+          "text": "Do not confuse these timeouts",
+          "id": "do-not-confuse-these-timeouts"
+        },
+        {
+          "level": 2,
+          "text": "Monitoring that proves something useful",
+          "id": "monitoring-that-proves-something-useful"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 11,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure Functions hosts code that responds to a trigger. The function can validate a message, transform data, call an API, or update Dataverse. It is the processing component, not automatically the queue, database, or API gateway.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Function app</td>\n<td>Deployment and configuration boundary for functions</td>\n</tr>\n<tr>\n<td>Trigger</td>\n<td>Starts execution, such as HTTP, Service Bus, or a timer</td>\n</tr>\n<tr>\n<td>Binding</td>\n<td>Connects supported input/output resources</td>\n</tr>\n<tr>\n<td>Hosting plan</td>\n<td>Controls available scaling, networking, execution, and cost characteristics</td>\n</tr>\n<tr>\n<td>Application configuration</td>\n<td>Supplies non-secret settings and references to protected configuration</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<h3 id=\"read-the-detailed-pages-in-order\">Read the detailed pages in order</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Page</th>\n<th>What it explains</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting\">Types, triggers, bindings, and hosting</a></td>\n<td>HTTP, Timer, Service Bus, Event Grid, Event Hubs, Blob, and other triggers; Durable roles; hosting and worker models</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/azure-functions/crm-integration-options\">CRM integration options</a></td>\n<td>Webhook, brokered event, flow/Logic App, API gateway, scheduled pull, and outbound Dataverse routes</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/azure-functions/build-http-function\">Build an HTTP function</a></td>\n<td>A complete C# project, exact downloadable files, JSON validation, responses, and local checks</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/azure-functions/build-queue-function\">Build a queue function</a></td>\n<td>Trigger binding, identity-based connection, settlement, dead-lettering, and repeated delivery</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/azure-functions/call-dataverse\">Call Dataverse</a></td>\n<td>Token audience, application user, roles, and a read-only WhoAmI function</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations\">Deployment and operations</a></td>\n<td>Configuration, host storage, deployment checklist, monitoring, limits, and failure diagnosis</td>\n</tr>\n</tbody>\n</table></div><p>Use the separate <a href=\"#/learn/dynamics-365-integrations/security-and-networking/key-vault-access\">Key Vault access guide</a> for secret references, direct SDK access, identities, roles, networking, and rotation.</p>\n<p>Choose the trigger from the integration pattern. An HTTP function receives a request; a Service Bus-triggered function consumes brokered work.</p>\n<p>Then define validation, authentication, dependency timeouts, retry ownership, and telemetry. Hosting-plan and trigger behavior matter: do not copy a timeout or scaling assumption from a different plan.</p>\n<p>The examples use <strong>C# / .NET isolated worker</strong>, not the retired in-process model. Microsoft’s current guidance says in-process support ended on November 10, 2026. The training project targets .NET 10; .NET 11 is also documented for isolated workers. Verify the supported runtime/plan combination instead of interpreting “.NET” as a hosting plan.</p>\n<p>App Service or Container Apps may be better hosts when the workload needs a different application model. A small integration does not need all three.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A Function processes brokered CRM work</strong><p>This is the production architecture concept. The downloadable training consumer validates only synthetic messages; it deliberately does not call a real warehouse.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-queue-triggered-function-d0bb87cb1c1e.svg\" alt=\"A Function processes brokered CRM work. Dataverse to Service Bus queue to Azure Function to Warehouse API to Dataverse status.\" width=\"480\" height=\"904\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse:</strong> Emits configured event data <em>Next: Native endpoint delivery.</em></li><li><strong>Service Bus queue:</strong> Retains pending messages <em>Next: Function trigger receives.</em></li><li><strong>Azure Function:</strong> Validates and maps data <em>Next: Sends business request.</em></li><li><strong>Warehouse API:</strong> Reports business acceptance <em>Next: Worker records outcome.</em></li><li><strong>Dataverse status:</strong> Tracks the confirmed result</li></ol></details>\n      </figcaption>\n    </figure><p>A queue-triggered Function translates Northstar’s order contract into the warehouse API request. It records the correlation ID and distinguishes a temporary warehouse outage from invalid product data.</p>\n<p>An unhandled retry is not a substitute for deciding whether the warehouse operation can safely repeat.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does deploying an HTTP function automatically give it durable background processing?</p>\n<p><strong>Answer:</strong> No. A long-running request or an in-memory task is not a durable queue. Design the handoff and worker explicitly.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview\" target=\"_blank\" rel=\"noreferrer\">Azure Functions overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale\" target=\"_blank\" rel=\"noreferrer\">Functions hosting options</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide\" target=\"_blank\" rel=\"noreferrer\">C# isolated-worker guide</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings\" target=\"_blank\" rel=\"noreferrer\">Triggers and bindings</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "azure-service-endpoints",
+    "order": 10,
+    "title": "10 - Registered Azure service endpoints",
+    "summary": "Separate the Dataverse endpoint registration, event step, Azure destination, and listener.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/azure-service-endpoints",
+    "recordFile": "chapter--dynamics-365-integrations--azure-service-endpoints",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Respect the native context payload limit",
+        "id": "respect-the-native-context-payload-limit"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "triggers-bindings-hosting",
+    "order": 11,
+    "type": "chapter",
+    "title": "Function types, triggers, bindings, and hosting",
+    "summary": "Separate what starts a function, how it connects, how C# runs, and where the app is hosted.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--triggers-bindings-hosting",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Four different decisions",
+        "id": "four-different-decisions"
+      },
+      {
+        "level": 2,
+        "text": "Trigger catalog for integration work",
+        "id": "trigger-catalog-for-integration-work"
+      },
+      {
+        "level": 2,
+        "text": "Durable Functions is a coordination model",
+        "id": "durable-functions-is-a-coordination-model"
+      },
+      {
+        "level": 2,
+        "text": "Choose a hosting plan",
+        "id": "choose-a-hosting-plan"
+      },
+      {
+        "level": 2,
+        "text": "C# worker and runtime choice",
+        "id": "c-worker-and-runtime-choice"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

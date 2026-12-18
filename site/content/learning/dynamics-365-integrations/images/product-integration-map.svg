@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="950" viewBox="0 0 480 950" role="img" aria-labelledby="product-map-title product-map-description">
+  <title id="product-map-title">CRM and Customer Engagement are the main integration path</title>
+  <desc id="product-map-description">The primary course covers Sales, Customer Service and Field Service on Dataverse in Lessons 01-27. Card 1 shows Dataverse APIs, SDKs, Custom APIs, flows, webhooks, service endpoints and business-event catalogs. Card 2 is a direct connection or optional Azure integration layer. Card 3 is an external warehouse or partner API. Separate Finance and Operations, dual-write and Business Central appendices appear at the end, not as prerequisites.</desc>
+  <defs>
+    <marker id="product-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#32697a"/>
+    </marker>
+  </defs>
+  <rect width="480" height="950" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <text x="24" y="42" font-size="30" font-weight="700">CRM / CE is the main path</text>
+    <text x="24" y="80">Sales / Service / Field Service</text>
+    <rect x="20" y="108" width="440" height="260" rx="14" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="146" r="21" fill="#245b7e"/>
+    <text x="52" y="155" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="88" y="155" font-size="28" font-weight="700">CRM / CE on Dataverse</text>
+    <text x="40" y="202">Web API / SDKs / Custom APIs</text>
+    <text x="40" y="244">Flows / webhooks / endpoints</text>
+    <text x="40" y="286">Business-event catalogs</text>
+    <text x="40" y="338" font-weight="700">Main path: Lessons 01-27</text>
+    <path d="M240 376V406" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#product-map-arrow)"/>
+    <rect x="20" y="416" width="440" height="144" rx="14" fill="#ffffff" stroke="#7b98a4" stroke-width="2"/>
+    <circle cx="52" cy="454" r="21" fill="#245b7e"/>
+    <text x="52" y="463" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="88" y="463" font-size="28" font-weight="700">Connection layer</text>
+    <text x="40" y="504">Direct API or connector</text>
+    <text x="40" y="544">Azure only when needed</text>
+    <path d="M240 568V594" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#product-map-arrow)"/>
+    <rect x="20" y="604" width="440" height="100" rx="14" fill="#e9f6f0" stroke="#81b7a3" stroke-width="2"/>
+    <circle cx="52" cy="642" r="21" fill="#28624d"/>
+    <text x="52" y="651" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="88" y="651" font-size="28" font-weight="700">External system</text>
+    <text x="40" y="688">Warehouse / partner APIs</text>
+    <path d="M20 742H460" stroke="#7b98a4" stroke-width="2"/>
+    <text x="24" y="780" font-weight="700">Optional sections at the end</text>
+    <rect x="20" y="798" width="440" height="56" rx="12" fill="#f2eefb" stroke="#b09bce" stroke-width="2"/>
+    <text x="40" y="835">F&amp;O patterns / dual-write</text>
+    <rect x="20" y="872" width="440" height="56" rx="12" fill="#fff5e3" stroke="#c3a46e" stroke-width="2"/>
+    <text x="40" y="909">Business Central</text>
+  </g>
+</svg>

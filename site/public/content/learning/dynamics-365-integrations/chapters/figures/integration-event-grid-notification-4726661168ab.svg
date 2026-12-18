@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="722" viewBox="0 0 480 722" role="img" aria-labelledby="event-grid-notification-title event-grid-notification-description">
+  <title id="event-grid-notification-title">Route an order-accepted fact</title>
+  <desc id="event-grid-notification-description">1. Warehouse publisher: Reports an accepted order Next: Publishes a discrete event. 2. Event Grid: Applies subscription filters Next: Delivers a matching event. 3. Notification handler: Handles possible redelivery Next: Records its own outcome. 4. Notification result: Does not resubmit the order</desc>
+  <defs><marker id="event-grid-notification-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="722" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Warehouse publisher</text>
+    <text x="42" y="106">Reports an accepted order</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#event-grid-notification-arrow)"/><text x="84" y="186">Publishes a discrete event</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">Event Grid</text>
+    <text x="42" y="288">Applies subscription</text>
+    <text x="42" y="320">filters</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#event-grid-notification-arrow)"/><text x="84" y="368">Delivers a matching event</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Notification handler</text>
+    <text x="42" y="470">Handles possible</text>
+    <text x="42" y="502">redelivery</text>
+    <path d="M52 524V560" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#event-grid-notification-arrow)"/><text x="84" y="550">Records its own outcome</text>
+    <rect x="24" y="570" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="606" r="19" fill="#245b7e"/>
+    <text x="52" y="615" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="84" y="615" font-weight="700">Notification result</text>
+    <text x="42" y="652">Does not resubmit the</text>
+    <text x="42" y="684">order</text>
+    
+  </g>
+</svg>

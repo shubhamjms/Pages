@@ -1,0 +1,158 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "build-queue-function",
+  "order": 11,
+  "type": "chapter",
+  "title": "Build a Service Bus-triggered C# function",
+  "summary": "Configure identity-based consumption, validate synthetic messages, and settle or dead-letter explicitly.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/azure-functions/build-queue-function",
+  "recordFile": "topic--dynamics-365-integrations--azure-functions--build-queue-function",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Keep the training queue separate",
+      "id": "keep-the-training-queue-separate"
+    },
+    {
+      "level": 2,
+      "text": "Configure the source and identity",
+      "id": "configure-the-source-and-identity"
+    },
+    {
+      "level": 2,
+      "text": "Read the exact consumer",
+      "id": "read-the-exact-consumer"
+    },
+    {
+      "level": 2,
+      "text": "Configure delivery behavior deliberately",
+      "id": "configure-delivery-behavior-deliberately"
+    },
+    {
+      "level": 2,
+      "text": "Observe the expected cases",
+      "id": "observe-the-expected-cases"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 11,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "11 - Azure Functions",
+    "route": "#/learn/dynamics-365-integrations/azure-functions"
+  },
+  "html": "<h2 id=\"keep-the-training-queue-separate\">Keep the training queue separate</h2>\n<p>This function <strong>validates and completes synthetic training messages</strong>. It does not submit warehouse orders. Bind it only to a newly created, approved training queue, never a production queue or subscription.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>The training consumer has an explicit purpose</strong><p>A valid message completes after validation only. Invalid contract data is dead-lettered; transport failures are not swallowed.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/azure-functions/figures/integration-training-queue-validation-0050d4e32413.svg\" alt=\"The training consumer has an explicit purpose. Training producer to Service Bus trigger to Validator to Queue outcome.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Training producer:</strong> Sends the synthetic contract <em>Next: Targets training-orders.</em></li><li><strong>Service Bus trigger:</strong> Receives a locked message <em>Next: Invokes the C# function.</em></li><li><strong>Validator:</strong> Checks the training rules <em>Next: Completes or dead-letters.</em></li><li><strong>Queue outcome:</strong> Is not warehouse acceptance</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"configure-the-source-and-identity\">Configure the source and identity</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Setting or resource</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>TrainingQueue=training-orders</code></td>\n<td><code>%TrainingQueue%</code> resolves the queue name from application configuration</td>\n</tr>\n<tr>\n<td><code>Connection=\"TrainingBus\"</code></td>\n<td>The trigger looks up a connection <strong>prefix</strong>, not a namespace URL in the attribute</td>\n</tr>\n<tr>\n<td><code>TrainingBus__fullyQualifiedNamespace</code></td>\n<td>Namespace host such as <code>&lt;training-namespace&gt;.servicebus.windows.net</code>, without <code>https://</code></td>\n</tr>\n<tr>\n<td>Function managed identity</td>\n<td>Deployed consumer identity; system-assigned is the simple training case</td>\n</tr>\n<tr>\n<td><strong>Azure Service Bus Data Receiver</strong></td>\n<td>Data-plane permission needed to receive; scope it appropriately</td>\n</tr>\n<tr>\n<td>Producer access</td>\n<td>Separate sender identity/rights; receiver permissions do not authorize sending</td>\n</tr>\n<tr>\n<td>Host storage</td>\n<td>Required host/runtime configuration, separate from the bus connection</td>\n</tr>\n</tbody>\n</table></div><p>Identity-based configuration requires a supported binding extension. User-assigned identities need the extension’s documented identity-selection settings; local development uses a supported developer identity, not the cloud identity endpoint. Keep secret connection strings out of examples and source control.</p>\n<h2 id=\"read-the-exact-consumer\">Read the exact consumer</h2>\n<p>Download the complete project from the <a href=\"#/learn/dynamics-365-integrations/azure-functions/build-http-function\">HTTP build guide</a>; this is one of its entry points.</p>\n<p class=\"code-download\"><strong>QueueValidationFunction.cs</strong> · <a href=\"./content/labs/crm-functions/QueueValidationFunction.cs\" download=\"QueueValidationFunction.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.Json;\r\nusing Azure.Messaging.ServiceBus;\r\nusing Microsoft.Azure.Functions.Worker;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmIntegrationTraining;\r\n\r\npublic sealed class QueueValidationFunction(ILogger&lt;QueueValidationFunction&gt; logger)\r\n{\r\n    [Function(\"ValidateTrainingQueueMessage\")]\r\n    public async Task Run(\r\n        [ServiceBusTrigger(\"%TrainingQueue%\", Connection = \"TrainingBus\",\r\n            AutoCompleteMessages = false)]\r\n        ServiceBusReceivedMessage message,\r\n        ServiceBusMessageActions actions,\r\n        CancellationToken cancellationToken)\r\n    {\r\n        TrainingOrder? order;\r\n        try\r\n        {\r\n            order = OrderValidator.Parse(message.Body.ToString());\r\n        }\r\n        catch (JsonException)\r\n        {\r\n            logger.LogWarning(\"Training queue message rejected: invalid JSON contract.\");\r\n            await actions.DeadLetterMessageAsync(message,\r\n                deadLetterReason: \"InvalidTrainingJson\",\r\n                deadLetterErrorDescription: \"Expected the documented synthetic training contract.\",\r\n                cancellationToken: cancellationToken);\r\n            return;\r\n        }\r\n\r\n        if (OrderValidator.Validate(order).Count != 0)\r\n        {\r\n            logger.LogWarning(\"Training queue message rejected: validation failed.\");\r\n            await actions.DeadLetterMessageAsync(message,\r\n                deadLetterReason: \"InvalidTrainingOrder\",\r\n                deadLetterErrorDescription: \"Synthetic identifiers and lab quantity limits are required.\",\r\n                cancellationToken: cancellationToken);\r\n            return;\r\n        }\r\n\r\n        logger.LogInformation(\"Synthetic message validated only. Completing MessageId {MessageId}.\",\r\n            message.MessageId);\r\n        await actions.CompleteMessageAsync(message, cancellationToken);\r\n    }\r\n}\r\n</code></pre><p><code>AutoCompleteMessages = false</code> makes the example’s settlement explicit. For malformed or invalid business input, the code logs a category and dead-letters the message. It does not log the body.</p>\n<p>SDK/transport failures are allowed to fail the invocation so the configured retry/redelivery mechanism can act. Do not catch every exception and complete the message anyway.</p>\n<h2 id=\"configure-delivery-behavior-deliberately\">Configure delivery behavior deliberately</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Concern</th>\n<th>What to decide</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Lock and lock renewal</td>\n<td>Can processing complete safely before the lock is lost?</td>\n</tr>\n<tr>\n<td><code>maxConcurrentCalls</code></td>\n<td>How many operations can the destination tolerate? The sample starts at 1 for teaching, not as a platform recommendation</td>\n</tr>\n<tr>\n<td>Prefetch</td>\n<td>How many messages may be locally acquired before handling? High prefetch can increase lock-expiry risk</td>\n</tr>\n<tr>\n<td>Delivery count / DLQ</td>\n<td>When does repeatedly failing work need operator attention?</td>\n</tr>\n<tr>\n<td>Sessions</td>\n<td>Needed for ordered groups? Queue/subscription, trigger, and consumers must agree</td>\n</tr>\n<tr>\n<td>Duplicate handling</td>\n<td>Destination-supported idempotency or outcome lookup, not just broker duplicate detection</td>\n</tr>\n</tbody>\n</table></div><p>For real order processing, replace the <strong>purpose</strong> of the training worker through a designed business implementation: map execution context, call the approved destination, persist the outcome, and settle only after the required work is safely handled. Do not rename <code>ValidatedOnly</code> to <code>WarehouseAccepted</code>.</p>\n<h2 id=\"observe-the-expected-cases\">Observe the expected cases</h2>\n<ul>\n<li>Valid synthetic body: validation log and completion; no warehouse call.</li>\n<li>Invalid JSON or non-training identifiers: explicit dead-letter reason.</li>\n<li>Missing receiver role: listener authorization failure, not a business rejection.</li>\n<li>Destination/transport outage in a future real implementation: bounded recovery, possible redelivery, and reconciliation.</li>\n<li>Crash after a successful external call but before completion: possible duplicate delivery; resolve the uncertain result with the original operation identity.</li>\n</ul>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger\" target=\"_blank\" rel=\"noreferrer\">Service Bus trigger</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus\" target=\"_blank\" rel=\"noreferrer\">Binding connections and identity</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Message locks and settlement</a></li>\n</ul>\n",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "build-http-function",
+    "order": 11,
+    "type": "chapter",
+    "title": "Build a C# isolated HTTP function",
+    "summary": "Build and inspect a complete validation-only training project without pretending a warehouse integration is implemented.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/build-http-function",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--build-http-function",
+    "readingTime": 8,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What this lab does and does not do",
+        "id": "what-this-lab-does-and-does-not-do"
+      },
+      {
+        "level": 2,
+        "text": "Get the complete project",
+        "id": "get-the-complete-project"
+      },
+      {
+        "level": 2,
+        "text": "Project and startup",
+        "id": "project-and-startup"
+      },
+      {
+        "level": 2,
+        "text": "Define and validate the contract",
+        "id": "define-and-validate-the-contract"
+      },
+      {
+        "level": 2,
+        "text": "Write the HTTP entry point",
+        "id": "write-the-http-entry-point"
+      },
+      {
+        "level": 2,
+        "text": "Build and run the offline checks",
+        "id": "build-and-run-the-offline-checks"
+      },
+      {
+        "level": 2,
+        "text": "Start the Functions host only after setup",
+        "id": "start-the-functions-host-only-after-setup"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "call-dataverse",
+    "order": 11,
+    "type": "chapter",
+    "title": "Call Dataverse from a Function",
+    "summary": "Follow the token audience and environment permissions through a read-only C# WhoAmI check.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/call-dataverse",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--call-dataverse",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Establish four separate things",
+        "id": "establish-four-separate-things"
+      },
+      {
+        "level": 2,
+        "text": "Read the configuration guard",
+        "id": "read-the-configuration-guard"
+      },
+      {
+        "level": 2,
+        "text": "Read the exact function",
+        "id": "read-the-exact-function"
+      },
+      {
+        "level": 2,
+        "text": "Configure access before calling",
+        "id": "configure-access-before-calling"
+      },
+      {
+        "level": 2,
+        "text": "Diagnose the boundary",
+        "id": "diagnose-the-boundary"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}
