@@ -1,0 +1,144 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "data",
+  "slug": "data-factory-and-dataflows",
+  "order": 19,
+  "title": "19 - Data Factory, dataflows, and ETL",
+  "summary": "Build controlled batch movement with mapping, incremental extraction, and reconciliation.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/dynamics-365-integrations/data-factory-and-dataflows",
+  "recordFile": "chapter--dynamics-365-integrations--data-factory-and-dataflows",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Configure an incremental CRM data pipeline",
+      "id": "configure-an-incremental-crm-data-pipeline"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE data integration and analytics",
+  "position": 19,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>ETL means extract, transform, and load. Azure Data Factory orchestrates data pipelines and supported movement activities. Power Platform dataflows use Power Query to prepare and load data, including supported Dataverse scenarios.</p>\n<p>Fabric Data Factory and its dataflows are related products with their own capabilities and deployment considerations. Do not treat every feature called a dataflow as interchangeable.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-adf-dataverse-link-callouts-852647a2b394.svg\" alt=\"Dataverse linked-service fields with labeled callouts.\" width=\"1136\" height=\"822\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn ADF linked-service configuration. This screenshot shows service-principal authentication, not every supported connector mode. The service URI is a Dataverse environment; this connector is not the F&amp;O package API. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/data-factory/connector-dynamics-crm-office-365\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-adf-dataverse-link.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Integration runtime:</strong> Verify where the connector executes and what it can reach.</li><li><strong>Service URI:</strong> Use the intended Dataverse environment root.</li><li><strong>Authentication:</strong> Match the supported mode to the actual caller identity.</li><li><strong>Credential source:</strong> Use an approved vault reference when a secret is needed.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Building block</th>\n<th>Question it answers</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Linked service / connection</td>\n<td>How do we reach and authenticate to the source?</td>\n</tr>\n<tr>\n<td>Dataset or source definition</td>\n<td>Which data are we reading?</td>\n</tr>\n<tr>\n<td>Mapping</td>\n<td>How do fields and identifiers correspond?</td>\n</tr>\n<tr>\n<td>Integration runtime</td>\n<td>Where does supported data movement execute?</td>\n</tr>\n<tr>\n<td>Watermark / change token</td>\n<td>What has changed since the last successful extraction?</td>\n</tr>\n<tr>\n<td>Reconciliation</td>\n<td>Did every expected record succeed or enter an explicit exception state?</td>\n</tr>\n</tbody>\n</table></div><p>Load parent records before dependent lookups. Advance checkpoints only according to a recovery-safe strategy. Do not silently skip rejected rows and call the complete batch successful.</p>\n<p>Dataverse APIs and destination business logic still constrain throughput. Manual CSV imports or Excel operations can help with occasional work, but unattended production exchanges need validation, status, and ownership.</p>\n<p>For CRM / CE, investigate supported Dataverse bulk messages and connector capabilities, with keys/upsert and change tracking where appropriate. <strong>F&amp;O’s Data Management package REST API is not the Dataverse bulk-load interface.</strong> It belongs to the separate ERP appendix.</p>\n<p>Third-party middleware and SSIS-based connectors are alternative implementations; assess their licensing, support, and error semantics.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-an-incremental-crm-data-pipeline\">Configure an incremental CRM data pipeline</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Required decision</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Connect</td>\n<td>Supported source/target connector, effective identity, Dataverse application user/role, and any Key Vault-backed configuration</td>\n</tr>\n<tr>\n<td>Extract</td>\n<td>Full versus incremental read; eligible change tracking or another explicit watermark</td>\n</tr>\n<tr>\n<td>Transform</td>\n<td>Column types, currencies, time zones, choices, external IDs and lookup dependencies</td>\n</tr>\n<tr>\n<td>Load</td>\n<td>Supported connector/API behavior, keys/upsert, concurrency, and platform throttling</td>\n</tr>\n<tr>\n<td>Record</td>\n<td>Per-batch identifiers and explicit successful/failed row outcomes</td>\n</tr>\n<tr>\n<td>Checkpoint</td>\n<td>Advance only when the recovery design safely accounts for every row</td>\n</tr>\n<tr>\n<td>Reconcile</td>\n<td>Compare expected and actual totals and retain actionable rejects</td>\n</tr>\n</tbody>\n</table></div><p>A successful copy activity should not silently discard conversion or business-rule failures. If tolerance/skip settings are intentional, make the exception counts and recovery path visible.</p>\n<p>Key Vault can protect a connection credential, but it does not grant permission to the source database or Dataverse. Network reachability, vault access, and source/target authorization are separate.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A product batch needs reconciliation</strong><p>A pipeline run must account for accepted and rejected rows. A successful scheduling call alone is not a successful load.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-batch-load-route-b61da3694565.svg\" alt=\"A product batch needs reconciliation. Supplier file to Data pipeline to Dataverse to Reconciliation report.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Supplier file:</strong> Contains an identified batch <em>Next: Pipeline reads the file.</em></li><li><strong>Data pipeline:</strong> Maps keys and validates data <em>Next: Uses supported bulk calls.</em></li><li><strong>Dataverse:</strong> Applies allowed changes <em>Next: Returns row outcomes.</em></li><li><strong>Reconciliation report:</strong> Compares expected and actual</li></ol></details>\n      </figcaption>\n    </figure><p>A nightly supplier file updates products using a stable external product key. Invalid currency and missing category references appear in an exception report; the report also shows accepted and expected totals.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Should an incremental pipeline advance its checkpoint after only half the rows succeeded?</p>\n<p><strong>Answer:</strong> Not without an explicit recovery design that retains the failed work. Otherwise those rows may never be read again.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/data-factory/introduction\" target=\"_blank\" rel=\"noreferrer\">Azure Data Factory introduction</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-and-use-dataflows\" target=\"_blank\" rel=\"noreferrer\">Power Apps dataflows</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations\" target=\"_blank\" rel=\"noreferrer\">Dataverse bulk operation messages</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems\" target=\"_blank\" rel=\"noreferrer\">Dataverse change tracking</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Record every accepted and rejected row and advance checkpoints only when the recovery design safely accounts for the batch.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Ignoring skipped rows or confusing Dataverse bulk APIs with F&amp;O's Data Management package interface.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Connector authentication, integration-runtime connectivity, field mapping, and target business validation all affect the result.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "relay-and-hybrid-connectivity",
+    "order": 18,
+    "title": "18 - Relay and hybrid connectivity",
+    "summary": "Distinguish a running relay listener, a data gateway, and a pipeline integration runtime.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/relay-and-hybrid-connectivity",
+    "recordFile": "chapter--dynamics-365-integrations--relay-and-hybrid-connectivity",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Ask where the call actually executes",
+        "id": "ask-where-the-call-actually-executes"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "data",
+    "slug": "storage-and-integration-state",
+    "order": 20,
+    "title": "20 - Storage and integration state",
+    "summary": "Give files, checkpoints, identifier mappings, and deduplication records appropriate homes.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/storage-and-integration-state",
+    "recordFile": "chapter--dynamics-365-integrations--storage-and-integration-state",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure the state lifecycle",
+        "id": "configure-the-state-lifecycle"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

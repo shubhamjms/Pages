@@ -1,0 +1,158 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "checkpointing-and-replay",
+  "order": 17,
+  "type": "chapter",
+  "title": "Persist observations before advancing a checkpoint",
+  "summary": "Inspect the compiled SDK processor, failure gate and replay checks, and distinguish them from Function-trigger checkpoint behavior.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay",
+  "recordFile": "topic--dynamics-365-integrations--event-hubs--checkpointing-and-replay",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "The failure that is easy to miss",
+      "id": "the-failure-that-is-easy-to-miss"
+    },
+    {
+      "level": 2,
+      "text": "Read the actual adapter",
+      "id": "read-the-actual-adapter"
+    },
+    {
+      "level": 2,
+      "text": "What the local checks establish",
+      "id": "what-the-local-checks-establish"
+    },
+    {
+      "level": 2,
+      "text": "Optional cloud command",
+      "id": "optional-cloud-command"
+    },
+    {
+      "level": 2,
+      "text": "Quarantine versus stopping",
+      "id": "quarantine-versus-stopping"
+    },
+    {
+      "level": 2,
+      "text": "The Function trigger behaves differently",
+      "id": "the-function-trigger-behaves-differently"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 17,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "17 - Azure Event Hubs",
+    "route": "#/learn/dynamics-365-integrations/event-hubs"
+  },
+  "html": "<h2 id=\"the-failure-that-is-easy-to-miss\">The failure that is easy to miss</h2>\n<p>If event 100 fails but event 101 succeeds and saves a checkpoint, resuming after that checkpoint may skip unresolved work for 100. “We did not checkpoint in the failing callback” is not sufficient if a later callback can advance past it.</p>\n<p>The teaching SDK reader records synthetic observations and stops after an unresolved event/store/checkpoint failure. Its partition gate prevents a later callback from checkpointing across that failure while the outer reader stops.</p>\n<h2 id=\"read-the-actual-adapter\">Read the actual adapter</h2>\n<p class=\"code-download\"><strong>Patterns/StreamCheckpointGate.cs</strong> · <a href=\"./content/labs/crm-capstone/Patterns/StreamCheckpointGate.cs\" download=\"StreamCheckpointGate.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Collections.Concurrent;\r\nusing System.Text.Json;\r\nusing Azure.Core;\r\nusing Azure.Messaging.EventHubs;\r\nusing Azure.Messaging.EventHubs.Processor;\r\nusing Azure.Storage.Blobs;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmCapstone.Patterns;\r\n\r\npublic sealed class StreamCheckpointGate\r\n{\r\n    private readonly ConcurrentDictionary&lt;string, byte&gt; _blocked = new();\r\n\r\n    public async Task HandleAsync(string partition, Func&lt;Task&gt; persist, Func&lt;Task&gt; checkpoint)\r\n    {\r\n        if (_blocked.ContainsKey(partition))\r\n            throw new InvalidOperationException(\"This partition is blocked after a failed attempt. Stop and investigate; do not checkpoint past it.\");\r\n        try\r\n        {\r\n            await persist();\r\n            await checkpoint();\r\n        }\r\n        catch\r\n        {\r\n            _blocked.TryAdd(partition, 0);\r\n            throw;\r\n        }\r\n    }\r\n}\r\n\r\npublic static class TrainingStreamProcessor\r\n{\r\n    public static async Task RunAsync(\r\n        string namespaceHost, string eventHub, string consumerGroup, BlobContainerClient checkpoints,\r\n        TokenCredential credential, ITrainingPatternService service, ILogger logger, CancellationToken ct)\r\n    {\r\n        if (!namespaceHost.EndsWith(\".servicebus.windows.net\", StringComparison.Ordinal)\r\n            || namespaceHost.Contains('/') || !eventHub.StartsWith(\"training-\", StringComparison.Ordinal)\r\n            || !consumerGroup.StartsWith(\"training-\", StringComparison.Ordinal))\r\n            throw new LabException(\"InvalidTrainingStream\", 400, \"Select a public-Azure training event hub and dedicated training consumer group.\");\r\n        var failure = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);\r\n        var gate = new StreamCheckpointGate();\r\n        var processor = new EventProcessorClient(checkpoints, consumerGroup, namespaceHost, eventHub, credential);\r\n        processor.ProcessEventAsync += async args =&gt;\r\n        {\r\n            if (!args.HasEvent || failure.Task.IsCompleted) return;\r\n            try\r\n            {\r\n                await gate.HandleAsync(args.Partition.PartitionId,\r\n                    async () =&gt;\r\n                    {\r\n                        var data = args.Data.EventBody.ToObjectFromJson&lt;ScannerObservation&gt;(LabJson.Options)\r\n                            ?? throw new LabException(\"InvalidTrainingObservation\", 400, \"The observation body is missing.\");\r\n                        await service.RecordObservationAsync(consumerGroup, args.Partition.PartitionId, data, args.CancellationToken);\r\n                    },\r\n                    () =&gt; args.UpdateCheckpointAsync(args.CancellationToken));\r\n            }\r\n            catch (Exception error)\r\n            {\r\n                logger.LogError(\"Stream processing stopped for partition {PartitionId}; sequence {SequenceNumber}; category {Category}.\",\r\n                    args.Partition.PartitionId, args.Data.SequenceNumber, error.GetType().Name);\r\n                failure.TrySetException(error);\r\n            }\r\n        };\r\n        processor.ProcessErrorAsync += args =&gt;\r\n        {\r\n            logger.LogError(\"Event processor dependency error for partition {PartitionId}; category {Category}.\",\r\n                args.PartitionId, args.Exception.GetType().Name);\r\n            failure.TrySetException(args.Exception);\r\n            return Task.CompletedTask;\r\n        };\r\n        await processor.StartProcessingAsync(ct);\r\n        try\r\n        {\r\n            await Task.WhenAny(Task.Delay(Timeout.InfiniteTimeSpan, ct), failure.Task);\r\n            if (failure.Task.IsCompleted) await failure.Task;\r\n        }\r\n        finally\r\n        {\r\n            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(20));\r\n            await processor.StopProcessingAsync(stop.Token);\r\n        }\r\n    }\r\n}\r\n</code></pre><p>This uses <code>EventProcessorClient</code>, whose processing callbacks for a partition are ordered by the processor. The gate is not a general concurrent scheduler or a replacement for partition ownership.</p>\n<p>The failure signal is observed outside the callback; the reader stops through the supported processor lifecycle instead of awaiting <code>StopProcessingAsync</code> from inside its own event handler.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A safe checkpoint follows persisted handling</strong><p>If persistence or checkpointing fails, this reader stops and preserves replay from the previous checkpoint. Repeated receipt handling must still be safe.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/event-hubs/figures/integration-stream-checkpoint-evidence-eb33a0e48474.svg\" alt=\"A safe checkpoint follows persisted handling. Partition event to Receipt sink to Checkpoint update to Next event.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Partition event:</strong> Has a transport sequence <em>Next: Validate its observation.</em></li><li><strong>Receipt sink:</strong> Persists the synthetic effect <em>Next: Reports safe handling.</em></li><li><strong>Checkpoint update:</strong> Saves this consumed position <em>Next: Reader can continue.</em></li><li><strong>Next event:</strong> Does not erase a failure</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"what-the-local-checks-establish\">What the local checks establish</h2>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet build .\\Patterns\\CrmCapstone.Patterns.csproj\ndotnet .\\Patterns\\bin\\Debug\\net10.0\\CrmCapstone.Patterns.dll --self-test\n</code></pre>\n<p>The 16 pattern checks include:</p>\n<ul>\n<li>Persist-before-checkpoint ordering.</li>\n<li>No checkpoint on a synthetic store failure.</li>\n<li>A later event in that partition cannot silently advance.</li>\n<li>Another partition has its own progress.</li>\n<li>Replayed observation identity does not create a second receipt.</li>\n<li>A changed body under the same observation identity is rejected.</li>\n</ul>\n<p>These checks use delegates and local SQLite. They <strong>do not</strong> exercise Azure leases, actual partition rebalancing, Blob persistence, network faults, throughput or live stream replay.</p>\n<h2 id=\"optional-cloud-command\">Optional cloud command</h2>\n<p>The reader is a separate command, not a Function trigger. It does not read <code>local.settings.json</code> as if Core Tools had loaded it. Configure approved environment variables:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">$env:DOTNET_ENVIRONMENT = 'Development'\n$env:PatternLab__Confirmation = 'I-CONFIRM-TRAINING-ONLY'\n$env:PatternLab__Store = 'AzureTable'\n$env:PatternLab__TableServiceUrl = 'https://REPLACE_WITH_TRAINING_STORAGE.table.core.windows.net/'\n$env:PatternLab__TableName = 'TrainingPatternReceipts'\n$env:PatternLab__StreamNamespace = 'REPLACE_WITH_TRAINING_NAMESPACE.servicebus.windows.net'\n$env:PatternLab__EventHub = 'training-observations'\n$env:PatternLab__ConsumerGroup = 'training-analysis'\n$env:PatternLab__CheckpointContainerUrl = 'https://REPLACE_WITH_TRAINING_STORAGE.blob.core.windows.net/training-checkpoints'\n</code></pre>\n<p>Replace placeholders and verify all identities/rights/network access <strong>before</strong> explicitly running:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet .\\Patterns\\bin\\Debug\\net10.0\\CrmCapstone.Patterns.dll --read-training-stream --confirm-training\n</code></pre>\n<p>This command <strong>reads Azure events and writes Azure Table receipts plus Blob checkpoints</strong>. It is never executed by the course, content generator or offline tests. No resources are created; the dedicated table, hub, group and checkpoint container must already exist.</p>\n<p>The app stops on a processing error or Ctrl+C. It uses shared Azure Table receipts for this cloud path, not workstation-only state. Reuse an existing checkpoint store only with an intentional recovery plan.</p>\n<h2 id=\"quarantine-versus-stopping\">Quarantine versus stopping</h2>\n<p>This example stops on invalid or unpersistable observations. That favors visible recovery over silently skipping a record, but backlog can grow and retention can expire.</p>\n<p>A different design can durably quarantine an invalid record, preserve source/partition/sequence/reason, then checkpoint when the quarantine contract is satisfied. It must prove that quarantine persistence succeeded; a log line is not a durable recovery queue.</p>\n<p>Do not deploy the example unchanged for a production stream. Add business-specific policies, operations, scale testing, retention planning and recovery ownership.</p>\n<h2 id=\"the-function-trigger-behaves-differently\">The Function trigger behaves differently</h2>\n<p>Microsoft’s reliable-event-processing guidance explains that a Function Event Hubs trigger can advance its pointer after execution, including after exceptions when configured retries finish. A retry policy delays advancement while attempts run; it does not automatically create a DLQ or guarantee indefinite replay.</p>\n<p>Therefore:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Implementation</th>\n<th>Who controls checkpoints?</th>\n<th>What to inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>This SDK processor</td>\n<td>Your callback calls <code>UpdateCheckpointAsync</code></td>\n<td>Gate, sink commit, failure stop, restart position</td>\n</tr>\n<tr>\n<td>Functions Event Hubs trigger</td>\n<td>Host/extension and retry configuration</td>\n<td>Exhausted retry behavior, batch handling, durable failure/quarantine design</td>\n</tr>\n<tr>\n<td>A queue consumer</td>\n<td>Broker settlement model</td>\n<td>Lock, completion, abandonment and DLQ—not stream checkpoints</td>\n</tr>\n</tbody>\n</table></div><p>Do not copy this explicit SDK callback into a Function trigger and claim it now owns the host checkpoint lifecycle.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-reliable-event-processing\" target=\"_blank\" rel=\"noreferrer\">Reliable Event Hubs processing in Functions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-processor-balance-partition-load\" target=\"_blank\" rel=\"noreferrer\">Event processor checkpoints and load balancing</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.eventhubs.eventprocessorclient\" target=\"_blank\" rel=\"noreferrer\">Event Hubs processor SDK</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-error-pages\" target=\"_blank\" rel=\"noreferrer\">Functions retry and error guidance</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Persist the agreed effect before checkpointing, and prevent later checkpoints from crossing an unresolved earlier failure.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Catching a failed event, continuing to a later event, and checkpointing beyond work that was never safely handled.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Retention bounds available replay. A stopped processor and a durable quarantine path are different recovery choices.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "partitions-consumer-groups-and-identity",
+    "order": 17,
+    "type": "chapter",
+    "title": "Configure stream partitions, consumer groups, and identity",
+    "summary": "Map stream capacity, ordering, independent consumers and both checkpoint/sink access before starting a processor.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity",
+    "recordFile": "topic--dynamics-365-integrations--event-hubs--partitions-consumer-groups-and-identity",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Why this is not the order queue",
+        "id": "why-this-is-not-the-order-queue"
+      },
+      {
+        "level": 2,
+        "text": "Design the stream",
+        "id": "design-the-stream"
+      },
+      {
+        "level": 2,
+        "text": "Shape the observation contract",
+        "id": "shape-the-observation-contract"
+      },
+      {
+        "level": 2,
+        "text": "Follow all access boundaries",
+        "id": "follow-all-access-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Hosting and networking",
+        "id": "hosting-and-networking"
+      },
+      {
+        "level": 2,
+        "text": "Before enabling cloud consumption",
+        "id": "before-enabling-cloud-consumption"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "relay-and-hybrid-connectivity",
+    "order": 18,
+    "title": "18 - Relay and hybrid connectivity",
+    "summary": "Distinguish a running relay listener, a data gateway, and a pipeline integration runtime.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/relay-and-hybrid-connectivity",
+    "recordFile": "chapter--dynamics-365-integrations--relay-and-hybrid-connectivity",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Ask where the call actually executes",
+        "id": "ask-where-the-call-actually-executes"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

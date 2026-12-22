@@ -1,0 +1,149 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "finance-operations",
+  "slug": "finance-and-scm-apis",
+  "order": 29,
+  "title": "29 - Finance and Supply Chain APIs",
+  "summary": "Choose data entities, custom services, or asynchronous data-management jobs for ERP work.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/finance-and-scm-apis",
+  "recordFile": "chapter--dynamics-365-integrations--finance-and-scm-apis",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Choose the correct ERP interface",
+      "id": "choose-the-correct-erp-interface"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Optional A - Finance and Operations integration patterns",
+  "position": 29,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Dynamics 365 Finance and Supply Chain Management expose product-specific integration surfaces. A data entity presents a business-oriented data model; it is not permission to write directly to underlying database tables.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Method</th>\n<th>Behavior</th>\n<th>Typical use</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>OData data entities</td>\n<td>Synchronous business processing against public entities</td>\n<td>Targeted operational reads and writes</td>\n</tr>\n<tr>\n<td>Custom services</td>\n<td>Expose X++ business operations through supported service contracts</td>\n<td>Operations not adequately covered by entity CRUD</td>\n</tr>\n<tr>\n<td>Data Management package REST API</td>\n<td>Schedules and monitors import/export work</td>\n<td>Bulk data exchange</td>\n</tr>\n<tr>\n<td>Recurring integrations</td>\n<td>Processes exchanges through configured recurring data jobs</td>\n<td>Repeated file/package-based integration</td>\n</tr>\n<tr>\n<td>Consuming external services</td>\n<td>Finance/SCM code calls an external service</td>\n<td>Approved outbound business operations</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Choose the business operation before the transport. Verify that the required entity is public and supports the needed operation. Include company/legal-entity context where required.</p>\n<p>Use the data-management model when bulk import/export fits better than many individual calls. An accepted import request is not a successful import of every row: poll the execution result and inspect errors.</p>\n<p>Online and on-premises support differ. Do not copy a cloud integration recipe into an on-premises deployment without checking the documented support matrix.</p>\n<h3 id=\"choose-the-correct-erp-interface\">Choose the correct ERP interface</h3>\n<p>Microsoft’s current OData guidance exposes entities marked <code>IsPublic</code>; addressing a record requires all fields in its entity key. Include company context where applicable. These are F&amp;O entity contracts, not Dataverse table contracts.</p>\n<p>Custom services expose X++ operations through JSON and SOAP endpoints. Choose a deliberately designed service operation when entity CRUD does not express the business requirement; a Dataverse Custom API is a different product feature.</p>\n<p>For file/package processing, distinguish scheduling and format:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Choice</th>\n<th>Package REST API</th>\n<th>Recurring integrations</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Schedule ownership</td>\n<td>External integration schedules work</td>\n<td>Schedule is configured in F&amp;O</td>\n</tr>\n<tr>\n<td>Input/output model</td>\n<td>Data packages</td>\n<td>Supported files or data packages</td>\n</tr>\n<tr>\n<td>Transformations</td>\n<td>External to the package API</td>\n<td>Supports documented mapping and XML/XSLT scenarios</td>\n</tr>\n<tr>\n<td>Deployment support</td>\n<td>Cloud and supported on-premises deployments</td>\n<td>Not supported for F&amp;O on-premises</td>\n</tr>\n</tbody>\n</table></div><p>Use the execution ID to monitor package processing and inspect staging/target errors. A successful scheduling call is not a successful load. F&amp;O application/user security mapping and legal-entity permissions must also be configured; a CRM application user’s role does not grant ERP access.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A targeted ERP operation uses an ERP contract</strong><p>Supply the full entity key and company context where applicable. Dataverse application-user permissions do not authorize this ERP call.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-finance-operational-api-58bd3e4e5256.svg\" alt=\"A targeted ERP operation uses an ERP contract. Authorized ERP client to F&amp;O endpoint to Operational result.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Authorized ERP client:</strong> Selects a public data entity <em>Next: Sends an OData operation.</em></li><li><strong>F&amp;O endpoint:</strong> Checks company and rights <em>Next: Runs entity business logic.</em></li><li><strong>Operational result:</strong> Returns the result or error</li></ol></details>\n      </figcaption>\n    </figure><p>If Northstar adopts Finance, a large product migration uses an appropriate data-management job. A small operational lookup may use OData or a suitable business service. The choice depends on entity behavior, not an arbitrary record threshold.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does using an asynchronous HTTP client turn an OData operation into a Data Management batch job?</p>\n<p><strong>Answer:</strong> No. Client programming style does not change the server’s business-processing model.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/integration-overview\" target=\"_blank\" rel=\"noreferrer\">Finance and operations integration overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/data-management-api\" target=\"_blank\" rel=\"noreferrer\">Data management package REST API</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/odata\" target=\"_blank\" rel=\"noreferrer\">OData entities and keys</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/custom-services\" target=\"_blank\" rel=\"noreferrer\">Custom service development</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/recurring-integrations\" target=\"_blank\" rel=\"noreferrer\">Recurring integrations</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Use complete entity keys and legal-entity context, and track package executions through staging and target results.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Calling an accepted scheduling request a completed import or using recurring-integration assumptions on an unsupported deployment.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>OData, X++ services, data packages, and recurring jobs have different processing and scheduling contracts.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "finance-operations",
+    "slug": "finance-integration-patterns",
+    "order": 28,
+    "title": "28 - Finance and Operations integration patterns",
+    "summary": "Start the optional ERP track by choosing between operational APIs, batch exchange, events, and cross-product data access.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-integration-patterns",
+    "recordFile": "chapter--dynamics-365-integrations--finance-integration-patterns",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Do not choose only by record count",
+        "id": "do-not-choose-only-by-record-count"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "finance-operations",
+    "slug": "finance-events-and-dual-write",
+    "order": 30,
+    "title": "30 - Finance and Operations business and data events",
+    "summary": "Choose ERP business notifications or entity-change events without confusing either with dual-write.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-events-and-dual-write",
+    "recordFile": "chapter--dynamics-365-integrations--finance-events-and-dual-write",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Business events",
+        "id": "business-events"
+      },
+      {
+        "level": 3,
+        "text": "Data events",
+        "id": "data-events"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

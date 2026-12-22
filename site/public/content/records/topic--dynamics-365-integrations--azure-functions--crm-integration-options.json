@@ -1,0 +1,168 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "crm-integration-options",
+  "order": 11,
+  "type": "chapter",
+  "title": "All main CRM-to-Function integration routes",
+  "summary": "Choose HTTP, brokered events, orchestration, scheduled reads, or outbound Dataverse calls without confusing their contracts.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/azure-functions/crm-integration-options",
+  "recordFile": "topic--dynamics-365-integrations--azure-functions--crm-integration-options",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Start with direction and the actual payload",
+      "id": "start-with-direction-and-the-actual-payload"
+    },
+    {
+      "level": 2,
+      "text": "Route A: HTTP delivery",
+      "id": "route-a-http-delivery"
+    },
+    {
+      "level": 2,
+      "text": "Route B: durable brokered delivery",
+      "id": "route-b-durable-brokered-delivery"
+    },
+    {
+      "level": 2,
+      "text": "Route C: a scheduled pull",
+      "id": "route-c-a-scheduled-pull"
+    },
+    {
+      "level": 2,
+      "text": "What should the Function actually do?",
+      "id": "what-should-the-function-actually-do"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 11,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "11 - Azure Functions",
+    "route": "#/learn/dynamics-365-integrations/azure-functions"
+  },
+  "html": "<h2 id=\"start-with-direction-and-the-actual-payload\">Start with direction and the actual payload</h2>\n<p>An Azure Function is code hosting. Dynamics 365 does not automatically know its URL, identity, input format, or retry behavior.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Route</th>\n<th>How it starts</th>\n<th>What reaches the Function</th>\n<th>Important distinction</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Dataverse webhook -&gt; HTTP Function</strong></td>\n<td>Register the URL and an event step</td>\n<td>Dataverse execution-context JSON</td>\n<td>Not automatically your custom order JSON</td>\n</tr>\n<tr>\n<td><strong>Dataverse Azure endpoint -&gt; Service Bus -&gt; Function</strong></td>\n<td>Configure resource, endpoint and asynchronous step</td>\n<td>Posted execution context in a broker message</td>\n<td>Map it into the external business contract</td>\n</tr>\n<tr>\n<td><strong>Power Automate / Logic Apps -&gt; HTTP Function</strong></td>\n<td>A trigger starts a workflow that calls the API</td>\n<td>The body explicitly constructed by that workflow</td>\n<td>Connection/caller identity and retry policy are separate decisions</td>\n</tr>\n<tr>\n<td><strong>Client/backend -&gt; APIM -&gt; Function</strong></td>\n<td>An authorized caller invokes your published API</td>\n<td>Your versioned API contract</td>\n<td>Avoid secrets in form JavaScript or browser code; enforce backend access too</td>\n</tr>\n<tr>\n<td><strong>Timer Function -&gt; Dataverse</strong></td>\n<td>A schedule starts a pull/reconciliation run</td>\n<td>Code retrieves changes through a supported API</td>\n<td>Needs checkpoints, paging, limits, and a reset strategy</td>\n</tr>\n<tr>\n<td><strong>Event Grid/Event Hubs/Blob -&gt; Function -&gt; CRM</strong></td>\n<td>A supported external source triggers work</td>\n<td>That source’s schema</td>\n<td>Use the matching extension and verify its guarantees</td>\n</tr>\n<tr>\n<td><strong>Function -&gt; Dataverse</strong></td>\n<td>Any approved trigger starts a read or operation</td>\n<td>Your code makes an authenticated request</td>\n<td>Token audience, application user and Dataverse roles still apply</td>\n</tr>\n<tr>\n<td><strong>Function -&gt; Durable workflow</strong></td>\n<td>A starter schedules an orchestration</td>\n<td>An explicitly designed orchestration input</td>\n<td>Persisted workflow coordination does not make an ERP call exactly once</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"route-a-http-delivery\">Route A: HTTP delivery</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A webhook can enter an HTTP-triggered function</strong><p>The native webhook uses its documented authentication options and execution-context payload. Add mapping before treating it as an external order.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/azure-functions/figures/integration-function-http-route-a215e5deb646.svg\" alt=\"A webhook can enter an HTTP-triggered function. Dataverse webhook to HTTP Function to Work queue.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse webhook:</strong> Has a configured event step <em>Next: POSTs execution context.</em></li><li><strong>HTTP Function:</strong> Checks auth and the contract <em>Next: Durably accepts long work.</em></li><li><strong>Work queue:</strong> Supports deferred processing</li></ol></details>\n      </figcaption>\n    </figure><p>For native webhook registration, a Function key can be supplied through the supported header/key mechanism, such as a configured <code>x-functions-key</code> header. Keep it secret and plan rotation. Do not assume the native webhook obtains an arbitrary Entra token for your receiver.</p>\n<p>For Entra-protected APIs, design the supported caller path explicitly, for example an authenticated backend or a properly configured workflow/APIM route. A Function key is a shared secret, not a user identity or a Dataverse security role.</p>\n<p>An HTTP receiver should return success only for the result its contract actually guarantees. If work continues later, persist it before acknowledging. Do not start an in-memory background task after returning and call that durable processing.</p>\n<h2 id=\"route-b-durable-brokered-delivery\">Route B: durable brokered delivery</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>The queue decouples CRM delivery from processing</strong><p>Native endpoint data is not automatically a warehouse document. A lock may expire and a message may be delivered again.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/azure-functions/figures/integration-function-broker-route-5c0e99691627.svg\" alt=\"The queue decouples CRM delivery from processing. Dataverse async service to Service Bus queue to Function consumer to Integration status.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse async service:</strong> Posts configured event data <em>Next: Uses the Azure endpoint.</em></li><li><strong>Service Bus queue:</strong> Retains accepted context <em>Next: Service Bus trigger runs.</em></li><li><strong>Function consumer:</strong> Maps and handles the work <em>Next: Records the real result.</em></li><li><strong>Integration status:</strong> Supports retries and support</li></ol></details>\n      </figcaption>\n    </figure><p>Configure producer and consumer permissions separately. Native Dataverse Azure endpoint authorization settings are not automatically the same as the Function trigger’s identity-based connection.</p>\n<h2 id=\"route-c-a-scheduled-pull\">Route C: a scheduled pull</h2>\n<p>Use a Timer when polling or reconciliation is the requirement, not merely because registering a webhook looks difficult. Retrieve the required data through Dataverse APIs; follow continuation links, preserve a recovery-safe change token/watermark, and avoid overlapping writes.</p>\n<p>Change tracking has table eligibility and lifecycle constraints. A full export, incremental synchronization, and a missing-outcome reconciliation job have different contracts.</p>\n<h2 id=\"what-should-the-function-actually-do\">What should the Function actually do?</h2>\n<ol>\n<li>Establish caller/source trust.</li>\n<li>Parse the <strong>correct</strong> source schema.</li>\n<li>Validate version, required data and identifiers.</li>\n<li>Map fields and lookups without guessing display labels.</li>\n<li>Perform permitted work with bounded dependency calls.</li>\n<li>Persist the outcome or an explicit recoverable failure.</li>\n<li>Acknowledge according to the source contract.</li>\n</ol>\n<p>The <a href=\"#/learn/dynamics-365-integrations/azure-functions/build-http-function\">HTTP lab</a> validates a <strong>synthetic custom order</strong>, not <code>RemoteExecutionContext</code>. Never register that endpoint as a native webhook and assume the shapes match.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does using a Function remove Dataverse throttling?</p>\n<p><strong>Answer:</strong> No. The Function is still a client when it calls Dataverse.</p>\n<p><strong>Question:</strong> Can a synchronous plug-in call make both systems roll back together?</p>\n<p><strong>Answer:</strong> No. Avoid making a slow external dependency part of an interactive save unless the requirement genuinely needs it and the failure behavior is acceptable.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Dataverse webhooks</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration\" target=\"_blank\" rel=\"noreferrer\">Dataverse Azure integration</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger\" target=\"_blank\" rel=\"noreferrer\">Service Bus trigger</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems\" target=\"_blank\" rel=\"noreferrer\">Dataverse change tracking</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Name the actual source schema and caller identity before writing the handler or choosing its response.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating a native execution-context payload as the synthetic TrainingOrder JSON used by the validation exercise.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A direct webhook, brokered event, workflow call, scheduled pull, and outbound Dataverse request have different contracts.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "triggers-bindings-hosting",
+    "order": 11,
+    "type": "chapter",
+    "title": "Function types, triggers, bindings, and hosting",
+    "summary": "Separate what starts a function, how it connects, how C# runs, and where the app is hosted.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--triggers-bindings-hosting",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Four different decisions",
+        "id": "four-different-decisions"
+      },
+      {
+        "level": 2,
+        "text": "Trigger catalog for integration work",
+        "id": "trigger-catalog-for-integration-work"
+      },
+      {
+        "level": 2,
+        "text": "Durable Functions is a coordination model",
+        "id": "durable-functions-is-a-coordination-model"
+      },
+      {
+        "level": 2,
+        "text": "Choose a hosting plan",
+        "id": "choose-a-hosting-plan"
+      },
+      {
+        "level": 2,
+        "text": "C# worker and runtime choice",
+        "id": "c-worker-and-runtime-choice"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "build-http-function",
+    "order": 11,
+    "type": "chapter",
+    "title": "Build a C# isolated HTTP function",
+    "summary": "Build and inspect a complete validation-only training project without pretending a warehouse integration is implemented.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/build-http-function",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--build-http-function",
+    "readingTime": 9,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What this lab does and does not do",
+        "id": "what-this-lab-does-and-does-not-do"
+      },
+      {
+        "level": 2,
+        "text": "Get the complete project",
+        "id": "get-the-complete-project"
+      },
+      {
+        "level": 2,
+        "text": "Project and startup",
+        "id": "project-and-startup"
+      },
+      {
+        "level": 2,
+        "text": "Define and validate the contract",
+        "id": "define-and-validate-the-contract"
+      },
+      {
+        "level": 2,
+        "text": "Write the HTTP entry point",
+        "id": "write-the-http-entry-point"
+      },
+      {
+        "level": 2,
+        "text": "Build and run the offline checks",
+        "id": "build-and-run-the-offline-checks"
+      },
+      {
+        "level": 2,
+        "text": "Start the Functions host only after setup",
+        "id": "start-the-functions-host-only-after-setup"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

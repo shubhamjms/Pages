@@ -1,0 +1,22 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "DOTNET_ENVIRONMENT": "Development",
+    "AZURE_FUNCTIONS_ENVIRONMENT": "Development",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "PatternLab__Confirmation": "REPLACE_ONLY_AFTER_TRAINING_APPROVAL",
+    "PatternLab__Store": "Sqlite",
+    "PatternLab__TableServiceUrl": "https://REPLACE_WITH_TRAINING_STORAGE.table.core.windows.net",
+    "PatternLab__TableName": "TrainingPatternReceipts",
+    "PatternLab__StreamNamespace": "REPLACE_WITH_TRAINING_NAMESPACE.servicebus.windows.net",
+    "PatternLab__EventHub": "training-observations",
+    "PatternLab__ConsumerGroup": "training-analysis",
+    "PatternLab__CheckpointContainerUrl": "https://REPLACE_WITH_TRAINING_STORAGE.blob.core.windows.net/training-checkpoints",
+    "AzureWebJobs.StartTrainingReservation.Disabled": "true",
+    "AzureWebJobs.TrainingReservationWorkflow.Disabled": "true",
+    "AzureWebJobs.ReserveTrainingStock.Disabled": "true",
+    "AzureWebJobs.ReleaseTrainingStock.Disabled": "true",
+    "AzureWebJobs.RecordTrainingGridEvent.Disabled": "true"
+  }
+}

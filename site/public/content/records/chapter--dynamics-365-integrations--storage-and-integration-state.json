@@ -1,0 +1,139 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "data",
+  "slug": "storage-and-integration-state",
+  "order": 20,
+  "title": "20 - Storage and integration state",
+  "summary": "Give files, checkpoints, identifier mappings, and deduplication records appropriate homes.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/storage-and-integration-state",
+  "recordFile": "chapter--dynamics-365-integrations--storage-and-integration-state",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Configure the state lifecycle",
+      "id": "configure-the-state-lifecycle"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE data integration and analytics",
+  "position": 20,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>An integration often needs its own state: what was submitted, which external identifier was returned, where extraction stopped, and which work needs review.</p>\n<p>That does not mean every integration needs a new database. Reuse a suitable existing state store when its consistency, access, and retention meet the requirement.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-storage-container-callouts-d683eda8f25c.svg\" alt=\"Private payload storage with labeled callouts.\" width=\"2798\" height=\"1282\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn container creation image. The right pane chooses a name and anonymous access level. Private does not grant the worker access automatically; it still needs identity, data permissions, and a network route. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-portal\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-storage-container.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Container name:</strong> Plan the payload namespace and retention lifecycle.</li><li><strong>Anonymous access:</strong> Keep sensitive integration payloads non-public.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Typical responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Blob Storage</td>\n<td>Files, payload archives, documents, and large message bodies</td>\n</tr>\n<tr>\n<td>ADLS Gen2</td>\n<td>Hierarchical data-lake organization and supported analytical access</td>\n</tr>\n<tr>\n<td>Azure SQL</td>\n<td>Relational mappings, processing records, constraints, and transactional state changes</td>\n</tr>\n<tr>\n<td>Cosmos DB</td>\n<td>Document-oriented state with a deliberate partition and consistency design</td>\n</tr>\n<tr>\n<td>Table Storage</td>\n<td>Simple key-based state where its query and transaction constraints fit</td>\n</tr>\n<tr>\n<td>Queue Storage</td>\n<td>Basic asynchronous queuing with visibility timeouts and application-defined poison handling</td>\n</tr>\n</tbody>\n</table></div><p>In the claim-check pattern, a message carries a protected reference to a large payload in storage. The consumer must have access, and the object must remain available until processing and recovery are complete.</p>\n<p>For deduplication, a read followed by an unprotected insert is unsafe under concurrency. Use appropriate atomic claims or uniqueness guarantees and design recovery for in-progress records.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-the-state-lifecycle\">Configure the state lifecycle</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>State or object</th>\n<th>What to specify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Payload blob</td>\n<td>Container/path, content contract, access identity, integrity checks and retention</td>\n</tr>\n<tr>\n<td>Claim-check pointer</td>\n<td>Object identity/version and safe access; never put an unrestricted permanent credential in every message</td>\n</tr>\n<tr>\n<td>Processing record</td>\n<td>Unique operation key, state transitions, timestamps and recovery for abandoned work</td>\n</tr>\n<tr>\n<td>Identifier mapping</td>\n<td>Source key, destination key, uniqueness and amendment rules</td>\n</tr>\n<tr>\n<td>Checkpoint</td>\n<td>Which successful work it covers and how to reset/resynchronize</td>\n</tr>\n<tr>\n<td>Cleanup</td>\n<td>Processing/retry/replay horizon, legal requirements and deletion ownership</td>\n</tr>\n</tbody>\n</table></div><p>Use storage data-plane roles for the actual operation, not only management access. SQL/Cosmos/Table implementations need their own authentication, partition/constraint and consistency design.</p>\n<p>Atomic create/conditional updates or database uniqueness can coordinate competing workers. A plain “read, then insert” sequence does not prevent two consumers from claiming the same operation.</p>\n<p>Retain referenced payloads until all approved consumers and recovery paths are finished. A queue message containing a URI is useless if the object expired or the worker cannot reach/read it.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Store a large payload and queue its reference</strong><p>The producer writes the blob and sends the pointer. Blob Storage does not automatically create the queue message in this pattern.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-claim-check-route-5d561971f2fa.svg\" alt=\"Store a large payload and queue its reference. Producer to Blob Storage to Work queue to Consumer.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Producer:</strong> Creates a large payload <em>Next: Saves the protected object.</em></li><li><strong>Blob Storage:</strong> Retains the payload object <em>Next: Producer queues a pointer.</em></li><li><strong>Work queue:</strong> Contains an object reference <em>Next: Consumer follows the link.</em></li><li><strong>Consumer:</strong> Reads with allowed access</li></ol></details>\n      </figcaption>\n    </figure><p>Northstar records the mapping from <code>NS-1001</code> to its warehouse order ID. A separate submission record identifies each business operation and its result. Large attachments remain in protected storage rather than being repeated in every message.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can a payload archive be deleted as soon as the producer sends a reference?</p>\n<p><strong>Answer:</strong> No. Consumers, retries, and approved replay may still need it. Align retention, access, and deletion with the processing lifecycle.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/storage/common/storage-introduction\" target=\"_blank\" rel=\"noreferrer\">Azure Storage introduction</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check\" target=\"_blank\" rel=\"noreferrer\">Claim-check pattern</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Use atomic claims or conditional writes for operation state and align payload retention with processing and approved replay.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Reading then inserting without concurrency protection, or deleting a claim-check object while consumers still need it.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A private container still needs correct data-plane roles and network access for the workload.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "data",
+    "slug": "data-factory-and-dataflows",
+    "order": 19,
+    "title": "19 - Data Factory, dataflows, and ETL",
+    "summary": "Build controlled batch movement with mapping, incremental extraction, and reconciliation.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/dynamics-365-integrations/data-factory-and-dataflows",
+    "recordFile": "chapter--dynamics-365-integrations--data-factory-and-dataflows",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure an incremental CRM data pipeline",
+        "id": "configure-an-incremental-crm-data-pipeline"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "data",
+    "slug": "virtual-tables",
+    "order": 21,
+    "title": "21 - Virtual tables",
+    "summary": "Access external data through Dataverse definitions without assuming full local-table behavior.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/virtual-tables",
+    "recordFile": "chapter--dynamics-365-integrations--virtual-tables",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

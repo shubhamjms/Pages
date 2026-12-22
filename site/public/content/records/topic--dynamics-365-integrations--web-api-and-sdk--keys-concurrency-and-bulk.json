@@ -1,0 +1,163 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "keys-concurrency-and-bulk",
+  "order": 6,
+  "type": "chapter",
+  "title": "Match records, protect concurrency, and choose bulk APIs",
+  "summary": "Separate alternate keys, upsert, ETags, request batches, same-table bulk operations, and safe throttling recovery.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/keys-concurrency-and-bulk",
+  "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--keys-concurrency-and-bulk",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Four identifiers with different jobs",
+      "id": "four-identifiers-with-different-jobs"
+    },
+    {
+      "level": 2,
+      "text": "Alternate keys and upsert",
+      "id": "alternate-keys-and-upsert"
+    },
+    {
+      "level": 2,
+      "text": "Optimistic concurrency",
+      "id": "optimistic-concurrency"
+    },
+    {
+      "level": 2,
+      "text": "Batch is not one universal transaction",
+      "id": "batch-is-not-one-universal-transaction"
+    },
+    {
+      "level": 2,
+      "text": "Throttling and recovery",
+      "id": "throttling-and-recovery"
+    },
+    {
+      "level": 2,
+      "text": "Expected learning result",
+      "id": "expected-learning-result"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 6,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "06 - Dataverse APIs and SDKs",
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk"
+  },
+  "html": "<h2 id=\"four-identifiers-with-different-jobs\">Four identifiers with different jobs</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Value</th>\n<th>Purpose</th>\n<th>Do not use it as</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse row GUID</td>\n<td>Identifies a physical row</td>\n<td>The only cross-system customer number unless the other system agrees</td>\n</tr>\n<tr>\n<td>Configured alternate key</td>\n<td>Finds a unique business record</td>\n<td>A display-name matching heuristic</td>\n</tr>\n<tr>\n<td>ETag</td>\n<td>Detects concurrent version change</td>\n<td>A sortable business revision number</td>\n</tr>\n<tr>\n<td>Operation ID</td>\n<td>Identifies a specific business intent</td>\n<td>The row’s permanent identity or all future amendments</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"alternate-keys-and-upsert\">Alternate keys and upsert</h2>\n<p>An alternate key must be defined and active before key-based addressing works. Discuss duplicates, nulls, supported columns, special characters and existing data quality before creating it.</p>\n<p>For an <strong>illustrative custom text key</strong> <code>learn_externalid</code>, an upsert can resemble:</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">PATCH [Sandbox URI]/api/data/v9.2/contacts(learn_externalid='TRAINING-C104')\nContent-Type: application/json\n\n{\"firstname\":\"Northstar\",\"lastname\":\"TRAINING-CRMAPI-key-example\"}\n</code></pre>\n<p>This request is not enabled by the downloadable helper and assumes you have created that specific active key. Do not run it against a table merely because the property name appears in a lesson.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Intent</th>\n<th>Conditional header</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Upsert</td>\n<td>No existence constraint beyond the chosen operation</td>\n</tr>\n<tr>\n<td>Update existing only</td>\n<td><code>If-Match: *</code> where supported</td>\n</tr>\n<tr>\n<td>Create only through key addressing</td>\n<td><code>If-None-Match: *</code> where supported</td>\n</tr>\n<tr>\n<td>Update the observed row version</td>\n<td><code>If-Match: &lt;actual ETag&gt;</code></td>\n</tr>\n</tbody>\n</table></div><p>Upsert can avoid duplicate <strong>rows</strong> for a stable key. It does not make an external warehouse call or repeated side-effectful plug-in exactly once.</p>\n<h2 id=\"optimistic-concurrency\">Optimistic concurrency</h2>\n<p>Read the row’s actual ETag and supply it unchanged in a conditional write. Verify table support. Do not numerically compare ETags or reload-and-resubmit automatically after 412: another user’s change may require a business decision.</p>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-crm-concurrency-choice-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-crm-concurrency-choice-title\">A stale update is a decision, not a retry shortcut</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-crm-concurrency-choice-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-crm-concurrency-choice-case-1\">Observed version still current</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Read snapshot</strong><span>The client retains selected data and its ETag.</span></li><li><strong>2. Conditional update</strong><span>Dataverse checks that exact observed version.</span></li><li><strong>3. Verify result</strong><span>Re-read or inspect the operation's documented response.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The intended conditional write succeeded without blindly overwriting a newer version.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-crm-concurrency-choice-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-crm-concurrency-choice-case-2\">Another change happened first</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Version is stale</strong><span>Dataverse refuses the conditional request.</span></li><li><strong>2. Inspect new state</strong><span>Compare the business meaning instead of discarding another change.</span></li><li><strong>3. Decide next action</strong><span>A new approved intent may use a newly observed version.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Preserve the conflict; do not call a silent refresh-and-overwrite loop reliable integration.</p>\n      </section>\n    </div><h2 id=\"batch-is-not-one-universal-transaction\">Batch is not one universal transaction</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Mechanism</th>\n<th>Suitable meaning</th>\n<th>Verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Web API <code>$batch</code></td>\n<td>Group requests to reduce transport overhead</td>\n<td>Individual responses and change-set behavior</td>\n</tr>\n<tr>\n<td>SDK <code>ExecuteMultiple</code></td>\n<td>Execute a group of SDK requests</td>\n<td>Per-request results and settings; not automatic all-or-nothing semantics</td>\n</tr>\n<tr>\n<td><code>CreateMultiple</code>, <code>UpdateMultiple</code>, <code>UpsertMultiple</code></td>\n<td>Same-table bulk messages</td>\n<td>Actual table/message support, business logic, transaction and partial-failure behavior</td>\n</tr>\n<tr>\n<td><code>DeleteMultiple</code></td>\n<td>Documented elastic-table bulk delete</td>\n<td>Do not assume normal CRM tables support it</td>\n</tr>\n<tr>\n<td>F&amp;O Data Management package API</td>\n<td>ERP asynchronous package jobs</td>\n<td>A different product and interface, not a Dataverse bulk-load endpoint</td>\n</tr>\n</tbody>\n</table></div><p>Do not remove required business validation merely to improve throughput. Batch scheduling or a transport-level 200 does not excuse ignoring individual row failures.</p>\n<h2 id=\"throttling-and-recovery\">Throttling and recovery</h2>\n<p>Dataverse service protection can return 429; licensing/request entitlements are separate planning limits. Honor applicable <code>Retry-After</code> guidance, control concurrency, and only repeat operations that have a safe recovery contract.</p>\n<p>The capstone transport intentionally preserves upstream failure instead of silently returning empty records. Its processor records bounded RetryPending/NeedsReview states; it is not a high-throughput production retry scheduler.</p>\n<p>For a real bulk workload, record expected rows, successful rows, rejected rows, checkpoints and reconciliation totals. Advance a checkpoint only when every earlier row is safely accounted for.</p>\n<h2 id=\"expected-learning-result\">Expected learning result</h2>\n<p>You can explain why a key matches a record, why a version protects a write, which mechanism groups requests, and where repeated work can still create side effects.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-alternate-key-reference-record\" target=\"_blank\" rel=\"noreferrer\">Alternate-key addressing</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Conditional operations</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations\" target=\"_blank\" rel=\"noreferrer\">Bulk messages</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits\" target=\"_blank\" rel=\"noreferrer\">Service protection</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Use stable configured keys and preserve the observed ETag; choose a bulk contract whose failure semantics you can explain.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating upsert as end-to-end idempotency or assuming every table supports every bulk message.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Record identity, row version, business operation identity, and correlation are different values.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "create-update-and-associate",
+    "order": 6,
+    "type": "chapter",
+    "title": "Create, conditionally update, and associate CRM rows",
+    "summary": "Run a guarded contact workshop, inspect actual HTTP semantics, and keep cleanup limited to the record you created.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/create-update-and-associate",
+    "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--create-update-and-associate",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Prerequisites and safety",
+        "id": "prerequisites-and-safety"
+      },
+      {
+        "level": 2,
+        "text": "Create and read the returned identity",
+        "id": "create-and-read-the-returned-identity"
+      },
+      {
+        "level": 2,
+        "text": "Update only the observed version",
+        "id": "update-only-the-observed-version"
+      },
+      {
+        "level": 2,
+        "text": "Associate a lookup deliberately",
+        "id": "associate-a-lookup-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the exact C# helper and commands",
+        "id": "inspect-the-exact-c-helper-and-commands"
+      },
+      {
+        "level": 2,
+        "text": "Clean up exactly your created Contact",
+        "id": "clean-up-exactly-your-created-contact"
+      },
+      {
+        "level": 2,
+        "text": "Failure checks",
+        "id": "failure-checks"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "custom-apis-and-plugins",
+    "order": 7,
+    "title": "07 - Custom APIs and plug-in boundaries",
+    "summary": "Expose business operations and keep external side effects out of fragile synchronous paths.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/custom-apis-and-plugins",
+    "recordFile": "chapter--dynamics-365-integrations--custom-apis-and-plugins",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse business events",
+        "id": "dataverse-business-events"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

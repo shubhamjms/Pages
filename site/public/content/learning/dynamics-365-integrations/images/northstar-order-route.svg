@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="804" viewBox="0 0 480 804" role="img" aria-labelledby="order-route-title order-route-description">
+  <title id="order-route-title">Northstar's illustrative order route through Azure</title>
+  <desc id="order-route-description">Order NS-1001 starts in Dynamics 365 Sales and Dataverse. Arrow 1 is configured event delivery to an Azure Service Bus queue. Arrow 2 is consumption by an Azure Function that validates, maps and calls the destination. Arrow 3 is an HTTPS business request to the warehouse API. Queue receipt is not proof of warehouse completion. This is a concept illustration, not a deployed environment.</desc>
+  <defs>
+    <marker id="order-route-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#32697a"/>
+    </marker>
+  </defs>
+  <rect width="480" height="804" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <text x="24" y="42" font-size="30" font-weight="700">Northstar: follow one order</text>
+    <text x="24" y="80">Illustrative asynchronous route</text>
+    <rect x="20" y="100" width="440" height="102" rx="14" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <text x="40" y="141" font-size="28" font-weight="700">Dynamics 365 Sales</text>
+    <text x="40" y="181">Dataverse order NS-1001</text>
+    <path d="M64 210V268" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#order-route-arrow)"/>
+    <text x="90" y="246">1. Event delivery</text>
+    <rect x="20" y="280" width="440" height="100" rx="14" fill="#e9f6f0" stroke="#81b7a3" stroke-width="2"/>
+    <text x="40" y="320" font-size="28" font-weight="700">Azure Service Bus queue</text>
+    <text x="40" y="360">Holds pending work</text>
+    <path d="M64 388V444" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#order-route-arrow)"/>
+    <text x="90" y="422">2. Receive and process</text>
+    <rect x="20" y="456" width="440" height="100" rx="14" fill="#fff5e3" stroke="#c3a46e" stroke-width="2"/>
+    <text x="40" y="496" font-size="28" font-weight="700">Azure Function</text>
+    <text x="40" y="536">Validate / map / call</text>
+    <path d="M64 564V620" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#order-route-arrow)"/>
+    <text x="90" y="600">3. HTTPS business request</text>
+    <rect x="20" y="632" width="440" height="102" rx="14" fill="#f2eefb" stroke="#b09bce" stroke-width="2"/>
+    <text x="40" y="672" font-size="28" font-weight="700">Warehouse API</text>
+    <text x="40" y="712">Returns a business outcome</text>
+    <text x="24" y="778">Queue receipt is not completion.</text>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="722" viewBox="0 0 480 722" role="img" aria-labelledby="observability-route-title observability-route-description">
+  <title id="observability-route-title">Correlate technical attempts with a business outcome</title>
+  <desc id="observability-route-description">1. Integration worker: Emits structured identifiers Next: Sends configured telemetry. 2. Application Insights: Correlates app dependencies Next: Uses its log workspace. 3. Log Analytics: Supports operational queries Next: Alert rule detects risk. 4. Support runbook: Guides safe investigation</desc>
+  <defs><marker id="observability-route-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="722" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Integration worker</text>
+    <text x="42" y="106">Emits structured</text>
+    <text x="42" y="138">identifiers</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#observability-route-arrow)"/><text x="84" y="186">Sends configured telemetry</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">Application Insights</text>
+    <text x="42" y="288">Correlates app</text>
+    <text x="42" y="320">dependencies</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#observability-route-arrow)"/><text x="84" y="368">Uses its log workspace</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Log Analytics</text>
+    <text x="42" y="470">Supports operational</text>
+    <text x="42" y="502">queries</text>
+    <path d="M52 524V560" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#observability-route-arrow)"/><text x="84" y="550">Alert rule detects risk</text>
+    <rect x="24" y="570" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="606" r="19" fill="#245b7e"/>
+    <text x="52" y="615" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="84" y="615" font-weight="700">Support runbook</text>
+    <text x="42" y="652">Guides safe investigation</text>
+    
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+title: "Dynamics 365 Integrations: CRM / CE"
+summary: "Integrate Sales, Customer Service, and Field Service with external systems using Dataverse and Azure. Study Finance and Operations separately at the end."
+level: "beginner-to-advanced"
+featured: true
+draft: false
+presentation: guide
+contents: main
+parts:
+  - key: foundations
+    title: "CRM / CE foundations and design"
+    summary: "Start with Customer Engagement and Dataverse, choose a pattern, and define the integration contract."
+    chapters:
+      - integration-map
+      - integration-patterns
+      - choose-an-approach
+      - data-contracts
+  - key: dataverse
+    title: "CRM / CE integration methods"
+    summary: "Learn Dataverse identity, APIs and SDKs, business events, cloud flows, webhooks, and Azure service endpoints."
+    chapters:
+      - identity-and-access
+      - web-api-and-sdk
+      - custom-apis-and-plugins
+      - power-automate-and-connectors
+      - webhooks
+      - azure-service-endpoints
+  - key: azure-processing
+    title: "Azure processing for CRM / CE"
+    summary: "Use Functions, Durable Functions, Logic Apps, and API Management where the CRM requirement justifies them."
+    chapters:
+      - azure-functions
+      - durable-functions
+      - logic-apps
+      - api-management
+  - key: azure-messaging
+    title: "CRM / CE messaging and hybrid connectivity"
+    summary: "Distinguish reliable CRM work delivery, event routing, streaming, and access to running listeners."
+    chapters:
+      - service-bus
+      - event-grid
+      - event-hubs
+      - relay-and-hybrid-connectivity
+  - key: data
+    title: "CRM / CE data integration and analytics"
+    summary: "Move and synchronize Dataverse data, store integration state, access external data, and support analytics."
+    chapters:
+      - data-factory-and-dataflows
+      - storage-and-integration-state
+      - virtual-tables
+      - synapse-link-and-fabric
+  - key: production
+    title: "CRM / CE production and worked architecture"
+    summary: "Complete the main CRM path with security, recovery, monitoring, releases, and a worked order architecture."
+    chapters:
+      - security-and-networking
+      - reliability-and-synchronization
+      - monitoring-and-support
+      - deployment-and-cost
+      - end-to-end-order
+  - key: finance-operations
+    title: "Optional A - Finance and Operations integration patterns"
+    summary: "A separate ERP track for Finance and Supply Chain APIs, data-management jobs, and business/data events."
+    chapters:
+      - finance-integration-patterns
+      - finance-and-scm-apis
+      - finance-events-and-dual-write
+  - key: ce-finance
+    title: "Optional B - Connecting CRM / CE with F&O"
+    summary: "Compare dual-write synchronization with Finance and Operations virtual tables after learning each platform."
+    chapters:
+      - dual-write
+      - finance-virtual-tables
+  - key: business-central
+    title: "Optional C - Business Central integrations"
+    summary: "Keep Business Central APIs, webhooks, and Dataverse integration separate from both CRM and Finance/SCM."
+    chapters:
+      - business-central

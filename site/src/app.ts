@@ -1,12 +1,18 @@
 import {
+  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Building2,
   ChevronLeft,
   ChevronRight,
+  Code,
+  Database,
   ExternalLink,
   Home,
+  Inbox,
+  KeyRound,
   LayoutGrid,
   Library,
   Maximize2,
@@ -16,6 +22,7 @@ import {
   UserRound,
   UsersRound,
   Wrench,
+  Workflow,
   X,
   ZoomIn,
   ZoomOut,
@@ -36,14 +43,20 @@ import type {
 } from "./types";
 
 const icons = {
+  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Building2,
   ChevronLeft,
   ChevronRight,
+  Code,
+  Database,
   ExternalLink,
   Home,
+  Inbox,
+  KeyRound,
   LayoutGrid,
   Library,
   Maximize2,
@@ -53,6 +66,7 @@ const icons = {
   UserRound,
   UsersRound,
   Wrench,
+  Workflow,
   X,
   ZoomIn,
   ZoomOut,
@@ -479,7 +493,63 @@ function chapterCard(chapter: ChapterSummary, position: number): string {
     </article>`;
 }
 
+function renderIntegrationHub(guide: GuideSummary): string {
+  const optionalKeys = new Set(["finance-operations", "ce-finance", "business-central"]);
+  const core = guide.parts.filter((part) => !optionalKeys.has(part.key));
+  const optional = guide.parts.filter((part) => optionalKeys.has(part.key));
+  const coreCount = core.reduce((sum, part) => sum + part.chapters.length, 0);
+  const topicCount = guide.parts.flatMap((part) => part.chapters).reduce((sum, chapter) => sum + (chapter.topics?.length ?? 0), 0);
+  let position = 0;
+  const sections = (parts: GuideSummary["parts"]) => parts.map((part) => `
+    <section class="guide-part" aria-labelledby="part-${part.key}">
+      <header class="guide-part__header"><div><p class="metadata">${part.chapters.length} lessons · ${part.readingTime} min</p><h2 id="part-${part.key}">${escapeHtml(part.title)}</h2></div><p>${escapeHtml(part.summary)}</p></header>
+      <div class="chapter-grid">${part.chapters.map((chapter) => chapterCard(chapter, ++position)).join("")}</div>
+    </section>`).join("");
+  return `
+    <div class="view guide-view integration-hub" id="view-learning-${guide.slug}">
+      <aside class="reader-sidebar">${mainCourseTableOfContents(guide, guide.route)}</aside>
+      <header class="integration-hub__hero">
+        <div>
+          <p class="kicker">The CRM integration field guide</p>
+          <h1>${escapeHtml(guide.title)}</h1>
+          <p class="integration-hub__deck">Connect Sales, Customer Service, and Field Service to the systems around them. Learn the route, the code, the identity, and the recovery plan.</p>
+          <div class="integration-hub__badges"><span>CRM / CE first</span><span>C# isolated worker</span><span>Scenario-led learning</span></div>
+          <div class="action-row"><a class="button-link" href="${guide.route}/integration-map">Start with the foundations <i data-lucide="arrow-right"></i></a><a class="quiet-link" href="${guide.route}/azure-functions">Explore Azure Functions</a></div>
+          <dl class="integration-hub__stats"><div><dt>Main CRM lessons</dt><dd>${coreCount}</dd></div><div><dt>Focused deep dives</dt><dd>${topicCount}</dd></div><div><dt>Optional ERP lessons</dt><dd>${guide.chapterCount - coreCount}</dd></div></dl>
+        </div>
+        <section class="integration-hub__architecture" aria-label="Example asynchronous CRM order architecture">
+          <p class="kicker">One scenario, four responsibilities</p>
+          <ol>
+            <li><i data-lucide="database"></i><div><strong>Dataverse</strong><span>A configured order event starts delivery.</span></div></li>
+            <li><i data-lucide="inbox"></i><div><strong>Service Bus</strong><span>Retains accepted work for a consumer.</span></div></li>
+            <li><i data-lucide="code"></i><div><strong>Azure Function</strong><span>Validates, maps, and calls the destination.</span></div></li>
+            <li><i data-lucide="building-2"></i><div><strong>External API</strong><span>Reports its own business result.</span></div></li>
+          </ol>
+          <p>Illustrative architecture, not a live connection. Queue acceptance is not warehouse completion.</p>
+        </section>
+      </header>
+      <section class="integration-hub__shortcuts" aria-label="Choose a learning route">
+        <a href="${guide.route}/web-api-and-sdk"><i data-lucide="arrow-down-to-line"></i><strong>Bring data into CRM</strong><span>APIs, SDKs, keys, bulk operations, and limits.</span></a>
+        <a href="${guide.route}/azure-service-endpoints"><i data-lucide="workflow"></i><strong>React to CRM events</strong><span>Choose webhooks, brokered work, or a flow.</span></a>
+        <a href="${guide.route}/azure-functions/triggers-bindings-hosting"><i data-lucide="code"></i><strong>Build the Azure worker</strong><span>Function types, integration routes, and C# examples.</span></a>
+        <a href="${guide.route}/security-and-networking/key-vault-access"><i data-lucide="key-round"></i><strong>Secure the connection</strong><span>Managed identity, Key Vault, permissions, and networks.</span></a>
+      </section>
+      <section class="integration-hub__focus" aria-label="Detailed technical guides">
+        <div><p class="kicker">From concept to code</p><h2>Understand what you are building.</h2><p>Learn the CRM APIs and native event payload, then run the local recovery capstone. Follow the Azure component guides when you need an approved cloud sandbox.</p><nav class="integration-hub__focus-links" aria-label="Focused component guides"><a href="${guide.route}/web-api-and-sdk/read-query-and-page">CRM APIs</a><a href="${guide.route}/webhooks/execution-context-walkthrough">Event payload</a><a href="${guide.route}/end-to-end-order/local-capstone">Working capstone</a><a href="${guide.route}/azure-functions">Functions</a><a href="${guide.route}/service-bus/namespace-queues-and-topics">Service Bus</a><a href="${guide.route}/logic-apps/workflow-and-connector-setup">Logic Apps</a><a href="${guide.route}/api-management/publish-and-secure-crm-api">API Management</a><a href="${guide.route}/security-and-networking/key-vault-access">Key Vault</a></nav></div>
+        <div><h3>Every component needs a clear job</h3><p>Labeled scenario illustrations sit beside separately attributed Microsoft Learn and Visual Studio screenshots. Documentation images are examples, not live views of your tenant.</p><p class="metadata">Validation samples and the working mock-warehouse capstone have different purposes. Local verification does not imply Dataverse access or Azure deployment.</p></div>
+      </section>
+      <div class="guide-parts integration-hub__curriculum">
+        <header class="integration-hub__section-heading"><p class="kicker">Main path · Lessons 01-${coreCount}</p><h2>Build the CRM connection first.</h2><p>Read in sequence or open the component you need. Contents also includes the focused technical pages.</p></header>
+        ${sections(core)}
+        <header class="integration-hub__section-heading integration-hub__section-heading--optional"><p class="kicker">Optional appendices</p><h2>ERP is a separate learning route.</h2><p>Finance and Operations patterns, CE/F&O dual-write and virtual tables, and Business Central come after the CRM path.</p></header>
+        ${sections(optional)}
+      </div>
+      <section class="guide-introduction integration-hub__reference"><div class="prose-compact">${guide.introductionHtml}</div></section>
+    </div>`;
+}
+
 function renderGuide(guide: GuideSummary): string {
+  if (guide.slug === "dynamics-365-integrations") return renderIntegrationHub(guide);
   if (guide.presentation === "roadmap") {
     const firstChapter = guide.parts[0]?.chapters[0];
     return `
@@ -584,6 +654,9 @@ function courseContentsHeadings(headings: HeadingRecord[]): HeadingRecord[] {
 }
 
 function mainCourseTableOfContents(guide: GuideSummary, currentRoute: string): string {
+  if (guide.parts.some((part) => part.chapters.some((chapter) => chapter.topics?.length))) {
+    return courseTableOfContents(guide, currentRoute);
+  }
   return `
     <nav class="reader-toc course-toc" aria-label="Course table of contents">
       <p class="kicker">Contents</p>
@@ -636,7 +709,7 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
   return `
     <nav class="reader-toc course-toc" aria-label="Course table of contents">
       <p class="kicker">Course contents</p>
-      <a href="${guide.route}">Roadmap and table of contents</a>
+      <a href="${guide.route}">${guide.presentation === "roadmap" ? "Roadmap and table of contents" : "Course overview"}</a>
       <ol>${guide.parts.map((part, index) => {
         const selected = part.chapters.some(isChapterOpen);
         return `<li><details${selected || (atRoadmap && index === 0) ? " open" : ""}>
@@ -652,7 +725,7 @@ function courseTableOfContents(guide: GuideSummary, currentRoute: string): strin
           </details></li>`).join("")}</ol>
         </details></li>`;
       }).join("")}
-        ${roadmapTopics.length ? `<li><details><summary>Roadmap topics and checkpoints</summary><ol>${roadmapTopics.map((heading) => `<li class="course-toc__level-${heading.level}"><a href="${guide.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`).join("")}</ol></details></li>` : ""}
+        ${roadmapTopics.length ? `<li><details><summary>${guide.presentation === "roadmap" ? "Roadmap topics and checkpoints" : "Overview and Microsoft references"}</summary><ol>${roadmapTopics.map((heading) => `<li class="course-toc__level-${heading.level}"><a href="${guide.route}#${encodeURIComponent(heading.id)}">${escapeHtml(heading.text)}</a></li>`).join("")}</ol></details></li>` : ""}
       </ol>
     </nav>`;
 }
@@ -683,18 +756,19 @@ function renderArticleReader(article: ArticleRecord): string {
     </div>`;
 }
 
-function chapterNavigation(chapter: ChapterRecord, roadmapCourse = false): string {
+function chapterNavigation(chapter: ChapterRecord, roadmapCourse = false, placement: "footer" | "start" | "end" = "footer"): string {
+  const inPage = placement !== "footer";
   const overviewLink = chapter.parentChapter
-    ? `<a class="chapter-navigation__${chapter.previous ? "next" : "previous"}" href="${chapter.parentChapter.route}"><span class="metadata">Part overview</span><strong>${escapeHtml(chapter.parentChapter.title)}</strong></a>`
+    ? `<a class="chapter-navigation__${chapter.previous ? "next" : "previous"}" href="${chapter.parentChapter.route}"${inPage ? ` title="${escapeHtml(chapter.parentChapter.title)}" aria-label="Lesson overview: ${escapeHtml(chapter.parentChapter.title)}"` : ""}><span class="metadata">${inPage ? "Overview" : "Part overview"}</span><strong>${escapeHtml(chapter.parentChapter.title)}</strong></a>`
     : "";
   const previous = chapter.previous
-    ? `<a class="chapter-navigation__previous" href="${chapter.previous.route}"><span class="metadata"><i data-lucide="arrow-left"></i> Previous</span><strong>${escapeHtml(chapter.previous.title)}</strong></a>`
+    ? `<a class="chapter-navigation__previous" href="${chapter.previous.route}"${inPage ? ` rel="prev" title="${escapeHtml(chapter.previous.title)}" aria-label="Previous page: ${escapeHtml(chapter.previous.title)}"` : ""}><span class="metadata"><i data-lucide="arrow-left"></i> Previous</span><strong>${escapeHtml(chapter.previous.title)}</strong></a>`
     : overviewLink || "<span></span>";
   const next = chapter.next
-    ? `<a class="chapter-navigation__next" href="${chapter.next.route}"><span class="metadata">Next <i data-lucide="arrow-right"></i></span><strong>${escapeHtml(chapter.next.title)}</strong></a>`
-    : overviewLink || `<a class="chapter-navigation__next" href="#/learn/${chapter.guideSlug}"><span class="metadata">${roadmapCourse ? "Back to roadmap" : "Guide complete"}</span><strong>Return to the contents</strong></a>`;
+    ? `<a class="chapter-navigation__next" href="${chapter.next.route}"${inPage ? ` rel="next" title="${escapeHtml(chapter.next.title)}" aria-label="Next page: ${escapeHtml(chapter.next.title)}"` : ""}><span class="metadata">Next <i data-lucide="arrow-right"></i></span><strong>${escapeHtml(chapter.next.title)}</strong></a>`
+    : overviewLink || `<a class="chapter-navigation__next" href="#/learn/${chapter.guideSlug}"${inPage ? ' title="Return to the course contents" aria-label="Course overview: Return to the contents"' : ""}><span class="metadata">${inPage ? "Contents" : roadmapCourse ? "Back to roadmap" : "Guide complete"}</span><strong>Return to the contents</strong></a>`;
   return `
-    <nav class="chapter-navigation" aria-label="Chapter navigation">
+    <nav class="chapter-navigation${inPage ? " chapter-navigation--in-page" : ""}" aria-label="${inPage ? `Page navigation at ${placement}` : "Chapter navigation"}">
       ${previous}
       ${next}
     </nav>`;
@@ -705,6 +779,10 @@ function renderChapterReader(chapter: ChapterRecord): string {
   if (!guide) throw new Error("The lesson's guide is missing.");
   const roadmapCourse = guide.presentation === "roadmap";
   const mainContents = guide.contents === "main";
+  const inPageNavigation = chapter.guideSlug === "dynamics-365-integrations";
+  const lessonHtml = inPageNavigation
+    ? `${chapterNavigation(chapter, roadmapCourse, "start")}${chapter.html}${chapterNavigation(chapter, roadmapCourse, "end")}`
+    : chapter.html;
   const progress = Math.round((chapter.position / chapter.chapterCount) * 100);
   const guideRoute = `#/learn/${chapter.guideSlug}`;
   const guideFacts = `
@@ -722,8 +800,8 @@ function renderChapterReader(chapter: ChapterRecord): string {
         <p class="reader-deck">${escapeHtml(chapter.summary)}</p>
         <div class="reader-byline"><span>${escapeHtml(displayLabel(chapter.type))}</span><span>${escapeHtml(displayLabel(chapter.level))}</span><span>${chapter.readingTime} min read</span><span>Updated ${formatDate(chapter.updated)}</span></div>
       </header>
-      ${readerLayout(chapter.route, chapter.headings, chapter.html, guideFacts, roadmapCourse ? courseTableOfContents(guide, chapter.route) : mainContents ? mainCourseTableOfContents(guide, chapter.route) : undefined)}
-      ${chapterNavigation(chapter, roadmapCourse)}
+      ${readerLayout(chapter.route, chapter.headings, lessonHtml, guideFacts, roadmapCourse ? courseTableOfContents(guide, chapter.route) : mainContents ? mainCourseTableOfContents(guide, chapter.route) : undefined)}
+      ${inPageNavigation ? "" : chapterNavigation(chapter, roadmapCourse)}
     </div>`;
 }
 

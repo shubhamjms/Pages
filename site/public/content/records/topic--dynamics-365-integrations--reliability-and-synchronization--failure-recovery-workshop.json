@@ -1,0 +1,203 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "production",
+  "slug": "failure-recovery-workshop",
+  "order": 24,
+  "type": "chapter",
+  "title": "Prove recovery with deliberate local failures",
+  "summary": "Exercise failed CRM write-back, frozen payloads, leases, permanent rejection and attempt exhaustion against the actual capstone engine.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop",
+  "recordFile": "topic--dynamics-365-integrations--reliability-and-synchronization--failure-recovery-workshop",
+  "readingTime": 8,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What this workshop adds",
+      "id": "what-this-workshop-adds"
+    },
+    {
+      "level": 2,
+      "text": "Failure matrix and required evidence",
+      "id": "failure-matrix-and-required-evidence"
+    },
+    {
+      "level": 2,
+      "text": "Follow a failed write-back",
+      "id": "follow-a-failed-write-back"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the executable scenarios",
+      "id": "inspect-the-executable-scenarios"
+    },
+    {
+      "level": 2,
+      "text": "Recovery is a state decision",
+      "id": "recovery-is-a-state-decision"
+    },
+    {
+      "level": 2,
+      "text": "What to add in an approved live test",
+      "id": "what-to-add-in-an-approved-live-test"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE production and worked architecture",
+  "position": 24,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "24 - Reliability and synchronization",
+    "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization"
+  },
+  "html": "<h2 id=\"what-this-workshop-adds\">What this workshop adds</h2>\n<p>The <a href=\"#/learn/dynamics-365-integrations/end-to-end-order/local-capstone\">local capstone</a> already demonstrates warehouse acceptance followed by a simulated 503. This page exercises more failure boundaries using the <strong>same <code>IntegrationService</code></strong>, not a separate simplified retry algorithm.</p>\n<p>Run all local checks from the extracted <a href=\"./content/labs/crm-capstone/crm-capstone.zip\">capstone source</a>:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet build .\\LocalHost\\CrmCapstone.LocalHost.csproj\ndotnet .\\LocalHost\\bin\\Debug\\net10.0\\CrmCapstone.LocalHost.dll --self-test\n</code></pre>\n<p>Expected: <strong>47 capstone checks</strong>: the original 26 plus 21 operational checks. The test creates a dedicated temporary SQLite database, uses fake dependencies and a manual clock, then removes only its own temporary directory.</p>\n<p>No Azure resource, real order, application user or Dataverse row is contacted or created.</p>\n<h2 id=\"failure-matrix-and-required-evidence\">Failure matrix and required evidence</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Exercise</th>\n<th>Persisted evidence to inspect</th>\n<th>What must not happen</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Warehouse accepts, CRM write-back fails once</td>\n<td>External ID retained in operation state; source still pending until recovery</td>\n<td>Resubmitting warehouse work when its confirmed result was already stored</td>\n</tr>\n<tr>\n<td>Source lines change after an uncertain send</td>\n<td>Original frozen request reused</td>\n<td>Rebuilding the same operation with different quantity/price</td>\n</tr>\n<tr>\n<td>Temporary destination failure repeats</td>\n<td>RetryPending attempts, then explicit NeedsReview at the lab limit</td>\n<td>Endless attempts or a completed result with no acceptance</td>\n</tr>\n<tr>\n<td>Permanent warehouse 422</td>\n<td>Explicit Rejected result written to source</td>\n<td>Infinite retries of unchanged invalid business data</td>\n</tr>\n<tr>\n<td>Another worker has an active lease</td>\n<td>Processing state, no new destination call</td>\n<td>Starting the same work concurrently merely because another invocation arrived</td>\n</tr>\n<tr>\n<td>A stopped worker’s lease expires</td>\n<td>Reclaimable conditional state</td>\n<td>Treating an abandoned lease as permanent completion</td>\n</tr>\n<tr>\n<td>A newer CRM operation replaces the old one</td>\n<td>NeedsReview for old write-back; newer source reference remains</td>\n<td>Overwriting the newer source with an old result</td>\n</tr>\n</tbody>\n</table></div><p>Five processing attempts and a two-minute lease are <strong>teaching limits</strong>. Production work needs measured durations, renewal/fencing, explicit scheduling and an operations policy.</p>\n<h2 id=\"follow-a-failed-write-back\">Follow a failed write-back</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Retry CRM write-back without repeating confirmed warehouse work</strong><p>The operation store retains the external identity before source write-back. A later attempt can finish the missing step.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/reliability-and-synchronization/figures/integration-recorded-acceptance-recovery-d71904976703.svg\" alt=\"Retry CRM write-back without repeating confirmed warehouse work. Warehouse acceptance to Durable operation state to RetryPending to Conditional CRM result.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Warehouse acceptance:</strong> Confirms the operation <em>Next: Worker stores the result.</em></li><li><strong>Durable operation state:</strong> Retains the external ID <em>Next: CRM write-back fails.</em></li><li><strong>RetryPending:</strong> Preserves confirmed evidence <em>Next: Same operation resumes.</em></li><li><strong>Conditional CRM result:</strong> Writes only the missing step</li></ol></details>\n      </figcaption>\n    </figure><p>This is different from the earlier “warehouse succeeded but its response was lost” case. When the result was <strong>not</strong> recorded, the worker may need the destination’s idempotent repeat/outcome lookup. When it <strong>was</strong> recorded, it should not submit that destination operation again.</p>\n<h2 id=\"inspect-the-executable-scenarios\">Inspect the executable scenarios</h2>\n<p class=\"code-download\"><strong>LocalHost/OperationalChecks.cs</strong> · <a href=\"./content/labs/crm-capstone/LocalHost/OperationalChecks.cs\" download=\"OperationalChecks.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using CrmCapstone;\r\nusing Microsoft.Extensions.Logging.Abstractions;\r\n\r\nnamespace CrmCapstone.LocalHost;\r\n\r\npublic static class OperationalChecks\r\n{\r\n    public static async Task&lt;int&gt; RunAsync(IRecordStore store)\r\n    {\r\n        var ct = CancellationToken.None;\r\n        var count = 0;\r\n        void Check(bool condition, string name)\r\n        {\r\n            if (!condition) throw new InvalidOperationException($\"Operational check failed: {name}\");\r\n            count++;\r\n        }\r\n\r\n        var clock = new ManualClock();\r\n        var order = NewOrder();\r\n        var crm = new ScenarioCrm(order) { FailWriteBackOnce = true };\r\n        var warehouse = new ScenarioWarehouse(store, clock);\r\n        var service = Service(crm, warehouse, store, clock);\r\n        var op = order.OperationId!.Value;\r\n        await service.AcceptAsync(new IntegrationIntent(op, order.OrderId, Guid.NewGuid()), ct);\r\n        var first = await service.ProcessAsync(op, false, ct);\r\n        Check(first.State == IntegrationState.RetryPending, \"CRM write-back failure remains retryable\");\r\n        Check(first.ExternalOrderId is not null, \"warehouse result persisted before failed CRM write-back\");\r\n        var recovered = await service.ProcessAsync(op, false, ct);\r\n        Check(recovered.State == IntegrationState.Completed, \"CRM-only retry completes\");\r\n        Check(warehouse.Calls == 1, \"recorded warehouse acceptance is not resubmitted\");\r\n        Check(crm.Order.IntegrationState == \"Completed\", \"source result eventually confirmed\");\r\n\r\n        order = NewOrder();\r\n        crm = new ScenarioCrm(order);\r\n        warehouse = new ScenarioWarehouse(store, clock) { FailAfterAcceptOnce = true };\r\n        service = Service(crm, warehouse, store, clock);\r\n        op = order.OperationId!.Value;\r\n        await service.AcceptAsync(new IntegrationIntent(op, order.OrderId, Guid.NewGuid()), ct);\r\n        await service.ProcessAsync(op, false, ct);\r\n        crm.Order = crm.Order with { Lines = [new OrderLine(Guid.NewGuid(), 3, 999)] };\r\n        var frozen = await service.ProcessAsync(op, false, ct);\r\n        Check(frozen.State == IntegrationState.Completed, \"retry uses the frozen request after source edits\");\r\n        Check(warehouse.LastQuantity == 2, \"changed current source data does not alter an existing submission\");\r\n\r\n        order = NewOrder();\r\n        crm = new ScenarioCrm(order);\r\n        warehouse = new ScenarioWarehouse(store, clock) { StatusFailure = 503 };\r\n        service = Service(crm, warehouse, store, clock);\r\n        op = order.OperationId!.Value;\r\n        await service.AcceptAsync(new IntegrationIntent(op, order.OrderId, Guid.NewGuid()), ct);\r\n        for (var attempt = 0; attempt &lt; 5; attempt++)\r\n            Check((await service.ProcessAsync(op, false, ct)).State == IntegrationState.RetryPending,\r\n                \"temporary failures remain explicit before the attempt limit\");\r\n        var exhausted = await service.ProcessAsync(op, false, ct);\r\n        Check(exhausted.State == IntegrationState.NeedsReview &amp;&amp; exhausted.Attempts == 5,\r\n            \"attempt exhaustion is not silent success\");\r\n        Check(warehouse.Calls == 5, \"attempt limit prevents a sixth destination call\");\r\n\r\n        order = NewOrder();\r\n        crm = new ScenarioCrm(order);\r\n        warehouse = new ScenarioWarehouse(store, clock) { StatusFailure = 422 };\r\n        service = Service(crm, warehouse, store, clock);\r\n        op = order.OperationId!.Value;\r\n        await service.AcceptAsync(new IntegrationIntent(op, order.OrderId, Guid.NewGuid()), ct);\r\n        Check((await service.ProcessAsync(op, false, ct)).State == IntegrationState.Rejected,\r\n            \"permanent warehouse rejection is terminal\");\r\n        await service.ProcessAsync(op, false, ct);\r\n        Check(warehouse.Calls == 1 &amp;&amp; crm.Order.IntegrationState == \"Rejected\",\r\n            \"permanent rejection is not retried indefinitely\");\r\n\r\n        order = NewOrder();\r\n        crm = new ScenarioCrm(order);\r\n        warehouse = new ScenarioWarehouse(store, clock);\r\n        service = Service(crm, warehouse, store, clock);\r\n        op = order.OperationId!.Value;\r\n        await service.AcceptAsync(new IntegrationIntent(op, order.OrderId, Guid.NewGuid()), ct);\r\n        var record = await store.GetAsync&lt;OperationDocument&gt;(\"operations\", op, ct)\r\n            ?? throw new InvalidOperationException(\"Expected captured operation.\");\r\n        await store.TryReplaceAsync(\"operations\", op, record.Value with\r\n        {\r\n            State = IntegrationState.Processing, LeaseOwner = \"stopped-worker\",\r\n            LeaseUntil = clock.GetUtcNow().AddMinutes(2)\r\n        }, record.Version, ct);\r\n        Check((await service.ProcessAsync(op, false, ct)).State == IntegrationState.Processing,\r\n            \"active lease prevents competing processing\");\r\n        Check(warehouse.Calls == 0, \"active lease means no destination call\");\r\n        clock.Advance(TimeSpan.FromMinutes(3));\r\n        Check((await service.ProcessAsync(op, false, ct)).State == IntegrationState.Completed,\r\n            \"expired lease can be reclaimed\");\r\n\r\n        order = NewOrder();\r\n        crm = new ScenarioCrm(order);\r\n        warehouse = new ScenarioWarehouse(store, clock) { FailAfterAcceptOnce = true };\r\n        service = Service(crm, warehouse, store, clock);\r\n        op = order.OperationId!.Value;\r\n        await service.AcceptAsync(new IntegrationIntent(op, order.OrderId, Guid.NewGuid()), ct);\r\n        await service.ProcessAsync(op, false, ct);\r\n        crm.Order = crm.Order with { OperationId = Guid.NewGuid() };\r\n        Check((await service.ProcessAsync(op, false, ct)).State == IntegrationState.NeedsReview,\r\n            \"a newer CRM operation stops the old write-back\");\r\n        Check(crm.Order.IntegrationState == \"Pending\", \"older result did not overwrite the source\");\r\n        Console.WriteLine($\"{count} additional operational checks passed using fake dependencies and a manual clock.\");\r\n        return count;\r\n    }\r\n\r\n    private static IntegrationService Service(ICrmOrders crm, IWarehouseClient warehouse,\r\n        IRecordStore store, TimeProvider clock) =&gt;\r\n        new(crm, store, warehouse, clock, NullLogger&lt;IntegrationService&gt;.Instance);\r\n\r\n    private static CrmOrderResponse NewOrder() =&gt; new(\r\n        Guid.NewGuid(), \"TRAINING-operational-check\", \"TRAINING-operational-check\",\r\n        Guid.NewGuid(), \"GBP\", [new OrderLine(Guid.NewGuid(), 2, 850)],\r\n        \"W/\\\"1\\\"\", Guid.NewGuid(), \"Pending\", null);\r\n\r\n    private sealed class ManualClock : TimeProvider\r\n    {\r\n        private DateTimeOffset _now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);\r\n        public override DateTimeOffset GetUtcNow() =&gt; _now;\r\n        public void Advance(TimeSpan duration) =&gt; _now += duration;\r\n    }\r\n\r\n    private sealed class ScenarioCrm(CrmOrderResponse order) : ICrmOrders\r\n    {\r\n        public CrmOrderResponse Order { get; set; } = order;\r\n        public bool FailWriteBackOnce { get; set; }\r\n        public Task&lt;CrmOrderResponse&gt; GetAsync(Guid id, CancellationToken ct) =&gt; Task.FromResult(Order);\r\n        public Task SubmitAsync(Guid id, Guid operationId, string expectedVersion, CancellationToken ct) =&gt;\r\n            throw new NotSupportedException(\"This exercise starts with an existing captured intent.\");\r\n        public Task&lt;IReadOnlyList&lt;IntegrationIntent&gt;&gt; PendingAsync(CancellationToken ct) =&gt;\r\n            Task.FromResult&lt;IReadOnlyList&lt;IntegrationIntent&gt;&gt;([]);\r\n        public Task WriteOutcomeAsync(Guid id, Guid operationId, string outcome, string? externalId, CancellationToken ct)\r\n        {\r\n            if (Order.OperationId != operationId)\r\n                throw new LabException(\"NewerIntentExists\", 409, \"A newer source operation exists.\");\r\n            if (FailWriteBackOnce)\r\n            {\r\n                FailWriteBackOnce = false;\r\n                throw new UpstreamException(\"Dataverse\", 503);\r\n            }\r\n            Order = Order with { IntegrationState = outcome, ExternalOrderId = externalId };\r\n            return Task.CompletedTask;\r\n        }\r\n    }\r\n\r\n    private sealed class ScenarioWarehouse(IRecordStore store, TimeProvider clock) : IWarehouseClient\r\n    {\r\n        private readonly MockWarehouseService _service = new(store, clock, NullLogger&lt;MockWarehouseService&gt;.Instance);\r\n        public bool FailAfterAcceptOnce { get; set; }\r\n        public int? StatusFailure { get; set; }\r\n        public int Calls { get; private set; }\r\n        public decimal LastQuantity { get; private set; }\r\n        public async Task&lt;WarehouseOrderResponse&gt; SubmitAsync(CreateWarehouseOrderRequest request, bool simulateFailure, CancellationToken ct)\r\n        {\r\n            Calls++;\r\n            LastQuantity = request.Lines[0].Quantity;\r\n            if (StatusFailure is { } status) throw new UpstreamException(\"Warehouse\", status);\r\n            var accepted = await _service.AcceptAsync(request, ct);\r\n            if (accepted.Created &amp;&amp; FailAfterAcceptOnce)\r\n            {\r\n                FailAfterAcceptOnce = false;\r\n                throw new UpstreamException(\"Warehouse\", 503);\r\n            }\r\n            return accepted.Result;\r\n        }\r\n    }\r\n}\r\n</code></pre><p>The fake CRM can fail write-back once. The fake warehouse can reject, remain unavailable, or accept before returning a synthetic error. The manual clock advances lease time without sleeping.</p>\n<p>An active-lease test is not a distributed-load test. Conditional storage updates are exercised locally; Azure Table ETags, host scale-out, process termination and deployment restart behavior still need separate approved environment tests.</p>\n<h2 id=\"recovery-is-a-state-decision\">Recovery is a state decision</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-recovery-action-evidence-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-recovery-action-evidence-title\">Inspect the operation before choosing the next action</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-recovery-action-evidence-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-recovery-action-evidence-case-1\">No confirmed destination outcome</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Preserve identity</strong><span>The operation and frozen request still represent the original intent.</span></li><li><strong>2. Resolve uncertainty</strong><span>Use the destination's supported query or safe repetition contract.</span></li><li><strong>3. Record evidence</strong><span>Persist the actual outcome before settling or updating source status.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> An uncertain result is not proof of rollback or permission to create a fresh operation.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-recovery-action-evidence-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-recovery-action-evidence-case-2\">Destination outcome already stored</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Read saved evidence</strong><span>A durable external identity/result is present.</span></li><li><strong>2. Check current source</strong><span>Confirm that the source still refers to this operation.</span></li><li><strong>3. Finish missing step</strong><span>Write back conditionally without repeating confirmed destination work.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Recovery completes the missing responsibility instead of re-running every side effect.</p>\n      </section>\n    </div><h2 id=\"what-to-add-in-an-approved-live-test\">What to add in an approved live test</h2>\n<ul>\n<li>Stop/restart only your worker while a documented operation is in flight.</li>\n<li>Deny a required <strong>training</strong> permission and verify an actionable error category, not privilege escalation.</li>\n<li>Exercise broker redelivery and lock expiry with a destination whose repeat contract is known.</li>\n<li>Check the source’s actual concurrent-write behavior and the operation store’s ETag conflicts.</li>\n<li>Verify alerts, DLQ handling, rate limits and the business reconciliation report.</li>\n</ul>\n<p>Do not deliberately break a shared production identity, delete a real queue, or replay arbitrary customer messages to learn these behaviors.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/retry\" target=\"_blank\" rel=\"noreferrer\">Retry pattern</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction\" target=\"_blank\" rel=\"noreferrer\">Compensating transaction pattern</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Dataverse conditional operations</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Service Bus settlement</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>State the expected persisted evidence before injecting a failure, then verify both the destination effect and source outcome.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Calling a retry test successful merely because the second HTTP request returned 200, without checking whether work duplicated.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>These tests use fake dependencies, SQLite and a manual clock. They do not prove cloud locks, throughput, failover or network behavior.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "monitoring-and-support",
+    "order": 25,
+    "title": "25 - Monitoring and support",
+    "summary": "Trace technical delivery and business completion across Dynamics, Azure, and the destination.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-22",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/monitoring-and-support",
+    "recordFile": "chapter--dynamics-365-integrations--monitoring-and-support",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "production",
+        "slug": "trace-an-operation",
+        "order": 25,
+        "type": "chapter",
+        "title": "Trace one CRM operation across its evidence",
+        "summary": "Follow the business ID through capture, dispatch, processing, warehouse acceptance and source write-back without confusing it with a telemetry trace.",
+        "level": "beginner",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation",
+        "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--trace-an-operation",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Several IDs describe the same journey",
+            "id": "several-ids-describe-the-same-journey"
+          },
+          {
+            "level": 2,
+            "text": "Start with the actual operation state",
+            "id": "start-with-the-actual-operation-state"
+          },
+          {
+            "level": 2,
+            "text": "Match the Azure surfaces",
+            "id": "match-the-azure-surfaces"
+          },
+          {
+            "level": 2,
+            "text": "Configure telemetry export deliberately",
+            "id": "configure-telemetry-export-deliberately"
+          },
+          {
+            "level": 2,
+            "text": "Check what may be missing",
+            "id": "check-what-may-be-missing"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "production",
+        "slug": "queries-alerts-and-runbook",
+        "order": 25,
+        "type": "chapter",
+        "title": "Query evidence, alert on stale work, and recover safely",
+        "summary": "Use workspace KQL with a synthetic expected-result exercise and an actionable operational runbook.",
+        "level": "beginner",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook",
+        "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--queries-alerts-and-runbook",
+        "readingTime": 6,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Choose the correct query scope and table names",
+            "id": "choose-the-correct-query-scope-and-table-names"
+          },
+          {
+            "level": 2,
+            "text": "Trace all observed attempts for a business operation",
+            "id": "trace-all-observed-attempts-for-a-business-operation"
+          },
+          {
+            "level": 2,
+            "text": "Find stale work without resetting age on each retry",
+            "id": "find-stale-work-without-resetting-age-on-each-retry"
+          },
+          {
+            "level": 2,
+            "text": "Try the synthetic KQL exercise",
+            "id": "try-the-synthetic-kql-exercise"
+          },
+          {
+            "level": 2,
+            "text": "Build alerts around the right signal",
+            "id": "build-alerts-around-the-right-signal"
+          },
+          {
+            "level": 2,
+            "text": "Runbook for one failed operation",
+            "id": "runbook-for-one-failed-operation"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

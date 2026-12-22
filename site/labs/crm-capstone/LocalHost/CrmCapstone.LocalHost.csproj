@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\CrmCapstone.Core.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Fixtures\salesorder-update.json" Link="Fixtures\salesorder-update.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

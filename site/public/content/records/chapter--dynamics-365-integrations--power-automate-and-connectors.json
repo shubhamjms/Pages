@@ -1,0 +1,203 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "power-automate-and-connectors",
+  "order": 8,
+  "title": "08 - Power Automate and connectors",
+  "summary": "Understand triggers, actions, custom connectors, connection identity, and solution-aware flows.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/power-automate-and-connectors",
+  "recordFile": "chapter--dynamics-365-integrations--power-automate-and-connectors",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Choose the right Dataverse trigger",
+      "id": "choose-the-right-dataverse-trigger"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 8,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Power Automate cloud flows connect events and actions across services. A connector describes available operations and authentication. A connection supplies a configured identity; a connection reference lets solution components refer to an environment-specific connection.</p>\n<p>A custom connector packages an API for use in supported Power Platform experiences. It does not host that API or remove the API’s own limits.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>A typical flow selects a Dataverse trigger, limits its triggering conditions, retrieves necessary related data, invokes another service, and handles success and failure explicitly.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Topic</th>\n<th>Design question</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Trigger scope and filters</td>\n<td>Which changes should start work?</td>\n</tr>\n<tr>\n<td>Connection identity</td>\n<td>Whose permissions does each action use?</td>\n</tr>\n<tr>\n<td>Concurrency</td>\n<td>Can two runs modify the same order?</td>\n</tr>\n<tr>\n<td>Retry policy</td>\n<td>Is repeating this action safe?</td>\n</tr>\n<tr>\n<td>Error-handling scopes</td>\n<td>Where are failure details recorded and escalated?</td>\n</tr>\n<tr>\n<td>Solution packaging</td>\n<td>How are connections and settings rebound after deployment?</td>\n</tr>\n</tbody>\n</table></div><p>Premium connector licensing, request limits, data-loss-prevention policies, and ownership affect the design. Avoid a production integration depending on an employee’s personal connection without a supported ownership strategy.</p>\n<h3 id=\"choose-the-right-dataverse-trigger\">Choose the right Dataverse trigger</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Direction and meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>When a row is added, modified or deleted</td>\n<td>A relevant CRM data change starts the flow; configure table, scope, and filters</td>\n</tr>\n<tr>\n<td>When an action is performed</td>\n<td>A cataloged Dataverse action starts the flow; select catalog, category, table/global scope, and action</td>\n</tr>\n<tr>\n<td>Perform a bound or unbound action</td>\n<td>An action inside a flow calls Dataverse; it is not the event trigger</td>\n</tr>\n</tbody>\n</table></div><p>The action-performed trigger requires the action to be included in a catalog/category and suitable metadata read permissions. Microsoft recommends Custom API for new custom Dataverse actions. The trigger can expose action inputs and outputs as dynamic content; those still need an agreed contract.</p>\n<p>For an unbound action, the trigger’s table choice is <code>(none)</code>. Do not confuse a Dataverse action with an ordinary Power Automate action card or with an F&amp;O business event.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A filtered CRM event starts a cloud flow</strong><p>Each connector action uses its configured connection. A flow's owner, connection identity, and target permissions must all be understood.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-cloud-flow-route-d1911534b5b6.svg\" alt=\"A filtered CRM event starts a cloud flow. Dataverse trigger to Power Automate to Connector action to Tracked outcome.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse trigger:</strong> Selects a relevant change <em>Next: Starts a cloud-flow run.</em></li><li><strong>Power Automate:</strong> Applies conditions and scope <em>Next: Uses its connection.</em></li><li><strong>Connector action:</strong> Calls a supported operation <em>Next: Reads the business result.</em></li><li><strong>Tracked outcome:</strong> Records success or failure</li></ol></details>\n      </figcaption>\n    </figure><p>An order confirmation starts a notification flow. Updating its integration status must not trigger the same submission repeatedly. Northstar uses appropriate filters and explicit state transitions, not only a delay action.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does importing a solution copy a working production connection and its credentials?</p>\n<p><strong>Answer:</strong> Do not assume so. Bind and validate connection references in each target environment using the approved identity.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger\" target=\"_blank\" rel=\"noreferrer\">Dataverse create, update, and delete trigger</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference\" target=\"_blank\" rel=\"noreferrer\">Connection references</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/connectors/custom-connectors/\" target=\"_blank\" rel=\"noreferrer\">Custom connectors overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/action-trigger\" target=\"_blank\" rel=\"noreferrer\">When an action is performed</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Filter relevant changes and deliberately bind each action to its intended connection and identity.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Updating an integration-status column and unintentionally triggering the same submission again.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A connector describes operations; a connection supplies identity; a connection reference supports environment-specific binding.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "custom-apis-and-plugins",
+    "order": 7,
+    "title": "07 - Custom APIs and plug-in boundaries",
+    "summary": "Expose business operations and keep external side effects out of fragile synchronous paths.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/custom-apis-and-plugins",
+    "recordFile": "chapter--dynamics-365-integrations--custom-apis-and-plugins",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse business events",
+        "id": "dataverse-business-events"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "webhooks",
+    "order": 9,
+    "title": "09 - Dataverse webhooks",
+    "summary": "Send event execution context to an HTTP receiver and understand what delivery does not guarantee.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/webhooks",
+    "recordFile": "chapter--dynamics-365-integrations--webhooks",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "dataverse",
+        "slug": "execution-context-walkthrough",
+        "order": 9,
+        "type": "chapter",
+        "title": "Read the native Dataverse event payload",
+        "summary": "Decode Target and entity images, distinguish field inclusion from actual change, and map a real submission intent without assuming the whole order is present.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough",
+        "recordFile": "topic--dynamics-365-integrations--webhooks--execution-context-walkthrough",
+        "readingTime": 8,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Native format, synthetic example",
+            "id": "native-format-synthetic-example"
+          },
+          {
+            "level": 2,
+            "text": "Match the event registration",
+            "id": "match-the-event-registration"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the representative payload",
+            "id": "inspect-the-representative-payload"
+          },
+          {
+            "level": 2,
+            "text": "Follow the mapping",
+            "id": "follow-the-mapping"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the compiled implementation",
+            "id": "inspect-the-compiled-implementation"
+          },
+          {
+            "level": 2,
+            "text": "Preview locally without mutation",
+            "id": "preview-locally-without-mutation"
+          },
+          {
+            "level": 2,
+            "text": "Missing data and truncation",
+            "id": "missing-data-and-truncation"
+          },
+          {
+            "level": 2,
+            "text": "Snapshot timing and idempotency",
+            "id": "snapshot-timing-and-idempotency"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

@@ -1,0 +1,16 @@
+// Evidence from observed state logs, not a complete source-of-truth inventory.
+AppTraces
+| where TimeGenerated > ago(24h)
+| extend BusinessOperationId=tostring(Properties["BusinessOperationId"]),
+         BusinessState=tostring(Properties["BusinessState"]),
+         Step=tostring(Properties["Step"]),
+         Attempt=toint(Properties["Attempt"])
+| where isnotempty(BusinessOperationId)
+| where Step in ("OperationState", "ProcessingStarted")
+| summarize arg_max(TimeGenerated, *), FirstObserved=min(TimeGenerated) by BusinessOperationId
+| where BusinessState in ("Pending", "Processing", "RetryPending")
+| extend ObservedAge=now() - FirstObserved
+| where ObservedAge > 15m
+| project BusinessOperationId, BusinessState, Attempt, FirstObserved,
+          LastObserved=TimeGenerated, ObservedAge
+| order by ObservedAge desc

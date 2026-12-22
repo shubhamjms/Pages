@@ -1,0 +1,148 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "production",
+  "slug": "queries-alerts-and-runbook",
+  "order": 25,
+  "type": "chapter",
+  "title": "Query evidence, alert on stale work, and recover safely",
+  "summary": "Use workspace KQL with a synthetic expected-result exercise and an actionable operational runbook.",
+  "level": "beginner",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook",
+  "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--queries-alerts-and-runbook",
+  "readingTime": 6,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Choose the correct query scope and table names",
+      "id": "choose-the-correct-query-scope-and-table-names"
+    },
+    {
+      "level": 2,
+      "text": "Trace all observed attempts for a business operation",
+      "id": "trace-all-observed-attempts-for-a-business-operation"
+    },
+    {
+      "level": 2,
+      "text": "Find stale work without resetting age on each retry",
+      "id": "find-stale-work-without-resetting-age-on-each-retry"
+    },
+    {
+      "level": 2,
+      "text": "Try the synthetic KQL exercise",
+      "id": "try-the-synthetic-kql-exercise"
+    },
+    {
+      "level": 2,
+      "text": "Build alerts around the right signal",
+      "id": "build-alerts-around-the-right-signal"
+    },
+    {
+      "level": 2,
+      "text": "Runbook for one failed operation",
+      "id": "runbook-for-one-failed-operation"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE production and worked architecture",
+  "position": 25,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "25 - Monitoring and support",
+    "route": "#/learn/dynamics-365-integrations/monitoring-and-support"
+  },
+  "html": "<h2 id=\"choose-the-correct-query-scope-and-table-names\">Choose the correct query scope and table names</h2>\n<p>These queries use <strong>Log Analytics workspace table names</strong>: <code>AppTraces</code>, <code>AppRequests</code> and <code>AppDependencies</code>, with <code>TimeGenerated</code>, <code>Properties</code> and <code>OperationId</code>.</p>\n<p>The Application Insights resource query experience can expose names such as <code>traces</code>, <code>requests</code>, <code>dependencies</code>, <code>timestamp</code> and <code>customDimensions</code>. Do not mix the two schemas in one unreviewed snippet. Use your actual resource scope and workspace access.</p>\n<p>The custom <code>BusinessOperationId</code> field is different from the table’s technical <code>OperationId</code> trace field. Verify exported properties before expecting matches.</p>\n<h2 id=\"trace-all-observed-attempts-for-a-business-operation\">Trace all observed attempts for a business operation</h2>\n<p class=\"code-download\"><strong>Monitoring/trace-operation.kql</strong> · <a href=\"./content/labs/crm-capstone/Monitoring/trace-operation.kql\" download=\"trace-operation.kql\">Download this exact file</a></p><pre aria-label=\"kusto code sample\"><code class=\"language-kusto\">// Workspace table names. Replace only the synthetic business-operation ID.\r\nlet targetBusinessOperation = \"44444444-4444-4444-8444-444444444444\";\r\nlet relatedTraceIds =\r\n    AppTraces\r\n    | where TimeGenerated &gt; ago(24h)\r\n    | where tostring(Properties[\"BusinessOperationId\"]) == targetBusinessOperation\r\n    | where isnotempty(OperationId)\r\n    | distinct OperationId;\r\nunion\r\n    (AppTraces\r\n        | where TimeGenerated &gt; ago(24h)\r\n        | project TimeGenerated, Kind=\"Trace\", TraceId=OperationId,\r\n                  BusinessOperationId=tostring(Properties[\"BusinessOperationId\"]),\r\n                  Name=Message, Result=tostring(Properties[\"BusinessState\"])),\r\n    (AppRequests\r\n        | where TimeGenerated &gt; ago(24h)\r\n        | project TimeGenerated, Kind=\"Request\", TraceId=OperationId,\r\n                  BusinessOperationId=tostring(Properties[\"BusinessOperationId\"]),\r\n                  Name, Result=ResultCode),\r\n    (AppDependencies\r\n        | where TimeGenerated &gt; ago(24h)\r\n        | project TimeGenerated, Kind=\"Dependency\", TraceId=OperationId,\r\n                  BusinessOperationId=tostring(Properties[\"BusinessOperationId\"]),\r\n                  Name, Result=ResultCode)\r\n| where BusinessOperationId == targetBusinessOperation or TraceId in (relatedTraceIds)\r\n| order by TimeGenerated asc\r\n| project TimeGenerated, Kind, TraceId, Name, Result\r\n</code></pre><p>The query starts from matching business-state traces, discovers their technical trace IDs, then includes related requests/dependencies. This helps when dependency records have a trace ID but no copied business-property field.</p>\n<p>It still cannot invent missing instrumentation, search another inaccessible workspace, restore sampled events or prove business completion. The 24-hour time bound is intentional; adjust scope and window to the investigation rather than scanning unlimited history.</p>\n<h2 id=\"find-stale-work-without-resetting-age-on-each-retry\">Find stale work without resetting age on each retry</h2>\n<p class=\"code-download\"><strong>Monitoring/stale-business-work.kql</strong> · <a href=\"./content/labs/crm-capstone/Monitoring/stale-business-work.kql\" download=\"stale-business-work.kql\">Download this exact file</a></p><pre aria-label=\"kusto code sample\"><code class=\"language-kusto\">// Evidence from observed state logs, not a complete source-of-truth inventory.\r\nAppTraces\r\n| where TimeGenerated &gt; ago(24h)\r\n| extend BusinessOperationId=tostring(Properties[\"BusinessOperationId\"]),\r\n         BusinessState=tostring(Properties[\"BusinessState\"]),\r\n         Step=tostring(Properties[\"Step\"]),\r\n         Attempt=toint(Properties[\"Attempt\"])\r\n| where isnotempty(BusinessOperationId)\r\n| where Step in (\"OperationState\", \"ProcessingStarted\")\r\n| summarize arg_max(TimeGenerated, *), FirstObserved=min(TimeGenerated) by BusinessOperationId\r\n| where BusinessState in (\"Pending\", \"Processing\", \"RetryPending\")\r\n| extend ObservedAge=now() - FirstObserved\r\n| where ObservedAge &gt; 15m\r\n| project BusinessOperationId, BusinessState, Attempt, FirstObserved,\r\n          LastObserved=TimeGenerated, ObservedAge\r\n| order by ObservedAge desc\r\n</code></pre><p>The latest observed state is combined with the first observed state timestamp within the query window. Completed/Rejected work is excluded; retrying does not continually make an old operation look new.</p>\n<p><strong>Limitations:</strong> the first observed timestamp may be later than actual creation, and older creation events can fall outside the time window. Missing/sampled final transitions can produce false positives. A separate durable source/operation reconciliation remains the authoritative coverage check.</p>\n<p>The 15-minute threshold is a <strong>teaching value</strong>. Choose actual business targets and dependency recovery windows with the service owner.</p>\n<h2 id=\"try-the-synthetic-kql-exercise\">Try the synthetic KQL exercise</h2>\n<p class=\"code-download\"><strong>Monitoring/synthetic-state-exercise.kql</strong> · <a href=\"./content/labs/crm-capstone/Monitoring/synthetic-state-exercise.kql\" download=\"synthetic-state-exercise.kql\">Download this exact file</a></p><pre aria-label=\"kusto code sample\"><code class=\"language-kusto\">// Self-contained training data, not telemetry captured from an Azure tenant.\r\nlet AsOf=datetime(2026-12-22T13:00:00Z);\r\ndatatable(TimeGenerated:datetime, Properties:dynamic)\r\n[\r\n  datetime(2026-12-22T12:00:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-A\",\"BusinessState\":\"Pending\",\"Step\":\"OperationState\",\"Attempt\":0}),\r\n  datetime(2026-12-22T12:01:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-A\",\"BusinessState\":\"Processing\",\"Step\":\"ProcessingStarted\",\"Attempt\":1}),\r\n  datetime(2026-12-22T12:02:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-A\",\"BusinessState\":\"RetryPending\",\"Step\":\"OperationState\",\"Attempt\":1}),\r\n  datetime(2026-12-22T12:05:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-A\",\"BusinessState\":\"Processing\",\"Step\":\"ProcessingStarted\",\"Attempt\":2}),\r\n  datetime(2026-12-22T12:06:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-A\",\"BusinessState\":\"Processing\",\"Step\":\"WarehouseResultStored\",\"Attempt\":2}),\r\n  datetime(2026-12-22T12:07:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-A\",\"BusinessState\":\"Completed\",\"Step\":\"OperationState\",\"Attempt\":2}),\r\n  datetime(2026-12-22T12:10:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-B\",\"BusinessState\":\"Pending\",\"Step\":\"OperationState\",\"Attempt\":0}),\r\n  datetime(2026-12-22T12:11:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-B\",\"BusinessState\":\"RetryPending\",\"Step\":\"OperationState\",\"Attempt\":1}),\r\n  datetime(2026-12-22T12:20:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-C\",\"BusinessState\":\"Rejected\",\"Step\":\"OperationState\",\"Attempt\":1}),\r\n  datetime(2026-12-22T12:55:00Z), dynamic({\"BusinessOperationId\":\"TRAINING-D\",\"BusinessState\":\"Pending\",\"Step\":\"OperationState\",\"Attempt\":0})\r\n]\r\n| extend BusinessOperationId=tostring(Properties[\"BusinessOperationId\"]),\r\n         BusinessState=tostring(Properties[\"BusinessState\"]),\r\n         Step=tostring(Properties[\"Step\"]),\r\n         Attempt=toint(Properties[\"Attempt\"])\r\n| where Step in (\"OperationState\", \"ProcessingStarted\")\r\n| summarize arg_max(TimeGenerated, *), FirstObserved=min(TimeGenerated) by BusinessOperationId\r\n| where BusinessState in (\"Pending\", \"Processing\", \"RetryPending\")\r\n| extend ObservedAge=AsOf - FirstObserved\r\n| where ObservedAge &gt; 15m\r\n| project BusinessOperationId, BusinessState, Attempt, ObservedAge\r\n// Expected single row: TRAINING-B, RetryPending, 1, 00:50:00.\r\n</code></pre><p>This self-contained <code>datatable</code> has fixed synthetic timestamps and does not read tenant logs. In an approved KQL editor, expected output is exactly:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>BusinessOperationId</th>\n<th>BusinessState</th>\n<th>Attempt</th>\n<th>ObservedAge</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>TRAINING-B</code></td>\n<td><code>RetryPending</code></td>\n<td>1</td>\n<td><code>00:50:00</code></td>\n</tr>\n</tbody>\n</table></div><p>Why:</p>\n<ul>\n<li>A retried and completed: terminal, excluded.</li>\n<li>B remained RetryPending for 50 minutes since the first observed state: included.</li>\n<li>C was rejected: terminal, excluded.</li>\n<li>D was pending only five minutes at the fixed observation time: excluded.</li>\n<li>A’s stored-warehouse-result trace is useful evidence but not a final state.</li>\n</ul>\n<p>The matching JSON fixture is included in the ZIP. Automated tests verify that its rows match the query’s synthetic input and that the expected projection is B only. <strong>They do not run the Kusto engine.</strong> Live table access, query execution, ingestion behavior and alert evaluation require the approved Azure workspace.</p>\n<h2 id=\"build-alerts-around-the-right-signal\">Build alerts around the right signal</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>An alert must lead to a safe investigation</strong><p>A threshold alone is not an operating process. The runbook verifies durable evidence before any replay.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/monitoring-and-support/figures/integration-actionable-monitoring-alert-7e787a4bdb76.svg\" alt=\"An alert must lead to a safe investigation. Defined signal to Alert and action group to Support runbook to Reconciled outcome.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Defined signal:</strong> Has an explicit time window <em>Next: Evaluates a threshold.</em></li><li><strong>Alert and action group:</strong> Notifies the owning team <em>Next: Links the investigation.</em></li><li><strong>Support runbook:</strong> Verifies the operation <em>Next: Applies approved recovery.</em></li><li><strong>Reconciled outcome:</strong> Confirms the repaired work</li></ol></details>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Signal</th>\n<th>Starting alert design</th>\n<th>Important caveat</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Stale Pending/RetryPending work</td>\n<td>Age threshold plus durable reconciliation coverage</td>\n<td>Log sampling/window can misrepresent actual state</td>\n</tr>\n<tr>\n<td>Broker backlog/oldest work</td>\n<td>Sustained age/count rather than one transient spike</td>\n<td>Counts alone do not describe business priority</td>\n</tr>\n<tr>\n<td>DLQ growth</td>\n<td>New unhandled failures with an owner</td>\n<td>A message in DLQ is not fixed or automatically replayed</td>\n</tr>\n<tr>\n<td>Function/HTTP dependency failure</td>\n<td>Rate/category/latency over a useful window</td>\n<td>Successful retries and ingestion delay affect interpretation</td>\n</tr>\n<tr>\n<td>Stream lag/checkpoint failures</td>\n<td>Partition progress, retention headroom and sink health</td>\n<td>More consumers do not fix a bad sink or a hot partition</td>\n</tr>\n<tr>\n<td>Durable stalled/failed instance</td>\n<td>Instance age/history plus current reservation</td>\n<td>Runtime Completed can include compensation, not fulfillment</td>\n</tr>\n<tr>\n<td>Missing telemetry</td>\n<td>Exporter/cap/ingestion health signal</td>\n<td>An empty query should not silently mean healthy business processing</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"runbook-for-one-failed-operation\">Runbook for one failed operation</h2>\n<ol>\n<li>Identify the environment, resource, source record, business operation and relevant window.</li>\n<li>Check whether a source intent was captured and whether its latest state is authoritative.</li>\n<li>Inspect the destination’s existing result before any resubmission.</li>\n<li>Classify invalid data, denied access, transient dependency, conflict, exhausted attempts, or uncertain outcome.</li>\n<li>Correct the actual cause through the approved owner/change process.</li>\n<li>Retry or replay only the eligible operation, preserving its intended identity and frozen payload.</li>\n<li>Verify the destination effect, source write-back and queue/checkpoint state separately.</li>\n<li>Reconcile totals, retain sanitized evidence, and close the alert only when its condition is resolved.</li>\n</ol>\n<p>Never put tokens, Function keys, callback URLs with signatures, or complete customer documents into alert messages. Restrict log/trace access and policy/workflow editing.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/apptraces\" target=\"_blank\" rel=\"noreferrer\">AppTraces table</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/apprequests\" target=\"_blank\" rel=\"noreferrer\">AppRequests table</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/appdependencies\" target=\"_blank\" rel=\"noreferrer\">AppDependencies table</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule\" target=\"_blank\" rel=\"noreferrer\">Log search alerts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups\" target=\"_blank\" rel=\"noreferrer\">Action groups</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Choose an alert's business condition, time window, owner and safe action, then test its recovery and false-positive behavior.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating a log query as a complete authoritative work inventory or replaying all failures without inspecting destination state.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>KQL examples are source/schema reviewed and the fixture's expected result is checked offline; they are not claimed executed in your workspace.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "trace-an-operation",
+    "order": 25,
+    "type": "chapter",
+    "title": "Trace one CRM operation across its evidence",
+    "summary": "Follow the business ID through capture, dispatch, processing, warehouse acceptance and source write-back without confusing it with a telemetry trace.",
+    "level": "beginner",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation",
+    "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--trace-an-operation",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Several IDs describe the same journey",
+        "id": "several-ids-describe-the-same-journey"
+      },
+      {
+        "level": 2,
+        "text": "Start with the actual operation state",
+        "id": "start-with-the-actual-operation-state"
+      },
+      {
+        "level": 2,
+        "text": "Match the Azure surfaces",
+        "id": "match-the-azure-surfaces"
+      },
+      {
+        "level": 2,
+        "text": "Configure telemetry export deliberately",
+        "id": "configure-telemetry-export-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Check what may be missing",
+        "id": "check-what-may-be-missing"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "deployment-and-cost",
+    "order": 26,
+    "title": "26 - Deployment, testing, and cost",
+    "summary": "Move configuration safely between environments and understand what drives the bill.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 2,
+    "route": "#/learn/dynamics-365-integrations/deployment-and-cost",
+    "recordFile": "chapter--dynamics-365-integrations--deployment-and-cost",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

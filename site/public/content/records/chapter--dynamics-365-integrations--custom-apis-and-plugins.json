@@ -1,0 +1,149 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "custom-apis-and-plugins",
+  "order": 7,
+  "title": "07 - Custom APIs and plug-in boundaries",
+  "summary": "Expose business operations and keep external side effects out of fragile synchronous paths.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/custom-apis-and-plugins",
+  "recordFile": "chapter--dynamics-365-integrations--custom-apis-and-plugins",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Dataverse business events",
+      "id": "dataverse-business-events"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 7,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A Custom API defines a named Dataverse operation with a request and response contract. A plug-in is server-side code registered for an operation in the event pipeline; it can implement a Custom API or react to supported messages.</p>\n<p>These are not competing transports. An external application can call a Custom API through the Web API or SDK.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Use a business operation when callers should request an intent, such as “Submit order,” rather than perform a fragile sequence of unrelated row updates.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Decision</th>\n<th>Why it matters</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Pipeline stage</td>\n<td>Determines which data is available and when validation occurs</td>\n</tr>\n<tr>\n<td>Synchronous or asynchronous</td>\n<td>Determines whether the caller waits</td>\n</tr>\n<tr>\n<td>Filtering attributes and images</td>\n<td>Control triggering and available before/after values</td>\n</tr>\n<tr>\n<td>Transaction boundary</td>\n<td>Determines which Dataverse changes can roll back together</td>\n</tr>\n<tr>\n<td>External call</td>\n<td>Creates an independent failure and side-effect boundary</td>\n</tr>\n</tbody>\n</table></div><p>A permitted outbound HTTP call from a plug-in is possible, but a slow dependency can delay the original request. If an external service succeeds and the Dataverse transaction later rolls back, the external effect does not automatically disappear.</p>\n<p>For reliable handoff, assess an asynchronous pattern or a durable intent/outbox design instead of assuming two systems share one transaction.</p>\n<h3 id=\"dataverse-business-events\">Dataverse business events</h3>\n<p>Dataverse business events expose selected meaningful events through <strong>catalogs and categories</strong>. A custom action, commonly defined with a Custom API, can represent a fact such as “Order submitted” rather than forcing every subscriber to infer business meaning from a generic row update.</p>\n<p>The existing Dataverse event framework remains relevant. A catalog improves discovery; it does not create a durable broker or mean the action contains all downstream processing.</p>\n<p>For Power Automate’s <strong>When an action is performed</strong> trigger, the action must be cataloged and the caller needs the documented access. See the <a href=\"#/learn/dynamics-365-integrations/power-automate-and-connectors#choose-the-right-dataverse-trigger\">trigger choices</a>.</p>\n<p>These are <strong>Dataverse</strong> business events. F&amp;O has a separate business/data event catalog in the optional ERP track; neither platform’s event feature requires dual-write.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A Custom API expresses business intent</strong><p>This path is inside Dataverse. An unrelated external API would have its own transaction and recovery boundary.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-custom-business-operation-5ccccbe8e0fe.svg\" alt=\"A Custom API expresses business intent. Authorized caller to Custom API to Plug-in handler to Caller.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Authorized caller:</strong> Requests Submit order <em>Next: Calls the named operation.</em></li><li><strong>Custom API:</strong> Defines inputs and outputs <em>Next: Invokes its handler.</em></li><li><strong>Plug-in handler:</strong> Validates business intent <em>Next: Returns the agreed result.</em></li><li><strong>Caller:</strong> Distinguishes pending work</li></ol></details>\n      </figcaption>\n    </figure><p><code>Submit order</code> validates the order and records submission intent. A separate process delivers warehouse work. The response distinguishes “submission recorded” from “warehouse accepted.”</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can choosing synchronous execution make a warehouse API part of the Dataverse database transaction?</p>\n<p><strong>Answer:</strong> No. Waiting for an HTTP call does not create a distributed rollback boundary.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api\" target=\"_blank\" rel=\"noreferrer\">Create and use Custom APIs</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Dataverse event framework</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/business-events\" target=\"_blank\" rel=\"noreferrer\">Dataverse business events and catalogs</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-automate/dataverse/action-trigger\" target=\"_blank\" rel=\"noreferrer\">Trigger flows with Dataverse actions</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Expose business intent with explicit inputs and outputs, and keep only necessary work in the synchronous Dataverse transaction.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Assuming an external HTTP side effect automatically rolls back when the Dataverse save fails.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A Custom API defines an operation, a plug-in implements logic, and a cataloged business event exposes meaningful notification.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "keys-concurrency-and-bulk",
+    "order": 6,
+    "type": "chapter",
+    "title": "Match records, protect concurrency, and choose bulk APIs",
+    "summary": "Separate alternate keys, upsert, ETags, request batches, same-table bulk operations, and safe throttling recovery.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/keys-concurrency-and-bulk",
+    "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--keys-concurrency-and-bulk",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Four identifiers with different jobs",
+        "id": "four-identifiers-with-different-jobs"
+      },
+      {
+        "level": 2,
+        "text": "Alternate keys and upsert",
+        "id": "alternate-keys-and-upsert"
+      },
+      {
+        "level": 2,
+        "text": "Optimistic concurrency",
+        "id": "optimistic-concurrency"
+      },
+      {
+        "level": 2,
+        "text": "Batch is not one universal transaction",
+        "id": "batch-is-not-one-universal-transaction"
+      },
+      {
+        "level": 2,
+        "text": "Throttling and recovery",
+        "id": "throttling-and-recovery"
+      },
+      {
+        "level": 2,
+        "text": "Expected learning result",
+        "id": "expected-learning-result"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "power-automate-and-connectors",
+    "order": 8,
+    "title": "08 - Power Automate and connectors",
+    "summary": "Understand triggers, actions, custom connectors, connection identity, and solution-aware flows.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/power-automate-and-connectors",
+    "recordFile": "chapter--dynamics-365-integrations--power-automate-and-connectors",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Choose the right Dataverse trigger",
+        "id": "choose-the-right-dataverse-trigger"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

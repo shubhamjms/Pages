@@ -1,0 +1,284 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "application-user-workshop",
+  "order": 5,
+  "type": "chapter",
+  "title": "Configure the CRM application user and verify access",
+  "summary": "Use the current admin-center path and least-privilege roles before running any real sandbox API request.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop",
+  "recordFile": "topic--dynamics-365-integrations--identity-and-access--application-user-workshop",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Prerequisites and safety",
+      "id": "prerequisites-and-safety"
+    },
+    {
+      "level": 2,
+      "text": "Configure the application user",
+      "id": "configure-the-application-user"
+    },
+    {
+      "level": 2,
+      "text": "Plan the privileges",
+      "id": "plan-the-privileges"
+    },
+    {
+      "level": 2,
+      "text": "Verify the effective caller",
+      "id": "verify-the-effective-caller"
+    },
+    {
+      "level": 2,
+      "text": "Configure the guarded C# workshop",
+      "id": "configure-the-guarded-c-workshop"
+    },
+    {
+      "level": 2,
+      "text": "Diagnose failures at the right boundary",
+      "id": "diagnose-failures-at-the-right-boundary"
+    },
+    {
+      "level": 2,
+      "text": "Expected learning result",
+      "id": "expected-learning-result"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 5,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "05 - Identity and Dataverse access",
+    "route": "#/learn/dynamics-365-integrations/identity-and-access"
+  },
+  "html": "<h2 id=\"prerequisites-and-safety\">Prerequisites and safety</h2>\n<p><strong>Lab type: approved Dataverse sandbox.</strong> This page does not create users or assign roles automatically. An administrator with appropriate rights must authorize the setup. No username/password or production secret is needed for the examples.</p>\n<p>First complete the local capstone checks. For real access, choose either an approved developer identity or the supported workload identity setup. Do not assume the principal resolved on your laptop is the Function’s deployed managed identity.</p>\n<h2 id=\"configure-the-application-user\">Configure the application user</h2>\n<p>Microsoft’s current Power Platform admin-center guidance uses:</p>\n<ol>\n<li><strong>Manage &gt; Environments</strong>; open the intended sandbox.</li>\n<li><strong>Settings &gt; Users + permissions &gt; Application users</strong>.</li>\n<li><strong>+ New app user &gt; + Add an app</strong>; select the intended app registration.</li>\n<li>For a managed identity, enter its <strong>application/client ID</strong>, as described in the current guidance—not its resource name or principal/object ID.</li>\n<li>Choose the intended business unit and required fields.</li>\n<li>Select the approved security roles, save the selection, and create the application user.</li>\n</ol>\n<p>The Entra overview screenshot in the parent lesson identifies client, object and tenant IDs. It is not the Application users form. The course intentionally does not fabricate an admin-center screenshot where the source page has none.</p>\n<h2 id=\"plan-the-privileges\">Plan the privileges</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Exercise</th>\n<th>Rights to discuss with the administrator</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Identity check</td>\n<td>Access required for the supported authentication path; WhoAmI does not prove every table privilege</td>\n</tr>\n<tr>\n<td>Contact workshop</td>\n<td>Read/Create/Write and, only for approved cleanup, Delete on the training Contact records</td>\n</tr>\n<tr>\n<td>Order capstone</td>\n<td>Read and Write on the intended Sales Order records; access to the custom integration columns</td>\n</tr>\n<tr>\n<td>Order snapshot</td>\n<td>Read on relevant order lines, products, customer references and transaction currencies</td>\n</tr>\n<tr>\n<td>Relationships</td>\n<td>Appropriate Append/Append To and target access when the exercise actually associates records</td>\n</tr>\n<tr>\n<td>Column security</td>\n<td>Additional permission if any required column is secured</td>\n</tr>\n</tbody>\n</table></div><p>Privilege depth, business-unit ownership, teams, sharing and column security can affect the result. A role name alone is not the complete authorization specification. The lab’s <code>TRAINING-</code> guard is an additional code restriction, <strong>not a Dataverse security boundary</strong>.</p>\n<h2 id=\"verify-the-effective-caller\">Verify the effective caller</h2>\n<p>Send an authorized read-only request:</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">GET [Sandbox URI]/api/data/v9.2/WhoAmI()\nAuthorization: Bearer [token for this Dataverse resource]\nAccept: application/json\nOData-Version: 4.0\nOData-MaxVersion: 4.0\n</code></pre>\n<p>Record only safe identity/environment evidence. Never paste the token into a screenshot or a committed <code>.http</code> file. Then read one specifically approved training record and verify that a prohibited operation is denied.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Prove identity first, then a permitted record operation</strong><p>A valid WhoAmI response is not proof of all table rights. Do not use the administrator's account to hide missing workload access.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/identity-and-access/figures/integration-crm-access-verification-e674738f082a.svg\" alt=\"Prove identity first, then a permitted record operation. Intended caller to Dataverse identity to Training table.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Intended caller:</strong> Requests a Dataverse token <em>Next: Sends read-only WhoAmI.</em></li><li><strong>Dataverse identity:</strong> Resolves the actual caller <em>Next: Test a permitted record.</em></li><li><strong>Training table:</strong> Checks the assigned rights</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"configure-the-guarded-c-workshop\">Configure the guarded C# workshop</h2>\n<p>The capstone defaults to local mocks. Real CRM access requires:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">$env:Lab__Mode = 'Sandbox'\n$env:Lab__SandboxConfirmation = 'I-CONFIRM-THIS-IS-A-SANDBOX'\n$env:Lab__DataverseUrl = 'https://REPLACE-WITH-APPROVED-SANDBOX.crm.dynamics.com/'\n</code></pre>\n<p>Replace the URL <strong>before</strong> running. These environment variables do not contain a password or token. Use an approved sign-in mechanism such as a developer CLI session; actual credentials stay outside source control.</p>\n<p><code>Lab__AllowWrites=true</code> is an additional opt-in used only after write approval. The contact commands separately require explicit write/delete arguments. Do not set a write flag merely to make a failing read pass.</p>\n<h2 id=\"diagnose-failures-at-the-right-boundary\">Diagnose failures at the right boundary</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>Investigate</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Cannot obtain a token</td>\n<td>Actual credential, tenant, supported flow, identity/network access</td>\n</tr>\n<tr>\n<td>HTTP 401</td>\n<td>Resource audience, token issuer/expiry and target environment</td>\n</tr>\n<tr>\n<td>HTTP 403</td>\n<td>Application user, security role/depth, ownership, sharing or secured columns</td>\n</tr>\n<tr>\n<td>Contact works, order fails</td>\n<td>Different table/column and relationship permissions</td>\n</tr>\n<tr>\n<td>Works in Visual Studio, fails in Azure</td>\n<td>Different principal, credential selection and network</td>\n</tr>\n<tr>\n<td>HTTP 429</td>\n<td>Service protection and concurrency, not an excuse to elevate privileges</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"expected-learning-result\">Expected learning result</h2>\n<p>You can identify the app client ID, actual caller, environment, permitted operation and denied operation. Keep a small sanitized access checklist—not a copy of credentials.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users\" target=\"_blank\" rel=\"noreferrer\">Manage application users</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-single-tenant-server-server-authentication\" target=\"_blank\" rel=\"noreferrer\">Server-to-server authentication</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges\" target=\"_blank\" rel=\"noreferrer\">Dataverse security model</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Check the actual identity and environment role with a read-only request before enabling a training write.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Using the app's object ID instead of its client ID, or assigning administrator rights merely because a request failed.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Authentication, environment membership, and each row/table privilege are separate checks.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "web-api-and-sdk",
+    "order": 6,
+    "title": "06 - Dataverse APIs and SDKs",
+    "summary": "Choose the Web API or a supported SDK, then plan bulk operations, paging, concurrency, and service-protection handling.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 4,
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk",
+    "recordFile": "chapter--dynamics-365-integrations--web-api-and-sdk",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Follow the CRM API exercises",
+        "id": "follow-the-crm-api-exercises"
+      },
+      {
+        "level": 3,
+        "text": "Bulk operations are not all the same",
+        "id": "bulk-operations-are-not-all-the-same"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "dataverse",
+        "slug": "read-query-and-page",
+        "order": 6,
+        "type": "chapter",
+        "title": "Read CRM records, lookups, and all pages",
+        "summary": "Construct a limited query, understand related data, and follow only trusted server-provided continuation links.",
+        "level": "beginner",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/read-query-and-page",
+        "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--read-query-and-page",
+        "readingTime": 8,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What you will read",
+            "id": "what-you-will-read"
+          },
+          {
+            "level": 2,
+            "text": "Read one row",
+            "id": "read-one-row"
+          },
+          {
+            "level": 2,
+            "text": "Filter and select a bounded list",
+            "id": "filter-and-select-a-bounded-list"
+          },
+          {
+            "level": 2,
+            "text": "Retrieve related information",
+            "id": "retrieve-related-information"
+          },
+          {
+            "level": 2,
+            "text": "Follow all pages safely",
+            "id": "follow-all-pages-safely"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the compiled client",
+            "id": "inspect-the-compiled-client"
+          },
+          {
+            "level": 2,
+            "text": "Expected result and checks",
+            "id": "expected-result-and-checks"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "dataverse",
+        "slug": "create-update-and-associate",
+        "order": 6,
+        "type": "chapter",
+        "title": "Create, conditionally update, and associate CRM rows",
+        "summary": "Run a guarded contact workshop, inspect actual HTTP semantics, and keep cleanup limited to the record you created.",
+        "level": "beginner",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/create-update-and-associate",
+        "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--create-update-and-associate",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Prerequisites and safety",
+            "id": "prerequisites-and-safety"
+          },
+          {
+            "level": 2,
+            "text": "Create and read the returned identity",
+            "id": "create-and-read-the-returned-identity"
+          },
+          {
+            "level": 2,
+            "text": "Update only the observed version",
+            "id": "update-only-the-observed-version"
+          },
+          {
+            "level": 2,
+            "text": "Associate a lookup deliberately",
+            "id": "associate-a-lookup-deliberately"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the exact C# helper and commands",
+            "id": "inspect-the-exact-c-helper-and-commands"
+          },
+          {
+            "level": 2,
+            "text": "Clean up exactly your created Contact",
+            "id": "clean-up-exactly-your-created-contact"
+          },
+          {
+            "level": 2,
+            "text": "Failure checks",
+            "id": "failure-checks"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "dataverse",
+        "slug": "keys-concurrency-and-bulk",
+        "order": 6,
+        "type": "chapter",
+        "title": "Match records, protect concurrency, and choose bulk APIs",
+        "summary": "Separate alternate keys, upsert, ETags, request batches, same-table bulk operations, and safe throttling recovery.",
+        "level": "beginner",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/keys-concurrency-and-bulk",
+        "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--keys-concurrency-and-bulk",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Four identifiers with different jobs",
+            "id": "four-identifiers-with-different-jobs"
+          },
+          {
+            "level": 2,
+            "text": "Alternate keys and upsert",
+            "id": "alternate-keys-and-upsert"
+          },
+          {
+            "level": 2,
+            "text": "Optimistic concurrency",
+            "id": "optimistic-concurrency"
+          },
+          {
+            "level": 2,
+            "text": "Batch is not one universal transaction",
+            "id": "batch-is-not-one-universal-transaction"
+          },
+          {
+            "level": 2,
+            "text": "Throttling and recovery",
+            "id": "throttling-and-recovery"
+          },
+          {
+            "level": 2,
+            "text": "Expected learning result",
+            "id": "expected-learning-result"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

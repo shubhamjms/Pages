@@ -1,0 +1,173 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "message-contract-and-sender",
+  "order": 15,
+  "type": "chapter",
+  "title": "Write and inspect a C# training sender",
+  "summary": "Send an explicit synthetic contract with stable message identity and distinguish broker acceptance from business success.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/service-bus/message-contract-and-sender",
+  "recordFile": "topic--dynamics-365-integrations--service-bus--message-contract-and-sender",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "The sample's boundary",
+      "id": "the-samples-boundary"
+    },
+    {
+      "level": 2,
+      "text": "Body and broker metadata are different",
+      "id": "body-and-broker-metadata-are-different"
+    },
+    {
+      "level": 2,
+      "text": "Read the compiled sender",
+      "id": "read-the-compiled-sender"
+    },
+    {
+      "level": 2,
+      "text": "Where the command runs",
+      "id": "where-the-command-runs"
+    },
+    {
+      "level": 2,
+      "text": "Only after approved Azure setup",
+      "id": "only-after-approved-azure-setup"
+    },
+    {
+      "level": 2,
+      "text": "What the result means",
+      "id": "what-the-result-means"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 15,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "15 - Azure Service Bus",
+    "route": "#/learn/dynamics-365-integrations/service-bus"
+  },
+  "html": "<h2 id=\"the-samples-boundary\">The sample’s boundary</h2>\n<p>This sender targets the fixed queue <strong><code>training-orders</code></strong> in a public-Azure namespace you explicitly select. It creates a synthetic validation message, not a real CRM event or warehouse order.</p>\n<p>Use only a dedicated, approved sandbox queue and identity. The send command below <strong>writes one broker message</strong> and may incur charges. We do not run it against Azure as part of the course build or offline checks.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A deliberate training command sends one message</strong><p>The command waits for broker acceptance. The validation-only consumer does not call a warehouse; repeated sends can still be received again.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/service-bus/figures/integration-csharp-training-send-b9ed0412b78f.svg\" alt=\"A deliberate training command sends one message. Explicit CLI command to TrainingQueueSender to Service Bus to Validation Function.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Explicit CLI command:</strong> Requires training confirmation <em>Next: Builds the known contract.</em></li><li><strong>TrainingQueueSender:</strong> Uses the developer credential <em>Next: Sends to training-orders.</em></li><li><strong>Service Bus:</strong> Accepts or rejects the send <em>Next: Training consumer receives.</em></li><li><strong>Validation Function:</strong> Validates and settles only</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"body-and-broker-metadata-are-different\">Body and broker metadata are different</h2>\n<p>The exact body is:</p>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"orderNumber\": \"TRAINING-1001\",\n  \"customerNumber\": \"TRAINING-C104\",\n  \"quantity\": 2\n}\n</code></pre>\n<p>The Function’s JSON contract rejects unknown properties. Do not add an <code>operationId</code> field to this body without updating the contract and its tests. The sample places operation identity in broker metadata instead.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Broker field</th>\n<th>Sample value</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>MessageId</code></td>\n<td>CLI argument such as <code>TRAINING-SUB-1001-01</code></td>\n<td>Stable identity of the send operation; preserve on a retry of the same intent</td>\n</tr>\n<tr>\n<td><code>CorrelationId</code></td>\n<td><code>TRAINING-TRACE-1001</code></td>\n<td>Trace the related training journey</td>\n</tr>\n<tr>\n<td><code>ContentType</code></td>\n<td><code>application/json</code></td>\n<td>Describes the body format; it does not validate JSON</td>\n</tr>\n<tr>\n<td><code>Subject</code></td>\n<td><code>TrainingOrderValidation</code></td>\n<td>Describes the message purpose</td>\n</tr>\n<tr>\n<td>Application property <code>contractVersion</code></td>\n<td><code>training-order-v1</code></td>\n<td>An explicit contract discriminator</td>\n</tr>\n<tr>\n<td><code>TimeToLive</code></td>\n<td>30 minutes</td>\n<td>A deliberate teaching retention request, not a universal production default</td>\n</tr>\n</tbody>\n</table></div><p>A broker <code>MessageId</code> does not itself implement end-to-end idempotency. Duplicate detection is an entity feature with its own configured window; a consumer can still see repeated delivery after lock loss or a crash.</p>\n<h2 id=\"read-the-compiled-sender\">Read the compiled sender</h2>\n<p>This helper belongs to the <a href=\"#/learn/dynamics-365-integrations/azure-functions/build-http-function\">complete C# isolated-worker project</a>. Add <a href=\"./content/labs/crm-functions/TrainingQueueSender.cs\">TrainingQueueSender.cs</a> alongside its other files if you downloaded an earlier version.</p>\n<p class=\"code-download\"><strong>TrainingQueueSender.cs</strong> · <a href=\"./content/labs/crm-functions/TrainingQueueSender.cs\" download=\"TrainingQueueSender.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.RegularExpressions;\r\nusing Azure.Core;\r\nusing Azure.Messaging.ServiceBus;\r\n\r\nnamespace CrmIntegrationTraining;\r\n\r\npublic static class TrainingQueueSender\r\n{\r\n    public const string QueueName = \"training-orders\";\r\n\r\n    public static ServiceBusMessage CreateMessage(string operationId)\r\n    {\r\n        if (!Regex.IsMatch(operationId, @\"\\ATRAINING-[A-Za-z0-9-]{1,60}\\z\",\r\n            RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))\r\n            throw new ArgumentException(\"Use a stable TRAINING- operation ID containing letters, digits, or hyphens.\", nameof(operationId));\r\n\r\n        var order = new TrainingOrder(\"TRAINING-1001\", \"TRAINING-C104\", 2);\r\n        var message = new ServiceBusMessage(BinaryData.FromObjectAsJson(order))\r\n        {\r\n            MessageId = operationId,\r\n            CorrelationId = \"TRAINING-TRACE-1001\",\r\n            ContentType = \"application/json\",\r\n            Subject = \"TrainingOrderValidation\",\r\n            TimeToLive = TimeSpan.FromMinutes(30)\r\n        };\r\n        message.ApplicationProperties[\"contractVersion\"] = \"training-order-v1\";\r\n        return message;\r\n    }\r\n\r\n    public static async Task SendAsync(\r\n        string fullyQualifiedNamespace,\r\n        string operationId,\r\n        TokenCredential credential,\r\n        CancellationToken cancellationToken)\r\n    {\r\n        if (!Regex.IsMatch(fullyQualifiedNamespace,\r\n            @\"\\A[a-z][a-z0-9-]{4,48}[a-z0-9]\\.servicebus\\.windows\\.net\\z\",\r\n            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))\r\n            throw new ArgumentException(\"Provide a public-Azure Service Bus namespace host, without a scheme or path.\", nameof(fullyQualifiedNamespace));\r\n\r\n        var message = CreateMessage(operationId);\r\n        await using var client = new ServiceBusClient(fullyQualifiedNamespace, credential);\r\n        await using var sender = client.CreateSender(QueueName);\r\n        await sender.SendMessageAsync(message, cancellationToken);\r\n    }\r\n}\r\n</code></pre><p>The namespace guard accepts the public-Azure <strong>host only</strong>, not a URL, a SAS connection string, or an arbitrary endpoint. National-cloud endpoints would require a separately reviewed example. The synthetic body and fixed queue are intentional restrictions, not a general sender API.</p>\n<p>This is a one-shot command, so the client/sender are disposed when the operation finishes. A long-running service should reuse appropriate SDK clients instead of recreating them for every message.</p>\n<h2 id=\"where-the-command-runs\">Where the command runs</h2>\n<p><code>Program.cs</code> checks for the exact send mode <strong>before</strong> starting the Functions host. The send mode uses a non-interactive <code>DefaultAzureCredential</code> chain for an approved local developer identity. The normal deployed Function uses its separately configured managed identity.</p>\n<p>Download the latest <a href=\"./content/labs/crm-functions/Program.cs\">Program.cs</a>, <a href=\"./content/labs/crm-functions/SampleChecks.cs\">SampleChecks.cs</a>, and <a href=\"./content/labs/crm-functions/CrmIntegrationTraining.csproj\">project file</a> with the helper. The project directly references <code>Azure.Messaging.ServiceBus</code>; do not use the retired <code>WindowsAzure.ServiceBus</code> or <code>Microsoft.Azure.ServiceBus</code> libraries for this example.</p>\n<p>First build and run <strong>offline</strong> checks:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet build .\\CrmIntegrationTraining.csproj\ndotnet .\\bin\\Debug\\net10.0\\CrmIntegrationTraining.dll --self-test\n</code></pre>\n<p>Expected: <strong>13 local checks</strong>, with no Azure connection. Five of them inspect message metadata/body and reject a non-training operation ID; the other eight validate the synthetic JSON contract.</p>\n<h2 id=\"only-after-approved-azure-setup\">Only after approved Azure setup</h2>\n<ol>\n<li>Create the dedicated <code>training-orders</code> queue and verify the namespace.</li>\n<li>Sign in through a supported developer credential, for example an approved Azure CLI session.</li>\n<li>Give <strong>that developer identity</strong> the required Data Sender role at the intended scope. Resource visibility alone is not enough.</li>\n<li>Inspect the command, substitute only the approved host, and explicitly confirm the training send:</li>\n</ol>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet .\\bin\\Debug\\net10.0\\CrmIntegrationTraining.dll --send-training-message &lt;approved-name&gt;.servicebus.windows.net TRAINING-SUB-1001-01 --confirm-training\n</code></pre>\n<p>The angle-bracket host is a placeholder, not a literal PowerShell argument. Replace it with the approved namespace before execution.</p>\n<p>The command does <strong>not</strong> load <code>local.settings.json</code> to select its namespace. Its host argument and selected developer identity are explicit; the Function listener uses its own settings.</p>\n<h2 id=\"what-the-result-means\">What the result means</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Observation</th>\n<th>Correct conclusion</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Send awaits successfully</td>\n<td>Service Bus accepted the message; no warehouse result is implied</td>\n</tr>\n<tr>\n<td>Send throws</td>\n<td>The caller must handle the error or uncertain outcome; do not print success</td>\n</tr>\n<tr>\n<td>Validation consumer completes</td>\n<td>Synthetic validation finished; still no warehouse operation</td>\n</tr>\n<tr>\n<td>Same command sent twice</td>\n<td>Duplicate broker sends are possible; behavior depends on entity deduplication and consumer delivery</td>\n</tr>\n<tr>\n<td>Invalid operation ID or namespace</td>\n<td>The sender throws before sending</td>\n</tr>\n</tbody>\n</table></div><p>Never fire-and-forget <code>SendMessageAsync</code>. Await acceptance and retain the operation identity when deciding whether a retry represents the same work.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does <code>ContentType = application/json</code> make an incompatible body valid?</p>\n<p><strong>Answer:</strong> No. The receiver still parses and validates the agreed schema.</p>\n<p><strong>Question:</strong> Should an uncertain network retry create a new <code>MessageId</code>?</p>\n<p><strong>Answer:</strong> Not when it is the same business intent. Use the original operation identity and the destination’s repeat/recovery design.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dotnet-get-started-with-queues\" target=\"_blank\" rel=\"noreferrer\">.NET Service Bus queue quickstart</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Send acceptance and settlement</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection\" target=\"_blank\" rel=\"noreferrer\">Duplicate detection</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Inspect the exact queue, developer identity, synthetic contract, operation ID, and explicit confirmation before sending.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Changing MessageId on a retry of the same intent or assuming ContentType validates an incompatible JSON body.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The send command writes a broker message; offline checks never connect to Azure or imply warehouse acceptance.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "identity-and-dataverse-delivery",
+    "order": 15,
+    "type": "chapter",
+    "title": "Service Bus identity, Dataverse delivery, and Key Vault",
+    "summary": "Configure the CRM sender and Function receiver independently and follow each credential and network boundary.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery",
+    "recordFile": "topic--dynamics-365-integrations--service-bus--identity-and-dataverse-delivery",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "One namespace, several distinct callers",
+        "id": "one-namespace-several-distinct-callers"
+      },
+      {
+        "level": 2,
+        "text": "Configure the Function's identity-based connection",
+        "id": "configure-the-functions-identity-based-connection"
+      },
+      {
+        "level": 2,
+        "text": "Configure native Dataverse delivery separately",
+        "id": "configure-native-dataverse-delivery-separately"
+      },
+      {
+        "level": 2,
+        "text": "Where a SAS key and Key Vault fit",
+        "id": "where-a-sas-key-and-key-vault-fit"
+      },
+      {
+        "level": 2,
+        "text": "Network and access checks",
+        "id": "network-and-access-checks"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "settlement-and-dead-letter-recovery",
+    "order": 15,
+    "type": "chapter",
+    "title": "Locks, settlement, dead-lettering, and safe replay",
+    "summary": "Decide when to complete, retry, defer, or investigate work without losing uncertain business outcomes.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/service-bus/settlement-and-dead-letter-recovery",
+    "recordFile": "topic--dynamics-365-integrations--service-bus--settlement-and-dead-letter-recovery",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "A received message is not a completed order",
+        "id": "a-received-message-is-not-a-completed-order"
+      },
+      {
+        "level": 2,
+        "text": "Choose the settlement action deliberately",
+        "id": "choose-the-settlement-action-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Classify the failure before retrying",
+        "id": "classify-the-failure-before-retrying"
+      },
+      {
+        "level": 2,
+        "text": "Understand the dead-letter queue",
+        "id": "understand-the-dead-letter-queue"
+      },
+      {
+        "level": 2,
+        "text": "Controlled replay runbook",
+        "id": "controlled-replay-runbook"
+      },
+      {
+        "level": 2,
+        "text": "Observe the C# training consumer safely",
+        "id": "observe-the-c-training-consumer-safely"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

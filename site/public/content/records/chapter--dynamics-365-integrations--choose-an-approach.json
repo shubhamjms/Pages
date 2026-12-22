@@ -1,0 +1,174 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "foundations",
+  "slug": "choose-an-approach",
+  "order": 3,
+  "title": "03 - Choose an integration approach",
+  "summary": "Turn timing, volume, ownership, and support requirements into a defensible technology choice.",
+  "type": "chapter",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "readingTime": 4,
+  "route": "#/learn/dynamics-365-integrations/choose-an-approach",
+  "recordFile": "chapter--dynamics-365-integrations--choose-an-approach",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Walk the decision tree",
+      "id": "walk-the-decision-tree"
+    },
+    {
+      "level": 3,
+      "text": "Compare implementation starting points",
+      "id": "compare-implementation-starting-points"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Apply the tree to three requirements",
+      "id": "apply-the-tree-to-three-requirements"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE foundations and design",
+  "position": 3,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>An integration decision balances business behavior with platform capabilities. The simplest reliable design is usually better than including every available Azure service.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Start with these questions:</p>\n<ol>\n<li>Which CRM / CE app, Dataverse environment, and interface are involved? Use the optional ERP track for F&amp;O-specific requirements.</li>\n<li>Is an immediate final answer required?</li>\n<li>What are the normal volume, peak volume, and payload size?</li>\n<li>Can the destination be unavailable, and for how long?</li>\n<li>Who owns each field and supports failures?</li>\n<li>Are there residency, networking, licensing, or audit requirements?</li>\n</ol>\n<h3 id=\"walk-the-decision-tree\">Walk the decision tree</h3>\n<p>Choose <strong>one requirement at a time</strong>. Reporting, operational submission, and on-screen stock display may need different paths within the same solution.</p>\n<p><img src=\"./content/learning/dynamics-365-integrations/images/integration-decision-tree.svg\" alt=\"Five-question integration decision tree: analytical access, virtual data, batch exchange, immediate API response, or background work and events.\" loading=\"lazy\" /></p>\n<p><em>Original teaching illustration. A YES selects a starting point; follow NO downward. This is a pattern-selection aid, not a guarantee that a product supports a particular interface.</em></p>\n<p>The same decisions in reading order:</p>\n<ol>\n<li><strong>Reporting or analysis only?</strong> Investigate a supported analytical link or export.</li>\n<li><strong>Need external data in the app without an ordinary local copy?</strong> Consider a virtual table if its provider, security, and performance fit.</li>\n<li><strong>Scheduled or bulk exchange?</strong> Investigate a pipeline or the product’s batch interfaces.</li>\n<li><strong>Need the final result before continuing?</strong> Investigate a supported request-response API or connector, with an acceptable deadline.</li>\n<li><strong>Otherwise, what is the background requirement?</strong> A command requests work from an accountable consumer; an event announces a fact to interested subscribers. Choose the broker or delivery mechanism to match.</li>\n</ol>\n<p>After selecting the pattern, choose who implements it: an existing application, Power Automate, Logic Apps, Functions, or another suitable host. <strong>Pattern first, product second.</strong></p>\n<h3 id=\"compare-implementation-starting-points\">Compare implementation starting points</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Requirement</th>\n<th>First option to investigate</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>One operational read or update</td>\n<td>Supported API or connector</td>\n</tr>\n<tr>\n<td>Approval or business notification</td>\n<td>Power Automate</td>\n</tr>\n<tr>\n<td>Azure-managed multi-system workflow</td>\n<td>Logic Apps</td>\n</tr>\n<tr>\n<td>Custom processing code</td>\n<td>Functions or another appropriate application host</td>\n</tr>\n<tr>\n<td>Durable business work during outages</td>\n<td>Service Bus with a consumer</td>\n</tr>\n<tr>\n<td>Scheduled import/export</td>\n<td>Data pipeline or product-specific batch API</td>\n</tr>\n<tr>\n<td>External data without ordinary replication</td>\n<td>Virtual tables</td>\n</tr>\n<tr>\n<td>Reporting and data engineering</td>\n<td>Supported analytical linking/export</td>\n</tr>\n</tbody>\n</table></div><p>The table gives starting points, not universal answers. Provider capabilities, service tiers, and product limits still need checking.</p>\n<p><strong>Use the tree</strong> to narrow the options and explain your reasoning. <strong>Avoid using it as a sizing or security approval.</strong> Validate the actual Dynamics product, peak load, destination contract, failure behavior, licensing, and operational ownership before committing.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<p>The warehouse can be unavailable for an hour. A direct synchronous call from the Sales save operation would make warehouse availability part of the sales experience. A queue lets Northstar retain pending work and process it after recovery.</p>\n<p>Do not add API Management, Event Grid, or a second queue unless a concrete requirement justifies each one.</p>\n<h3 id=\"apply-the-tree-to-three-requirements\">Apply the tree to three requirements</h3>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-integrations-decision-examples-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-integrations-decision-examples-title\">The requirement changes the answer</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-decision-examples-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-decision-examples-case-1\">Submit NS-1001 while the warehouse may be offline</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. State the need</strong><span>Sales can continue with a pending status; accepted work must survive an outage.</span></li><li><strong>2. Follow the tree</strong><span>Not reporting or batch; no immediate final answer; this is work to do.</span></li><li><strong>3. Choose a starting point</strong><span>A durable queue plus a consumer and tracked business results.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Validate delivery, retries and reconciliation. The queue is justified by outage buffering, not fashion.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-decision-examples-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-decision-examples-case-2\">Obtain an immediate stock answer</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. State the need</strong><span>A decision requires the operational stock answer before continuing.</span></li><li><strong>2. Follow the tree</strong><span>An immediate result is needed, with a defined timeout and failure experience.</span></li><li><strong>3. Choose a starting point</strong><span>A supported request-response API; assess a virtual provider for an in-app external view instead.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Do not silently substitute an old report when the requirement is current operational truth.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-integrations-decision-examples-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-integrations-decision-examples-case-3\">Load tomorrow's product prices tonight</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. State the need</strong><span>An agreed nightly window is acceptable for a group of product updates.</span></li><li><strong>2. Follow the tree</strong><span>This is scheduled data exchange, not a queue command for every user interaction.</span></li><li><strong>3. Choose a starting point</strong><span>A supported pipeline or product batch API with mapping and row-level results.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Checkpoint safely and reconcile rejected rows before declaring the batch complete.</p>\n      </section>\n    </div><h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Should we use a UI automation robot when a supported API exists?</p>\n<p><strong>Answer:</strong> Usually not. RPA can help when no suitable interface exists, but screen changes and user-session dependencies introduce additional failure modes.</p>\n<p><strong>Question:</strong> We selected a queue. Have we also selected the programming language and hosting plan?</p>\n<p><strong>Answer:</strong> No. The queue answers a delivery question. Consumer implementation, hosting, identity, and operational requirements are separate choices.</p>\n<p><strong>Question:</strong> Must reporting and order submission follow the same branch?</p>\n<p><strong>Answer:</strong> No. Apply the decision tree to each distinct requirement, then join the necessary components into one understandable architecture.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/integration/integration-get-started\" target=\"_blank\" rel=\"noreferrer\">Get started with integration architecture</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services\" target=\"_blank\" rel=\"noreferrer\">Choose Azure messaging services</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Evaluate one requirement at a time, including peak load, outages, security, cost, and operational ownership.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Adding queues, gateways, or orchestration simply because another architecture diagram contains them.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Justify the pattern first and then select the smallest supported implementation that meets it.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "foundations",
+    "slug": "integration-patterns",
+    "order": 2,
+    "title": "02 - Understand the integration patterns",
+    "summary": "Compare immediate requests, background work, events, batches, synchronization, and virtualization.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 5,
+    "route": "#/learn/dynamics-365-integrations/integration-patterns",
+    "recordFile": "chapter--dynamics-365-integrations--integration-patterns",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Follow the operational patterns",
+        "id": "follow-the-operational-patterns"
+      },
+      {
+        "level": 3,
+        "text": "Follow the data-access patterns",
+        "id": "follow-the-data-access-patterns"
+      },
+      {
+        "level": 3,
+        "text": "When to use and when to avoid",
+        "id": "when-to-use-and-when-to-avoid"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "foundations",
+    "slug": "data-contracts",
+    "order": 4,
+    "title": "04 - Define the data contract",
+    "summary": "Agree identifiers, field meaning, ownership, versions, and success before implementing a connection.",
+    "type": "chapter",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "readingTime": 5,
+    "route": "#/learn/dynamics-365-integrations/data-contracts",
+    "recordFile": "chapter--dynamics-365-integrations--data-contracts",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Read the annotated order",
+        "id": "read-the-annotated-order"
+      },
+      {
+        "level": 3,
+        "text": "Define ownership and results",
+        "id": "define-ownership-and-results"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Compare a retry with a new operation",
+        "id": "compare-a-retry-with-a-new-operation"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

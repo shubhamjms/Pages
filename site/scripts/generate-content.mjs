@@ -7,6 +7,7 @@ import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import YAML from "yaml";
 import { renderColumnFormats } from "./column-formats.mjs";
+import { zipSync } from "fflate";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentRoot = path.join(projectRoot, "content");
@@ -311,6 +312,179 @@ function buildScreenshotCallouts(data, document) {
       </figcaption>
     </figure>`,
     text: `${figure.label} ${text} ${caption}`,
+  };
+}
+
+export function renderIntegrationDiagram(data, sourcePath) {
+  const field = "integration-diagram";
+  const id = requireString(data?.id, `${field}.id`, sourcePath);
+  assertSlug(id, sourcePath);
+  const title = requireString(data.title, `${field}.title`, sourcePath);
+  const caption = requireString(data.caption, `${field}.caption`, sourcePath);
+  if (!Array.isArray(data.steps) || data.steps.length < 2 || data.steps.length > 5) {
+    throw new Error(`${sourcePath}: ${field} requires two to five steps.`);
+  }
+  const wrap = (text) => text.split(/\s+/).reduce((lines, word) => {
+    if (word.length > 26) throw new Error(`${sourcePath}: ${field} labels contain a word longer than 26 characters.`);
+    const last = lines.at(-1);
+    if (last && last.length + word.length + 1 <= 26) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
+  const steps = data.steps.map((step, index) => {
+    const label = requireString(step?.label, `${field}.steps[${index}].label`, sourcePath);
+    const detail = requireString(step?.detail, `${field}.steps[${index}].detail`, sourcePath);
+    const lines = wrap(detail);
+    if (label.length > 24 || lines.length > 2) {
+      throw new Error(`${sourcePath}: ${field} needs labels up to 24 characters and details up to two short lines.`);
+    }
+    const via = index < data.steps.length - 1
+      ? requireString(step.via, `${field}.steps[${index}].via`, sourcePath)
+      : "";
+    if (via.length > 26 || (index === data.steps.length - 1 && step.via !== undefined)) {
+      throw new Error(`${sourcePath}: ${field} needs short connectors and no connector after the final step.`);
+    }
+    return { label, detail, lines, via };
+  });
+  const width = 480;
+  const height = 48 + steps.length * 128 + (steps.length - 1) * 54;
+  const description = steps.map(({ label, detail, via }, index) =>
+    `${index + 1}. ${label}: ${detail}${via ? ` Next: ${via}.` : ""}`).join(" ");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${id}-title ${id}-description">
+  <title id="${id}-title">${escapeXml(title)}</title>
+  <desc id="${id}-description">${escapeXml(description)}</desc>
+  <defs><marker id="${id}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="${width}" height="${height}" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    ${steps.map(({ label, lines, via }, index) => {
+      const top = 24 + index * 182;
+      return `<rect x="24" y="${top}" width="432" height="128" rx="12" fill="${index % 2 ? "#e9f6f0" : "#eaf4ff"}" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="${top + 36}" r="19" fill="#245b7e"/>
+    <text x="52" y="${top + 45}" text-anchor="middle" fill="#ffffff" font-weight="700">${index + 1}</text>
+    <text x="84" y="${top + 45}" font-weight="700">${escapeXml(label)}</text>
+    ${lines.map((line, i) => `<text x="42" y="${top + 82 + i * 32}">${escapeXml(line)}</text>`).join("\n    ")}
+    ${via ? `<path d="M52 ${top + 136}V${top + 172}" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#${id}-arrow)"/><text x="84" y="${top + 162}">${escapeXml(via)}</text>` : ""}`;
+    }).join("\n    ")}
+  </g>
+</svg>\n`;
+  return { id, title, caption, steps, svg, width, height, description };
+}
+
+export function renderLearningNotes(data, sourcePath) {
+  const fields = [
+    ["bestPractice", "best", "Best practice"],
+    ["commonError", "error", "Common error"],
+    ["remember", "remember", "Learning checkpoint"],
+  ];
+  if (!data || typeof data !== "object" || Array.isArray(data)
+      || Object.keys(data).some((key) => !fields.some(([name]) => name === key))) {
+    throw new Error(`${sourcePath}: learningNotes requires bestPractice, commonError, and remember text.`);
+  }
+  const notes = fields.map(([name, kind, label]) => {
+    const text = requireString(data[name], `learningNotes.${name}`, sourcePath);
+    if (text.length < 20 || text.length > 420) {
+      throw new Error(`${sourcePath}: learningNotes.${name} must contain 20-420 characters.`);
+    }
+    return { kind, label, text };
+  });
+  return {
+    html: `<aside class="learning-notes" aria-label="Learning takeaways">${notes.map(({ kind, label, text }) =>
+      `<section class="learning-notes__item learning-notes__item--${kind}" role="note" aria-label="${label}"><p class="learning-notes__label">${label}</p><p>${escapeHtml(text)}</p></section>`).join("")}</aside>`,
+    text: notes.map(({ label, text }) => `${label} ${text}`).join(" "),
+  };
+}
+
+function buildIntegrationDiagram(data, document) {
+  const figure = renderIntegrationDiagram(data, document.sourcePath);
+  const digest = createHash("sha256").update(figure.svg).digest("hex").slice(0, 12);
+  const directory = path.posix.join(path.posix.dirname(sourceLabel(document.absolutePath).replace(/^content\//, "")), "figures");
+  const relativeFigure = `${directory}/integration-${figure.id}-${digest}.svg`;
+  fs.mkdirSync(path.join(publicContentRoot, directory), { recursive: true });
+  fs.writeFileSync(path.join(publicContentRoot, relativeFigure), figure.svg);
+  return {
+    id: figure.id,
+    html: `<figure class="integration-diagram">
+      <div class="integration-diagram__heading"><strong>${escapeHtml(figure.title)}</strong><p>${escapeHtml(figure.caption)}</p></div>
+      <img src="./content/${relativeFigure}" alt="${escapeHtml(figure.title)}. ${escapeHtml(figure.steps.map(({ label }) => label).join(" to "))}." width="${figure.width}" height="${figure.height}" loading="lazy">
+      <figcaption>Original scenario illustration, not a portal screenshot.
+        <details><summary>Read the diagram labels</summary><ol>${figure.steps.map(({ label, detail, via }) =>
+          `<li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(detail)}${via ? ` <em>Next: ${escapeHtml(via)}.</em>` : ""}</li>`).join("")}</ol></details>
+      </figcaption>
+    </figure>`,
+    text: `${figure.title} ${figure.caption} ${figure.description}`,
+  };
+}
+
+const functionTrainingFiles = new Map([
+  ["CrmIntegrationTraining.csproj", "xml"], ["Program.cs", "csharp"],
+  ["OrderValidator.cs", "csharp"], ["TrainingSettings.cs", "csharp"],
+  ["Responses.cs", "csharp"], ["ValidateOrderFunction.cs", "csharp"],
+  ["QueueValidationFunction.cs", "csharp"], ["DataverseIdentityFunction.cs", "csharp"],
+  ["KeyVaultAccessFunction.cs", "csharp"], ["SampleChecks.cs", "csharp"],
+  ["TrainingQueueSender.cs", "csharp"],
+  ["host.json", "json"], ["local.settings.example.json", "json"],
+]);
+
+function buildTrainingCode(filename, document) {
+  const file = filename.trim();
+  const language = functionTrainingFiles.get(file);
+  if (!language) throw new Error(`${document.sourcePath}: unsupported training-code file "${file}".`);
+  const source = fs.readFileSync(path.join(projectRoot, "labs", "crm-functions", file), "utf8");
+  const output = path.join(publicContentRoot, "labs", "crm-functions");
+  fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, file), source);
+  return {
+    html: `<p class="code-download"><strong>${escapeHtml(file)}</strong> &middot; <a href="./content/labs/crm-functions/${file}" download="${file}">Download this exact file</a></p><pre aria-label="${language} code sample"><code class="language-${language}">${escapeHtml(source)}</code></pre>`,
+    text: source,
+  };
+}
+
+const capstoneFiles = [
+  ".gitignore", "README.md",
+  "Core/CrmCapstone.Core.csproj", "Core/Contracts.cs", "Core/LabSettings.cs",
+  "Core/SqliteRecordStore.cs", "Core/AzureTableRecordStore.cs", "Core/LocalCrmOrders.cs",
+  "Core/ExecutionContextDecoder.cs", "Core/DataverseTransport.cs", "Core/DataverseOrdersClient.cs",
+  "Core/DataverseContactsClient.cs", "Core/WarehouseServices.cs", "Core/IntegrationService.cs",
+  "LocalHost/CrmCapstone.LocalHost.csproj", "LocalHost/Program.cs", "LocalHost/IntegrationEndpoints.cs",
+  "LocalHost/WarehouseEndpoints.cs", "LocalHost/Middleware/ApiExceptionHandler.cs",
+  "LocalHost/ContactWorkshopCommands.cs", "LocalHost/LabChecks.cs", "LocalHost/OperationalChecks.cs",
+  "LocalHost/Properties/launchSettings.json", "LocalHost/requests.http",
+  "Functions/CrmCapstone.Functions.csproj", "Functions/Program.cs", "Functions/DispatchSender.cs",
+  "Functions/HttpFunctions.cs", "Functions/QueueFunctions.cs",
+  "Functions/host.json", "Functions/local.settings.example.json", "Functions/requests.http",
+  "Fixtures/salesorder-update.json", "Fixtures/training-cloudevent.json", "Fixtures/synthetic-state-history.json",
+  "Patterns/CrmCapstone.Patterns.csproj", "Patterns/Program.cs", "Patterns/PatternContracts.cs",
+  "Patterns/TrainingPatternService.cs", "Patterns/ReservationFunctions.cs", "Patterns/GridReceiptFunction.cs",
+  "Patterns/StreamCheckpointGate.cs", "Patterns/PatternChecks.cs",
+  "Patterns/host.json", "Patterns/local.settings.example.json",
+  "Monitoring/trace-operation.kql", "Monitoring/stale-business-work.kql", "Monitoring/synthetic-state-exercise.kql",
+];
+
+function publishCapstoneLab() {
+  const output = path.join(publicContentRoot, "labs", "crm-capstone");
+  fs.mkdirSync(output, { recursive: true });
+  const archive = {};
+  for (const file of capstoneFiles) {
+    const content = fs.readFileSync(path.join(projectRoot, "labs", "crm-capstone", file));
+    const destination = path.join(output, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, content);
+    archive[`crm-capstone/${file}`] = content;
+  }
+  fs.writeFileSync(path.join(output, "crm-capstone.zip"), zipSync(archive, { level: 6 }));
+}
+
+function buildCapstoneCode(filename, document) {
+  const file = filename.trim();
+  if (!capstoneFiles.includes(file)) {
+    throw new Error(`${document.sourcePath}: unsupported capstone-code file "${file}".`);
+  }
+  const source = fs.readFileSync(path.join(projectRoot, "labs", "crm-capstone", file), "utf8");
+  const language = file.endsWith(".cs") ? "csharp" : file.endsWith(".json") ? "json"
+    : file.endsWith(".csproj") ? "xml" : file.endsWith(".http") ? "http" : file.endsWith(".kql") ? "kusto" : "text";
+  return {
+    html: `<p class="code-download"><strong>${escapeHtml(file)}</strong> &middot; <a href="./content/labs/crm-capstone/${file}" download="${escapeHtml(path.basename(file))}">Download this exact file</a></p><pre aria-label="${language} code sample"><code class="language-${language}">${escapeHtml(source)}</code></pre>`,
+    text: source,
   };
 }
 
@@ -640,6 +814,7 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   const calloutText = [];
   const columnFormatIds = new Set();
   const flowExplorerIds = new Set();
+  const integrationDiagramIds = new Set();
 
   markdown.renderer.rules.heading_open = (tokens, index, options, environment, renderer) => {
     const heading = headingQueue.shift();
@@ -696,6 +871,25 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
       calloutText.push(explorer.text);
       return explorer.html;
     }
+    if (language === "integration-diagram") {
+      const figure = buildIntegrationDiagram(YAML.parse(tokens[index].content), document);
+      if (integrationDiagramIds.has(figure.id)) {
+        throw new Error(`${document.sourcePath}: duplicate integration-diagram id "${figure.id}".`);
+      }
+      integrationDiagramIds.add(figure.id);
+      calloutText.push(figure.text);
+      return figure.html;
+    }
+    if (language === "training-code") {
+      const code = buildTrainingCode(tokens[index].content, document);
+      calloutText.push(code.text);
+      return code.html;
+    }
+    if (language === "capstone-code") {
+      const code = buildCapstoneCode(tokens[index].content, document);
+      calloutText.push(code.text);
+      return code.html;
+    }
     if (language === "field-settings") {
       if (fieldSettingsHtml) throw new Error(`${document.sourcePath}: only one field-settings reference is allowed per page.`);
       fieldSettingsHtml = renderFieldSettings(
@@ -735,11 +929,14 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   };
 
   const sourceBody = options.contentShortcuts ? expandContentShortcuts(document.body) : document.body;
-  let html = sanitizeHtml(markdown.render(sourceBody), {
+  const notes = document.data.learningNotes === undefined
+    ? null : renderLearningNotes(document.data.learningNotes, document.sourcePath);
+  if (notes) calloutText.push(notes.text);
+  let html = sanitizeHtml(markdown.render(sourceBody) + (notes?.html ?? ""), {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "figure", "figcaption", "details", "summary", "iframe", "fieldset", "legend", "label", "input"]),
     allowedAttributes: {
       "*": ["id", "class", "role", "aria-label", "aria-labelledby", "aria-describedby", "tabindex"],
-      a: ["href", "title", "target", "rel"],
+      a: ["href", "title", "target", "rel", "download"],
       img: ["src", "alt", "title", "width", "height", "loading"],
       iframe: ["src", "title", "loading", "referrerpolicy", "allow", "allowfullscreen"],
       input: ["type", "name", "value", "checked", "aria-controls"],
@@ -1011,8 +1208,8 @@ function buildGuide(guideSlug) {
     const topicSlugs = topicGroups
       ? topicGroups.flatMap(({ topics }) => topics)
       : optionalStringArray(document.data.topics, "topics", document.sourcePath);
-    if (new Set(topicSlugs).size !== topicSlugs.length || (topicSlugs.length && presentation !== "roadmap")) {
-      throw new Error(`${document.sourcePath}: topics must be unique and belong to a roadmap chapter.`);
+    if (new Set(topicSlugs).size !== topicSlugs.length) {
+      throw new Error(`${document.sourcePath}: topics must be unique within a chapter.`);
     }
     if (sequenceTopics && !topicSlugs.length) {
       throw new Error(`${document.sourcePath}: sequenceTopics requires at least one topic.`);
@@ -2030,6 +2227,7 @@ export function generateContent() {
   const articles = buildArticles(topicSlugs);
   const linkedinArticles = buildLinkedInArticles();
   const guides = buildGuides();
+  publishCapstoneLab();
   publishResolveRequestLab();
   publishChapterLab(
     "learning/dynamics-365-crm/chapters/21-dataverse-apis-and-external-integration.md",

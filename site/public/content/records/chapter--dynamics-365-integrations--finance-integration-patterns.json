@@ -1,0 +1,174 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "finance-operations",
+  "slug": "finance-integration-patterns",
+  "order": 28,
+  "title": "28 - Finance and Operations integration patterns",
+  "summary": "Start the optional ERP track by choosing between operational APIs, batch exchange, events, and cross-product data access.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/finance-integration-patterns",
+  "recordFile": "chapter--dynamics-365-integrations--finance-integration-patterns",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Do not choose only by record count",
+      "id": "do-not-choose-only-by-record-count"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Optional A - Finance and Operations integration patterns",
+  "position": 28,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>This begins the <strong>separate Finance and Operations track</strong> for Dynamics 365 Finance and Supply Chain Management. Complete the CRM / CE path first, or enter here when you specifically need ERP integration. These interfaces are not alternate names for Dataverse APIs.</p>\n<p>Microsoft’s integration guidance separates synchronous business processing from asynchronous batch processing. Calling an API with an asynchronous client method does not change the server-side processing pattern.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>ERP requirement</th>\n<th>Pattern to investigate</th>\n<th>Main considerations</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Read or update public data entities</td>\n<td>OData</td>\n<td>Entity keys, legal entity, permissions, paging, business validation</td>\n</tr>\n<tr>\n<td>Execute an X++ business operation</td>\n<td>Custom service</td>\n<td>Explicit service contract, JSON/SOAP endpoint, authorization, error handling</td>\n</tr>\n<tr>\n<td>Import/export data packages</td>\n<td>Data management package REST API</td>\n<td>External scheduling, execution IDs, job status, staging and target errors</td>\n</tr>\n<tr>\n<td>Exchange recurring files/packages</td>\n<td>Recurring integrations</td>\n<td>F&amp;O scheduling, project mappings, supported formats, deployment support</td>\n</tr>\n<tr>\n<td>Announce a business milestone</td>\n<td>Business event</td>\n<td>Catalog, lightweight schema, activation, supported endpoint, consumer recovery</td>\n</tr>\n<tr>\n<td>Notify entity create/update/delete</td>\n<td>Data event</td>\n<td>Power Platform integration, entity eligibility, activation, company scope</td>\n</tr>\n<tr>\n<td>Keep mapped CE and F&amp;O records aligned</td>\n<td>Dual-write</td>\n<td>Separate cross-product design with keys, dependencies, ownership, coupling</td>\n</tr>\n<tr>\n<td>Access F&amp;O data through Dataverse without ordinary replication</td>\n<td>F&amp;O virtual tables</td>\n<td>Provider setup, entity availability, user mapping, runtime ERP availability</td>\n</tr>\n<tr>\n<td>Analyze ERP information</td>\n<td>Supported analytical architecture</td>\n<td>Eligibility, freshness, capacity, and access; not an operational write interface</td>\n</tr>\n</tbody>\n</table></div><p>Follow <a href=\"#/learn/dynamics-365-integrations/finance-and-scm-apis\">29 - APIs and batch interfaces</a> and <a href=\"#/learn/dynamics-365-integrations/finance-events-and-dual-write\">30 - Business and data events</a> for ERP-specific integration. Only then compare <a href=\"#/learn/dynamics-365-integrations/dual-write\">31 - Dual-write</a> and <a href=\"#/learn/dynamics-365-integrations/finance-virtual-tables\">32 - F&amp;O virtual tables</a> when the requirement crosses into CE.</p>\n<h3 id=\"do-not-choose-only-by-record-count\">Do not choose only by record count</h3>\n<p>Evaluate business timing, peak volume, entity business logic, payload size, frequency, company context, and recovery requirements. Microsoft’s volume examples are guidance, not universal hard thresholds.</p>\n<p>Also verify the deployment. The package REST API supports documented cloud/on-premises scenarios, while recurring integrations are not supported for F&amp;O on-premises. Never infer support merely because both products have an endpoint called OData.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>An ERP batch has its own completion model</strong><p>This is an F&amp;O package-processing example, not a Dataverse bulk API. Poll the execution and inspect row errors.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-finance-batch-choice-0764a9c96043.svg\" alt=\"An ERP batch has its own completion model. External integrator to F&amp;O data management to Integration monitor.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>External integrator:</strong> Prepares an ERP data package <em>Next: Schedules a package job.</em></li><li><strong>F&amp;O data management:</strong> Processes entities in batch <em>Next: Reports execution status.</em></li><li><strong>Integration monitor:</strong> Inspects staging and results</li></ol></details>\n      </figcaption>\n    </figure><p>Northstar might load a supplier catalog through an ERP data-management job, request an immediate operational lookup through a supported API, and publish an invoice-posted business event. These are three requirements with different completion evidence.</p>\n<p>The CRM order integration still works with a non-Dynamics warehouse; adopting F&amp;O does not retroactively make dual-write mandatory.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is a successful package scheduling response proof that every row imported?</p>\n<p><strong>Answer:</strong> No. Track the execution and inspect processing errors before declaring success.</p>\n<p><strong>Question:</strong> Is this the main CRM integration method-selection page?</p>\n<p><strong>Answer:</strong> No. It is the optional ERP counterpart. Dataverse methods remain in Lessons 05-10.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/integration-overview\" target=\"_blank\" rel=\"noreferrer\">F&amp;O integration overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/data-management-api\" target=\"_blank\" rel=\"noreferrer\">Package API and recurring-integration comparison</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/recurring-integrations\" target=\"_blank\" rel=\"noreferrer\">Recurring integrations and deployment support</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Choose the ERP interface from timing, entity behavior, company context, volume, and recovery rather than reusing a CRM recipe.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Assuming Finance and Operations shares Dataverse endpoints, event catalogs, or deployment support.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>This is an optional ERP track; general CRM integration does not require adopting F&amp;O or dual-write.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "azure-capstone-setup",
+    "order": 27,
+    "type": "chapter",
+    "title": "Run the optional Azure Functions capstone adapter",
+    "summary": "Wire native CRM context, durable Table state, a separate dispatch queue and a protected mock warehouse without treating a compile as a cloud deployment.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup",
+    "recordFile": "topic--dynamics-365-integrations--end-to-end-order--azure-capstone-setup",
+    "readingTime": 8,
+    "headings": [
+      {
+        "level": 2,
+        "text": "This is a separate cloud path",
+        "id": "this-is-a-separate-cloud-path"
+      },
+      {
+        "level": 2,
+        "text": "Architecture and contracts",
+        "id": "architecture-and-contracts"
+      },
+      {
+        "level": 2,
+        "text": "Resources to create and approve",
+        "id": "resources-to-create-and-approve"
+      },
+      {
+        "level": 2,
+        "text": "Identity matrix",
+        "id": "identity-matrix"
+      },
+      {
+        "level": 2,
+        "text": "Configure the example settings",
+        "id": "configure-the-example-settings"
+      },
+      {
+        "level": 2,
+        "text": "Choose one native delivery route",
+        "id": "choose-one-native-delivery-route"
+      },
+      {
+        "level": 3,
+        "text": "HTTP webhook",
+        "id": "http-webhook"
+      },
+      {
+        "level": 3,
+        "text": "Native Azure endpoint",
+        "id": "native-azure-endpoint"
+      },
+      {
+        "level": 2,
+        "text": "Inspect receiver, sender, worker, and reconciliation",
+        "id": "inspect-receiver-sender-worker-and-reconciliation"
+      },
+      {
+        "level": 2,
+        "text": "Build and verify live only after approval",
+        "id": "build-and-verify-live-only-after-approval"
+      },
+      {
+        "level": 2,
+        "text": "Cleanup and limits",
+        "id": "cleanup-and-limits"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "finance-operations",
+    "slug": "finance-and-scm-apis",
+    "order": 29,
+    "title": "29 - Finance and Supply Chain APIs",
+    "summary": "Choose data entities, custom services, or asynchronous data-management jobs for ERP work.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/finance-and-scm-apis",
+    "recordFile": "chapter--dynamics-365-integrations--finance-and-scm-apis",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Choose the correct ERP interface",
+        "id": "choose-the-correct-erp-interface"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

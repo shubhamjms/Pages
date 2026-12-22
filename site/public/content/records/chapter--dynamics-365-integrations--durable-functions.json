@@ -1,0 +1,305 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "durable-functions",
+  "order": 12,
+  "title": "12 - Durable Functions",
+  "summary": "Coordinate long-running work without confusing orchestration state with business transactions.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "readingTime": 4,
+  "route": "#/learn/dynamics-365-integrations/durable-functions",
+  "recordFile": "chapter--dynamics-365-integrations--durable-functions",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "Follow the orchestration workshop",
+      "id": "follow-the-orchestration-workshop"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Configure the orchestration boundary",
+      "id": "configure-the-orchestration-boundary"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "setup-replay-and-storage",
+      "order": 12,
+      "type": "chapter",
+      "title": "Set up isolated Durable Functions and understand replay",
+      "summary": "Choose the orchestration backend, task hub, storage and identity before enabling the reservation-only sample.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage",
+      "recordFile": "topic--dynamics-365-integrations--durable-functions--setup-replay-and-storage",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What this example actually does",
+          "id": "what-this-example-actually-does"
+        },
+        {
+          "level": 2,
+          "text": "Map the resources",
+          "id": "map-the-resources"
+        },
+        {
+          "level": 2,
+          "text": "Build and run offline checks",
+          "id": "build-and-run-offline-checks"
+        },
+        {
+          "level": 2,
+          "text": "Enable only the intended local workflow",
+          "id": "enable-only-the-intended-local-workflow"
+        },
+        {
+          "level": 2,
+          "text": "Why replay restricts code",
+          "id": "why-replay-restricts-code"
+        },
+        {
+          "level": 2,
+          "text": "Distributed deployment",
+          "id": "distributed-deployment"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "build-reservation-workflow",
+      "order": 12,
+      "type": "chapter",
+      "title": "Build and inspect the C# reservation workflow",
+      "summary": "Follow a real compiled starter, orchestrator, and activity implementation without calling a synthetic reservation a completed order.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/durable-functions/build-reservation-workflow",
+      "recordFile": "topic--dynamics-365-integrations--durable-functions--build-reservation-workflow",
+      "readingTime": 7,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Four functions with four roles",
+          "id": "four-functions-with-four-roles"
+        },
+        {
+          "level": 2,
+          "text": "Read the exact entry points",
+          "id": "read-the-exact-entry-points"
+        },
+        {
+          "level": 2,
+          "text": "Inspect the persistent business service",
+          "id": "inspect-the-persistent-business-service"
+        },
+        {
+          "level": 2,
+          "text": "Manual local-host request",
+          "id": "manual-local-host-request"
+        },
+        {
+          "level": 2,
+          "text": "Verification levels",
+          "id": "verification-levels"
+        },
+        {
+          "level": 2,
+          "text": "Check your understanding",
+          "id": "check-your-understanding"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-processing",
+      "slug": "review-timeouts-and-compensation",
+      "order": 12,
+      "type": "chapter",
+      "title": "External review, durable deadlines, and compensation",
+      "summary": "Handle approval, timeout and failed reversal without pretending a long-running workflow is a distributed transaction.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/durable-functions/review-timeouts-and-compensation",
+      "recordFile": "topic--dynamics-365-integrations--durable-functions--review-timeouts-and-compensation",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Review is a business event, not an open HTTP connection",
+          "id": "review-is-a-business-event-not-an-open-http-connection"
+        },
+        {
+          "level": 2,
+          "text": "Follow each branch",
+          "id": "follow-each-branch"
+        },
+        {
+          "level": 2,
+          "text": "What if release fails?",
+          "id": "what-if-release-fails"
+        },
+        {
+          "level": 2,
+          "text": "Deployment and retained history",
+          "id": "deployment-and-retained-history"
+        },
+        {
+          "level": 2,
+          "text": "Local checks and cleanup",
+          "id": "local-checks-and-cleanup"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 12,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Durable Functions adds stateful orchestration to Azure Functions. It records orchestration progress so a workflow can wait, resume, and coordinate multiple activities.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>Responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Orchestrator</td>\n<td>Defines the workflow sequence using deterministic orchestration code</td>\n</tr>\n<tr>\n<td>Activity</td>\n<td>Performs work such as calling the warehouse or Dataverse</td>\n</tr>\n<tr>\n<td>Durable timer</td>\n<td>Waits without keeping an ordinary request open</td>\n</tr>\n<tr>\n<td>External event</td>\n<td>Resumes a waiting orchestration when a business signal arrives</td>\n</tr>\n<tr>\n<td>Instance ID</td>\n<td>Identifies one orchestration instance</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<h3 id=\"follow-the-orchestration-workshop\">Follow the orchestration workshop</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Page</th>\n<th>Practical focus</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage\">Setup, replay, and storage</a></td>\n<td>Select the isolated extension, task hub/backend, identity, and local/cloud verification boundary</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/durable-functions/build-reservation-workflow\">Build a reservation workflow</a></td>\n<td>Compiled starter/orchestrator/activity code and persistent synthetic reservation operations</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/durable-functions/review-timeouts-and-compensation\">Review, timers, and compensation</a></td>\n<td>External events, deterministic deadlines, safe compensation, failed recovery and deployment compatibility</td>\n</tr>\n</tbody>\n</table></div><figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-durable-dashboard-callouts-e34ed2491c13.svg\" alt=\"Orchestration evidence with labeled callouts.\" width=\"1802\" height=\"676\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn Durable Task Scheduler dashboard. This is the scheduler's orchestration view, not a Function app queue or a screenshot of the Northstar lab. Other durable backends have their own supported monitoring experience. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/durable-task/scheduler/durable-task-scheduler-dashboard\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-durable-dashboard.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Runtime-state filters:</strong> Separate Running, Completed, Failed, and Pending.</li><li><strong>Instance search:</strong> Trace the intended orchestration instance.</li><li><strong>Instance result:</strong> Inspect history; status alone is not every business proof.</li></ul>\n      </figcaption>\n    </figure><p>Consider Durable Functions for multi-step processes, fan-out/fan-in, waiting for approval, or polling a long-running job.</p>\n<p>Orchestrators can replay. Keep direct network calls and other nondeterministic side effects in activities, using the supported orchestration APIs for time and waiting. Activities can also execute again after failures, so their external operations must be designed for safe repetition.</p>\n<p>Compensation is a business action, such as requesting a reservation release. It is not a database rollback across all participating systems, and compensation can fail too.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-the-orchestration-boundary\">Configure the orchestration boundary</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Area</th>\n<th>Configuration or code responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Starter</td>\n<td>Validate/authenticate the request, choose an instance identity, return a truthful accepted/status contract</td>\n</tr>\n<tr>\n<td>Orchestrator</td>\n<td>Deterministic coordination only; use durable timers/events rather than ordinary sleeps or direct network calls</td>\n</tr>\n<tr>\n<td>Activities</td>\n<td>External I/O, mapping and business work; make repeated attempts safe</td>\n</tr>\n<tr>\n<td>Task hub / backend</td>\n<td>Select the supported durable storage/backend configuration and isolate environments/slots appropriately</td>\n</tr>\n<tr>\n<td>Retry policy</td>\n<td>Retry eligible failures with bounds; do not retry permanent business rejection indefinitely</td>\n</tr>\n<tr>\n<td>Compensation</td>\n<td>Define explicit reversal actions and their own failure/reconciliation path</td>\n</tr>\n</tbody>\n</table></div><p>Use the isolated-worker Durable extension, not an in-process package copied from an older tutorial. A task-hub name and storage/backend permissions are operational configuration, not business authorization.</p>\n<p>Monitor orchestration status, activity attempts, age of waiting instances, and failed compensation. Never place tokens or secret values in orchestration input/output or persisted history. Durable state can outlive an individual Function execution.</p>\n<p><strong>Choose ordinary Functions</strong> for a short independent handler; <strong>choose Durable</strong> when persisted coordination/waiting is actually needed. Durable is not a reason to keep a user’s HTTP request open for hours.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Long-running coordination belongs to an orchestrator</strong><p>Network calls run in activities. The orchestrator can replay; persisted workflow state is not a distributed database rollback.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-durable-order-route-5271c27ce303.svg\" alt=\"Long-running coordination belongs to an orchestrator. Starter to Orchestrator to Activity to Orchestrator.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Starter:</strong> Creates an orchestration <em>Next: Schedules the workflow.</em></li><li><strong>Orchestrator:</strong> Coordinates durable steps <em>Next: Schedules an activity.</em></li><li><strong>Activity:</strong> Calls the warehouse API <em>Next: Returns its result.</em></li><li><strong>Orchestrator:</strong> Waits or records progress</li></ol></details>\n      </figcaption>\n    </figure><p>An orchestration requests a stock reservation, waits for warehouse confirmation, and then requests shipping. If confirmation misses the agreed deadline, it escalates or initiates a documented cancellation path.</p>\n<p>Northstar does not hold a Dataverse save transaction open while waiting hours for a warehouse.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does durable orchestration guarantee an external order is created exactly once?</p>\n<p><strong>Answer:</strong> No. Persisted workflow state does not create exactly-once side effects in an unrelated API. Use operation identifiers and destination-supported idempotency or reconciliation.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview\" target=\"_blank\" rel=\"noreferrer\">Durable Functions overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-code-constraints\" target=\"_blank\" rel=\"noreferrer\">Orchestrator code constraints</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Keep deterministic coordination in orchestrators and external side effects in idempotent activities.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Making direct network calls from replaying orchestration code or treating compensation as distributed rollback.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Choose a supported durable backend and inspect instance history without persisting secrets in workflow data.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "deployment-and-operations",
+    "order": 11,
+    "type": "chapter",
+    "title": "Deploy and operate the Function connection",
+    "summary": "Make configuration, identity, host storage, networking, monitoring, and recovery part of the implementation.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations",
+    "recordFile": "topic--dynamics-365-integrations--azure-functions--deployment-and-operations",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Deployment is more than publishing the DLL",
+        "id": "deployment-is-more-than-publishing-the-dll"
+      },
+      {
+        "level": 2,
+        "text": "Configuration ownership",
+        "id": "configuration-ownership"
+      },
+      {
+        "level": 2,
+        "text": "Safe release sequence",
+        "id": "safe-release-sequence"
+      },
+      {
+        "level": 2,
+        "text": "Do not confuse these timeouts",
+        "id": "do-not-confuse-these-timeouts"
+      },
+      {
+        "level": 2,
+        "text": "Monitoring that proves something useful",
+        "id": "monitoring-that-proves-something-useful"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "setup-replay-and-storage",
+    "order": 12,
+    "type": "chapter",
+    "title": "Set up isolated Durable Functions and understand replay",
+    "summary": "Choose the orchestration backend, task hub, storage and identity before enabling the reservation-only sample.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage",
+    "recordFile": "topic--dynamics-365-integrations--durable-functions--setup-replay-and-storage",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What this example actually does",
+        "id": "what-this-example-actually-does"
+      },
+      {
+        "level": 2,
+        "text": "Map the resources",
+        "id": "map-the-resources"
+      },
+      {
+        "level": 2,
+        "text": "Build and run offline checks",
+        "id": "build-and-run-offline-checks"
+      },
+      {
+        "level": 2,
+        "text": "Enable only the intended local workflow",
+        "id": "enable-only-the-intended-local-workflow"
+      },
+      {
+        "level": 2,
+        "text": "Why replay restricts code",
+        "id": "why-replay-restricts-code"
+      },
+      {
+        "level": 2,
+        "text": "Distributed deployment",
+        "id": "distributed-deployment"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

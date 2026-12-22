@@ -1,0 +1,273 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "settlement-and-dead-letter-recovery",
+  "order": 15,
+  "type": "chapter",
+  "title": "Locks, settlement, dead-lettering, and safe replay",
+  "summary": "Decide when to complete, retry, defer, or investigate work without losing uncertain business outcomes.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/service-bus/settlement-and-dead-letter-recovery",
+  "recordFile": "topic--dynamics-365-integrations--service-bus--settlement-and-dead-letter-recovery",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "A received message is not a completed order",
+      "id": "a-received-message-is-not-a-completed-order"
+    },
+    {
+      "level": 2,
+      "text": "Choose the settlement action deliberately",
+      "id": "choose-the-settlement-action-deliberately"
+    },
+    {
+      "level": 2,
+      "text": "Classify the failure before retrying",
+      "id": "classify-the-failure-before-retrying"
+    },
+    {
+      "level": 2,
+      "text": "Understand the dead-letter queue",
+      "id": "understand-the-dead-letter-queue"
+    },
+    {
+      "level": 2,
+      "text": "Controlled replay runbook",
+      "id": "controlled-replay-runbook"
+    },
+    {
+      "level": 2,
+      "text": "Observe the C# training consumer safely",
+      "id": "observe-the-c-training-consumer-safely"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 15,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "15 - Azure Service Bus",
+    "route": "#/learn/dynamics-365-integrations/service-bus"
+  },
+  "html": "<h2 id=\"a-received-message-is-not-a-completed-order\">A received message is not a completed order</h2>\n<p>In <strong>PeekLock</strong> mode, the receiver temporarily owns a lock. Other receivers normally cannot process that locked message. The receiver then settles it according to what really happened.</p>\n<p><strong>ReceiveAndDelete</strong> removes the broker message as part of receiving it; a process failure after receipt can lose work. Do not choose it for important orders merely to avoid handling locks.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>The successful locked-message path</strong><p>Business work and result recording precede completion. An unrelated external API is not inside a Service Bus settlement transaction.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/service-bus/figures/integration-locked-work-success-ce149637e82c.svg\" alt=\"The successful locked-message path. Service Bus to Integration worker to Persisted result to Queue settlement.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Service Bus:</strong> Delivers a locked message <em>Next: Worker validates the input.</em></li><li><strong>Integration worker:</strong> Uses the operation identity <em>Next: Applies safe business work.</em></li><li><strong>Persisted result:</strong> Records confirmed evidence <em>Next: Worker completes message.</em></li><li><strong>Queue settlement:</strong> Removes this broker message</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"choose-the-settlement-action-deliberately\">Choose the settlement action deliberately</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Action</th>\n<th>Use when</th>\n<th>What it does not prove</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Complete</strong></td>\n<td>Required handling is safely finished or accounted for</td>\n<td>Every unrelated downstream business process finished</td>\n</tr>\n<tr>\n<td><strong>Abandon</strong></td>\n<td>A recoverable attempt should release the lock for redelivery</td>\n<td>Retrying is safe or a delay/backoff is automatically appropriate</td>\n</tr>\n<tr>\n<td><strong>Defer</strong></td>\n<td>A deliberate dependency/order design will retrieve the message later</td>\n<td>A scheduled retry automatically exists; retain its sequence number and recovery plan</td>\n</tr>\n<tr>\n<td><strong>Dead-letter</strong></td>\n<td>Contract/business work cannot be handled normally or needs investigation</td>\n<td>The issue is fixed or the message will automatically replay</td>\n</tr>\n<tr>\n<td>Lock expires</td>\n<td>Processing did not retain/settle the lock in time</td>\n<td>The destination rolled back its previous side effect</td>\n</tr>\n</tbody>\n</table></div><p>Service Bus can also dead-letter for conditions such as exhausted delivery count or configured expiry handling. The reason and description are evidence to inspect, not instructions to retry everything.</p>\n<h2 id=\"classify-the-failure-before-retrying\">Classify the failure before retrying</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-service-bus-failure-decisions-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-service-bus-failure-decisions-title\">Different failures need different recovery</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-service-bus-failure-decisions-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-service-bus-failure-decisions-case-1\">Invalid contract</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Parse and validate</strong><span>The body is malformed or an unsupported contract version.</span></li><li><strong>2. Record a safe category</strong><span>Do not log sensitive body content or fabricate missing fields.</span></li><li><strong>3. Dead-letter</strong><span>An owner investigates compatibility and the correction path.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Repeating the same invalid message indefinitely does not repair it.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-service-bus-failure-decisions-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-service-bus-failure-decisions-case-2\">Temporary dependency failure</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Confirm eligibility</strong><span>The dependency is temporarily unavailable and repetition is safe.</span></li><li><strong>2. Apply bounded recovery</strong><span>Coordinate SDK retries and source redelivery to avoid a retry storm.</span></li><li><strong>3. Monitor the limit</strong><span>Escalate exhausted attempts with the operation identity.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Transient recovery is bounded and observable; do not complete work merely because it was attempted.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-service-bus-failure-decisions-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-service-bus-failure-decisions-case-3\">External success followed by a crash</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Treat as uncertain</strong><span>The warehouse might have accepted the original operation.</span></li><li><strong>2. Resolve existing intent</strong><span>Query or safely repeat with the original operation identity.</span></li><li><strong>3. Record and settle</strong><span>Persist confirmed evidence before removing the message.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A new operation ID can duplicate the business effect. Broker delivery and warehouse success are distinct.</p>\n      </section>\n    </div><h2 id=\"understand-the-dead-letter-queue\">Understand the dead-letter queue</h2>\n<p>Each queue and each topic subscription has its own DLQ. A topic itself is not a storage queue with one shared topic-level DLQ. Do not accidentally inspect another subscription’s failures.</p>\n<p>The DLQ does not require separate creation and does <strong>not</strong> have automatic cleanup. Message TTL is not enforced there in the normal way; plan explicit review, retention, access, and completion of investigated messages.</p>\n<p>With the current .NET SDK, select <code>ServiceBusReceiverOptions.SubQueue = SubQueue.DeadLetter</code> rather than inventing a normal queue name. Use non-destructive <strong>peek</strong> for initial inspection where appropriate; receiving and completing a DLQ message removes evidence.</p>\n<h2 id=\"controlled-replay-runbook\">Controlled replay runbook</h2>\n<ol>\n<li>Stop or limit the failing path if continued traffic would amplify the problem.</li>\n<li>Identify the exact queue/subscription, operation, reason, delivery history, and any destination result.</li>\n<li>Determine whether the payload is invalid, an identity/network issue exists, a business correction is required, or the outcome is uncertain.</li>\n<li>Correct the root cause through an approved change. Do not patch a production payload without an audit trail.</li>\n<li>Decide how the original business operation and broker <code>MessageId</code> relate to the replay. Broker duplicate-detection windows can suppress an apparently successful resend.</li>\n<li>Submit only the eligible replay and verify broker acceptance plus the intended business outcome.</li>\n<li>Remove/complete the DLQ item only when recovery is safely accounted for. A send and a complete across arbitrary systems are not automatically atomic.</li>\n<li>Reconcile totals and preserve a safe record of what was repaired.</li>\n</ol>\n<p>The course provides <strong>no automatic DLQ replay command</strong>. Bulk replay is a privileged operational action, not the next step after every alert.</p>\n<h2 id=\"observe-the-c-training-consumer-safely\">Observe the C# training consumer safely</h2>\n<p>The <a href=\"#/learn/dynamics-365-integrations/azure-functions/build-queue-function\">existing queue Function</a> uses manual settlement. Invalid synthetic bodies are explicitly dead-lettered; valid ones are completed after <strong>validation only</strong>.</p>\n<p>For a dedicated training queue, test a valid body, malformed JSON, non-training identifiers, missing receiver permission, and a stopped/restarted listener. Do not manufacture failures by changing a shared production queue’s policies.</p>\n<p>Watch active count, oldest pending work, dead-letter count, delivery attempts, and destination throttling. <code>maxConcurrentCalls</code>, prefetch, lock renewal, and downstream timeouts must be designed together. Increasing concurrency is not the first fix for a failing destination.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does completing a message roll back an already-created warehouse order?</p>\n<p><strong>Answer:</strong> No. Settlement changes the broker state, not an unrelated business system.</p>\n<p><strong>Question:</strong> Does a green resend response prove a repaired order was processed?</p>\n<p><strong>Answer:</strong> No. Check deduplication, consumer processing, and the business result.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Message transfers, locks, and settlement</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues\" target=\"_blank\" rel=\"noreferrer\">Dead-letter queues</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger\" target=\"_blank\" rel=\"noreferrer\">Function Service Bus trigger</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection\" target=\"_blank\" rel=\"noreferrer\">Duplicate detection</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Classify the failure and resolve any uncertain destination effect before an audited replay or final settlement.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Blindly replaying the whole DLQ, losing evidence with destructive receive, or forgetting broker deduplication can suppress a resend.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Complete, abandon, defer, and dead-letter change message handling; they do not roll back an unrelated warehouse transaction.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "message-contract-and-sender",
+    "order": 15,
+    "type": "chapter",
+    "title": "Write and inspect a C# training sender",
+    "summary": "Send an explicit synthetic contract with stable message identity and distinguish broker acceptance from business success.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/service-bus/message-contract-and-sender",
+    "recordFile": "topic--dynamics-365-integrations--service-bus--message-contract-and-sender",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "The sample's boundary",
+        "id": "the-samples-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Body and broker metadata are different",
+        "id": "body-and-broker-metadata-are-different"
+      },
+      {
+        "level": 2,
+        "text": "Read the compiled sender",
+        "id": "read-the-compiled-sender"
+      },
+      {
+        "level": 2,
+        "text": "Where the command runs",
+        "id": "where-the-command-runs"
+      },
+      {
+        "level": 2,
+        "text": "Only after approved Azure setup",
+        "id": "only-after-approved-azure-setup"
+      },
+      {
+        "level": 2,
+        "text": "What the result means",
+        "id": "what-the-result-means"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "event-grid",
+    "order": 16,
+    "title": "16 - Azure Event Grid",
+    "summary": "Route discrete events to interested subscribers and distinguish notification from a business command.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/event-grid",
+    "recordFile": "chapter--dynamics-365-integrations--event-grid",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure the event resource and subscription",
+        "id": "configure-the-event-resource-and-subscription"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "schemas-subscriptions-and-auth",
+        "order": 16,
+        "type": "chapter",
+        "title": "Choose the event schema, subscription, and access path",
+        "summary": "Separate CloudEvents from the Event Grid schema, publisher access from delivery access, and validation from authorization.",
+        "level": "intermediate",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth",
+        "recordFile": "topic--dynamics-365-integrations--event-grid--schemas-subscriptions-and-auth",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Scope of this workshop",
+            "id": "scope-of-this-workshop"
+          },
+          {
+            "level": 2,
+            "text": "Recognize the envelope",
+            "id": "recognize-the-envelope"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the synthetic acceptance fact",
+            "id": "inspect-the-synthetic-acceptance-fact"
+          },
+          {
+            "level": 2,
+            "text": "Configure a subscription against the actual resource",
+            "id": "configure-a-subscription-against-the-actual-resource"
+          },
+          {
+            "level": 2,
+            "text": "Validation does not authorize business work",
+            "id": "validation-does-not-authorize-business-work"
+          },
+          {
+            "level": 2,
+            "text": "Identity and network boundaries",
+            "id": "identity-and-network-boundaries"
+          },
+          {
+            "level": 2,
+            "text": "Expected learning result",
+            "id": "expected-learning-result"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "handler-delivery-and-recovery",
+        "order": 16,
+        "type": "chapter",
+        "title": "Handle duplicate events and delivery failures",
+        "summary": "Inspect the compiled CloudEvent receipt handler and plan non-retryable errors, dead-lettering and safe replay.",
+        "level": "intermediate",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery",
+        "recordFile": "topic--dynamics-365-integrations--event-grid--handler-delivery-and-recovery",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What the compiled handler does",
+            "id": "what-the-compiled-handler-does"
+          },
+          {
+            "level": 2,
+            "text": "Verify offline before enabling a listener",
+            "id": "verify-offline-before-enabling-a-listener"
+          },
+          {
+            "level": 2,
+            "text": "Delivery is at least once, not ordered exactly once",
+            "id": "delivery-is-at-least-once-not-ordered-exactly-once"
+          },
+          {
+            "level": 2,
+            "text": "Configure limits and dead-letter access",
+            "id": "configure-limits-and-dead-letter-access"
+          },
+          {
+            "level": 2,
+            "text": "Controlled replay",
+            "id": "controlled-replay"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

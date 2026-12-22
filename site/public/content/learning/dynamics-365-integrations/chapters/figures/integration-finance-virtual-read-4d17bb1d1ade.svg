@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="722" viewBox="0 0 480 722" role="img" aria-labelledby="finance-virtual-read-title finance-virtual-read-description">
+  <title id="finance-virtual-read-title">A CE experience reads ERP data in place</title>
+  <desc id="finance-virtual-read-description">1. CE application: Requests a virtual record Next: Calls the provider. 2. F&amp;O virtual provider: Translates the operation Next: Uses mapped user context. 3. F&amp;O entity: Enforces ERP business rules Next: Returns the source result. 4. CE experience: Displays supported data</desc>
+  <defs><marker id="finance-virtual-read-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="722" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">CE application</text>
+    <text x="42" y="106">Requests a virtual record</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#finance-virtual-read-arrow)"/><text x="84" y="186">Calls the provider</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">F&amp;O virtual provider</text>
+    <text x="42" y="288">Translates the operation</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#finance-virtual-read-arrow)"/><text x="84" y="368">Uses mapped user context</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">F&amp;O entity</text>
+    <text x="42" y="470">Enforces ERP business</text>
+    <text x="42" y="502">rules</text>
+    <path d="M52 524V560" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#finance-virtual-read-arrow)"/><text x="84" y="550">Returns the source result</text>
+    <rect x="24" y="570" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="606" r="19" fill="#245b7e"/>
+    <text x="52" y="615" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="84" y="615" font-weight="700">CE experience</text>
+    <text x="42" y="652">Displays supported data</text>
+    
+  </g>
+</svg>

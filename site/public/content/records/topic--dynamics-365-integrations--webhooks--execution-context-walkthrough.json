@@ -1,0 +1,118 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "execution-context-walkthrough",
+  "order": 9,
+  "type": "chapter",
+  "title": "Read the native Dataverse event payload",
+  "summary": "Decode Target and entity images, distinguish field inclusion from actual change, and map a real submission intent without assuming the whole order is present.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough",
+  "recordFile": "topic--dynamics-365-integrations--webhooks--execution-context-walkthrough",
+  "readingTime": 8,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Native format, synthetic example",
+      "id": "native-format-synthetic-example"
+    },
+    {
+      "level": 2,
+      "text": "Match the event registration",
+      "id": "match-the-event-registration"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the representative payload",
+      "id": "inspect-the-representative-payload"
+    },
+    {
+      "level": 2,
+      "text": "Follow the mapping",
+      "id": "follow-the-mapping"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the compiled implementation",
+      "id": "inspect-the-compiled-implementation"
+    },
+    {
+      "level": 2,
+      "text": "Preview locally without mutation",
+      "id": "preview-locally-without-mutation"
+    },
+    {
+      "level": 2,
+      "text": "Missing data and truncation",
+      "id": "missing-data-and-truncation"
+    },
+    {
+      "level": 2,
+      "text": "Snapshot timing and idempotency",
+      "id": "snapshot-timing-and-idempotency"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 9,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "09 - Dataverse webhooks",
+    "route": "#/learn/dynamics-365-integrations/webhooks"
+  },
+  "html": "<h2 id=\"native-format-synthetic-example\">Native format, synthetic example</h2>\n<p>Microsoft documents webhook bodies as serialized <code>RemoteExecutionContext</code>. The same broad execution-context model is used by native Azure service endpoints. This lesson follows that <strong>real JSON shape</strong>, but all IDs and values in the fixture are synthetic.</p>\n<p>It is not a screenshot or capture of your tenant, and it does not claim that every Dataverse operation produces exactly these properties.</p>\n<h2 id=\"match-the-event-registration\">Match the event registration</h2>\n<p>The decoder expects this narrowly defined scenario:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Registration</th>\n<th>Lab choice</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Message</td>\n<td><code>Update</code></td>\n</tr>\n<tr>\n<td>Table</td>\n<td><code>salesorder</code></td>\n</tr>\n<tr>\n<td>Stage</td>\n<td>PostOperation, numeric <code>40</code></td>\n</tr>\n<tr>\n<td>Mode</td>\n<td>Asynchronous, numeric <code>1</code></td>\n</tr>\n<tr>\n<td>Filtering attribute</td>\n<td>The custom text column <code>learn_integrationoperationid</code></td>\n</tr>\n<tr>\n<td>Pre-image alias</td>\n<td><code>PreImage</code>, with the relevant name/operation columns</td>\n</tr>\n<tr>\n<td>Post-image alias</td>\n<td><code>PostImage</code>, with the same relevant columns</td>\n</tr>\n<tr>\n<td>Training scope</td>\n<td>Order name starts with <code>TRAINING-</code></td>\n</tr>\n</tbody>\n</table></div><p>The custom column is <strong>not built in</strong>. Create it only in an approved solution/environment as described in the <a href=\"#/learn/dynamics-365-integrations/end-to-end-order/dataverse-sandbox-setup\">sandbox setup</a>.</p>\n<p>Filtering attributes determine whether the Update includes a column; they do <strong>not</strong> prove its value changed. The decoder compares the configured before/after operation values.</p>\n<h2 id=\"inspect-the-representative-payload\">Inspect the representative payload</h2>\n<p class=\"code-download\"><strong>Fixtures/salesorder-update.json</strong> · <a href=\"./content/labs/crm-capstone/Fixtures/salesorder-update.json\" download=\"salesorder-update.json\">Download this exact file</a></p><pre aria-label=\"json code sample\"><code class=\"language-json\">{\r\n  \"MessageName\": \"Update\",\r\n  \"PrimaryEntityName\": \"salesorder\",\r\n  \"PrimaryEntityId\": \"11111111-1111-4111-8111-111111111111\",\r\n  \"CorrelationId\": \"55555555-5555-4555-8555-555555555555\",\r\n  \"OperationId\": \"66666666-6666-4666-8666-666666666666\",\r\n  \"Stage\": 40,\r\n  \"Mode\": 1,\r\n  \"Depth\": 1,\r\n  \"InputParameters\": [\r\n    {\r\n      \"key\": \"Target\",\r\n      \"value\": {\r\n        \"__type\": \"Entity:http://schemas.microsoft.com/xrm/2011/Contracts\",\r\n        \"LogicalName\": \"salesorder\",\r\n        \"Id\": \"11111111-1111-4111-8111-111111111111\",\r\n        \"Attributes\": [\r\n          { \"key\": \"learn_integrationoperationid\", \"value\": \"44444444-4444-4444-8444-444444444444\" }\r\n        ]\r\n      }\r\n    }\r\n  ],\r\n  \"PreEntityImages\": [\r\n    {\r\n      \"key\": \"PreImage\",\r\n      \"value\": {\r\n        \"LogicalName\": \"salesorder\",\r\n        \"Id\": \"11111111-1111-4111-8111-111111111111\",\r\n        \"Attributes\": [\r\n          { \"key\": \"name\", \"value\": \"TRAINING-NS-1001\" },\r\n          { \"key\": \"learn_integrationoperationid\", \"value\": null }\r\n        ]\r\n      }\r\n    }\r\n  ],\r\n  \"PostEntityImages\": [\r\n    {\r\n      \"key\": \"PostImage\",\r\n      \"value\": {\r\n        \"LogicalName\": \"salesorder\",\r\n        \"Id\": \"11111111-1111-4111-8111-111111111111\",\r\n        \"Attributes\": [\r\n          { \"key\": \"name\", \"value\": \"TRAINING-NS-1001\" },\r\n          { \"key\": \"learn_integrationoperationid\", \"value\": \"44444444-4444-4444-8444-444444444444\" }\r\n        ]\r\n      }\r\n    }\r\n  ],\r\n  \"OutputParameters\": []\r\n}\r\n</code></pre><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Property</th>\n<th>Meaning in this scenario</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>MessageName</code>, <code>PrimaryEntityName</code></td>\n<td>Which operation/table triggered the event</td>\n</tr>\n<tr>\n<td><code>PrimaryEntityId</code></td>\n<td>The order row GUID</td>\n</tr>\n<tr>\n<td><code>Stage</code>, <code>Mode</code></td>\n<td>Pipeline position and execution mode</td>\n</tr>\n<tr>\n<td><code>CorrelationId</code></td>\n<td>Platform trace correlation, not authorization</td>\n</tr>\n<tr>\n<td>Top-level <code>OperationId</code></td>\n<td>Platform operation identity; <strong>not</strong> the custom warehouse submission key</td>\n</tr>\n<tr>\n<td><code>InputParameters</code></td>\n<td>A key/value array; locate its <code>Target</code> entry</td>\n</tr>\n<tr>\n<td><code>Target.Attributes</code></td>\n<td>Another key/value array containing supplied/available data</td>\n</tr>\n<tr>\n<td><code>PreEntityImages</code>, <code>PostEntityImages</code></td>\n<td>Key/value image collections; select by the configured alias</td>\n</tr>\n<tr>\n<td>Custom operation value</td>\n<td>The business submission identity used across retries</td>\n</tr>\n<tr>\n<td><code>Depth</code></td>\n<td>Execution nesting information; not a universal instruction to discard all depth &gt; 1 events</td>\n</tr>\n</tbody>\n</table></div><p><code>EntityReference</code>, choice/option, money, date and other SDK values can have their own serialized representations. Do not interpret formatted display text as the raw value. This decoder intentionally reads only the text operation column and required identities; it is not a universal deserializer for every SDK type.</p>\n<h2 id=\"follow-the-mapping\">Follow the mapping</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Convert an observed business change to a small intent</strong><p>Missing images or truncated payloads are explicit failures. Order lines are not assumed to be in Target.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/webhooks/figures/integration-native-context-to-intent-643a651f79be.svg\" alt=\"Convert an observed business change to a small intent. Native event context to Context decoder to Durable operation to Order snapshot.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Native event context:</strong> Contains Target and images <em>Next: Validate the registration.</em></li><li><strong>Context decoder:</strong> Compares operation values <em>Next: Captures a changed intent.</em></li><li><strong>Durable operation:</strong> Keeps business identity <em>Next: Worker reads source data.</em></li><li><strong>Order snapshot:</strong> Includes explicit line reads</li></ol></details>\n      </figcaption>\n    </figure><p>The decoder:</p>\n<ol>\n<li>Verifies the message, table, stage, mode and nonempty identities.</li>\n<li>Locates <code>Target</code> in the native array rather than assuming an ordinary object property.</li>\n<li>Returns explicit <code>NoBusinessChange</code> when the operation column is not part of the Update.</li>\n<li>Requires the intended image aliases when the column is present.</li>\n<li>Verifies row identity, training scope and matching Target/PostImage values.</li>\n<li>Compares the before/after operation IDs.</li>\n<li>Emits a small <code>IntegrationIntent</code> only for a genuinely new submission.</li>\n</ol>\n<h2 id=\"inspect-the-compiled-implementation\">Inspect the compiled implementation</h2>\n<p class=\"code-download\"><strong>Core/ExecutionContextDecoder.cs</strong> · <a href=\"./content/labs/crm-capstone/Core/ExecutionContextDecoder.cs\" download=\"ExecutionContextDecoder.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.Json;\r\n\r\nnamespace CrmCapstone;\r\n\r\npublic static class ExecutionContextDecoder\r\n{\r\n    public static ContextResponse Decode(string json, string operationColumn, bool truncated = false)\r\n    {\r\n        if (truncated) throw Invalid(\"A truncated context must not be interpreted as a complete event.\");\r\n        using var document = JsonDocument.Parse(json);\r\n        var root = document.RootElement;\r\n        if (root.ValueKind != JsonValueKind.Object)\r\n            throw Invalid(\"The context must be a JSON object.\");\r\n        HashSet&lt;string&gt; propertyNames = new(StringComparer.Ordinal);\r\n        if (root.EnumerateObject().Any(property =&gt; !propertyNames.Add(property.Name)))\r\n            throw Invalid(\"The context contains duplicate property names.\");\r\n        if (Text(root, \"MessageName\") != \"Update\" || Text(root, \"PrimaryEntityName\") != \"salesorder\"\r\n            || Integer(root, \"Stage\") != 40 || Integer(root, \"Mode\") != 1)\r\n            throw Invalid(\"This lab accepts asynchronous PostOperation salesorder Update context only.\");\r\n\r\n        var id = GuidValue(root, \"PrimaryEntityId\");\r\n        var correlation = GuidValue(root, \"CorrelationId\");\r\n        var input = Pairs(root, \"InputParameters\");\r\n        if (!input.TryGetValue(\"Target\", out var target)) throw Invalid(\"The Target input parameter is missing.\");\r\n        ValidateEntity(target, id);\r\n        var attributes = Pairs(target, \"Attributes\");\r\n        if (!attributes.ContainsKey(operationColumn))\r\n            return new ContextResponse(ContextKind.NoBusinessChange, null, \"The operation column was not included.\");\r\n\r\n        var pre = Pairs(root, \"PreEntityImages\");\r\n        var post = Pairs(root, \"PostEntityImages\");\r\n        if (!pre.TryGetValue(\"PreImage\", out var before) || !post.TryGetValue(\"PostImage\", out var after))\r\n            throw Invalid(\"Configure both PreImage and PostImage aliases with the documented columns.\");\r\n        ValidateEntity(before, id);\r\n        ValidateEntity(after, id);\r\n        var beforeAttributes = Pairs(before, \"Attributes\");\r\n        var afterAttributes = Pairs(after, \"Attributes\");\r\n        if (!afterAttributes.TryGetValue(\"name\", out var name)\r\n            || name.ValueKind != JsonValueKind.String\r\n            || name.GetString()?.StartsWith(\"TRAINING-\", StringComparison.Ordinal) != true)\r\n            throw Invalid(\"The PostImage must identify an explicitly named TRAINING- order.\");\r\n\r\n        var operation = AttributeGuid(afterAttributes, operationColumn, required: true)!.Value;\r\n        var targetOperation = AttributeGuid(attributes, operationColumn, required: true);\r\n        if (targetOperation != operation) throw Invalid(\"Target and PostImage operation identities disagree.\");\r\n        if (AttributeGuid(beforeAttributes, operationColumn, required: false) == operation)\r\n            return new ContextResponse(ContextKind.NoBusinessChange, null, \"The operation column was included but its value did not change.\");\r\n\r\n        return new ContextResponse(ContextKind.Intent,\r\n            new IntegrationIntent(operation, id, correlation), \"A new durable submission operation was observed.\");\r\n    }\r\n\r\n    private static void ValidateEntity(JsonElement entity, Guid id)\r\n    {\r\n        if (Text(entity, \"LogicalName\") != \"salesorder\" || GuidValue(entity, \"Id\") != id)\r\n            throw Invalid(\"An entity image or Target does not match the primary sales order.\");\r\n    }\r\n\r\n    private static Dictionary&lt;string, JsonElement&gt; Pairs(JsonElement parent, string property)\r\n    {\r\n        if (!parent.TryGetProperty(property, out var array) || array.ValueKind != JsonValueKind.Array)\r\n            throw Invalid($\"The context must contain a {property} key/value array.\");\r\n        Dictionary&lt;string, JsonElement&gt; result = new(StringComparer.Ordinal);\r\n        foreach (var item in array.EnumerateArray())\r\n        {\r\n            var key = Text(item, \"key\");\r\n            if (!item.TryGetProperty(\"value\", out var value) || !result.TryAdd(key, value))\r\n                throw Invalid(\"A context key/value collection is malformed or has duplicate keys.\");\r\n        }\r\n        return result;\r\n    }\r\n\r\n    private static Guid? AttributeGuid(Dictionary&lt;string, JsonElement&gt; attributes, string key, bool required)\r\n    {\r\n        if (!attributes.TryGetValue(key, out var value) || value.ValueKind == JsonValueKind.Null)\r\n        {\r\n            if (required) throw Invalid(\"The required text operation identifier is missing.\");\r\n            return null;\r\n        }\r\n        if (value.ValueKind != JsonValueKind.String || !Guid.TryParse(value.GetString(), out var id) || id == Guid.Empty)\r\n            throw Invalid(\"The operation identifier must be a nonempty GUID stored as text.\");\r\n        return id;\r\n    }\r\n\r\n    private static string Text(JsonElement parent, string property) =&gt;\r\n        parent.ValueKind == JsonValueKind.Object &amp;&amp; parent.TryGetProperty(property, out var value)\r\n        &amp;&amp; value.ValueKind == JsonValueKind.String &amp;&amp; !string.IsNullOrWhiteSpace(value.GetString())\r\n            ? value.GetString()! : throw Invalid($\"The context requires a string {property}.\");\r\n\r\n    private static Guid GuidValue(JsonElement parent, string property) =&gt;\r\n        Guid.TryParse(Text(parent, property), out var id) &amp;&amp; id != Guid.Empty\r\n            ? id : throw Invalid($\"The context requires a valid {property} GUID.\");\r\n\r\n    private static int Integer(JsonElement parent, string property) =&gt;\r\n        parent.TryGetProperty(property, out var value) &amp;&amp; value.TryGetInt32(out var number)\r\n            ? number : throw Invalid($\"The context requires a numeric {property}.\");\r\n\r\n    private static LabException Invalid(string detail) =&gt; new(\"InvalidExecutionContext\", 400, detail);\r\n}\r\n</code></pre><p>The decoder rejects unsupported shape, duplicate keys in its native collections, missing required images, mismatched record IDs, invalid operation IDs and truncation. It does not silently return a fabricated order.</p>\n<p>Unknown <strong>unneeded</strong> context properties are not assumed to be business fields. Required data should be defined by the registration and contract, not by opportunistically reading the first string in a payload.</p>\n<h2 id=\"preview-locally-without-mutation\">Preview locally without mutation</h2>\n<p>After starting the <a href=\"#/learn/dynamics-365-integrations/end-to-end-order/local-capstone\">local capstone host</a>:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:5088/api/lab/context/preview' -ContentType 'application/json' -InFile '.\\Fixtures\\salesorder-update.json'\n</code></pre>\n<p>Expected: <code>kind = Intent</code>, with the synthetic custom operation ID—not the top-level platform OperationId. The preview endpoint does not write CRM, queue work, or call the warehouse.</p>\n<p>The offline checks also set the pre-image operation value equal to the post-image and verify <code>NoBusinessChange</code>. This is how a field included in an Update can still be unchanged.</p>\n<h2 id=\"missing-data-and-truncation\">Missing data and truncation</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Condition</th>\n<th>Correct response</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Order lines absent</td>\n<td>Use an authorized source query with a defined snapshot policy</td>\n</tr>\n<tr>\n<td>Operation column absent in Target</td>\n<td>No new submission event in this specific contract</td>\n</tr>\n<tr>\n<td>Required PostImage or alias absent</td>\n<td>Registration/contract error; do not guess</td>\n</tr>\n<tr>\n<td>Pre-image column absent because the value was unset</td>\n<td>Interpret only under the known configured image-column contract</td>\n</tr>\n<tr>\n<td>Native webhook size indicator</td>\n<td>Do not treat a reduced context as complete; verify the current webhook behavior</td>\n</tr>\n<tr>\n<td>Azure endpoint <code>MessageMaxSizeExceeded</code> indicator</td>\n<td>Inspect native context truncation and retrieve required data explicitly</td>\n</tr>\n<tr>\n<td>Wrong table/stage/mode</td>\n<td>Reject this scenario, not process it as a training order</td>\n</tr>\n</tbody>\n</table></div><p>Microsoft’s webhook documentation describes <code>x-ms-dynamics-msg-size-exceeded</code> for its <strong>256 KB</strong> behavior; the native Azure endpoint documentation separately describes its <strong>192 KB</strong> reduction threshold. These are not interchangeable general Service Bus limits.</p>\n<h2 id=\"snapshot-timing-and-idempotency\">Snapshot timing and idempotency</h2>\n<p>An asynchronous worker can retrieve a row later than the event. Images describe selected event-time values; a later API read describes later source state. Define whether you require an immutable business snapshot, an order revision, or current values.</p>\n<p>The capstone freezes a warehouse request before its first send and reuses it on retry. It also verifies the source still refers to the intended operation before initial mapping and conditional write-back. This is a bounded training design, not a complete production policy for all amendments.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Webhook request body and headers</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context\" target=\"_blank\" rel=\"noreferrer\">Understand execution context</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework\" target=\"_blank\" rel=\"noreferrer\">Event framework</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration\" target=\"_blank\" rel=\"noreferrer\">Native Azure integration and payload constraints</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Match the actual message, stage, table, image aliases, and configured columns before interpreting execution context.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating the native key/value arrays as a custom order object or confusing platform OperationId with your business idempotency key.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Target is not a complete row. Images describe selected values at execution time; related lines require an explicit data read.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "azure-service-endpoints",
+    "order": 10,
+    "title": "10 - Registered Azure service endpoints",
+    "summary": "Separate the Dataverse endpoint registration, event step, Azure destination, and listener.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/azure-service-endpoints",
+    "recordFile": "chapter--dynamics-365-integrations--azure-service-endpoints",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Respect the native context payload limit",
+        "id": "respect-the-native-context-payload-limit"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

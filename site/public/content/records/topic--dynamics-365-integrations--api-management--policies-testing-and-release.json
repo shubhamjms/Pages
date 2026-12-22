@@ -1,0 +1,400 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "policies-testing-and-release",
+  "order": 14,
+  "type": "chapter",
+  "title": "Test, observe, and release the gateway safely",
+  "summary": "Verify effective policies and business outcomes across caller, gateway, backend, and Dataverse boundaries.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/api-management/policies-testing-and-release",
+  "recordFile": "topic--dynamics-365-integrations--api-management--policies-testing-and-release",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Test the effective policy, not one XML fragment",
+      "id": "test-the-effective-policy-not-one-xml-fragment"
+    },
+    {
+      "level": 2,
+      "text": "Run a boundary-by-boundary verification matrix",
+      "id": "run-a-boundary-by-boundary-verification-matrix"
+    },
+    {
+      "level": 2,
+      "text": "Do not add a blanket retry to order writes",
+      "id": "do-not-add-a-blanket-retry-to-order-writes"
+    },
+    {
+      "level": 2,
+      "text": "Preserve the distinction between 200 and 202",
+      "id": "preserve-the-distinction-between-200-and-202"
+    },
+    {
+      "level": 2,
+      "text": "Diagnostics without credential leakage",
+      "id": "diagnostics-without-credential-leakage"
+    },
+    {
+      "level": 2,
+      "text": "Release checklist",
+      "id": "release-checklist"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 14,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "14 - Azure API Management",
+    "route": "#/learn/dynamics-365-integrations/api-management"
+  },
+  "html": "<h2 id=\"test-the-effective-policy-not-one-xml-fragment\">Test the effective policy, not one XML fragment</h2>\n<p>APIM evaluates policy sections and inherited scopes. A locally correct operation policy can still behave differently when a global/product/API policy changes the request, backend, or response.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Section</th>\n<th>Responsibility to inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>inbound</strong></td>\n<td>Caller authentication/authorization, validation, routing, request transformations and backend credentials</td>\n</tr>\n<tr>\n<td><strong>backend</strong></td>\n<td>Actual forwarding, backend timeout and any repeat behavior</td>\n</tr>\n<tr>\n<td><strong>outbound</strong></td>\n<td>Response transformation, permitted headers, cache behavior where appropriate, and preservation of failures</td>\n</tr>\n<tr>\n<td><strong>on-error</strong></td>\n<td>Actionable error handling without leaking credentials or manufacturing success</td>\n</tr>\n</tbody>\n</table></div><p>Use the effective-policy view and supported diagnostics in a sandbox. Keep inherited security controls unless the design explicitly and safely replaces them.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A backend result returns through the gateway</strong><p>A validation response is not a warehouse order status. Gateway transformations must preserve the agreed error and outcome contract.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/api-management/figures/integration-apim-response-evidence-e9913519ca2e.svg\" alt=\"A backend result returns through the gateway. Validation Function to Outbound policy to Partner client to Operational evidence.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Validation Function:</strong> Returns status and outcome <em>Next: APIM evaluates response.</em></li><li><strong>Outbound policy:</strong> Preserves the real result <em>Next: Sends the API response.</em></li><li><strong>Partner client:</strong> Interprets the agreed status <em>Next: Correlates safe attempts.</em></li><li><strong>Operational evidence:</strong> Does not contain secret keys</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"run-a-boundary-by-boundary-verification-matrix\">Run a boundary-by-boundary verification matrix</h2>\n<p>Use the <a href=\"#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api\">published training policy</a> and only synthetic identifiers. No test below authorizes production changes.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Case</th>\n<th>Expected evidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>No partner token</td>\n<td>Rejected before forwarding; the sample explicitly configures HTTP 401 on inbound token-validation failure</td>\n</tr>\n<tr>\n<td>Wrong inbound audience/client or missing role</td>\n<td>Rejected by the same caller policy; no backend processing</td>\n</tr>\n<tr>\n<td>Correct caller, missing APIM backend identity access</td>\n<td>Explicit backend authentication/authorization failure; not <code>ValidatedOnly</code></td>\n</tr>\n<tr>\n<td>Correct Entra backend token but wrong Function key</td>\n<td>The unchanged Function-key requirement rejects the request</td>\n</tr>\n<tr>\n<td>Correct access plus valid synthetic body</td>\n<td>HTTP 200, <code>outcome = ValidatedOnly</code>, <code>warehouseCalled = false</code></td>\n</tr>\n<tr>\n<td>Correct access plus invalid/missing training fields</td>\n<td>Backend 400/error category remains a failure through APIM</td>\n</tr>\n<tr>\n<td>Backend unavailable or times out</td>\n<td>Observable technical failure or explicit uncertain outcome; never an invented success</td>\n</tr>\n<tr>\n<td>Direct call bypassing APIM</td>\n<td>Backend’s own authentication/authorization and key requirement still apply</td>\n</tr>\n<tr>\n<td>Token for another environment</td>\n<td>Rejected according to the configured issuer/audience/client boundaries</td>\n</tr>\n</tbody>\n</table></div><p>Exact backend status codes depend on the enforcing component and authentication configuration. Diagnose <strong>where</strong> the request failed; do not assume every 401 came from Dataverse or every 403 came from Key Vault.</p>\n<h2 id=\"do-not-add-a-blanket-retry-to-order-writes\">Do not add a blanket retry to order writes</h2>\n<p>A gateway timeout can occur after the backend applied a side effect. A retry policy around a non-idempotent POST can create duplicate work.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Requirement</th>\n<th>Safer starting point</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Pure validation/read</td>\n<td>A bounded retry may be appropriate under the actual dependency contract</td>\n</tr>\n<tr>\n<td>Order submission</td>\n<td>Stable operation identity, durable acceptance/status, destination-supported idempotency and reconciliation</td>\n</tr>\n<tr>\n<td>Asynchronous processing</td>\n<td>An accepted response only after durable handoff; return a usable operation reference</td>\n</tr>\n<tr>\n<td>Throttling</td>\n<td>Honor applicable limits/retry guidance and control concurrency</td>\n</tr>\n</tbody>\n</table></div><p>Gateway rate limits and quotas govern consumption at that layer. They do not remove Dataverse service-protection limits or make the destination safe for unlimited parallel work.</p>\n<h2 id=\"preserve-the-distinction-between-200-and-202\">Preserve the distinction between 200 and 202</h2>\n<p>The current Function sample validates synchronously and returns <strong>200</strong> with its limited outcome.</p>\n<p>A different API could return <strong>202 Accepted</strong> after persisting durable work and provide an operation/status reference. Do not change only the status code and pretend an in-memory background task is durable.</p>\n<p>Do not cache personalized or mutating CRM responses without an explicit design for authorization, identity variation, expiry and invalidation. An attractive gateway policy is not a substitute for understanding the data.</p>\n<h2 id=\"diagnostics-without-credential-leakage\">Diagnostics without credential leakage</h2>\n<p>Record safe correlation, route/operation, timings, gateway/backend status and dependency categories. Inspect:</p>\n<ul>\n<li>The gateway’s caller-validation result.</li>\n<li>Which backend was selected and whether forwarding occurred.</li>\n<li>Backend token acquisition and authorization outcomes.</li>\n<li>The returned contract and any intentional transformation.</li>\n<li>Application telemetry and business status for downstream work.</li>\n</ul>\n<p>Exclude Authorization, Function keys, APIM subscription credentials, callback signatures, and unnecessary customer bodies from logs/traces. Restrict access to tracing and policy editing; a named value marked secret does not make arbitrary diagnostic capture safe.</p>\n<h2 id=\"release-checklist\">Release checklist</h2>\n<ol>\n<li>Version API contracts deliberately; use revisions for controlled changes that do not replace contract versioning.</li>\n<li>Validate named values, identity selection, secret resolution, role assignments, DNS and backend reachability in the target environment.</li>\n<li>Review inherited policy and compare the expected backend route and audience.</li>\n<li>Test successful, invalid, unauthorized, timeout and repeat cases with synthetic data.</li>\n<li>Configure alerts, an owner, credential-rotation steps and a rollback plan.</li>\n<li>Promote through the existing pipeline and approval process; do not copy workstation tokens into deployment configuration.</li>\n<li>Verify the deployed operation and both direct/gateway access boundaries.</li>\n</ol>\n<p>Rolling back gateway XML cannot undo a warehouse order already created. Recovery must account for queued work, backend versions and business side effects.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is a response rewritten to HTTP 200 automatically a successful business operation?</p>\n<p><strong>Answer:</strong> No. Preserve the actual outcome and contract instead of shaping errors like success.</p>\n<p><strong>Question:</strong> Does rotating a named value require no testing because the policy text stayed the same?</p>\n<p><strong>Answer:</strong> No. Confirm the new credential, resolver refresh and backend acceptance.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies\" target=\"_blank\" rel=\"noreferrer\">Policy configuration and scopes</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-error-handling-policies\" target=\"_blank\" rel=\"noreferrer\">Handle errors in policies</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy\" target=\"_blank\" rel=\"noreferrer\">Entra token validation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/api-management/api-management-revisions\" target=\"_blank\" rel=\"noreferrer\">API revisions</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Verify effective inherited policies and test caller denial, backend denial, invalid input, timeout, and direct-backend access.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Adding blanket retries to mutating POST requests or transforming backend failures into successful order confirmations.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A gateway rollback cannot undo a completed external side effect; release and recovery plans must cover the business state.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "named-values-and-key-vault",
+    "order": 14,
+    "type": "chapter",
+    "title": "APIM named values and Key Vault secrets",
+    "summary": "Configure the resolver identity, secret-read authorization, versionless references, refresh behavior, and network constraints.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/api-management/named-values-and-key-vault",
+    "recordFile": "topic--dynamics-365-integrations--api-management--named-values-and-key-vault",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Named value is the APIM configuration mechanism",
+        "id": "named-value-is-the-apim-configuration-mechanism"
+      },
+      {
+        "level": 2,
+        "text": "Prepare access, not an administrator shortcut",
+        "id": "prepare-access-not-an-administrator-shortcut"
+      },
+      {
+        "level": 2,
+        "text": "Add the Key Vault-backed named value",
+        "id": "add-the-key-vault-backed-named-value"
+      },
+      {
+        "level": 2,
+        "text": "Three reference syntaxes that must not be mixed",
+        "id": "three-reference-syntaxes-that-must-not-be-mixed"
+      },
+      {
+        "level": 2,
+        "text": "Rotation and refresh",
+        "id": "rotation-and-refresh"
+      },
+      {
+        "level": 2,
+        "text": "Network-specific caveats",
+        "id": "network-specific-caveats"
+      },
+      {
+        "level": 2,
+        "text": "Diagnose the right boundary",
+        "id": "diagnose-the-right-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "service-bus",
+    "order": 15,
+    "title": "15 - Azure Service Bus",
+    "summary": "Use queues and topics for durable business work, with locks, retries, and dead-letter handling.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/service-bus",
+    "recordFile": "chapter--dynamics-365-integrations--service-bus",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Open the broker setup and coding guides",
+        "id": "open-the-broker-setup-and-coding-guides"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure producer, entity and consumer independently",
+        "id": "configure-producer-entity-and-consumer-independently"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "namespace-queues-and-topics",
+        "order": 15,
+        "type": "chapter",
+        "title": "Create the namespace, queue, and topic design",
+        "summary": "Read the real portal fields, separate competing consumers from fan-out, and choose broker settings deliberately.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/service-bus/namespace-queues-and-topics",
+        "recordFile": "topic--dynamics-365-integrations--service-bus--namespace-queues-and-topics",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What we are building",
+            "id": "what-we-are-building"
+          },
+          {
+            "level": 2,
+            "text": "Create the namespace",
+            "id": "create-the-namespace"
+          },
+          {
+            "level": 2,
+            "text": "Create the dedicated training queue",
+            "id": "create-the-dedicated-training-queue"
+          },
+          {
+            "level": 2,
+            "text": "Queue versus topic: what changes?",
+            "id": "queue-versus-topic-what-changes"
+          },
+          {
+            "level": 2,
+            "text": "Topic and subscription checklist",
+            "id": "topic-and-subscription-checklist"
+          },
+          {
+            "level": 2,
+            "text": "Verify before connecting CRM",
+            "id": "verify-before-connecting-crm"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "identity-and-dataverse-delivery",
+        "order": 15,
+        "type": "chapter",
+        "title": "Service Bus identity, Dataverse delivery, and Key Vault",
+        "summary": "Configure the CRM sender and Function receiver independently and follow each credential and network boundary.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery",
+        "recordFile": "topic--dynamics-365-integrations--service-bus--identity-and-dataverse-delivery",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "One namespace, several distinct callers",
+            "id": "one-namespace-several-distinct-callers"
+          },
+          {
+            "level": 2,
+            "text": "Configure the Function's identity-based connection",
+            "id": "configure-the-functions-identity-based-connection"
+          },
+          {
+            "level": 2,
+            "text": "Configure native Dataverse delivery separately",
+            "id": "configure-native-dataverse-delivery-separately"
+          },
+          {
+            "level": 2,
+            "text": "Where a SAS key and Key Vault fit",
+            "id": "where-a-sas-key-and-key-vault-fit"
+          },
+          {
+            "level": 2,
+            "text": "Network and access checks",
+            "id": "network-and-access-checks"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "message-contract-and-sender",
+        "order": 15,
+        "type": "chapter",
+        "title": "Write and inspect a C# training sender",
+        "summary": "Send an explicit synthetic contract with stable message identity and distinguish broker acceptance from business success.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/service-bus/message-contract-and-sender",
+        "recordFile": "topic--dynamics-365-integrations--service-bus--message-contract-and-sender",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "The sample's boundary",
+            "id": "the-samples-boundary"
+          },
+          {
+            "level": 2,
+            "text": "Body and broker metadata are different",
+            "id": "body-and-broker-metadata-are-different"
+          },
+          {
+            "level": 2,
+            "text": "Read the compiled sender",
+            "id": "read-the-compiled-sender"
+          },
+          {
+            "level": 2,
+            "text": "Where the command runs",
+            "id": "where-the-command-runs"
+          },
+          {
+            "level": 2,
+            "text": "Only after approved Azure setup",
+            "id": "only-after-approved-azure-setup"
+          },
+          {
+            "level": 2,
+            "text": "What the result means",
+            "id": "what-the-result-means"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "settlement-and-dead-letter-recovery",
+        "order": 15,
+        "type": "chapter",
+        "title": "Locks, settlement, dead-lettering, and safe replay",
+        "summary": "Decide when to complete, retry, defer, or investigate work without losing uncertain business outcomes.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/service-bus/settlement-and-dead-letter-recovery",
+        "recordFile": "topic--dynamics-365-integrations--service-bus--settlement-and-dead-letter-recovery",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "A received message is not a completed order",
+            "id": "a-received-message-is-not-a-completed-order"
+          },
+          {
+            "level": 2,
+            "text": "Choose the settlement action deliberately",
+            "id": "choose-the-settlement-action-deliberately"
+          },
+          {
+            "level": 2,
+            "text": "Classify the failure before retrying",
+            "id": "classify-the-failure-before-retrying"
+          },
+          {
+            "level": 2,
+            "text": "Understand the dead-letter queue",
+            "id": "understand-the-dead-letter-queue"
+          },
+          {
+            "level": 2,
+            "text": "Controlled replay runbook",
+            "id": "controlled-replay-runbook"
+          },
+          {
+            "level": 2,
+            "text": "Observe the C# training consumer safely",
+            "id": "observe-the-c-training-consumer-safely"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

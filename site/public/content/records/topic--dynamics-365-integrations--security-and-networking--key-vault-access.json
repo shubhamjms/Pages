@@ -1,0 +1,177 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "production",
+  "slug": "key-vault-access",
+  "order": 23,
+  "type": "chapter",
+  "title": "Key Vault access from Azure Functions",
+  "summary": "Configure identity, secret data-plane permissions, networking, references, SDK calls, rotation, and safe diagnostics.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/security-and-networking/key-vault-access",
+  "recordFile": "topic--dynamics-365-integrations--security-and-networking--key-vault-access",
+  "readingTime": 7,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What Key Vault does",
+      "id": "what-key-vault-does"
+    },
+    {
+      "level": 2,
+      "text": "Know which identity and identifier you are configuring",
+      "id": "know-which-identity-and-identifier-you-are-configuring"
+    },
+    {
+      "level": 2,
+      "text": "Control plane is not secret read access",
+      "id": "control-plane-is-not-secret-read-access"
+    },
+    {
+      "level": 2,
+      "text": "Choose one of two access mechanisms",
+      "id": "choose-one-of-two-access-mechanisms"
+    },
+    {
+      "level": 2,
+      "text": "Option A: Key Vault reference",
+      "id": "option-a-key-vault-reference"
+    },
+    {
+      "level": 2,
+      "text": "Option B: SecretClient with C",
+      "id": "option-b-secretclient-with-c"
+    },
+    {
+      "level": 2,
+      "text": "Private networking is an independent requirement",
+      "id": "private-networking-is-an-independent-requirement"
+    },
+    {
+      "level": 2,
+      "text": "Failure checklist",
+      "id": "failure-checklist"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE production and worked architecture",
+  "position": 23,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "23 - Security and networking",
+    "route": "#/learn/dynamics-365-integrations/security-and-networking"
+  },
+  "html": "<h2 id=\"what-key-vault-does\">What Key Vault does</h2>\n<p>Key Vault centrally protects <strong>secrets</strong>, <strong>keys</strong>, and <strong>certificates</strong>. These are different resource types with different operations and roles. This guide focuses on reading a secret required by an integration.</p>\n<p>Prefer direct managed-identity authentication to a destination when that destination supports it. A vault is useful when a credential is genuinely necessary; it should not become an excuse to add a secret to a secretless route.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Follow the identity to a secret and back</strong><p>The Function requests the token and secret. Key Vault does not call the partner API, and access to a vault does not grant Dataverse access.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/security-and-networking/figures/integration-vault-secret-access-3d0b60990ad8.svg\" alt=\"Follow the identity to a secret and back. Azure Function to Microsoft Entra ID to Azure Key Vault to Azure Function to Partner API.\" width=\"480\" height=\"904\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Azure Function:</strong> Runs as a managed identity <em>Next: Requests a vault token.</em></li><li><strong>Microsoft Entra ID:</strong> Issues the resource token <em>Next: Function sends SecretGet.</em></li><li><strong>Azure Key Vault:</strong> Checks roles and network <em>Next: Returns to the Function.</em></li><li><strong>Azure Function:</strong> Uses the secret in memory <em>Next: Makes the partner request.</em></li><li><strong>Partner API:</strong> Enforces its own contract</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"know-which-identity-and-identifier-you-are-configuring\">Know which identity and identifier you are configuring</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>System-assigned identity</td>\n<td>Belongs to the Function app; lifecycle is tied to that resource</td>\n</tr>\n<tr>\n<td>User-assigned identity</td>\n<td>Separate Azure resource attached to one or more workloads; useful when identity must exist before app creation</td>\n</tr>\n<tr>\n<td>Principal/object ID</td>\n<td>The directory object used as the role-assignment subject</td>\n</tr>\n<tr>\n<td>Client ID</td>\n<td>Identifies an application/user-assigned identity for supported credential selection</td>\n</tr>\n<tr>\n<td>Tenant ID</td>\n<td>Identifies the directory issuing the token</td>\n</tr>\n<tr>\n<td>Resource ID</td>\n<td>Full Azure resource path; for example the user-assigned identity selected by <code>keyVaultReferenceIdentity</code></td>\n</tr>\n</tbody>\n</table></div><p>Your Azure CLI/Visual Studio developer identity is not automatically the deployed Function identity.</p>\n<h2 id=\"control-plane-is-not-secret-read-access\">Control plane is not secret read access</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Permission</th>\n<th>What it is for</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Azure resource management roles</td>\n<td>Manage the vault/app resource; not automatically secret-value read access under the RBAC model</td>\n</tr>\n<tr>\n<td><strong>Key Vault Secrets User</strong></td>\n<td>Read secret contents through the data plane; suitable starting point for a read-only workload</td>\n</tr>\n<tr>\n<td><strong>Key Vault Secrets Officer</strong></td>\n<td>Manage secrets; an authoring/admin need, not the default worker role</td>\n</tr>\n<tr>\n<td>Key/certificate-specific roles</td>\n<td>Different operations; do not grant them just to read an application secret</td>\n</tr>\n<tr>\n<td>Legacy access-policy model</td>\n<td>Uses permissions such as secret <strong>Get</strong> rather than an RBAC data role</td>\n</tr>\n</tbody>\n</table></div><p>Verify the vault’s actual access model. Microsoft’s current guidance makes RBAC the default for vaults created with newer API versions; an older vault can still have another configuration. Scope rights deliberately and allow for role propagation.</p>\n<h2 id=\"choose-one-of-two-access-mechanisms\">Choose one of two access mechanisms</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Option</th>\n<th>App-setting reference</th>\n<th>Direct .NET SDK</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Who obtains the value</td>\n<td>App Service/Functions platform resolves the reference</td>\n<td>Your code calls <code>SecretClient</code></td>\n</tr>\n<tr>\n<td>Code reads</td>\n<td>A normal configuration value</td>\n<td>The SDK’s secret result</td>\n</tr>\n<tr>\n<td>Typical use</td>\n<td>Existing code already expects a configuration setting</td>\n<td>Explicit retrieval, metadata/version handling, or code-controlled behavior</td>\n</tr>\n<tr>\n<td>Identity choice</td>\n<td>System-assigned by default; <code>keyVaultReferenceIdentity</code> can select an attached user-assigned identity resource</td>\n<td>Configure the intended managed-identity credential in code</td>\n</tr>\n<tr>\n<td>Refresh</td>\n<td>Platform caches and refreshes references; understand its documented refresh behavior</td>\n<td>Application controls when retrieval/caching occurs</td>\n</tr>\n<tr>\n<td>Failure evidence</td>\n<td>Reference-resolution diagnostics plus app behavior</td>\n<td>SDK error status/code plus application telemetry</td>\n</tr>\n</tbody>\n</table></div><p>Do not configure both mechanisms for the same value without a reason. Do not fall back to a hardcoded secret if either path fails.</p>\n<h2 id=\"option-a-key-vault-reference\">Option A: Key Vault reference</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-key-vault-secret-properties-callouts-472954cc3bf1.svg\" alt=\"Secret-version properties with labeled callouts.\" width=\"1504\" height=\"1214\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn secret-version screen with the value hidden. The identifier shown belongs to a version; use a versionless reference when that mechanism requires automatic adoption of later versions. Do not reveal or screenshot a real secret to prove access. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-portal\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-key-vault-secret-properties.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Secret identifier:</strong> Distinguish the secret name from a version-pinned URI.</li><li><strong>Enabled state:</strong> A disabled version cannot be treated as a valid credential.</li><li><strong>Show secret value:</strong> Do not reveal the value for routine troubleshooting.</li></ul>\n      </figcaption>\n    </figure><ol>\n<li>Open the <strong>Function app’s Identity</strong> configuration and enable/attach the intended identity.</li>\n<li>In the <strong>vault’s Access control (IAM)</strong>, grant the workload an appropriate secret-read role for an RBAC vault. For a legacy policy vault, configure the required secret permission instead.</li>\n<li>Create a synthetic training secret through an appropriately authorized authoring identity.</li>\n<li>In the Function app’s application settings, use a reference value such as:</li>\n</ol>\n<pre aria-label=\"text code sample\"><code class=\"language-text\">PartnerApiKey = @Microsoft.KeyVault(SecretUri=https://&lt;vault-name&gt;.vault.azure.net/secrets/&lt;secret-name&gt;)\n</code></pre>\n<ol>\n<li>Inspect the reference’s resolution status before relying on it.</li>\n<li>Read <code>PartnerApiKey</code> as ordinary application configuration; do not log its value.</li>\n</ol>\n<p>The line above describes a portal setting, not a literal environment-variable assignment command. Replace placeholders in an approved environment only.</p>\n<p>A version in the URI pins the reference to that version. Omitting it allows adoption of the latest version through the platform’s refresh behavior. References are cached and normally refreshed within 24 hours; configuration changes and the documented refresh API provide other refresh paths. Rotation is not guaranteed to be instantaneous.</p>\n<p>For a user-assigned identity, <code>keyVaultReferenceIdentity</code> expects its <strong>resource ID</strong>. Attaching an identity alone does not necessarily select it for reference resolution, and a client ID is not a resource ID.</p>\n<h2 id=\"option-b-secretclient-with-c\">Option B: SecretClient with C#</h2>\n<p>The <a href=\"#/learn/dynamics-365-integrations/azure-functions/build-http-function\">complete training project</a> registers a reusable <code>SecretClient</code> with the selected credential in <code>Program.cs</code>. Local development uses a developer credential; deployment uses the system-assigned managed identity.</p>\n<p class=\"code-download\"><strong>KeyVaultAccessFunction.cs</strong> · <a href=\"./content/labs/crm-functions/KeyVaultAccessFunction.cs\" download=\"KeyVaultAccessFunction.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Net;\r\nusing Azure;\r\nusing Azure.Security.KeyVault.Secrets;\r\nusing Microsoft.Azure.Functions.Worker;\r\nusing Microsoft.Azure.Functions.Worker.Http;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmIntegrationTraining;\r\n\r\npublic sealed class KeyVaultAccessFunction(\r\n    SecretClient secrets,\r\n    TrainingSettings settings,\r\n    ILogger&lt;KeyVaultAccessFunction&gt; logger)\r\n{\r\n    [Function(\"CheckKeyVaultAccess\")]\r\n    public async Task&lt;HttpResponseData&gt; Run(\r\n        [HttpTrigger(AuthorizationLevel.Function, \"get\", Route = \"training/key-vault/check\")]\r\n        HttpRequestData request,\r\n        CancellationToken cancellationToken)\r\n    {\r\n        var name = settings.Required(\"PartnerSecretName\");\r\n        try\r\n        {\r\n            await secrets.GetSecretAsync(name, cancellationToken: cancellationToken);\r\n        }\r\n        catch (RequestFailedException error) when (error.Status is 401 or 403 or 404 or 429)\r\n        {\r\n            logger.LogError(\"Key Vault access failed. Status {Status}; code {Code}.\",\r\n                error.Status, error.ErrorCode);\r\n            return await Responses.Json(request, HttpStatusCode.BadGateway,\r\n                new { error = \"KeyVaultAccessFailed\", upstreamStatus = error.Status },\r\n                cancellationToken);\r\n        }\r\n\r\n        logger.LogInformation(\"Training Key Vault read succeeded. Secret values are not returned or logged.\");\r\n        return await Responses.Json(request, HttpStatusCode.OK,\r\n            new { outcome = \"SecretReadVerified\", secretValueReturned = false }, cancellationToken);\r\n    }\r\n}\r\n</code></pre><p><code>GetSecretAsync</code> proves a permitted read of a fixed, configured training secret. This endpoint returns <strong>SecretReadVerified</strong>, never the secret value. Known access errors return an explicit failure category; other failures propagate to the host’s error handling.</p>\n<p>The check does not call a partner API. In a real implementation, use the value only in the necessary outbound authentication path and avoid retaining it longer than required. Reuse SDK clients; define any value-cache TTL and rotation behavior explicitly.</p>\n<h2 id=\"private-networking-is-an-independent-requirement\">Private networking is an independent requirement</h2>\n<p>Verify:</p>\n<ul>\n<li>The hosting plan supports the required outbound network path.</li>\n<li>VNet integration routes the app’s outbound traffic as required.</li>\n<li>A private endpoint, if used, is approved and connected.</li>\n<li>Private DNS resolves the vault to the expected private address from the workload.</li>\n<li>The vault permits the intended network access.</li>\n<li>The workload still has the required data-plane permission.</li>\n</ul>\n<p>Microsoft’s current reference guide distinguishes Flex Consumption routing from other Linux hosting cases and documents <code>outboundVnetRouting.applicationTraffic</code> for newer API versions. Follow that guidance rather than blindly copying old <code>vnetRouteAllEnabled</code> examples.</p>\n<p>Do not make the vault publicly accessible as the first response to an access error. An expected public-IP 403 followed by a successful private-IP SecretGet can also appear in the documented reference-resolution flow; inspect the full evidence.</p>\n<h2 id=\"failure-checklist\">Failure checklist</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Symptom</th>\n<th>What to inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>401 / token acquisition error</td>\n<td>Credential selection, tenant, identity availability and token audience</td>\n</tr>\n<tr>\n<td>403</td>\n<td>Correct principal, data-plane role/policy, scope, propagation, firewall and network path</td>\n</tr>\n<tr>\n<td>404</td>\n<td>Correct vault/secret/version and enabled/available secret state</td>\n</tr>\n<tr>\n<td>429</td>\n<td>SDK retry guidance, call volume and excessive secret polling</td>\n</tr>\n<tr>\n<td>DNS / connection timeout</td>\n<td>DNS resolution, private endpoint, VNet routing and service reachability</td>\n</tr>\n<tr>\n<td>Literal <code>@Microsoft.KeyVault(...)</code> reaches code</td>\n<td>Failed reference resolution or incorrect reference configuration</td>\n</tr>\n<tr>\n<td>Works locally, fails in Azure</td>\n<td>Different identities, different network paths, or missing cloud role assignment</td>\n</tr>\n<tr>\n<td>Old value after rotation</td>\n<td>Pinned version, platform reference cache, or your application’s own cache</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does Contributor on the resource group automatically mean the Function can read secret values?</p>\n<p><strong>Answer:</strong> Not under the RBAC data-plane model. Grant the appropriate data-plane rights to the actual workload identity.</p>\n<p><strong>Question:</strong> Does a Key Vault token authorize a Dataverse request?</p>\n<p><strong>Answer:</strong> No. Request the correct Dataverse audience and configure Dataverse environment authorization separately.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references\" target=\"_blank\" rel=\"noreferrer\">Key Vault references for App Service and Functions</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide\" target=\"_blank\" rel=\"noreferrer\">Key Vault RBAC and access planes</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-net\" target=\"_blank\" rel=\"noreferrer\">.NET secret client</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options\" target=\"_blank\" rel=\"noreferrer\">Functions networking</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Grant the actual resolver or SDK identity secret data-plane access and verify network and rotation behavior independently.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Revealing a secret in logs or assuming Contributor, an attached identity, or a private endpoint automatically grants secret reads.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>App-setting references, SecretClient calls, and APIM named values use different configuration and refresh mechanisms.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "reliability-and-synchronization",
+    "order": 24,
+    "title": "24 - Reliability and synchronization",
+    "summary": "Design for repeated messages, uncertain outcomes, ordering, conflicts, and missed work.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization",
+    "recordFile": "chapter--dynamics-365-integrations--reliability-and-synchronization",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Dataverse change tracking",
+        "id": "dataverse-change-tracking"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "production",
+        "slug": "failure-recovery-workshop",
+        "order": 24,
+        "type": "chapter",
+        "title": "Prove recovery with deliberate local failures",
+        "summary": "Exercise failed CRM write-back, frozen payloads, leases, permanent rejection and attempt exhaustion against the actual capstone engine.",
+        "level": "intermediate",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop",
+        "recordFile": "topic--dynamics-365-integrations--reliability-and-synchronization--failure-recovery-workshop",
+        "readingTime": 8,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What this workshop adds",
+            "id": "what-this-workshop-adds"
+          },
+          {
+            "level": 2,
+            "text": "Failure matrix and required evidence",
+            "id": "failure-matrix-and-required-evidence"
+          },
+          {
+            "level": 2,
+            "text": "Follow a failed write-back",
+            "id": "follow-a-failed-write-back"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the executable scenarios",
+            "id": "inspect-the-executable-scenarios"
+          },
+          {
+            "level": 2,
+            "text": "Recovery is a state decision",
+            "id": "recovery-is-a-state-decision"
+          },
+          {
+            "level": 2,
+            "text": "What to add in an approved live test",
+            "id": "what-to-add-in-an-approved-live-test"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

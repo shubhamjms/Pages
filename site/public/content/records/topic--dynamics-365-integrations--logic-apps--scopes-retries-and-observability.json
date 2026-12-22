@@ -1,0 +1,354 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "scopes-retries-and-observability",
+  "order": 13,
+  "type": "chapter",
+  "title": "Scopes, retries, and honest workflow results",
+  "summary": "Build and test failure handling without turning a successful notification into a false business success.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/logic-apps/scopes-retries-and-observability",
+  "recordFile": "topic--dynamics-365-integrations--logic-apps--scopes-retries-and-observability",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Name the business outcome separately",
+      "id": "name-the-business-outcome-separately"
+    },
+    {
+      "level": 2,
+      "text": "Read a real scope screenshot carefully",
+      "id": "read-a-real-scope-screenshot-carefully"
+    },
+    {
+      "level": 2,
+      "text": "Configure run-after explicitly",
+      "id": "configure-run-after-explicitly"
+    },
+    {
+      "level": 2,
+      "text": "No-external-call scope exercise",
+      "id": "no-external-call-scope-exercise"
+    },
+    {
+      "level": 2,
+      "text": "Make retries safe before enabling them",
+      "id": "make-retries-safe-before-enabling-them"
+    },
+    {
+      "level": 2,
+      "text": "Observe without leaking data",
+      "id": "observe-without-leaking-data"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 13,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "13 - Azure Logic Apps",
+    "route": "#/learn/dynamics-365-integrations/logic-apps"
+  },
+  "html": "<h2 id=\"name-the-business-outcome-separately\">Name the business outcome separately</h2>\n<p>A workflow action can succeed while the business operation is rejected, pending, or unconfirmed. A Catch scope that sends an email must not hide an earlier failure.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A final decision uses evidence from the work</strong><p>This follows the failure branch. Cleanup success does not erase the failed Try scope or prove an order was fulfilled.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/logic-apps/figures/integration-workflow-outcome-evaluation-f63b57e4bf9b.svg\" alt=\"A final decision uses evidence from the work. Try scope to Catch scope to Finally scope to Failed business outcome.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Try scope:</strong> Attempts the required work <em>Next: Failure selects Catch.</em></li><li><strong>Catch scope:</strong> Records a safe error category <em>Next: Finally performs cleanup.</em></li><li><strong>Finally scope:</strong> Does not invent success <em>Next: Final decision checks Try.</em></li><li><strong>Failed business outcome:</strong> Remains visible to support</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"read-a-real-scope-screenshot-carefully\">Read a real scope screenshot carefully</h2>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-logic-scope-callouts-da4bcaee494f.svg\" alt=\"A scope groups actions with labeled callouts.\" width=\"1320\" height=\"569\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn's teaching screenshot contains Compose and Delay actions. Their names Validate order, Fulfill order, and Complete order do not implement real validation, fulfillment, or a warehouse call. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-control-flow-run-steps-group-scopes\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-logic-scope.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Scope boundary:</strong> Group related actions so their combined status can be evaluated.</li><li><strong>Compose, not validation:</strong> This example action only produces configured text.</li><li><strong>Delay, not fulfillment:</strong> Waiting does not submit or fulfill an order.</li><li><strong>Name versus evidence:</strong> A business-like label does not prove a business result.</li></ul>\n      </figcaption>\n    </figure><h2 id=\"configure-run-after-explicitly\">Configure run-after explicitly</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Run after</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Try</td>\n<td>The approved trigger/preconditions</td>\n<td>Perform the work</td>\n</tr>\n<tr>\n<td>Catch</td>\n<td>Try <strong>Failed</strong> or <strong>TimedOut</strong></td>\n<td>Classify and record a safe failure</td>\n</tr>\n<tr>\n<td>Finally</td>\n<td>Appropriate completed/skipped states of Try and Catch</td>\n<td>Cleanup or bookkeeping, not a success override</td>\n</tr>\n<tr>\n<td>Final decision</td>\n<td>Finally’s configured completion states</td>\n<td>Preserve a failure if required work or cleanup failed</td>\n</tr>\n</tbody>\n</table></div><p><code>runAfter</code> dependencies are evaluated together, not as arbitrary alternatives between predecessor actions. A default success-only dependency can silently skip the Catch you intended to run.</p>\n<p>Cancellation/abortion can stop processing differently from the four usual <code>runAfter</code> statuses. Do not promise that cleanup always runs after the workflow is forcibly stopped.</p>\n<h2 id=\"no-external-call-scope-exercise\">No-external-call scope exercise</h2>\n<p>Before adding CRM, queues, email, or a real API, use this <strong>Standard stateful <code>workflow.json</code></strong> example in an approved training app. It has no connector calls and no secret values. Cloud executions still create run history and can incur charges.</p>\n<p>The body is either <code>{\"simulateFailure\":false}</code> or <code>{\"simulateFailure\":true}</code>. A Parse JSON action validates it; the deliberate failure branch parses invalid JSON. No action in this exercise fulfills an order.</p>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"definition\": {\n    \"$schema\": \"https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#\",\n    \"contentVersion\": \"1.0.0.0\",\n    \"parameters\": {},\n    \"triggers\": {\n      \"Training_request\": {\n        \"type\": \"Request\",\n        \"kind\": \"Http\",\n        \"inputs\": { \"schema\": {} }\n      }\n    },\n    \"actions\": {\n      \"Try\": {\n        \"type\": \"Scope\",\n        \"actions\": {\n          \"Parse_training_request\": {\n            \"type\": \"ParseJson\",\n            \"inputs\": {\n              \"content\": \"@triggerBody()\",\n              \"schema\": {\n                \"type\": \"object\",\n                \"required\": [\"simulateFailure\"],\n                \"additionalProperties\": false,\n                \"properties\": { \"simulateFailure\": { \"type\": \"boolean\" } }\n              }\n            },\n            \"runAfter\": {}\n          },\n          \"Choose_training_case\": {\n            \"type\": \"If\",\n            \"expression\": \"@equals(body('Parse_training_request')?['simulateFailure'], true)\",\n            \"actions\": {\n              \"Simulate_failure\": {\n                \"type\": \"ParseJson\",\n                \"inputs\": { \"content\": \"not-json\", \"schema\": { \"type\": \"object\" } },\n                \"runAfter\": {}\n              }\n            },\n            \"else\": {\n              \"actions\": {\n                \"Compose_training_result\": {\n                  \"type\": \"Compose\",\n                  \"inputs\": { \"outcome\": \"SimulatedSuccess\", \"externalCalls\": 0 },\n                  \"runAfter\": {}\n                }\n              }\n            },\n            \"runAfter\": { \"Parse_training_request\": [\"Succeeded\"] }\n          }\n        },\n        \"runAfter\": {}\n      },\n      \"Catch\": {\n        \"type\": \"Scope\",\n        \"actions\": {\n          \"Record_training_failure\": {\n            \"type\": \"Compose\",\n            \"inputs\": { \"category\": \"TrainingFailure\", \"externalCalls\": 0 },\n            \"runAfter\": {}\n          }\n        },\n        \"runAfter\": { \"Try\": [\"Failed\", \"TimedOut\"] }\n      },\n      \"Finally\": {\n        \"type\": \"Scope\",\n        \"actions\": {\n          \"Record_training_cleanup\": {\n            \"type\": \"Compose\",\n            \"inputs\": { \"cleanup\": \"TrainingOnly\" },\n            \"runAfter\": {}\n          }\n        },\n        \"runAfter\": {\n          \"Try\": [\"Succeeded\", \"Failed\", \"Skipped\", \"TimedOut\"],\n          \"Catch\": [\"Succeeded\", \"Failed\", \"Skipped\", \"TimedOut\"]\n        }\n      },\n      \"Evaluate_training_outcome\": {\n        \"type\": \"If\",\n        \"expression\": \"@and(equals(actions('Try')?['status'], 'Succeeded'), equals(actions('Finally')?['status'], 'Succeeded'))\",\n        \"actions\": {\n          \"Finish_training_success\": {\n            \"type\": \"Terminate\",\n            \"inputs\": { \"runStatus\": \"Succeeded\" },\n            \"runAfter\": {}\n          }\n        },\n        \"else\": {\n          \"actions\": {\n            \"Finish_training_failure\": {\n              \"type\": \"Terminate\",\n              \"inputs\": {\n                \"runStatus\": \"Failed\",\n                \"runError\": { \"code\": \"TrainingFailure\", \"message\": \"Review run history. No external service was called.\" }\n              },\n              \"runAfter\": {}\n            }\n          }\n        },\n        \"runAfter\": { \"Finally\": [\"Succeeded\", \"Failed\", \"Skipped\", \"TimedOut\"] }\n      }\n    },\n    \"outputs\": {}\n  },\n  \"kind\": \"Stateful\"\n}\n</code></pre>\n<p>This is a workflow file, <strong>not an ARM deployment template</strong>. For a Consumption designer’s definition, use the inner definition in the appropriate editor rather than assuming the Standard wrapper is accepted unchanged.</p>\n<p>The example has no Response action: an inbound request’s acceptance is not its final simulated outcome. Inspect <strong>run history and final run status</strong>. Protect any Request callback URL according to the selected inbound authentication model; do not publish its signature.</p>\n<h2 id=\"make-retries-safe-before-enabling-them\">Make retries safe before enabling them</h2>\n<p>Current guidance lets supported actions retry selected timeouts, 429s and server failures. Defaults can differ by operation; inspect the actual action.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Failure</th>\n<th>Response</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Invalid contract / permanent rejection</td>\n<td>Correct or reject explicitly; do not loop forever</td>\n</tr>\n<tr>\n<td>Temporary read failure</td>\n<td>Bounded retry/backoff according to the service guidance</td>\n</tr>\n<tr>\n<td>Uncertain write outcome</td>\n<td>Resolve the existing operation using its idempotency/outcome contract before repeating</td>\n</tr>\n<tr>\n<td>Permission failure</td>\n<td>Fix the actual identity/role configuration rather than masking it with retries</td>\n</tr>\n<tr>\n<td>Throttling</td>\n<td>Honor applicable retry guidance and reduce unsafe concurrency</td>\n</tr>\n</tbody>\n</table></div><p>Coordinate workflow action retries, SDK retries, source-trigger redelivery, and manual resubmission. Otherwise one business operation can generate many attempts.</p>\n<h2 id=\"observe-without-leaking-data\">Observe without leaking data</h2>\n<ul>\n<li>Use safe operation/correlation identifiers, action names, durations, outcome categories, and dependency statuses.</li>\n<li>Secure sensitive action inputs/outputs and their downstream consumers.</li>\n<li>Do not include keys, bearer tokens, callback signatures, or complete customer documents in failure notifications.</li>\n<li>Alert on failed runs, skipped essential actions, stale pending work, backlog, and missing business results.</li>\n<li>Resubmit a production run only after checking whether earlier external actions already succeeded.</li>\n</ul>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> The Catch and Finally scopes succeeded. Must the original business operation be marked completed?</p>\n<p><strong>Answer:</strong> No. Preserve the failed or uncertain business result.</p>\n<p><strong>Question:</strong> Does a successful no-call scope exercise verify backend permissions?</p>\n<p><strong>Answer:</strong> No. It verifies workflow control-flow behavior only; real connection tests are separate.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-control-flow-run-steps-group-scopes\" target=\"_blank\" rel=\"noreferrer\">Scope actions and scope status</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/error-exception-handling\" target=\"_blank\" rel=\"noreferrer\">Error handling and retry policies</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/workflow-definition-language-schema\" target=\"_blank\" rel=\"noreferrer\">Workflow definition structure</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-workflow-actions-triggers\" target=\"_blank\" rel=\"noreferrer\">Trigger and action reference</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Test failed, timed-out, and skipped paths and preserve the original business outcome after Catch and Finally.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Calling a successful Compose or notification action proof that validation, fulfillment, or recovery actually happened.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The no-external-call exercise teaches control flow; it does not verify CRM, Azure permissions, or a production backend.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "managed-identity-and-key-vault",
+    "order": 13,
+    "type": "chapter",
+    "title": "Logic Apps identity, backend access, and Key Vault",
+    "summary": "Follow each connection's effective identity and distinguish Standard app-setting references from connector secret retrieval.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/logic-apps/managed-identity-and-key-vault",
+    "recordFile": "topic--dynamics-365-integrations--logic-apps--managed-identity-and-key-vault",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Draw the permission boundary first",
+        "id": "draw-the-permission-boundary-first"
+      },
+      {
+        "level": 2,
+        "text": "System-assigned and user-assigned setup",
+        "id": "system-assigned-and-user-assigned-setup"
+      },
+      {
+        "level": 2,
+        "text": "Authenticate to the training Function",
+        "id": "authenticate-to-the-training-function"
+      },
+      {
+        "level": 2,
+        "text": "Standard HTTP action fragment",
+        "id": "standard-http-action-fragment"
+      },
+      {
+        "level": 2,
+        "text": "Two Key Vault paths",
+        "id": "two-key-vault-paths"
+      },
+      {
+        "level": 2,
+        "text": "Verify every hop",
+        "id": "verify-every-hop"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "api-management",
+    "order": 14,
+    "title": "14 - Azure API Management",
+    "summary": "Put a governed front door in front of APIs without treating the gateway as the integration engine.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/api-management",
+    "recordFile": "chapter--dynamics-365-integrations--api-management",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "Open the gateway implementation guides",
+        "id": "open-the-gateway-implementation-guides"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure each trust boundary",
+        "id": "configure-each-trust-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-processing",
+        "slug": "publish-and-secure-crm-api",
+        "order": 14,
+        "type": "chapter",
+        "title": "Publish a CRM-facing API with separate trust boundaries",
+        "summary": "Configure caller validation, APIM managed identity, the protected Function backend, and a readable policy without weakening the sample's key requirement.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api",
+        "recordFile": "topic--dynamics-365-integrations--api-management--publish-and-secure-crm-api",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What this training route exposes",
+            "id": "what-this-training-route-exposes"
+          },
+          {
+            "level": 2,
+            "text": "Configure the backend before publishing it",
+            "id": "configure-the-backend-before-publishing-it"
+          },
+          {
+            "level": 2,
+            "text": "Enable APIM's identity",
+            "id": "enable-apims-identity"
+          },
+          {
+            "level": 2,
+            "text": "Publish one narrow operation",
+            "id": "publish-one-narrow-operation"
+          },
+          {
+            "level": 2,
+            "text": "Explain the policy before pasting it",
+            "id": "explain-the-policy-before-pasting-it"
+          },
+          {
+            "level": 2,
+            "text": "Named values to provision",
+            "id": "named-values-to-provision"
+          },
+          {
+            "level": 2,
+            "text": "What must remain true",
+            "id": "what-must-remain-true"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-processing",
+        "slug": "named-values-and-key-vault",
+        "order": 14,
+        "type": "chapter",
+        "title": "APIM named values and Key Vault secrets",
+        "summary": "Configure the resolver identity, secret-read authorization, versionless references, refresh behavior, and network constraints.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/api-management/named-values-and-key-vault",
+        "recordFile": "topic--dynamics-365-integrations--api-management--named-values-and-key-vault",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Named value is the APIM configuration mechanism",
+            "id": "named-value-is-the-apim-configuration-mechanism"
+          },
+          {
+            "level": 2,
+            "text": "Prepare access, not an administrator shortcut",
+            "id": "prepare-access-not-an-administrator-shortcut"
+          },
+          {
+            "level": 2,
+            "text": "Add the Key Vault-backed named value",
+            "id": "add-the-key-vault-backed-named-value"
+          },
+          {
+            "level": 2,
+            "text": "Three reference syntaxes that must not be mixed",
+            "id": "three-reference-syntaxes-that-must-not-be-mixed"
+          },
+          {
+            "level": 2,
+            "text": "Rotation and refresh",
+            "id": "rotation-and-refresh"
+          },
+          {
+            "level": 2,
+            "text": "Network-specific caveats",
+            "id": "network-specific-caveats"
+          },
+          {
+            "level": 2,
+            "text": "Diagnose the right boundary",
+            "id": "diagnose-the-right-boundary"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-processing",
+        "slug": "policies-testing-and-release",
+        "order": 14,
+        "type": "chapter",
+        "title": "Test, observe, and release the gateway safely",
+        "summary": "Verify effective policies and business outcomes across caller, gateway, backend, and Dataverse boundaries.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/api-management/policies-testing-and-release",
+        "recordFile": "topic--dynamics-365-integrations--api-management--policies-testing-and-release",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Test the effective policy, not one XML fragment",
+            "id": "test-the-effective-policy-not-one-xml-fragment"
+          },
+          {
+            "level": 2,
+            "text": "Run a boundary-by-boundary verification matrix",
+            "id": "run-a-boundary-by-boundary-verification-matrix"
+          },
+          {
+            "level": 2,
+            "text": "Do not add a blanket retry to order writes",
+            "id": "do-not-add-a-blanket-retry-to-order-writes"
+          },
+          {
+            "level": 2,
+            "text": "Preserve the distinction between 200 and 202",
+            "id": "preserve-the-distinction-between-200-and-202"
+          },
+          {
+            "level": 2,
+            "text": "Diagnostics without credential leakage",
+            "id": "diagnostics-without-credential-leakage"
+          },
+          {
+            "level": 2,
+            "text": "Release checklist",
+            "id": "release-checklist"
+          },
+          {
+            "level": 2,
+            "text": "Check your understanding",
+            "id": "check-your-understanding"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": "2.0",
+  "extensions": {
+    "serviceBus": { "maxConcurrentCalls": 1, "prefetchCount": 0 }
+  },
+  "logging": { "logLevel": { "default": "Information" } }
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="722" viewBox="0 0 480 722" role="img" aria-labelledby="fabric-analytics-route-title fabric-analytics-route-description">
+  <title id="fabric-analytics-route-title">Analytical access is separate from transaction processing</title>
+  <desc id="fabric-analytics-route-description">1. Dataverse: Owns operational CRM data Next: Supported Fabric link. 2. Analytical replica: Is maintained by the platform Next: Exposed through shortcuts. 3. Fabric and OneLake: Support analytical workloads Next: Model and query the data. 4. Power BI report: Shows insights with latency</desc>
+  <defs><marker id="fabric-analytics-route-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="722" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Dataverse</text>
+    <text x="42" y="106">Owns operational CRM data</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#fabric-analytics-route-arrow)"/><text x="84" y="186">Supported Fabric link</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">Analytical replica</text>
+    <text x="42" y="288">Is maintained by the</text>
+    <text x="42" y="320">platform</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#fabric-analytics-route-arrow)"/><text x="84" y="368">Exposed through shortcuts</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Fabric and OneLake</text>
+    <text x="42" y="470">Support analytical</text>
+    <text x="42" y="502">workloads</text>
+    <path d="M52 524V560" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#fabric-analytics-route-arrow)"/><text x="84" y="550">Model and query the data</text>
+    <rect x="24" y="570" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="606" r="19" fill="#245b7e"/>
+    <text x="52" y="615" text-anchor="middle" fill="#ffffff" font-weight="700">4</text>
+    <text x="84" y="615" font-weight="700">Power BI report</text>
+    <text x="42" y="652">Shows insights with</text>
+    <text x="42" y="684">latency</text>
+    
+  </g>
+</svg>

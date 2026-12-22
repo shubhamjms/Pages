@@ -1,0 +1,27 @@
+// Workspace table names. Replace only the synthetic business-operation ID.
+let targetBusinessOperation = "44444444-4444-4444-8444-444444444444";
+let relatedTraceIds =
+    AppTraces
+    | where TimeGenerated > ago(24h)
+    | where tostring(Properties["BusinessOperationId"]) == targetBusinessOperation
+    | where isnotempty(OperationId)
+    | distinct OperationId;
+union
+    (AppTraces
+        | where TimeGenerated > ago(24h)
+        | project TimeGenerated, Kind="Trace", TraceId=OperationId,
+                  BusinessOperationId=tostring(Properties["BusinessOperationId"]),
+                  Name=Message, Result=tostring(Properties["BusinessState"])),
+    (AppRequests
+        | where TimeGenerated > ago(24h)
+        | project TimeGenerated, Kind="Request", TraceId=OperationId,
+                  BusinessOperationId=tostring(Properties["BusinessOperationId"]),
+                  Name, Result=ResultCode),
+    (AppDependencies
+        | where TimeGenerated > ago(24h)
+        | project TimeGenerated, Kind="Dependency", TraceId=OperationId,
+                  BusinessOperationId=tostring(Properties["BusinessOperationId"]),
+                  Name, Result=ResultCode)
+| where BusinessOperationId == targetBusinessOperation or TraceId in (relatedTraceIds)
+| order by TimeGenerated asc
+| project TimeGenerated, Kind, TraceId, Name, Result

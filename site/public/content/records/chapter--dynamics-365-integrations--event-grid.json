@@ -1,0 +1,269 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "event-grid",
+  "order": 16,
+  "title": "16 - Azure Event Grid",
+  "summary": "Route discrete events to interested subscribers and distinguish notification from a business command.",
+  "type": "chapter",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "readingTime": 3,
+  "route": "#/learn/dynamics-365-integrations/event-grid",
+  "recordFile": "chapter--dynamics-365-integrations--event-grid",
+  "headings": [
+    {
+      "level": 2,
+      "text": "What it is",
+      "id": "what-it-is"
+    },
+    {
+      "level": 2,
+      "text": "How we use it",
+      "id": "how-we-use-it"
+    },
+    {
+      "level": 2,
+      "text": "Northstar example",
+      "id": "northstar-example"
+    },
+    {
+      "level": 3,
+      "text": "Configure the event resource and subscription",
+      "id": "configure-the-event-resource-and-subscription"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-messaging",
+      "slug": "schemas-subscriptions-and-auth",
+      "order": 16,
+      "type": "chapter",
+      "title": "Choose the event schema, subscription, and access path",
+      "summary": "Separate CloudEvents from the Event Grid schema, publisher access from delivery access, and validation from authorization.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth",
+      "recordFile": "topic--dynamics-365-integrations--event-grid--schemas-subscriptions-and-auth",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Scope of this workshop",
+          "id": "scope-of-this-workshop"
+        },
+        {
+          "level": 2,
+          "text": "Recognize the envelope",
+          "id": "recognize-the-envelope"
+        },
+        {
+          "level": 2,
+          "text": "Inspect the synthetic acceptance fact",
+          "id": "inspect-the-synthetic-acceptance-fact"
+        },
+        {
+          "level": 2,
+          "text": "Configure a subscription against the actual resource",
+          "id": "configure-a-subscription-against-the-actual-resource"
+        },
+        {
+          "level": 2,
+          "text": "Validation does not authorize business work",
+          "id": "validation-does-not-authorize-business-work"
+        },
+        {
+          "level": 2,
+          "text": "Identity and network boundaries",
+          "id": "identity-and-network-boundaries"
+        },
+        {
+          "level": 2,
+          "text": "Expected learning result",
+          "id": "expected-learning-result"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-messaging",
+      "slug": "handler-delivery-and-recovery",
+      "order": 16,
+      "type": "chapter",
+      "title": "Handle duplicate events and delivery failures",
+      "summary": "Inspect the compiled CloudEvent receipt handler and plan non-retryable errors, dead-lettering and safe replay.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery",
+      "recordFile": "topic--dynamics-365-integrations--event-grid--handler-delivery-and-recovery",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What the compiled handler does",
+          "id": "what-the-compiled-handler-does"
+        },
+        {
+          "level": 2,
+          "text": "Verify offline before enabling a listener",
+          "id": "verify-offline-before-enabling-a-listener"
+        },
+        {
+          "level": 2,
+          "text": "Delivery is at least once, not ordered exactly once",
+          "id": "delivery-is-at-least-once-not-ordered-exactly-once"
+        },
+        {
+          "level": 2,
+          "text": "Configure limits and dead-letter access",
+          "id": "configure-limits-and-dead-letter-access"
+        },
+        {
+          "level": 2,
+          "text": "Controlled replay",
+          "id": "controlled-replay"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 16,
+  "chapterCount": 33,
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure Event Grid routes events between publishers and subscribers. An event reports that something happened; the publisher does not need to know every consumer’s implementation.</p>\n<p>An instruction such as “create this order and report acceptance” has a different business contract from a notification such as “this order was accepted.”</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Continue with <a href=\"#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth\">schemas, subscriptions, and authentication</a>, then <a href=\"#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery\">the compiled receipt handler and recovery guide</a>. They separate CloudEvents validation from proprietary Event Grid validation and explain where delivery can stop.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-event-grid-topic-callouts-64752d3f8d1b.svg\" alt=\"Event Grid topic properties with labeled callouts.\" width=\"1310\" height=\"694\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn custom-topic creation screen. A topic provides an event ingress; it is not a Service Bus queue, and creating it does not subscribe Dataverse automatically. Region and subscription values are publisher examples. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/event-grid/custom-event-quickstart-portal\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-event-grid-topic.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Resource group:</strong> Confirm ownership, lifecycle, and deployment scope.</li><li><strong>Topic name:</strong> Identifies this event-publishing resource.</li><li><strong>Region:</strong> Verify residency and supported destination paths.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Element</th>\n<th>Responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Event source or publisher</td>\n<td>Produces the event</td>\n</tr>\n<tr>\n<td>Topic or supported event resource</td>\n<td>Entry point for the chosen Event Grid model</td>\n</tr>\n<tr>\n<td>Event subscription</td>\n<td>Defines destination and filtering</td>\n</tr>\n<tr>\n<td>Handler</td>\n<td>Reacts to a matching event</td>\n</tr>\n<tr>\n<td>Delivery configuration</td>\n<td>Defines applicable retry, retention, and dead-letter behavior</td>\n</tr>\n</tbody>\n</table></div><p>Validate the supported event schema, endpoint validation requirements, authentication, and delivery model. Features differ between Event Grid resource types and delivery modes.</p>\n<p>For webhook-style push delivery, plan for duplicate and out-of-order events. A dead-letter destination preserves failed notifications for investigation; it is not automatic business repair.</p>\n<p>Do not assume a Dataverse row update can be pointed directly at Event Grid using any Plug-in Registration Tool designation. Confirm a supported native source or design a webhook/intermediary publisher.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-the-event-resource-and-subscription\">Configure the event resource and subscription</h3>\n<ol>\n<li>Select the appropriate Event Grid resource/delivery model; namespaces, basic event routing and their features are not interchangeable.</li>\n<li>Choose a supported schema, such as the applicable Event Grid schema or CloudEvents format.</li>\n<li>Configure publisher authentication/authorization independently of subscriber authentication.</li>\n<li>Define subscription filters and an approved destination.</li>\n<li>Implement the documented endpoint-validation handshake for that model; a compatible Functions extension can handle supported integration details.</li>\n<li>Configure delivery/retry/retention and dead-letter behavior supported by the selected model.</li>\n<li>Test duplicate and out-of-order handling, not only one successful event.</li>\n</ol>\n<p>Record a unique event identity, subject/source/type, version and business reference. An event body should not contain a secret just because a subscriber can read it.</p>\n<p>Use a publisher/intermediary for Dataverse when the required native source/contract is unavailable. Event Grid does not become a generic Plug-in Registration Tool designation merely because it has an HTTP endpoint.</p>\n<p>Alert on failed deliveries and dead-letter growth. Correcting a subscriber does not itself replay every failed event; document the recovery path.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Route an order-accepted fact</strong><p>The publisher here is the warehouse application, not an assumed native Dataverse-to-Event-Grid registration.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-event-grid-notification-4726661168ab.svg\" alt=\"Route an order-accepted fact. Warehouse publisher to Event Grid to Notification handler to Notification result.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Warehouse publisher:</strong> Reports an accepted order <em>Next: Publishes a discrete event.</em></li><li><strong>Event Grid:</strong> Applies subscription filters <em>Next: Delivers a matching event.</em></li><li><strong>Notification handler:</strong> Handles possible redelivery <em>Next: Records its own outcome.</em></li><li><strong>Notification result:</strong> Does not resubmit the order</li></ol></details>\n      </figcaption>\n    </figure><p>After the warehouse accepts <code>NS-1001</code>, an event notifies analytics and a customer-notification service. Neither subscriber should submit the original warehouse order again.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Should Event Grid automatically replace Service Bus for order commands?</p>\n<p><strong>Answer:</strong> No. Choose according to delivery semantics, consumer expectations, ordering, and business responsibility, not because both products move messages.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/overview\" target=\"_blank\" rel=\"noreferrer\">Event Grid overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services\" target=\"_blank\" rel=\"noreferrer\">Compare Azure messaging services</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Choose a supported publisher, schema, subscription filter, destination identity, and delivery-recovery path.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating Event Grid as a generic Dataverse endpoint designation or a transactional order-processing queue.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A discrete event announces a fact; subscribers need their own handling for repeated or out-of-order notifications.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "settlement-and-dead-letter-recovery",
+    "order": 15,
+    "type": "chapter",
+    "title": "Locks, settlement, dead-lettering, and safe replay",
+    "summary": "Decide when to complete, retry, defer, or investigate work without losing uncertain business outcomes.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/service-bus/settlement-and-dead-letter-recovery",
+    "recordFile": "topic--dynamics-365-integrations--service-bus--settlement-and-dead-letter-recovery",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "A received message is not a completed order",
+        "id": "a-received-message-is-not-a-completed-order"
+      },
+      {
+        "level": 2,
+        "text": "Choose the settlement action deliberately",
+        "id": "choose-the-settlement-action-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Classify the failure before retrying",
+        "id": "classify-the-failure-before-retrying"
+      },
+      {
+        "level": 2,
+        "text": "Understand the dead-letter queue",
+        "id": "understand-the-dead-letter-queue"
+      },
+      {
+        "level": 2,
+        "text": "Controlled replay runbook",
+        "id": "controlled-replay-runbook"
+      },
+      {
+        "level": 2,
+        "text": "Observe the C# training consumer safely",
+        "id": "observe-the-c-training-consumer-safely"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "schemas-subscriptions-and-auth",
+    "order": 16,
+    "type": "chapter",
+    "title": "Choose the event schema, subscription, and access path",
+    "summary": "Separate CloudEvents from the Event Grid schema, publisher access from delivery access, and validation from authorization.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth",
+    "recordFile": "topic--dynamics-365-integrations--event-grid--schemas-subscriptions-and-auth",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scope of this workshop",
+        "id": "scope-of-this-workshop"
+      },
+      {
+        "level": 2,
+        "text": "Recognize the envelope",
+        "id": "recognize-the-envelope"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the synthetic acceptance fact",
+        "id": "inspect-the-synthetic-acceptance-fact"
+      },
+      {
+        "level": 2,
+        "text": "Configure a subscription against the actual resource",
+        "id": "configure-a-subscription-against-the-actual-resource"
+      },
+      {
+        "level": 2,
+        "text": "Validation does not authorize business work",
+        "id": "validation-does-not-authorize-business-work"
+      },
+      {
+        "level": 2,
+        "text": "Identity and network boundaries",
+        "id": "identity-and-network-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Expected learning result",
+        "id": "expected-learning-result"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}
