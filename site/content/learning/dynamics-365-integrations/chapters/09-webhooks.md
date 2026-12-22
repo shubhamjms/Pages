@@ -5,6 +5,13 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+sequenceTopics: true
+topics:
+  - execution-context-walkthrough
+learningNotes:
+  bestPractice: "Parse the actual execution-context contract and acknowledge deferred work only after a durable handoff."
+  commonError: "Deserializing native Dataverse context as a custom order object or assuming Target contains every current field."
+  remember: "Receiver authentication, payload interpretation, durable acceptance, and downstream completion are separate responsibilities."
 ---
 
 ## What it is
@@ -14,6 +21,8 @@ A Dataverse webhook sends an HTTP POST containing event execution-context data t
 The payload is not automatically a complete business document. Available attributes depend on the message, execution context, and configured images.
 
 ## How we use it
+
+The [execution-context walkthrough](#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough) annotates the real native JSON shape, compares Target with images, and uses the capstone's compiled decoder. Its fixture is synthetic, not a capture of your tenant.
 
 1. Define the receiver's contract and supported authentication.
 2. Host it and verify that Dataverse can reach it.

@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Evaluate one requirement at a time, including peak load, outages, security, cost, and operational ownership."
+  commonError: "Adding queues, gateways, or orchestration simply because another architecture diagram contains them."
+  remember: "Justify the pattern first and then select the smallest supported implementation that meets it."
 ---
 
 ## What it is

@@ -3,8 +3,16 @@ title: "17 - Azure Event Hubs"
 summary: "Understand partitions, consumer groups, checkpoints, and replay for event streams."
 type: chapter
 level: intermediate
-updated: "2026-12-18"
+updated: "2026-12-22"
 draft: false
+sequenceTopics: true
+topics:
+  - partitions-consumer-groups-and-identity
+  - checkpointing-and-replay
+learningNotes:
+  bestPractice: "Choose partitioning, consumer groups, checkpoint timing, retention, and downstream idempotency together."
+  commonError: "Assuming global ordering or advancing a checkpoint before the required handling is safely finished."
+  remember: "A retained event stream is not a Service Bus queue with per-message completion and dead-letter semantics."
 ---
 
 ## What it is
@@ -21,6 +29,30 @@ Azure Event Hubs ingests high-volume event streams. Consumers read an ordered se
 | Capture | Optional archival of streaming data to supported storage |
 
 ## How we use it
+
+Read [partitions, consumer groups, and identity](#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity) before the [checkpoint/replay code workshop](#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay). The explicit SDK processor and the managed Function trigger have different checkpoint responsibilities.
+
+```screenshot-callouts
+image: ../images/learn-event-hubs-namespace.png
+title: Event Hubs capacity fields
+caption: Microsoft Learn Event Hubs namespace screenshot. The Standard tier and capacity values shown are examples. Namespace creation is separate from creating an event hub, partitions, consumer groups, and a checkpoint store.
+learnSource: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-create
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 382
+    title: Namespace host
+    detail: The namespace is not the event hub entity name.
+  - y: 517
+    title: Pricing tier
+    detail: Choose required features and verify their support.
+  - y: 573
+    title: Throughput units
+    detail: Capacity is not a global event-ordering guarantee.
+  - y: 614
+    title: Auto-inflate
+    detail: Understand scale-up behavior and its cost implications.
+```
 
 Choose Event Hubs for telemetry, activity streams, and high-throughput analytical ingestion. Plan partitioning, processing capacity, checkpoint storage, and recovery before publishing production traffic.
 

@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Establish keys, dependencies, initial data quality, field ownership, and operational error handling before live mapping."
+  commonError: "Interpreting bidirectional synchronization as permission for either application to overwrite every field."
+  remember: "Dual-write introduces specific cross-product coupling; it is not a generic message bus for every external system."
 ---
 
 ## What it is

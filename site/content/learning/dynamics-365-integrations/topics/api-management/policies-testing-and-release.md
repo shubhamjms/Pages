@@ -2,6 +2,10 @@
 title: "Test, observe, and release the gateway safely"
 summary: "Verify effective policies and business outcomes across caller, gateway, backend, and Dataverse boundaries."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Verify effective inherited policies and test caller denial, backend denial, invalid input, timeout, and direct-backend access."
+  commonError: "Adding blanket retries to mutating POST requests or transforming backend failures into successful order confirmations."
+  remember: "A gateway rollback cannot undo a completed external side effect; release and recovery plans must cover the business state."
 ---
 
 ## Test the effective policy, not one XML fragment

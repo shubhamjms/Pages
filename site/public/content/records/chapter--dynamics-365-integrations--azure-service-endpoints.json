@@ -8,7 +8,7 @@
   "type": "chapter",
   "level": "intermediate",
   "updated": "2026-12-18",
-  "readingTime": 2,
+  "readingTime": 3,
   "route": "#/learn/dynamics-365-integrations/azure-service-endpoints",
   "recordFile": "chapter--dynamics-365-integrations--azure-service-endpoints",
   "headings": [
@@ -47,41 +47,61 @@
   "partTitle": "CRM / CE integration methods",
   "position": 10,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A Dataverse Azure service endpoint describes an external destination and its integration contract. A registered processing step decides which Dataverse operation triggers a notification.</p>\n<p>For native Azure Service Bus integration, Dataverse posts execution-context data through its asynchronous processing infrastructure. Creating an endpoint registration does not create the Azure resource or start a consumer.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Azure destination</td>\n<td>Queue, topic, or another specifically supported endpoint contract</td>\n</tr>\n<tr>\n<td>Endpoint registration</td>\n<td>Destination address, contract, format, and supported authorization settings</td>\n</tr>\n<tr>\n<td>Event-processing step</td>\n<td>Message, table, stage, filtering, and execution configuration</td>\n</tr>\n<tr>\n<td>Dataverse asynchronous service</td>\n<td>Performs the native asynchronous post and exposes job status</td>\n</tr>\n<tr>\n<td>Consumer</td>\n<td>Parses the context, applies business mapping, processes work, and records results</td>\n</tr>\n</tbody>\n</table></div><p>Use a queue or topic when durable brokered messaging fits. Relay contracts need a listening service and must not be treated as offline storage.</p>\n<p>Do not register an arbitrary HTTPS API as a queue, or assume Event Grid and every modern Azure service are native endpoint contracts. Some architectures need a webhook or intermediary publisher.</p>\n<h3 id=\"respect-the-native-context-payload-limit\">Respect the native context payload limit</h3>\n<p>The Dataverse Azure integration documentation describes a <strong>192 KB</strong> HTTP-payload threshold. Dataverse can remove context properties such as input parameters and record images to reduce the size; a delivered message can indicate truncation with <code>MessageMaxSizeExceeded</code>. If the reduced payload is still too large, delivery fails.</p>\n<p>This is a Dataverse integration limit, not simply the selected Service Bus tier’s message-size limit. Keep context small, inspect truncation indicators, and retrieve required data through an authorized follow-up operation when the contract needs it.</p>\n<p>The <a href=\"#/learn/plugin-registration-tool\">Plug-in Registration Tool course</a> provides the existing dialog-by-dialog reference. This course explains why to choose each architecture rather than duplicating those screens.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Native asynchronous endpoint delivery</strong><p>The endpoint registration, Azure resource, event step, and consumer are separate. A saved registration alone does not complete the integration.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-registered-endpoint-route-7acfe3f9a7bd.svg\" alt=\"Native asynchronous endpoint delivery. Dataverse async service to Service Bus queue to Integration worker to External business API.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse async service:</strong> Processes a configured step <em>Next: Posts execution context.</em></li><li><strong>Service Bus queue:</strong> Retains accepted messages <em>Next: Consumer receives a lock.</em></li><li><strong>Integration worker:</strong> Parses and maps the context <em>Next: Calls the destination.</em></li><li><strong>External business API:</strong> Reports its own outcome</li></ol></details>\n      </figcaption>\n    </figure><p>A filtered order event posts to the configured queue. A Function consumes the execution context and builds the warehouse contract. The original context and the warehouse document are different payloads.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> If the endpoint is saved successfully, is the integration complete?</p>\n<p><strong>Answer:</strong> No. Verify the step, Azure permissions, actual delivery, consumer behavior, and final business outcome.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration\" target=\"_blank\" rel=\"noreferrer\">Dataverse Azure integration</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Configure Azure SAS integration</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A Dataverse Azure service endpoint describes an external destination and its integration contract. A registered processing step decides which Dataverse operation triggers a notification.</p>\n<p>For native Azure Service Bus integration, Dataverse posts execution-context data through its asynchronous processing infrastructure. Creating an endpoint registration does not create the Azure resource or start a consumer.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Component</th>\n<th>Responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Azure destination</td>\n<td>Queue, topic, or another specifically supported endpoint contract</td>\n</tr>\n<tr>\n<td>Endpoint registration</td>\n<td>Destination address, contract, format, and supported authorization settings</td>\n</tr>\n<tr>\n<td>Event-processing step</td>\n<td>Message, table, stage, filtering, and execution configuration</td>\n</tr>\n<tr>\n<td>Dataverse asynchronous service</td>\n<td>Performs the native asynchronous post and exposes job status</td>\n</tr>\n<tr>\n<td>Consumer</td>\n<td>Parses the context, applies business mapping, processes work, and records results</td>\n</tr>\n</tbody>\n</table></div><p>Use a queue or topic when durable brokered messaging fits. Relay contracts need a listening service and must not be treated as offline storage.</p>\n<p>Do not register an arbitrary HTTPS API as a queue, or assume Event Grid and every modern Azure service are native endpoint contracts. Some architectures need a webhook or intermediary publisher.</p>\n<h3 id=\"respect-the-native-context-payload-limit\">Respect the native context payload limit</h3>\n<p>The Dataverse Azure integration documentation describes a <strong>192 KB</strong> HTTP-payload threshold. Dataverse can remove context properties such as input parameters and record images to reduce the size; a delivered message can indicate truncation with <code>MessageMaxSizeExceeded</code>. If the reduced payload is still too large, delivery fails.</p>\n<p>This is a Dataverse integration limit, not simply the selected Service Bus tier’s message-size limit. Keep context small, inspect truncation indicators, and retrieve required data through an authorized follow-up operation when the contract needs it.</p>\n<p>The <a href=\"#/learn/plugin-registration-tool\">Plug-in Registration Tool course</a> provides the existing dialog-by-dialog reference. This course explains why to choose each architecture rather than duplicating those screens.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Native asynchronous endpoint delivery</strong><p>The endpoint registration, Azure resource, event step, and consumer are separate. A saved registration alone does not complete the integration.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-registered-endpoint-route-7acfe3f9a7bd.svg\" alt=\"Native asynchronous endpoint delivery. Dataverse async service to Service Bus queue to Integration worker to External business API.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse async service:</strong> Processes a configured step <em>Next: Posts execution context.</em></li><li><strong>Service Bus queue:</strong> Retains accepted messages <em>Next: Consumer receives a lock.</em></li><li><strong>Integration worker:</strong> Parses and maps the context <em>Next: Calls the destination.</em></li><li><strong>External business API:</strong> Reports its own outcome</li></ol></details>\n      </figcaption>\n    </figure><p>A filtered order event posts to the configured queue. A Function consumes the execution context and builds the warehouse contract. The original context and the warehouse document are different payloads.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> If the endpoint is saved successfully, is the integration complete?</p>\n<p><strong>Answer:</strong> No. Verify the step, Azure permissions, actual delivery, consumer behavior, and final business outcome.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration\" target=\"_blank\" rel=\"noreferrer\">Dataverse Azure integration</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration\" target=\"_blank\" rel=\"noreferrer\">Configure Azure SAS integration</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Verify the resource, registration, filtered asynchronous step, producer access, and consumer using real delivery evidence.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating a saved endpoint registration as a complete integration or ignoring native payload truncation.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The Dataverse context limit is separate from the selected broker tier's message-size limit.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "dataverse",
-    "slug": "webhooks",
+    "slug": "execution-context-walkthrough",
     "order": 9,
-    "title": "09 - Dataverse webhooks",
-    "summary": "Send event execution context to an HTTP receiver and understand what delivery does not guarantee.",
     "type": "chapter",
+    "title": "Read the native Dataverse event payload",
+    "summary": "Decode Target and entity images, distinguish field inclusion from actual change, and map a real submission intent without assuming the whole order is present.",
     "level": "intermediate",
     "updated": "2026-12-18",
-    "readingTime": 2,
-    "route": "#/learn/dynamics-365-integrations/webhooks",
-    "recordFile": "chapter--dynamics-365-integrations--webhooks",
+    "route": "#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough",
+    "recordFile": "topic--dynamics-365-integrations--webhooks--execution-context-walkthrough",
+    "readingTime": 8,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "Native format, synthetic example",
+        "id": "native-format-synthetic-example"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Match the event registration",
+        "id": "match-the-event-registration"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Inspect the representative payload",
+        "id": "inspect-the-representative-payload"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Follow the mapping",
+        "id": "follow-the-mapping"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the compiled implementation",
+        "id": "inspect-the-compiled-implementation"
+      },
+      {
+        "level": 2,
+        "text": "Preview locally without mutation",
+        "id": "preview-locally-without-mutation"
+      },
+      {
+        "level": 2,
+        "text": "Missing data and truncation",
+        "id": "missing-data-and-truncation"
+      },
+      {
+        "level": 2,
+        "text": "Snapshot timing and idempotency",
+        "id": "snapshot-timing-and-idempotency"
       },
       {
         "level": 2,
@@ -250,7 +270,7 @@
         "updated": "2026-12-18",
         "route": "#/learn/dynamics-365-integrations/azure-functions/build-http-function",
         "recordFile": "topic--dynamics-365-integrations--azure-functions--build-http-function",
-        "readingTime": 8,
+        "readingTime": 9,
         "headings": [
           {
             "level": 2,
@@ -352,7 +372,7 @@
         "updated": "2026-12-18",
         "route": "#/learn/dynamics-365-integrations/azure-functions/call-dataverse",
         "recordFile": "topic--dynamics-365-integrations--azure-functions--call-dataverse",
-        "readingTime": 4,
+        "readingTime": 5,
         "headings": [
           {
             "level": 2,
@@ -398,7 +418,7 @@
         "updated": "2026-12-18",
         "route": "#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations",
         "recordFile": "topic--dynamics-365-integrations--azure-functions--deployment-and-operations",
-        "readingTime": 3,
+        "readingTime": 4,
         "headings": [
           {
             "level": 2,

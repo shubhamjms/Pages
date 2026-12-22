@@ -42,41 +42,51 @@
   "partTitle": "CRM / CE production and worked architecture",
   "position": 26,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Application lifecycle management covers source control, testing, deployment, configuration, and supported change. An integration spans more than a Function app: Dataverse solutions, endpoint settings, identities, connections, and infrastructure must remain compatible.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Deployment responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse solution</td>\n<td>Appropriate tables, Custom APIs, plug-ins, and solution-aware components</td>\n</tr>\n<tr>\n<td>Environment variables</td>\n<td>Non-secret environment-specific values</td>\n</tr>\n<tr>\n<td>Connection references</td>\n<td>Target-environment connection bindings</td>\n</tr>\n<tr>\n<td>Azure infrastructure</td>\n<td>Repeatable resource configuration using suitable infrastructure as code</td>\n</tr>\n<tr>\n<td>Worker/API code</td>\n<td>Versioned build artifact and controlled release</td>\n</tr>\n<tr>\n<td>Identities and secrets</td>\n<td>Approved access, target-specific configuration, and rotation</td>\n</tr>\n<tr>\n<td>CI/CD</td>\n<td>GitHub Actions, Azure DevOps, or an existing approved delivery system</td>\n</tr>\n</tbody>\n</table></div><p>Validate how endpoint registrations, steps, and credentials move in the selected solution/deployment process. Do not assume a solution import configures every Azure resource or preserves a working target credential.</p>\n<p>Test mappings and failure decisions locally, API contracts against controlled test services, and the complete journey in a sandbox. Include redelivery, throttling, expired credentials, destination outages, and partial success.</p>\n<p>Estimate hosting, messaging operations, workflow actions, connector licensing, storage, network transfer, telemetry, and analytical capacity. Check current pricing rather than embedding prices that quickly become stale.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Promote tested configuration and code</strong><p>Resource creation, identities, connections, and application deployment are separate release responsibilities. Nothing on this page deploys them automatically.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-controlled-release-1ee12c617db2.svg\" alt=\"Promote tested configuration and code. Versioned source to Build and validation to Approved test to Production release.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Versioned source:</strong> Includes code and contracts <em>Next: Runs controlled checks.</em></li><li><strong>Build and validation:</strong> Produces a release artifact <em>Next: Deploys to a sandbox.</em></li><li><strong>Approved test:</strong> Verifies failure scenarios <em>Next: Requires release approval.</em></li><li><strong>Production release:</strong> Uses target-specific access</li></ol></details>\n      </figcaption>\n    </figure><p>Development and production have separate queues and identities. A release verifies one synthetic order in test, checks backward-compatible contracts, and documents how to stop new delivery without losing pending work.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is rolling back code always enough after a contract or data change?</p>\n<p><strong>Answer:</strong> No. Old consumers, queued messages, schema changes, and irreversible business effects need a compatible recovery plan.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">Power Platform ALM overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/\" target=\"_blank\" rel=\"noreferrer\">Azure Well-Architected cost optimization</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Application lifecycle management covers source control, testing, deployment, configuration, and supported change. An integration spans more than a Function app: Dataverse solutions, endpoint settings, identities, connections, and infrastructure must remain compatible.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Surface</th>\n<th>Deployment responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dataverse solution</td>\n<td>Appropriate tables, Custom APIs, plug-ins, and solution-aware components</td>\n</tr>\n<tr>\n<td>Environment variables</td>\n<td>Non-secret environment-specific values</td>\n</tr>\n<tr>\n<td>Connection references</td>\n<td>Target-environment connection bindings</td>\n</tr>\n<tr>\n<td>Azure infrastructure</td>\n<td>Repeatable resource configuration using suitable infrastructure as code</td>\n</tr>\n<tr>\n<td>Worker/API code</td>\n<td>Versioned build artifact and controlled release</td>\n</tr>\n<tr>\n<td>Identities and secrets</td>\n<td>Approved access, target-specific configuration, and rotation</td>\n</tr>\n<tr>\n<td>CI/CD</td>\n<td>GitHub Actions, Azure DevOps, or an existing approved delivery system</td>\n</tr>\n</tbody>\n</table></div><p>Validate how endpoint registrations, steps, and credentials move in the selected solution/deployment process. Do not assume a solution import configures every Azure resource or preserves a working target credential.</p>\n<p>Test mappings and failure decisions locally, API contracts against controlled test services, and the complete journey in a sandbox. Include redelivery, throttling, expired credentials, destination outages, and partial success.</p>\n<p>Estimate hosting, messaging operations, workflow actions, connector licensing, storage, network transfer, telemetry, and analytical capacity. Check current pricing rather than embedding prices that quickly become stale.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Promote tested configuration and code</strong><p>Resource creation, identities, connections, and application deployment are separate release responsibilities. Nothing on this page deploys them automatically.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-controlled-release-1ee12c617db2.svg\" alt=\"Promote tested configuration and code. Versioned source to Build and validation to Approved test to Production release.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Versioned source:</strong> Includes code and contracts <em>Next: Runs controlled checks.</em></li><li><strong>Build and validation:</strong> Produces a release artifact <em>Next: Deploys to a sandbox.</em></li><li><strong>Approved test:</strong> Verifies failure scenarios <em>Next: Requires release approval.</em></li><li><strong>Production release:</strong> Uses target-specific access</li></ol></details>\n      </figcaption>\n    </figure><p>Development and production have separate queues and identities. A release verifies one synthetic order in test, checks backward-compatible contracts, and documents how to stop new delivery without losing pending work.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is rolling back code always enough after a contract or data change?</p>\n<p><strong>Answer:</strong> No. Old consumers, queued messages, schema changes, and irreversible business effects need a compatible recovery plan.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/alm/overview-alm\" target=\"_blank\" rel=\"noreferrer\">Power Platform ALM overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/\" target=\"_blank\" rel=\"noreferrer\">Azure Well-Architected cost optimization</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Promote tested code and compatible contracts with target-specific configuration, identities, connections, monitoring, and recovery.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Assuming publishing code creates every dependency or that a code rollback can undo completed external business effects.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Test both expected and failure paths in a sandbox, and include telemetry, storage, requests, connectors, and capacity in cost planning.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "production",
-    "slug": "monitoring-and-support",
+    "slug": "queries-alerts-and-runbook",
     "order": 25,
-    "title": "25 - Monitoring and support",
-    "summary": "Trace technical delivery and business completion across Dynamics, Azure, and the destination.",
     "type": "chapter",
+    "title": "Query evidence, alert on stale work, and recover safely",
+    "summary": "Use workspace KQL with a synthetic expected-result exercise and an actionable operational runbook.",
     "level": "beginner",
-    "updated": "2026-12-18",
-    "readingTime": 2,
-    "route": "#/learn/dynamics-365-integrations/monitoring-and-support",
-    "recordFile": "chapter--dynamics-365-integrations--monitoring-and-support",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook",
+    "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--queries-alerts-and-runbook",
+    "readingTime": 6,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "Choose the correct query scope and table names",
+        "id": "choose-the-correct-query-scope-and-table-names"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Trace all observed attempts for a business operation",
+        "id": "trace-all-observed-attempts-for-a-business-operation"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Find stale work without resetting age on each retry",
+        "id": "find-stale-work-without-resetting-age-on-each-retry"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Try the synthetic KQL exercise",
+        "id": "try-the-synthetic-kql-exercise"
+      },
+      {
+        "level": 2,
+        "text": "Build alerts around the right signal",
+        "id": "build-alerts-around-the-right-signal"
+      },
+      {
+        "level": 2,
+        "text": "Runbook for one failed operation",
+        "id": "runbook-for-one-failed-operation"
       },
       {
         "level": 2,
@@ -92,10 +102,10 @@
     "order": 27,
     "title": "27 - Follow an order end to end",
     "summary": "Bring the course together in a no-deployment architecture exercise for Northstar's order integration.",
-    "type": "chapter",
+    "type": "lab",
     "level": "intermediate",
     "updated": "2026-12-18",
-    "readingTime": 3,
+    "readingTime": 4,
     "route": "#/learn/dynamics-365-integrations/end-to-end-order",
     "recordFile": "chapter--dynamics-365-integrations--end-to-end-order",
     "headings": [
@@ -124,6 +134,202 @@
         "text": "References",
         "id": "references"
       }
-    ]
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "production",
+        "slug": "local-capstone",
+        "order": 27,
+        "type": "chapter",
+        "title": "Run the local CRM integration and recovery lab",
+        "summary": "Use a loopback API, durable SQLite state, seeded CRM mock and idempotent HTTP mock warehouse to prove the complete path.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/end-to-end-order/local-capstone",
+        "recordFile": "topic--dynamics-365-integrations--end-to-end-order--local-capstone",
+        "readingTime": 12,
+        "headings": [
+          {
+            "level": 2,
+            "text": "What you will build",
+            "id": "what-you-will-build"
+          },
+          {
+            "level": 2,
+            "text": "Download and build",
+            "id": "download-and-build"
+          },
+          {
+            "level": 2,
+            "text": "Run the successful recovery sequence",
+            "id": "run-the-successful-recovery-sequence"
+          },
+          {
+            "level": 2,
+            "text": "Read the durable processing path",
+            "id": "read-the-durable-processing-path"
+          },
+          {
+            "level": 2,
+            "text": "Inspect the API and warehouse",
+            "id": "inspect-the-api-and-warehouse"
+          },
+          {
+            "level": 2,
+            "text": "Failure and recovery checks",
+            "id": "failure-and-recovery-checks"
+          },
+          {
+            "level": 2,
+            "text": "Cleanup",
+            "id": "cleanup"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "production",
+        "slug": "dataverse-sandbox-setup",
+        "order": 27,
+        "type": "chapter",
+        "title": "Connect the capstone to an approved Dataverse sandbox",
+        "summary": "Configure the actual application identity, source fields and training order before enabling guarded real reads and writes.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/end-to-end-order/dataverse-sandbox-setup",
+        "recordFile": "topic--dynamics-365-integrations--end-to-end-order--dataverse-sandbox-setup",
+        "readingTime": 7,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Scope and approval",
+            "id": "scope-and-approval"
+          },
+          {
+            "level": 2,
+            "text": "Required source fields",
+            "id": "required-source-fields"
+          },
+          {
+            "level": 2,
+            "text": "Prepare one real training order",
+            "id": "prepare-one-real-training-order"
+          },
+          {
+            "level": 2,
+            "text": "Configure identity and permission",
+            "id": "configure-identity-and-permission"
+          },
+          {
+            "level": 2,
+            "text": "Explicitly opt in",
+            "id": "explicitly-opt-in"
+          },
+          {
+            "level": 2,
+            "text": "Submit and verify the actual source",
+            "id": "submit-and-verify-the-actual-source"
+          },
+          {
+            "level": 2,
+            "text": "Missed notifications and amendments",
+            "id": "missed-notifications-and-amendments"
+          },
+          {
+            "level": 2,
+            "text": "Cleanup and expected evidence",
+            "id": "cleanup-and-expected-evidence"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "production",
+        "slug": "azure-capstone-setup",
+        "order": 27,
+        "type": "chapter",
+        "title": "Run the optional Azure Functions capstone adapter",
+        "summary": "Wire native CRM context, durable Table state, a separate dispatch queue and a protected mock warehouse without treating a compile as a cloud deployment.",
+        "level": "intermediate",
+        "updated": "2026-12-18",
+        "route": "#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup",
+        "recordFile": "topic--dynamics-365-integrations--end-to-end-order--azure-capstone-setup",
+        "readingTime": 8,
+        "headings": [
+          {
+            "level": 2,
+            "text": "This is a separate cloud path",
+            "id": "this-is-a-separate-cloud-path"
+          },
+          {
+            "level": 2,
+            "text": "Architecture and contracts",
+            "id": "architecture-and-contracts"
+          },
+          {
+            "level": 2,
+            "text": "Resources to create and approve",
+            "id": "resources-to-create-and-approve"
+          },
+          {
+            "level": 2,
+            "text": "Identity matrix",
+            "id": "identity-matrix"
+          },
+          {
+            "level": 2,
+            "text": "Configure the example settings",
+            "id": "configure-the-example-settings"
+          },
+          {
+            "level": 2,
+            "text": "Choose one native delivery route",
+            "id": "choose-one-native-delivery-route"
+          },
+          {
+            "level": 3,
+            "text": "HTTP webhook",
+            "id": "http-webhook"
+          },
+          {
+            "level": 3,
+            "text": "Native Azure endpoint",
+            "id": "native-azure-endpoint"
+          },
+          {
+            "level": 2,
+            "text": "Inspect receiver, sender, worker, and reconciliation",
+            "id": "inspect-receiver-sender-worker-and-reconciliation"
+          },
+          {
+            "level": 2,
+            "text": "Build and verify live only after approval",
+            "id": "build-and-verify-live-only-after-approval"
+          },
+          {
+            "level": 2,
+            "text": "Cleanup and limits",
+            "id": "cleanup-and-limits"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
   }
 }

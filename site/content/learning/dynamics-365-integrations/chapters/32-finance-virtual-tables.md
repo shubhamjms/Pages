@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Verify entity exposure, invoking-user mapping, ERP privileges, and runtime availability for the F&O provider."
+  commonError: "Assuming provider CRUD bypasses ERP business rules or creates ordinary Dataverse copies of every row."
+  remember: "Choose virtual access for data that remains in ERP and dual-write only when selected synchronized data is actually required."
 ---
 
 ## What it is

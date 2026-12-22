@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Design producer identity, consumer identity, settlement, duplicate handling, and dead-letter ownership independently."
+  commonError: "Completing a message after merely attempting a call, or assuming broker duplicate detection guarantees exactly-once business work."
+  remember: "The broker stores messages; the destination owns the business effect; your integration must correlate the two."
 sequenceTopics: true
 topics:
   - namespace-queues-and-topics

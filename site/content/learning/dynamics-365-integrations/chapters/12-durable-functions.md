@@ -3,8 +3,17 @@ title: "12 - Durable Functions"
 summary: "Coordinate long-running work without confusing orchestration state with business transactions."
 type: chapter
 level: intermediate
-updated: "2026-12-18"
+updated: "2026-12-22"
 draft: false
+sequenceTopics: true
+topics:
+  - setup-replay-and-storage
+  - build-reservation-workflow
+  - review-timeouts-and-compensation
+learningNotes:
+  bestPractice: "Keep deterministic coordination in orchestrators and external side effects in idempotent activities."
+  commonError: "Making direct network calls from replaying orchestration code or treating compensation as distributed rollback."
+  remember: "Choose a supported durable backend and inspect instance history without persisting secrets in workflow data."
 ---
 
 ## What it is
@@ -20,6 +29,33 @@ Durable Functions adds stateful orchestration to Azure Functions. It records orc
 | Instance ID | Identifies one orchestration instance |
 
 ## How we use it
+
+### Follow the orchestration workshop
+
+| Page | Practical focus |
+| --- | --- |
+| [Setup, replay, and storage](#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage) | Select the isolated extension, task hub/backend, identity, and local/cloud verification boundary |
+| [Build a reservation workflow](#/learn/dynamics-365-integrations/durable-functions/build-reservation-workflow) | Compiled starter/orchestrator/activity code and persistent synthetic reservation operations |
+| [Review, timers, and compensation](#/learn/dynamics-365-integrations/durable-functions/review-timeouts-and-compensation) | External events, deterministic deadlines, safe compensation, failed recovery and deployment compatibility |
+
+```screenshot-callouts
+image: ../images/learn-durable-dashboard.png
+title: Orchestration evidence
+caption: Microsoft Learn Durable Task Scheduler dashboard. This is the scheduler's orchestration view, not a Function app queue or a screenshot of the Northstar lab. Other durable backends have their own supported monitoring experience.
+learnSource: https://learn.microsoft.com/en-us/azure/durable-task/scheduler/durable-task-scheduler-dashboard
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 129
+    title: Runtime-state filters
+    detail: Separate Running, Completed, Failed, and Pending.
+  - y: 223
+    title: Instance search
+    detail: Trace the intended orchestration instance.
+  - y: 327
+    title: Instance result
+    detail: Inspect history; status alone is not every business proof.
+```
 
 Consider Durable Functions for multi-step processes, fan-out/fan-in, waiting for approval, or polling a long-running job.
 

@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Separate trigger, binding, worker model, hosting plan, identity, and business responsibility when configuring a Function."
+  commonError: "Copying retired runtime or Anonymous values from a historical screenshot into the current protected lab."
+  remember: "Our validation-only Function does not create warehouse orders; use the capstone for a real processing journey."
 sequenceTopics: true
 topics:
   - triggers-bindings-hosting

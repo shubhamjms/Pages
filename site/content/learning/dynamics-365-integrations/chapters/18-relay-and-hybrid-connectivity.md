@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Trace the actual runtime network path and match the connector, gateway, relay contract, or integration runtime to its purpose."
+  commonError: "Expecting a relay to retain work for an offline listener or treating a gateway as a universal network tunnel."
+  remember: "Reachability, source authorization, and durable outage buffering are different requirements."
 ---
 
 ## What it is
@@ -21,6 +25,25 @@ Similar-looking connectivity components solve different problems.
 | VPN / ExpressRoute | Providing network connectivity for a designed topology | Application authentication or a message broker |
 
 ## How we use it
+
+```screenshot-callouts
+image: ../images/learn-relay-namespace.png
+title: Azure Relay namespace fields
+caption: Microsoft Learn Relay creation screen. A namespace does not create or start a WCF relay listener or a Hybrid Connection. Those are separate supported contracts and setup steps.
+learnSource: https://learn.microsoft.com/en-us/azure/azure-relay/relay-create-namespace-portal
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 276
+    title: Resource group
+    detail: Keep the resource in its approved lifecycle boundary.
+  - y: 400
+    title: Namespace name
+    detail: A relay or hybrid connection still needs its own setup.
+  - y: 456
+    title: Location
+    detail: Select the region required by the connectivity design.
+```
 
 Identify which application initiates the connection and which protocols it needs. Then check firewall rules, DNS, authentication, host availability, and the chosen service's support matrix.
 

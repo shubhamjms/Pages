@@ -2,6 +2,10 @@
 title: "Call Dataverse from a Function"
 summary: "Follow the token audience and environment permissions through a read-only C# WhoAmI check."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Use a trusted environment root and verify the actual token audience, application user, and operation-specific privileges."
+  commonError: "Assuming a successful WhoAmI check authorizes all CRM tables or that a Key Vault token can be reused for Dataverse."
+  remember: "The identity-check endpoint is read-only and intentionally does not prove a later write will succeed."
 ---
 
 ## Establish four separate things

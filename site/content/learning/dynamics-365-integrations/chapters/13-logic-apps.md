@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Configure workflow state, connector identity, retries, and explicit failure paths before connecting a broad CRM trigger."
+  commonError: "Letting a successful error notification hide the original failed or uncertain business operation."
+  remember: "A designer action label is not evidence that validation, fulfillment, or a destination call actually happened."
 sequenceTopics: true
 topics:
   - workflow-and-connector-setup

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540" role="img" aria-labelledby="crm-contact-write-title crm-contact-write-description">
+  <title id="crm-contact-write-title">Create once, then protect later changes</title>
+  <desc id="crm-contact-write-description">1. Approved CRM client: Creates a synthetic contact Next: Records GUID and ETag. 2. Dataverse response: Identifies the created row Next: Client re-reads the row. 3. Conditional update: Uses the observed version</desc>
+  <defs><marker id="crm-contact-write-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#32697a"/></marker></defs>
+  <rect width="480" height="540" rx="16" fill="#f4f8fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#17343e">
+    <rect x="24" y="24" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="60" r="19" fill="#245b7e"/>
+    <text x="52" y="69" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+    <text x="84" y="69" font-weight="700">Approved CRM client</text>
+    <text x="42" y="106">Creates a synthetic</text>
+    <text x="42" y="138">contact</text>
+    <path d="M52 160V196" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#crm-contact-write-arrow)"/><text x="84" y="186">Records GUID and ETag</text>
+    <rect x="24" y="206" width="432" height="128" rx="12" fill="#e9f6f0" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="242" r="19" fill="#245b7e"/>
+    <text x="52" y="251" text-anchor="middle" fill="#ffffff" font-weight="700">2</text>
+    <text x="84" y="251" font-weight="700">Dataverse response</text>
+    <text x="42" y="288">Identifies the created row</text>
+    <path d="M52 342V378" fill="none" stroke="#32697a" stroke-width="3" marker-end="url(#crm-contact-write-arrow)"/><text x="84" y="368">Client re-reads the row</text>
+    <rect x="24" y="388" width="432" height="128" rx="12" fill="#eaf4ff" stroke="#7ea7c5" stroke-width="2"/>
+    <circle cx="52" cy="424" r="19" fill="#245b7e"/>
+    <text x="52" y="433" text-anchor="middle" fill="#ffffff" font-weight="700">3</text>
+    <text x="84" y="433" font-weight="700">Conditional update</text>
+    <text x="42" y="470">Uses the observed version</text>
+    
+  </g>
+</svg>

@@ -2,6 +2,10 @@
 title: "Locks, settlement, dead-lettering, and safe replay"
 summary: "Decide when to complete, retry, defer, or investigate work without losing uncertain business outcomes."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Classify the failure and resolve any uncertain destination effect before an audited replay or final settlement."
+  commonError: "Blindly replaying the whole DLQ, losing evidence with destructive receive, or forgetting broker deduplication can suppress a resend."
+  remember: "Complete, abandon, defer, and dead-letter change message handling; they do not roll back an unrelated warehouse transaction."
 ---
 
 ## A received message is not a completed order

@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Record every accepted and rejected row and advance checkpoints only when the recovery design safely accounts for the batch."
+  commonError: "Ignoring skipped rows or confusing Dataverse bulk APIs with F&O's Data Management package interface."
+  remember: "Connector authentication, integration-runtime connectivity, field mapping, and target business validation all affect the result."
 ---
 
 ## What it is
@@ -14,6 +18,28 @@ ETL means extract, transform, and load. Azure Data Factory orchestrates data pip
 Fabric Data Factory and its dataflows are related products with their own capabilities and deployment considerations. Do not treat every feature called a dataflow as interchangeable.
 
 ## How we use it
+
+```screenshot-callouts
+image: ../images/learn-adf-dataverse-link.png
+title: Dataverse linked-service fields
+caption: Microsoft Learn ADF linked-service configuration. This screenshot shows service-principal authentication, not every supported connector mode. The service URI is a Dataverse environment; this connector is not the F&O package API.
+learnSource: https://learn.microsoft.com/en-us/azure/data-factory/connector-dynamics-crm-office-365
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 230
+    title: Integration runtime
+    detail: Verify where the connector executes and what it can reach.
+  - y: 350
+    title: Service URI
+    detail: Use the intended Dataverse environment root.
+  - y: 411
+    title: Authentication
+    detail: Match the supported mode to the actual caller identity.
+  - y: 569
+    title: Credential source
+    detail: Use an approved vault reference when a secret is needed.
+```
 
 | Building block | Question it answers |
 | --- | --- |

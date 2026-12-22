@@ -2,6 +2,10 @@
 title: "Deploy and operate the Function connection"
 summary: "Make configuration, identity, host storage, networking, monitoring, and recovery part of the implementation."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Verify function discovery, target settings, host storage, identities, network paths, and recovery after deployment."
+  commonError: "Publishing a DLL and assuming queues, vault access, Dataverse roles, and monitoring were created automatically."
+  remember: "Execution timeouts, HTTP deadlines, message locks, and business completion targets are different clocks."
 ---
 
 ## Deployment is more than publishing the DLL
@@ -27,6 +31,28 @@ steps:
 ```
 
 ## Configuration ownership
+
+```screenshot-callouts
+image: ../../images/learn-vs-functions-publish.png
+title: Visual Studio Azure target
+caption: Microsoft Learn's Function App creation dialog is a real Visual Studio publish screen. Resource names, region, memory and subscription are example values, not defaults to copy. Create provisions billable Azure resources; nothing here clicks it for you.
+learnSource: https://learn.microsoft.com/en-us/azure/azure-functions/functions-create-your-first-function-visual-studio
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 195
+    title: Function app name
+    detail: Select the approved resource, not another environment.
+  - y: 374
+    title: Hosting plan
+    detail: Plan choice changes scale, networking, and billing.
+  - y: 545
+    title: Instance memory
+    detail: Size from workload needs; this is a sample value.
+  - y: 668
+    title: Application Insights
+    detail: Configure telemetry and its separate access controls.
+```
 
 | Setting or resource | Who consumes it | What to verify |
 | --- | --- | --- |

@@ -1,0 +1,57 @@
+@baseUrl = http://127.0.0.1:5088
+@orderId = 11111111-1111-4111-8111-111111111111
+@operationId = 44444444-4444-4444-8444-444444444444
+
+### Read the seeded order. Copy its actual version into the submit request.
+GET {{baseUrl}}/api/lab/orders/{{orderId}}
+
+### Capture the same stable operation. A fresh seed has W/"1".
+POST {{baseUrl}}/api/lab/orders/{{orderId}}/submit
+Content-Type: application/json
+
+{"operationId":"{{operationId}}","expectedVersion":"W/\"1\""}
+
+### Inspect captured status.
+GET {{baseUrl}}/api/lab/operations/{{operationId}}
+
+### First attempt: the warehouse persists acceptance, then simulates 503.
+POST {{baseUrl}}/api/lab/operations/{{operationId}}/process
+Content-Type: application/json
+
+{"simulateAfterAcceptFailure":true}
+
+### Inspect the warehouse's existing acceptance.
+GET {{baseUrl}}/api/mock-warehouse/operations/{{operationId}}
+
+### Same operation: no duplicate effect; CRM write-back completes.
+POST {{baseUrl}}/api/lab/operations/{{operationId}}/process
+Content-Type: application/json
+
+{"simulateAfterAcceptFailure":false}
+
+### Capture pending source intents without processing them.
+POST {{baseUrl}}/api/lab/reconcile
+
+### Decode the synthetic context only.
+POST {{baseUrl}}/api/lab/context/preview
+Content-Type: application/json
+
+< ../Fixtures/salesorder-update.json
+
+### Explicit mock request with another operation.
+POST {{baseUrl}}/api/mock-warehouse/orders
+Content-Type: application/json
+Idempotency-Key: 77777777-7777-4777-8777-777777777777
+
+{
+  "operationId":"77777777-7777-4777-8777-777777777777",
+  "crmOrderId":"{{orderId}}",
+  "orderNumber":"TRAINING-direct-mock",
+  "customerId":"33333333-3333-4333-8333-333333333333",
+  "currency":"GBP",
+  "lines":[{"productId":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","quantity":2,"unitPrice":850}],
+  "requestedAt":"2026-12-18T18:00:00+00:00"
+}
+
+### Missing operation is 404, not success.
+GET {{baseUrl}}/api/lab/operations/99999999-9999-4999-8999-999999999999

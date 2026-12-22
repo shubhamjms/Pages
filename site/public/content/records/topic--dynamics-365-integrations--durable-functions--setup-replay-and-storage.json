@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "setup-replay-and-storage",
+  "order": 12,
+  "type": "chapter",
+  "title": "Set up isolated Durable Functions and understand replay",
+  "summary": "Choose the orchestration backend, task hub, storage and identity before enabling the reservation-only sample.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage",
+  "recordFile": "topic--dynamics-365-integrations--durable-functions--setup-replay-and-storage",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What this example actually does",
+      "id": "what-this-example-actually-does"
+    },
+    {
+      "level": 2,
+      "text": "Map the resources",
+      "id": "map-the-resources"
+    },
+    {
+      "level": 2,
+      "text": "Build and run offline checks",
+      "id": "build-and-run-offline-checks"
+    },
+    {
+      "level": 2,
+      "text": "Enable only the intended local workflow",
+      "id": "enable-only-the-intended-local-workflow"
+    },
+    {
+      "level": 2,
+      "text": "Why replay restricts code",
+      "id": "why-replay-restricts-code"
+    },
+    {
+      "level": 2,
+      "text": "Distributed deployment",
+      "id": "distributed-deployment"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 12,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "12 - Durable Functions",
+    "route": "#/learn/dynamics-365-integrations/durable-functions"
+  },
+  "html": "<h2 id=\"what-this-example-actually-does\">What this example actually does</h2>\n<p>The <code>Patterns</code> project in the <a href=\"./content/labs/crm-capstone/crm-capstone.zip\">capstone ZIP</a> is a <strong>separate</strong> isolated-worker app. It reserves/releases a synthetic record, records a training CloudEvent, and provides an explicitly invoked stream reader. It is not added to your running CRM order worker.</p>\n<p>Its reservation is a persisted lab record—not real inventory, payment authorization, an ERP order, or a call to Dataverse.</p>\n<h2 id=\"map-the-resources\">Map the resources</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Responsibility</th>\n<th>This sample</th>\n<th>Check before a real run</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Durable host/history</td>\n<td>Azure Storage provider by default, task hub <code>CrmTrainingPatterns</code></td>\n<td>Host storage, supported backend/extension, network and permissions</td>\n</tr>\n<tr>\n<td>Business reservation/receipt store</td>\n<td>SQLite for local development or pre-created Azure Table for distributed training</td>\n<td>Conditional updates, retention, access, environment isolation</td>\n</tr>\n<tr>\n<td>Starter</td>\n<td>Function-key-protected HTTP entry point</td>\n<td>Actual deployment authentication and authorization</td>\n</tr>\n<tr>\n<td>Activities</td>\n<td>Reusable synthetic reservation service</td>\n<td>Safe repetition and state transitions</td>\n</tr>\n<tr>\n<td>Orchestrator</td>\n<td>Deterministic coordination</td>\n<td>Compatible code and history during deployment</td>\n</tr>\n</tbody>\n</table></div><p>The existing chapter screenshot shows the <strong>Durable Task Scheduler</strong> dashboard. That is a different supported backend/observability arrangement; the default configuration below does not silently provision or select it.</p>\n<h2 id=\"build-and-run-offline-checks\">Build and run offline checks</h2>\n<p>After extracting the complete archive:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet build .\\Patterns\\CrmCapstone.Patterns.csproj\ndotnet .\\Patterns\\bin\\Debug\\net10.0\\CrmCapstone.Patterns.dll --self-test\n</code></pre>\n<p>Expected: <strong>16 event-pattern checks</strong>, no Functions host and no Azure/Dataverse connection. The checks exercise synthetic service repetition, event identity, and checkpoint ordering. They <strong>do not run Durable replay</strong>, await external events on a live host, or validate cloud subscriptions.</p>\n<p class=\"code-download\"><strong>Patterns/CrmCapstone.Patterns.csproj</strong> · <a href=\"./content/labs/crm-capstone/Patterns/CrmCapstone.Patterns.csproj\" download=\"CrmCapstone.Patterns.csproj\">Download this exact file</a></p><pre aria-label=\"xml code sample\"><code class=\"language-xml\">&lt;Project Sdk=\"Azure.Functions.Sdk/1.0.0\"&gt;\r\n  &lt;PropertyGroup&gt;\r\n    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;\r\n    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;\r\n    &lt;Nullable&gt;enable&lt;/Nullable&gt;\r\n  &lt;/PropertyGroup&gt;\r\n  &lt;ItemGroup&gt;\r\n    &lt;ProjectReference Include=\"..\\Core\\CrmCapstone.Core.csproj\" /&gt;\r\n    &lt;PackageReference Include=\"Microsoft.Azure.Functions.Worker\" Version=\"2.52.0\" /&gt;\r\n    &lt;PackageReference Include=\"Microsoft.Azure.Functions.Worker.Extensions.Http\" Version=\"3.3.0\" /&gt;\r\n    &lt;PackageReference Include=\"Microsoft.Azure.Functions.Worker.Extensions.DurableTask\" Version=\"1.23.0\" /&gt;\r\n    &lt;PackageReference Include=\"Microsoft.Azure.Functions.Worker.Extensions.EventGrid\" Version=\"3.6.0\" /&gt;\r\n    &lt;PackageReference Include=\"Azure.Messaging.EventHubs.Processor\" Version=\"5.12.2\" /&gt;\r\n    &lt;PackageReference Include=\"Azure.Storage.Blobs\" Version=\"12.25.0\" /&gt;\r\n  &lt;/ItemGroup&gt;\r\n  &lt;ItemGroup&gt;\r\n    &lt;None Update=\"host.json\" CopyToOutputDirectory=\"PreserveNewest\" /&gt;\r\n    &lt;None Update=\"local.settings.example.json\" CopyToOutputDirectory=\"Never\" /&gt;\r\n    &lt;None Include=\"..\\Fixtures\\training-cloudevent.json\" Link=\"Fixtures\\training-cloudevent.json\" CopyToOutputDirectory=\"PreserveNewest\" /&gt;\r\n  &lt;/ItemGroup&gt;\r\n&lt;/Project&gt;\r\n</code></pre><p>Versions are a compiled, compatible set, not a claim that every reference is the latest package. Use the supported isolated packages rather than <code>Microsoft.Azure.WebJobs.Extensions.DurableTask</code>.</p>\n<h2 id=\"enable-only-the-intended-local-workflow\">Enable only the intended local workflow</h2>\n<p>Install current compatible Functions Core Tools and start a local Azurite instance through your approved development setup. Do not start a container or bind a port already used by someone else.</p>\n<p>Copy the example settings to <strong>the Patterns project’s</strong> <code>local.settings.json</code>:</p>\n<p class=\"code-download\"><strong>Patterns/local.settings.example.json</strong> · <a href=\"./content/labs/crm-capstone/Patterns/local.settings.example.json\" download=\"local.settings.example.json\">Download this exact file</a></p><pre aria-label=\"json code sample\"><code class=\"language-json\">{\r\n  \"IsEncrypted\": false,\r\n  \"Values\": {\r\n    \"FUNCTIONS_WORKER_RUNTIME\": \"dotnet-isolated\",\r\n    \"DOTNET_ENVIRONMENT\": \"Development\",\r\n    \"AZURE_FUNCTIONS_ENVIRONMENT\": \"Development\",\r\n    \"AzureWebJobsStorage\": \"UseDevelopmentStorage=true\",\r\n    \"PatternLab__Confirmation\": \"REPLACE_ONLY_AFTER_TRAINING_APPROVAL\",\r\n    \"PatternLab__Store\": \"Sqlite\",\r\n    \"PatternLab__TableServiceUrl\": \"https://REPLACE_WITH_TRAINING_STORAGE.table.core.windows.net\",\r\n    \"PatternLab__TableName\": \"TrainingPatternReceipts\",\r\n    \"PatternLab__StreamNamespace\": \"REPLACE_WITH_TRAINING_NAMESPACE.servicebus.windows.net\",\r\n    \"PatternLab__EventHub\": \"training-observations\",\r\n    \"PatternLab__ConsumerGroup\": \"training-analysis\",\r\n    \"PatternLab__CheckpointContainerUrl\": \"https://REPLACE_WITH_TRAINING_STORAGE.blob.core.windows.net/training-checkpoints\",\r\n    \"AzureWebJobs.StartTrainingReservation.Disabled\": \"true\",\r\n    \"AzureWebJobs.TrainingReservationWorkflow.Disabled\": \"true\",\r\n    \"AzureWebJobs.ReserveTrainingStock.Disabled\": \"true\",\r\n    \"AzureWebJobs.ReleaseTrainingStock.Disabled\": \"true\",\r\n    \"AzureWebJobs.RecordTrainingGridEvent.Disabled\": \"true\"\r\n  }\r\n}\r\n</code></pre><p>The default confirmation is deliberately invalid and every example Function is disabled. To run the local reservation workflow:</p>\n<ol>\n<li>Keep <code>PatternLab__Store = Sqlite</code> only for local development.</li>\n<li>Set <code>PatternLab__Confirmation = I-CONFIRM-TRAINING-ONLY</code>.</li>\n<li>Keep <code>AzureWebJobsStorage = UseDevelopmentStorage=true</code> with a running local emulator.</li>\n<li>Set the disabled flags for <code>StartTrainingReservation</code>, <code>TrainingReservationWorkflow</code>, <code>ReserveTrainingStock</code> and <code>ReleaseTrainingStock</code> to <code>false</code>.</li>\n<li>Leave <code>RecordTrainingGridEvent</code> disabled unless you intend to test it separately.</li>\n<li>From <code>Patterns</code>, run <code>func start</code>.</li>\n</ol>\n<p>This local-host path is a <strong>manual exercise</strong>. Reading the page does not enable it. Core Tools local key behavior is not proof of deployed security.</p>\n<h2 id=\"why-replay-restricts-code\">Why replay restricts code</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Replay rebuilds decisions from persisted history</strong><p>Activities may still execute again after failures. Reusing an activity result during replay is not a universal exactly-once side-effect guarantee.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/durable-functions/figures/integration-durable-history-replay-2348e97abe43.svg\" alt=\"Replay rebuilds decisions from persisted history. Durable history to Deterministic code to Activity.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Durable history:</strong> Stores scheduled work results <em>Next: Orchestrator replays.</em></li><li><strong>Deterministic code:</strong> Rebuilds the same decisions <em>Next: Schedules unfinished work.</em></li><li><strong>Activity:</strong> Handles external effects</li></ol></details>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Avoid in orchestrators</th>\n<th>Use instead</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>DateTime.UtcNow</code>, ordinary wall-clock reads</td>\n<td><code>context.CurrentUtcDateTime</code></td>\n</tr>\n<tr>\n<td><code>Guid.NewGuid()</code> for replayed decisions</td>\n<td>Supported deterministic orchestration APIs, or validated starter input</td>\n</tr>\n<tr>\n<td><code>HttpClient</code>, SDK/database I/O</td>\n<td>An activity with its own identity and idempotency</td>\n</tr>\n<tr>\n<td><code>Task.Delay</code>, thread blocking</td>\n<td>Durable timer</td>\n</tr>\n<tr>\n<td>Reading mutable settings to branch old history differently</td>\n<td>An explicitly versioned input/configuration strategy</td>\n</tr>\n<tr>\n<td>Ordinary logging repeated on every replay</td>\n<td>Replay-safe logger and appropriate telemetry</td>\n</tr>\n</tbody>\n</table></div><p>Activities and starter code do not have the same determinism restrictions, but they still need safe repetition, timeouts, permissions and error handling.</p>\n<h2 id=\"distributed-deployment\">Distributed deployment</h2>\n<p>Do not use a workstation SQLite database as a shared distributed store. Choose <code>PatternLab__Store = AzureTable</code>, pre-create the dedicated <code>Training...</code> table, and configure its HTTPS service URL and the workload’s required data-plane role.</p>\n<p>Host storage authorization and reservation-table authorization are separate. Task hubs must be isolated appropriately between environments and incompatible deployments. No table, storage account, key or role is created by the sample.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-dotnet-isolated-overview\" target=\"_blank\" rel=\"noreferrer\">Isolated Durable overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints\" target=\"_blank\" rel=\"noreferrer\">Orchestrator constraints</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-storage-providers\" target=\"_blank\" rel=\"noreferrer\">Durable storage providers</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-isolated-create-first-csharp\" target=\"_blank\" rel=\"noreferrer\">Local durable quickstart</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Treat durable history, business state, runtime storage, and target authorization as separate responsibilities.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Running HTTP calls or reading mutable configuration inside replaying orchestrator code.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Offline service checks and successful compilation do not demonstrate host replay or an Azure deployment.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "build-reservation-workflow",
+    "order": 12,
+    "type": "chapter",
+    "title": "Build and inspect the C# reservation workflow",
+    "summary": "Follow a real compiled starter, orchestrator, and activity implementation without calling a synthetic reservation a completed order.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/durable-functions/build-reservation-workflow",
+    "recordFile": "topic--dynamics-365-integrations--durable-functions--build-reservation-workflow",
+    "readingTime": 7,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Four functions with four roles",
+        "id": "four-functions-with-four-roles"
+      },
+      {
+        "level": 2,
+        "text": "Read the exact entry points",
+        "id": "read-the-exact-entry-points"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the persistent business service",
+        "id": "inspect-the-persistent-business-service"
+      },
+      {
+        "level": 2,
+        "text": "Manual local-host request",
+        "id": "manual-local-host-request"
+      },
+      {
+        "level": 2,
+        "text": "Verification levels",
+        "id": "verification-levels"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

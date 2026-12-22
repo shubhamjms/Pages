@@ -1042,6 +1042,24 @@ p { text-wrap: pretty; }
 .integration-diagram__heading p { margin: 0.5rem 0; }
 .integration-diagram details { margin-top: 0.75rem; }
 .integration-diagram summary { cursor: pointer; color: var(--sky); }
+[data-reader-path^="/learn/dynamics-365-integrations/"] .code-download { overflow-wrap: anywhere; }
+.reader-prose > .learning-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+  font: 0.88rem/1.6 var(--interface);
+}
+.learning-notes__item { min-width: 0; padding: 1rem; border: 1px solid #b6d2c2; border-inline-start: 4px solid #327052; border-radius: 6px; background: #f0f8f2; overflow-wrap: anywhere; }
+.reader-prose .learning-notes__item p { margin: 0; }
+.reader-prose .learning-notes__label { margin-bottom: 0.45rem; color: #245c40; font-weight: 700; }
+.learning-notes__item--error { border-color: #e2c3b4; border-inline-start-color: #ac553b; background: #fff5ef; }
+.learning-notes__item--error .learning-notes__label { color: #8d3e2b; }
+.learning-notes__item--remember { border-color: #b7cfda; border-inline-start-color: #32718b; background: #eef7fb; }
+.learning-notes__item--remember .learning-notes__label { color: #225d74; }
+@media (max-width: 48rem) {
+  .reader-prose > .learning-notes { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 64rem) {
   .integration-hub__hero { grid-template-columns: minmax(0, 1fr); padding-top: 3rem; }
   .integration-hub__shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

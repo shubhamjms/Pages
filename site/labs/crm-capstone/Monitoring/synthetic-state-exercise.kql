@@ -1,0 +1,26 @@
+// Self-contained training data, not telemetry captured from an Azure tenant.
+let AsOf=datetime(2026-12-22T13:00:00Z);
+datatable(TimeGenerated:datetime, Properties:dynamic)
+[
+  datetime(2026-12-22T12:00:00Z), dynamic({"BusinessOperationId":"TRAINING-A","BusinessState":"Pending","Step":"OperationState","Attempt":0}),
+  datetime(2026-12-22T12:01:00Z), dynamic({"BusinessOperationId":"TRAINING-A","BusinessState":"Processing","Step":"ProcessingStarted","Attempt":1}),
+  datetime(2026-12-22T12:02:00Z), dynamic({"BusinessOperationId":"TRAINING-A","BusinessState":"RetryPending","Step":"OperationState","Attempt":1}),
+  datetime(2026-12-22T12:05:00Z), dynamic({"BusinessOperationId":"TRAINING-A","BusinessState":"Processing","Step":"ProcessingStarted","Attempt":2}),
+  datetime(2026-12-22T12:06:00Z), dynamic({"BusinessOperationId":"TRAINING-A","BusinessState":"Processing","Step":"WarehouseResultStored","Attempt":2}),
+  datetime(2026-12-22T12:07:00Z), dynamic({"BusinessOperationId":"TRAINING-A","BusinessState":"Completed","Step":"OperationState","Attempt":2}),
+  datetime(2026-12-22T12:10:00Z), dynamic({"BusinessOperationId":"TRAINING-B","BusinessState":"Pending","Step":"OperationState","Attempt":0}),
+  datetime(2026-12-22T12:11:00Z), dynamic({"BusinessOperationId":"TRAINING-B","BusinessState":"RetryPending","Step":"OperationState","Attempt":1}),
+  datetime(2026-12-22T12:20:00Z), dynamic({"BusinessOperationId":"TRAINING-C","BusinessState":"Rejected","Step":"OperationState","Attempt":1}),
+  datetime(2026-12-22T12:55:00Z), dynamic({"BusinessOperationId":"TRAINING-D","BusinessState":"Pending","Step":"OperationState","Attempt":0})
+]
+| extend BusinessOperationId=tostring(Properties["BusinessOperationId"]),
+         BusinessState=tostring(Properties["BusinessState"]),
+         Step=tostring(Properties["Step"]),
+         Attempt=toint(Properties["Attempt"])
+| where Step in ("OperationState", "ProcessingStarted")
+| summarize arg_max(TimeGenerated, *), FirstObserved=min(TimeGenerated) by BusinessOperationId
+| where BusinessState in ("Pending", "Processing", "RetryPending")
+| extend ObservedAge=AsOf - FirstObserved
+| where ObservedAge > 15m
+| project BusinessOperationId, BusinessState, Attempt, ObservedAge
+// Expected single row: TRAINING-B, RetryPending, 1, 00:50:00.

@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Start with supported REST APIs, explicit company context, stable record identities, and OAuth-based authorization."
+  commonError: "Using a Dataverse URL or assuming Business Central's Dataverse synchronization is Finance and Operations dual-write."
+  remember: "Webhook validation, renewal, subsequent data retrieval, and the product's own API contract all need deliberate implementation."
 ---
 
 ## What it is

@@ -1,0 +1,13 @@
+{
+  "specversion": "1.0",
+  "id": "12121212-1212-4212-8212-121212121212",
+  "source": "/northstar/training-warehouse",
+  "type": "Northstar.Training.OrderAccepted.v1",
+  "subject": "orders/TRAINING-NS-1001",
+  "time": "2026-12-22T12:00:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "operationId": "44444444-4444-4444-8444-444444444444",
+    "orderName": "TRAINING-NS-1001"
+  }
+}

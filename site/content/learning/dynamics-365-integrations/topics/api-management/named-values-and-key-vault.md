@@ -2,6 +2,10 @@
 title: "APIM named values and Key Vault secrets"
 summary: "Configure the resolver identity, secret-read authorization, versionless references, refresh behavior, and network constraints."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Use the intended resolver identity, secret-read rights, supported network path, and a versionless reference when rotation is required."
+  commonError: "Confusing APIM's four-hour named-value refresh with the separate Functions app-setting reference behavior."
+  remember: "Changing a vault value does not itself regenerate a Function key or grant a partner permission to read the vault."
 ---
 
 ## Named value is the APIM configuration mechanism

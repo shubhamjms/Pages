@@ -1,0 +1,42 @@
+@baseUrl = https://REPLACE_WITH_TRAINING_FUNCTION.azurewebsites.net
+@functionKey = REPLACE_LOCALLY_DO_NOT_COMMIT
+@orderId = REPLACE_WITH_APPROVED_TRAINING_ORDER_GUID
+@operationId = 44444444-4444-4444-8444-444444444444
+
+### Requires approved sandbox, actual training order ID and observed ETag.
+POST {{baseUrl}}/api/capstone/orders/{{orderId}}/submit
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+{"operationId":"{{operationId}}","expectedVersion":"REPLACE_WITH_OBSERVED_ETAG"}
+
+### Native webhook input must match the actual registration and image schema.
+POST {{baseUrl}}/api/capstone/context
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+< ../Fixtures/salesorder-update.json
+
+### Inspect processing separately from submission.
+GET {{baseUrl}}/api/capstone/operations/{{operationId}}
+x-functions-key: {{functionKey}}
+
+### Mock endpoint uses the same operation identity and frozen payload.
+POST {{baseUrl}}/api/mock-warehouse/orders
+x-functions-key: {{functionKey}}
+Idempotency-Key: {{operationId}}
+Content-Type: application/json
+
+{
+  "operationId":"{{operationId}}",
+  "crmOrderId":"{{orderId}}",
+  "orderNumber":"TRAINING-cloud-exercise",
+  "customerId":"33333333-3333-4333-8333-333333333333",
+  "currency":"GBP",
+  "lines":[{"productId":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","quantity":2,"unitPrice":850}],
+  "requestedAt":"2026-12-18T18:00:00+00:00"
+}
+
+### Read the persisted mock result.
+GET {{baseUrl}}/api/mock-warehouse/operations/{{operationId}}
+x-functions-key: {{functionKey}}

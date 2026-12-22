@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Use complete entity keys and legal-entity context, and track package executions through staging and target results."
+  commonError: "Calling an accepted scheduling request a completed import or using recurring-integration assumptions on an unsupported deployment."
+  remember: "OData, X++ services, data packages, and recurring jobs have different processing and scheduling contracts."
 ---
 
 ## What it is

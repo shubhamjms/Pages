@@ -5,10 +5,10 @@
   "order": 27,
   "title": "27 - Follow an order end to end",
   "summary": "Bring the course together in a no-deployment architecture exercise for Northstar's order integration.",
-  "type": "chapter",
+  "type": "lab",
   "level": "intermediate",
   "updated": "2026-12-18",
-  "readingTime": 3,
+  "readingTime": 4,
   "route": "#/learn/dynamics-365-integrations/end-to-end-order",
   "recordFile": "chapter--dynamics-365-integrations--end-to-end-order",
   "headings": [
@@ -38,11 +38,207 @@
       "id": "references"
     }
   ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "production",
+      "slug": "local-capstone",
+      "order": 27,
+      "type": "chapter",
+      "title": "Run the local CRM integration and recovery lab",
+      "summary": "Use a loopback API, durable SQLite state, seeded CRM mock and idempotent HTTP mock warehouse to prove the complete path.",
+      "level": "intermediate",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/end-to-end-order/local-capstone",
+      "recordFile": "topic--dynamics-365-integrations--end-to-end-order--local-capstone",
+      "readingTime": 12,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What you will build",
+          "id": "what-you-will-build"
+        },
+        {
+          "level": 2,
+          "text": "Download and build",
+          "id": "download-and-build"
+        },
+        {
+          "level": 2,
+          "text": "Run the successful recovery sequence",
+          "id": "run-the-successful-recovery-sequence"
+        },
+        {
+          "level": 2,
+          "text": "Read the durable processing path",
+          "id": "read-the-durable-processing-path"
+        },
+        {
+          "level": 2,
+          "text": "Inspect the API and warehouse",
+          "id": "inspect-the-api-and-warehouse"
+        },
+        {
+          "level": 2,
+          "text": "Failure and recovery checks",
+          "id": "failure-and-recovery-checks"
+        },
+        {
+          "level": 2,
+          "text": "Cleanup",
+          "id": "cleanup"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "production",
+      "slug": "dataverse-sandbox-setup",
+      "order": 27,
+      "type": "chapter",
+      "title": "Connect the capstone to an approved Dataverse sandbox",
+      "summary": "Configure the actual application identity, source fields and training order before enabling guarded real reads and writes.",
+      "level": "intermediate",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/end-to-end-order/dataverse-sandbox-setup",
+      "recordFile": "topic--dynamics-365-integrations--end-to-end-order--dataverse-sandbox-setup",
+      "readingTime": 7,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Scope and approval",
+          "id": "scope-and-approval"
+        },
+        {
+          "level": 2,
+          "text": "Required source fields",
+          "id": "required-source-fields"
+        },
+        {
+          "level": 2,
+          "text": "Prepare one real training order",
+          "id": "prepare-one-real-training-order"
+        },
+        {
+          "level": 2,
+          "text": "Configure identity and permission",
+          "id": "configure-identity-and-permission"
+        },
+        {
+          "level": 2,
+          "text": "Explicitly opt in",
+          "id": "explicitly-opt-in"
+        },
+        {
+          "level": 2,
+          "text": "Submit and verify the actual source",
+          "id": "submit-and-verify-the-actual-source"
+        },
+        {
+          "level": 2,
+          "text": "Missed notifications and amendments",
+          "id": "missed-notifications-and-amendments"
+        },
+        {
+          "level": 2,
+          "text": "Cleanup and expected evidence",
+          "id": "cleanup-and-expected-evidence"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "production",
+      "slug": "azure-capstone-setup",
+      "order": 27,
+      "type": "chapter",
+      "title": "Run the optional Azure Functions capstone adapter",
+      "summary": "Wire native CRM context, durable Table state, a separate dispatch queue and a protected mock warehouse without treating a compile as a cloud deployment.",
+      "level": "intermediate",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup",
+      "recordFile": "topic--dynamics-365-integrations--end-to-end-order--azure-capstone-setup",
+      "readingTime": 8,
+      "headings": [
+        {
+          "level": 2,
+          "text": "This is a separate cloud path",
+          "id": "this-is-a-separate-cloud-path"
+        },
+        {
+          "level": 2,
+          "text": "Architecture and contracts",
+          "id": "architecture-and-contracts"
+        },
+        {
+          "level": 2,
+          "text": "Resources to create and approve",
+          "id": "resources-to-create-and-approve"
+        },
+        {
+          "level": 2,
+          "text": "Identity matrix",
+          "id": "identity-matrix"
+        },
+        {
+          "level": 2,
+          "text": "Configure the example settings",
+          "id": "configure-the-example-settings"
+        },
+        {
+          "level": 2,
+          "text": "Choose one native delivery route",
+          "id": "choose-one-native-delivery-route"
+        },
+        {
+          "level": 3,
+          "text": "HTTP webhook",
+          "id": "http-webhook"
+        },
+        {
+          "level": 3,
+          "text": "Native Azure endpoint",
+          "id": "native-azure-endpoint"
+        },
+        {
+          "level": 2,
+          "text": "Inspect receiver, sender, worker, and reconciliation",
+          "id": "inspect-receiver-sender-worker-and-reconciliation"
+        },
+        {
+          "level": 2,
+          "text": "Build and verify live only after approval",
+          "id": "build-and-verify-live-only-after-approval"
+        },
+        {
+          "level": 2,
+          "text": "Cleanup and limits",
+          "id": "cleanup-and-limits"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
   "guideTitle": "Dynamics 365 Integrations: CRM / CE",
   "partTitle": "CRM / CE production and worked architecture",
   "position": 27,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>This is a worked design exercise, not an executable lab. Northstar needs order <code>NS-1001</code> to reach its warehouse even when that system is temporarily offline. Salespeople need an honest status, and support needs a recoverable failure path.</p>\n<p>This completes the main <strong>CRM / CE path</strong>. The warehouse can be any approved external system; this design does not require Finance and Operations, Business Central, or dual-write. The next sections are optional ERP appendices.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Required behavior</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Confirm</td>\n<td>Validate the order and record delivery intent using an appropriate transaction boundary</td>\n</tr>\n<tr>\n<td>Dispatch</td>\n<td>Retry sending pending intent; tolerate duplicate sends</td>\n</tr>\n<tr>\n<td>Consume</td>\n<td>Validate the version and map stable customer/product identifiers</td>\n</tr>\n<tr>\n<td>Submit</td>\n<td>Use the warehouse’s supported idempotency or outcome-query strategy</td>\n</tr>\n<tr>\n<td>Record result</td>\n<td>Distinguish warehouse acceptance from successful message delivery</td>\n</tr>\n<tr>\n<td>Recover</td>\n<td>Retain failed work, alert an owner, and reconcile missing outcomes</td>\n</tr>\n</tbody>\n</table></div><p>The dispatcher and durable-intent mechanism require implementation in a later lab. A normal row update followed by an unrelated send is not automatically atomic.</p>\n<p>If using native Dataverse service endpoints instead, preserve their supported delivery behavior and add monitoring/reconciliation appropriate to that design. Native endpoint registration does not automatically add the durable-intent mechanism described here.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Follow one safely identified order submission</strong><p>This linear path is only the delivery route. Result recording, exceptions, and reconciliation described above are also required.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-complete-order-path-9b29a6a355af.svg\" alt=\"Follow one safely identified order submission. Dataverse intent to Service Bus queue to Integration Function to Warehouse API to Dataverse status.\" width=\"480\" height=\"904\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse intent:</strong> Records submission durably <em>Next: Dispatcher retries sending.</em></li><li><strong>Service Bus queue:</strong> Retains the identified work <em>Next: Worker receives a message.</em></li><li><strong>Integration Function:</strong> Validates and maps payload <em>Next: Uses the same operation ID.</em></li><li><strong>Warehouse API:</strong> Applies its repeat contract <em>Next: Worker persists the result.</em></li><li><strong>Dataverse status:</strong> Reflects confirmed evidence</li></ol></details>\n      </figcaption>\n    </figure><p>The warehouse accepts the order, then the worker crashes before updating Dataverse. On redelivery, the same operation ID lets the destination return or identify the existing result where supported. Northstar records that result without creating another warehouse order.</p>\n<p>Without destination-side support, investigate and reconcile the uncertain outcome rather than blindly promising exactly-once behavior.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Which services are deliberately absent?</p>\n<p><strong>Answer:</strong> APIM, Event Grid, Event Hubs, and Durable Functions are not required by this simple scenario. Add them only when publication, event fan-out, streaming, or long-running orchestration is actually needed.</p>\n<p><strong>Practice:</strong> Write down the owner, identifier, retry rule, success evidence, and recovery action for each step. The table above is the starting answer; a later lab will turn it into tested configuration and code.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/integration/integration-get-started\" target=\"_blank\" rel=\"noreferrer\">Azure integration architecture</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Service Bus message settlement</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/retry\" target=\"_blank\" rel=\"noreferrer\">Retry pattern</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>This is now an executable <strong>local-first training lab</strong>, with separate opt-in Dataverse and Azure adapters. Northstar needs an approved training order to reach a mock warehouse even when an attempt loses its result. The code records durable intent, freezes the mapped request, handles repetition, and conditionally writes the result back to CRM.</p>\n<p>The continuing Northstar example is <code>NS-1001</code>; the executable local lab labels its synthetic source record <strong><code>TRAINING-NS-1001</code></strong> so it cannot be confused with a real customer order.</p>\n<p>The local host runs without any tenant or Azure access. The cloud adapter compiles, but live sandbox setup and deployment require your explicit authorization and configuration; they are not performed by this course.</p>\n<p>This completes the main <strong>CRM / CE path</strong>. The warehouse can be any approved external system; this design does not require Finance and Operations, Business Central, or dual-write. The next sections are optional ERP appendices.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Workshop</th>\n<th>What you can run</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/end-to-end-order/local-capstone\">Local capstone and recovery tests</a></td>\n<td>Loopback ASP.NET Core API, SQLite state, seeded CRM mock, real HTTP mock warehouse, failure/retry and OpenAPI</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/end-to-end-order/dataverse-sandbox-setup\">Dataverse sandbox setup</a></td>\n<td>Guarded real CRM reads and conditional writes, custom status columns, actual training order data, and reconciliation</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup\">Azure capstone setup</a></td>\n<td>C# isolated Functions, native context receiver, dispatch queue, Azure Table state, mock warehouse and timer reconciliation</td>\n</tr>\n</tbody>\n</table></div><p><a href=\"./content/labs/crm-capstone/crm-capstone.zip\">Download the complete capstone source</a>. The archive contains only allowlisted code, settings examples, the fixture, and instructions—not local credentials, build output, or databases.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Step</th>\n<th>Required behavior</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Confirm</td>\n<td>Validate the order and record delivery intent using an appropriate transaction boundary</td>\n</tr>\n<tr>\n<td>Dispatch</td>\n<td>Retry sending pending intent; tolerate duplicate sends</td>\n</tr>\n<tr>\n<td>Consume</td>\n<td>Validate the version and map stable customer/product identifiers</td>\n</tr>\n<tr>\n<td>Submit</td>\n<td>Use the warehouse’s supported idempotency or outcome-query strategy</td>\n</tr>\n<tr>\n<td>Record result</td>\n<td>Distinguish warehouse acceptance from successful message delivery</td>\n</tr>\n<tr>\n<td>Recover</td>\n<td>Retain failed work, alert an owner, and reconcile missing outcomes</td>\n</tr>\n</tbody>\n</table></div><p>The downloadable implementation stores an operation identifier and Pending state on the CRM row, then captures it in a separate conditional operation store. A missed capture/send can be repaired by scanning Pending source records. This is a deliberately explained consistency boundary, not a claim that unrelated systems share one transaction.</p>\n<p>If using native Dataverse service endpoints instead, preserve their supported delivery behavior and add monitoring/reconciliation appropriate to that design. Native endpoint registration does not automatically add the durable-intent mechanism described here.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Follow one safely identified order submission</strong><p>This linear path is only the delivery route. Result recording, exceptions, and reconciliation described above are also required.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-complete-order-path-9b29a6a355af.svg\" alt=\"Follow one safely identified order submission. Dataverse intent to Service Bus queue to Integration Function to Warehouse API to Dataverse status.\" width=\"480\" height=\"904\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse intent:</strong> Records submission durably <em>Next: Dispatcher retries sending.</em></li><li><strong>Service Bus queue:</strong> Retains the identified work <em>Next: Worker receives a message.</em></li><li><strong>Integration Function:</strong> Validates and maps payload <em>Next: Uses the same operation ID.</em></li><li><strong>Warehouse API:</strong> Applies its repeat contract <em>Next: Worker persists the result.</em></li><li><strong>Dataverse status:</strong> Reflects confirmed evidence</li></ol></details>\n      </figcaption>\n    </figure><p>The warehouse accepts the order, then the worker crashes before updating Dataverse. On redelivery, the same operation ID lets the destination return or identify the existing result where supported. Northstar records that result without creating another warehouse order.</p>\n<p>Without destination-side support, investigate and reconcile the uncertain outcome rather than blindly promising exactly-once behavior.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Which services are deliberately absent?</p>\n<p><strong>Answer:</strong> APIM, Event Grid, Event Hubs, and Durable Functions are not required by this simple scenario. Add them only when publication, event fan-out, streaming, or long-running orchestration is actually needed.</p>\n<p><strong>Practice:</strong> Run the local failure-after-accept scenario, inspect the warehouse’s existing operation, then retry the same ID. Verify one warehouse effect and a Completed CRM status. The topic pages contain the code, commands, expected results and cleanup.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/integration/integration-get-started\" target=\"_blank\" rel=\"noreferrer\">Azure integration architecture</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement\" target=\"_blank\" rel=\"noreferrer\">Service Bus message settlement</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/retry\" target=\"_blank\" rel=\"noreferrer\">Retry pattern</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Run the local scenario and recovery checks first, then explicitly opt into approved sandbox identities and resources.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Calling a mock acceptance a production integration, or skipping the distinction between local, adapter, and live-cloud verification.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The capstone must prove durable intent, safe repetition, frozen mapping, and a conditional CRM result update.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
@@ -87,42 +283,52 @@
   },
   "next": {
     "guideSlug": "dynamics-365-integrations",
-    "partKey": "finance-operations",
-    "slug": "finance-integration-patterns",
-    "order": 28,
-    "title": "28 - Finance and Operations integration patterns",
-    "summary": "Start the optional ERP track by choosing between operational APIs, batch exchange, events, and cross-product data access.",
+    "partKey": "production",
+    "slug": "local-capstone",
+    "order": 27,
     "type": "chapter",
+    "title": "Run the local CRM integration and recovery lab",
+    "summary": "Use a loopback API, durable SQLite state, seeded CRM mock and idempotent HTTP mock warehouse to prove the complete path.",
     "level": "intermediate",
     "updated": "2026-12-18",
-    "readingTime": 3,
-    "route": "#/learn/dynamics-365-integrations/finance-integration-patterns",
-    "recordFile": "chapter--dynamics-365-integrations--finance-integration-patterns",
+    "route": "#/learn/dynamics-365-integrations/end-to-end-order/local-capstone",
+    "recordFile": "topic--dynamics-365-integrations--end-to-end-order--local-capstone",
+    "readingTime": 12,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "What you will build",
+        "id": "what-you-will-build"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
-      },
-      {
-        "level": 3,
-        "text": "Do not choose only by record count",
-        "id": "do-not-choose-only-by-record-count"
+        "text": "Download and build",
+        "id": "download-and-build"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Run the successful recovery sequence",
+        "id": "run-the-successful-recovery-sequence"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Read the durable processing path",
+        "id": "read-the-durable-processing-path"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the API and warehouse",
+        "id": "inspect-the-api-and-warehouse"
+      },
+      {
+        "level": 2,
+        "text": "Failure and recovery checks",
+        "id": "failure-and-recovery-checks"
+      },
+      {
+        "level": 2,
+        "text": "Cleanup",
+        "id": "cleanup"
       },
       {
         "level": 2,

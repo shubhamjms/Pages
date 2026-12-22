@@ -2,6 +2,10 @@
 title: "Build a Service Bus-triggered C# function"
 summary: "Configure identity-based consumption, validate synthetic messages, and settle or dead-letter explicitly."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Keep the validation consumer on a dedicated training queue and configure its identity prefix, receiver role, and settlement."
+  commonError: "Binding validation-only code to a business queue, where completing a message could discard real unprocessed work."
+  remember: "The Function host's binding connection is separate from the credential object used by your C# worker."
 ---
 
 ## Keep the training queue separate

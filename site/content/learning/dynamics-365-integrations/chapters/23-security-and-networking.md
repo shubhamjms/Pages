@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Identify the actual principal and grant only the target data-plane operations it needs, then verify the network path separately."
+  commonError: "Granting management access and assuming it allows secret reads, queue receive, or Dataverse row updates."
+  remember: "A managed identity removes credential storage only where the complete target authentication path supports it."
 sequenceTopics: true
 topics:
   - key-vault-access

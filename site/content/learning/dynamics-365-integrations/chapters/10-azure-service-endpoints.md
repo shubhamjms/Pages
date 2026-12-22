@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Verify the resource, registration, filtered asynchronous step, producer access, and consumer using real delivery evidence."
+  commonError: "Treating a saved endpoint registration as a complete integration or ignoring native payload truncation."
+  remember: "The Dataverse context limit is separate from the selected broker tier's message-size limit."
 ---
 
 ## What it is

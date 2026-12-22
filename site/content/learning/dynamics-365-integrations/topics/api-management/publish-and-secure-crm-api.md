@@ -2,6 +2,10 @@
 title: "Publish a CRM-facing API with separate trust boundaries"
 summary: "Configure caller validation, APIM managed identity, the protected Function backend, and a readable policy without weakening the sample's key requirement."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Validate the partner token and required claims before APIM replaces Authorization with its separate backend token."
+  commonError: "Allowing any tenant token through or assuming the policy itself creates roles, identities, named values, and backend access."
+  remember: "This combined example still needs the Function key because the C# handler retains Function authorization."
 ---
 
 ## What this training route exposes

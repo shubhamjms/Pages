@@ -1,0 +1,23 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "DOTNET_ENVIRONMENT": "Development",
+    "AZURE_FUNCTIONS_ENVIRONMENT": "Development",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "Lab__Mode": "Sandbox",
+    "Lab__SandboxConfirmation": "REPLACE_ONLY_AFTER_SANDBOX_APPROVAL",
+    "Lab__AllowWrites": "false",
+    "Lab__DataverseUrl": "https://REPLACE_WITH_SANDBOX.crm.dynamics.com",
+    "Lab__OperationStorageUrl": "https://REPLACE_WITH_TRAINING_STORAGE.table.core.windows.net",
+    "Lab__OperationTable": "TrainingCrmOperations",
+    "Lab__DispatchNamespace": "REPLACE_WITH_TRAINING_NAMESPACE.servicebus.windows.net",
+    "Lab__DispatchQueue": "crm-capstone-dispatch",
+    "Lab__WarehouseUrl": "https://REPLACE_WITH_TRAINING_FUNCTION.azurewebsites.net",
+    "Lab__WarehouseKey": "REPLACE_WITH_APPROVED_LOCAL_SECRET_OR_CLOUD_REFERENCE",
+    "DispatchQueue": "crm-capstone-dispatch",
+    "DispatchBus__fullyQualifiedNamespace": "REPLACE_WITH_TRAINING_NAMESPACE.servicebus.windows.net",
+    "NativeContextQueue": "crm-capstone-context",
+    "NativeBus__fullyQualifiedNamespace": "REPLACE_WITH_TRAINING_NAMESPACE.servicebus.windows.net"
+  }
+}

@@ -5,6 +5,15 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+sequenceTopics: true
+topics:
+  - read-query-and-page
+  - create-update-and-associate
+  - keys-concurrency-and-bulk
+learningNotes:
+  bestPractice: "Select required columns, follow trusted continuation links, preserve ETags, and handle throttling with bounded safe recovery."
+  commonError: "Matching rows by display name, ignoring another page, or blindly overwriting a record that changed after it was read."
+  remember: "A standard operation, a request batch, and a same-table bulk message have different contracts and transaction behavior."
 ---
 
 ## What it is
@@ -20,6 +29,14 @@ The Dataverse Web API is an HTTPS interface based on OData. The .NET SDK exposes
 Microsoft now documents a Dataverse SDK for Python as well as the Web API and .NET SDK. Check the current SDK capabilities rather than assuming every client exposes exactly the same helpers.
 
 ## How we use it
+
+### Follow the CRM API exercises
+
+| Page | Practical focus |
+| --- | --- |
+| [Read, query, and page](#/learn/dynamics-365-integrations/web-api-and-sdk/read-query-and-page) | Entity sets, selected fields, filters, lookups, related data, and trusted continuation links |
+| [Create, update, and associate](#/learn/dynamics-365-integrations/web-api-and-sdk/create-update-and-associate) | Exact HTTP requests plus a guarded C# contact create/read/update/delete workshop |
+| [Keys, concurrency, and bulk](#/learn/dynamics-365-integrations/web-api-and-sdk/keys-concurrency-and-bulk) | Alternate keys, upsert, ETags, batching/bulk distinctions, throttling and recovery |
 
 A small integration typically authenticates, selects only required columns, processes the response, and records the outcome.
 

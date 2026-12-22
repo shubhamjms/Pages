@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Choose analytical linking from eligibility, freshness, capacity, and access needs rather than using transactional APIs for every report."
+  commonError: "Using a delayed analytical query as the only proof that a just-submitted business operation completed."
+  remember: "Synapse Link and Link to Fabric have different resource and storage models; neither is a generic operational write-back API."
 ---
 
 ## What it is
@@ -14,6 +18,25 @@ Analytical integration makes operational data available for reporting, data engi
 Azure Synapse Link for Dataverse and Link to Microsoft Fabric are supported capabilities with different setup and consumption models. Microsoft Fabric is an analytics platform, not a transactional message broker.
 
 ## How we use it
+
+```screenshot-callouts
+image: ../images/learn-synapse-table-selection.png
+title: Analytical table selection
+caption: Microsoft Learn Synapse Link data-lake table-selection screenshot. It is not the Fabric link wizard. Modern navigation may use Link data; this image teaches table eligibility and explicit selection, not the current location of every command.
+learnSource: https://learn.microsoft.com/en-us/power-apps/maker/data-platform/azure-synapse-link-data-lake
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 196
+    title: Export eligibility
+    detail: Verify change-tracking and current table requirements.
+  - y: 349
+    title: Table filter
+    detail: Choose the intended scope instead of assuming all tables.
+  - y: 578
+    title: Table names
+    detail: Logical table names identify the selected data.
+```
 
 | Capability | Main purpose |
 | --- | --- |

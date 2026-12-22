@@ -2,6 +2,10 @@
 title: "Write and inspect a C# training sender"
 summary: "Send an explicit synthetic contract with stable message identity and distinguish broker acceptance from business success."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Inspect the exact queue, developer identity, synthetic contract, operation ID, and explicit confirmation before sending."
+  commonError: "Changing MessageId on a retry of the same intent or assuming ContentType validates an incompatible JSON body."
+  remember: "The send command writes a broker message; offline checks never connect to Azure or imply warehouse acceptance."
 ---
 
 ## The sample's boundary

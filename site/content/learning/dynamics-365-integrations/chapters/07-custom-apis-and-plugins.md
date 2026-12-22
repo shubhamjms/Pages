@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Expose business intent with explicit inputs and outputs, and keep only necessary work in the synchronous Dataverse transaction."
+  commonError: "Assuming an external HTTP side effect automatically rolls back when the Dataverse save fails."
+  remember: "A Custom API defines an operation, a plug-in implements logic, and a cataloged business event exposes meaningful notification."
 ---
 
 ## What it is

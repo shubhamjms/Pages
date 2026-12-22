@@ -7,7 +7,7 @@
   "summary": "Understand partitions, consumer groups, checkpoints, and replay for event streams.",
   "type": "chapter",
   "level": "intermediate",
-  "updated": "2026-12-18",
+  "updated": "2026-12-22",
   "readingTime": 3,
   "route": "#/learn/dynamics-365-integrations/event-hubs",
   "recordFile": "chapter--dynamics-365-integrations--event-hubs",
@@ -43,50 +43,155 @@
       "id": "references"
     }
   ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-messaging",
+      "slug": "partitions-consumer-groups-and-identity",
+      "order": 17,
+      "type": "chapter",
+      "title": "Configure stream partitions, consumer groups, and identity",
+      "summary": "Map stream capacity, ordering, independent consumers and both checkpoint/sink access before starting a processor.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity",
+      "recordFile": "topic--dynamics-365-integrations--event-hubs--partitions-consumer-groups-and-identity",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Why this is not the order queue",
+          "id": "why-this-is-not-the-order-queue"
+        },
+        {
+          "level": 2,
+          "text": "Design the stream",
+          "id": "design-the-stream"
+        },
+        {
+          "level": 2,
+          "text": "Shape the observation contract",
+          "id": "shape-the-observation-contract"
+        },
+        {
+          "level": 2,
+          "text": "Follow all access boundaries",
+          "id": "follow-all-access-boundaries"
+        },
+        {
+          "level": 2,
+          "text": "Hosting and networking",
+          "id": "hosting-and-networking"
+        },
+        {
+          "level": 2,
+          "text": "Before enabling cloud consumption",
+          "id": "before-enabling-cloud-consumption"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "azure-messaging",
+      "slug": "checkpointing-and-replay",
+      "order": 17,
+      "type": "chapter",
+      "title": "Persist observations before advancing a checkpoint",
+      "summary": "Inspect the compiled SDK processor, failure gate and replay checks, and distinguish them from Function-trigger checkpoint behavior.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay",
+      "recordFile": "topic--dynamics-365-integrations--event-hubs--checkpointing-and-replay",
+      "readingTime": 5,
+      "headings": [
+        {
+          "level": 2,
+          "text": "The failure that is easy to miss",
+          "id": "the-failure-that-is-easy-to-miss"
+        },
+        {
+          "level": 2,
+          "text": "Read the actual adapter",
+          "id": "read-the-actual-adapter"
+        },
+        {
+          "level": 2,
+          "text": "What the local checks establish",
+          "id": "what-the-local-checks-establish"
+        },
+        {
+          "level": 2,
+          "text": "Optional cloud command",
+          "id": "optional-cloud-command"
+        },
+        {
+          "level": 2,
+          "text": "Quarantine versus stopping",
+          "id": "quarantine-versus-stopping"
+        },
+        {
+          "level": 2,
+          "text": "The Function trigger behaves differently",
+          "id": "the-function-trigger-behaves-differently"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
   "guideTitle": "Dynamics 365 Integrations: CRM / CE",
   "partTitle": "CRM / CE messaging and hybrid connectivity",
   "position": 17,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure Event Hubs ingests high-volume event streams. Consumers read an ordered sequence within each partition and track their own progress. Reading an event does not remove it from the stream like completing a queue message.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Partition</td>\n<td>An independently ordered portion of the stream</td>\n</tr>\n<tr>\n<td>Partition key</td>\n<td>Helps route related events to a partition</td>\n</tr>\n<tr>\n<td>Consumer group</td>\n<td>Gives an application an independent view of the stream</td>\n</tr>\n<tr>\n<td>Offset / checkpoint</td>\n<td>Position used to track or resume consumption</td>\n</tr>\n<tr>\n<td>Retention</td>\n<td>Time or capacity constraints on available history</td>\n</tr>\n<tr>\n<td>Capture</td>\n<td>Optional archival of streaming data to supported storage</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Choose Event Hubs for telemetry, activity streams, and high-throughput analytical ingestion. Plan partitioning, processing capacity, checkpoint storage, and recovery before publishing production traffic.</p>\n<p>Ordering is not global across all partitions. Checkpointing before processing succeeds can skip business work after a crash. Checkpointing later can result in repeated processing, so consumers still need a repetition strategy.</p>\n<p>Event Hubs is not a transactional order-work queue and does not provide the same per-message settlement and dead-letter model as Service Bus.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-a-stream-processing-application\">Configure a stream-processing application</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Area</th>\n<th>What to decide</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace and event hub</td>\n<td>Tier/capacity, partition count, retention and any Capture requirement</td>\n</tr>\n<tr>\n<td>Partition key</td>\n<td>Which related observations need per-partition ordering</td>\n</tr>\n<tr>\n<td>Publisher</td>\n<td>Supported identity/credentials and sender permission</td>\n</tr>\n<tr>\n<td>Consumer group</td>\n<td>An independent logical application’s view; not a new group for every process instance</td>\n</tr>\n<tr>\n<td>Checkpoint/lease store</td>\n<td>Supported store, access rights, retention and restart behavior</td>\n</tr>\n<tr>\n<td>Processing</td>\n<td>Batch size, concurrency, checkpoints after safe handling, malformed-event strategy</td>\n</tr>\n</tbody>\n</table></div><p><strong>Azure Event Hubs Data Sender</strong> and <strong>Azure Event Hubs Data Receiver</strong> are separate data roles. A consumer using Blob checkpoints also needs appropriate access to that store; stream access alone is insufficient.</p>\n<p>Plan for processor restarts and partition ownership changes. Reprocessing can happen after the application handled events but before it checkpointed. Persist downstream effects accordingly.</p>\n<p>Use consumer lag, processing errors, throttling and checkpoint progress as operational signals. Retained history or Capture is not an unlimited archive unless separately configured and governed.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Stream observations, then checkpoint processing</strong><p>A consumer group has its own progress. Checkpointing follows successful handling; stream retention determines available replay.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-event-stream-checkpoint-aaeace3a0d8a.svg\" alt=\"Stream observations, then checkpoint processing. Warehouse scanners to Event Hubs to Analytics consumer to Checkpoint store.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Warehouse scanners:</strong> Produce device observations <em>Next: Publish to a partition.</em></li><li><strong>Event Hubs:</strong> Retains the ordered stream <em>Next: Consumer reads events.</em></li><li><strong>Analytics consumer:</strong> Processes a partition batch <em>Next: Saves successful progress.</em></li><li><strong>Checkpoint store:</strong> Supports resume and replay</li></ol></details>\n      </figcaption>\n    </figure><p>Warehouse scanners generate a large stream of device observations. Event Hubs feeds analytics consumers. Northstar keeps order-submission commands on Service Bus because they have different processing and support requirements.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can a new consumer always replay the entire lifetime of the business?</p>\n<p><strong>Answer:</strong> No. Replay depends on retained stream history or a separately designed archive. Retention and Capture must be configured for the requirement.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about\" target=\"_blank\" rel=\"noreferrer\">Event Hubs overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features\" target=\"_blank\" rel=\"noreferrer\">Event Hubs features and terminology</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure Event Hubs ingests high-volume event streams. Consumers read an ordered sequence within each partition and track their own progress. Reading an event does not remove it from the stream like completing a queue message.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Partition</td>\n<td>An independently ordered portion of the stream</td>\n</tr>\n<tr>\n<td>Partition key</td>\n<td>Helps route related events to a partition</td>\n</tr>\n<tr>\n<td>Consumer group</td>\n<td>Gives an application an independent view of the stream</td>\n</tr>\n<tr>\n<td>Offset / checkpoint</td>\n<td>Position used to track or resume consumption</td>\n</tr>\n<tr>\n<td>Retention</td>\n<td>Time or capacity constraints on available history</td>\n</tr>\n<tr>\n<td>Capture</td>\n<td>Optional archival of streaming data to supported storage</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Read <a href=\"#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity\">partitions, consumer groups, and identity</a> before the <a href=\"#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay\">checkpoint/replay code workshop</a>. The explicit SDK processor and the managed Function trigger have different checkpoint responsibilities.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-event-hubs-namespace-callouts-40b2625018d5.svg\" alt=\"Event Hubs capacity fields with labeled callouts.\" width=\"1271\" height=\"705\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn Event Hubs namespace screenshot. The Standard tier and capacity values shown are examples. Namespace creation is separate from creating an event hub, partitions, consumer groups, and a checkpoint store. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-create\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-event-hubs-namespace.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Namespace host:</strong> The namespace is not the event hub entity name.</li><li><strong>Pricing tier:</strong> Choose required features and verify their support.</li><li><strong>Throughput units:</strong> Capacity is not a global event-ordering guarantee.</li><li><strong>Auto-inflate:</strong> Understand scale-up behavior and its cost implications.</li></ul>\n      </figcaption>\n    </figure><p>Choose Event Hubs for telemetry, activity streams, and high-throughput analytical ingestion. Plan partitioning, processing capacity, checkpoint storage, and recovery before publishing production traffic.</p>\n<p>Ordering is not global across all partitions. Checkpointing before processing succeeds can skip business work after a crash. Checkpointing later can result in repeated processing, so consumers still need a repetition strategy.</p>\n<p>Event Hubs is not a transactional order-work queue and does not provide the same per-message settlement and dead-letter model as Service Bus.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-a-stream-processing-application\">Configure a stream-processing application</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Area</th>\n<th>What to decide</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace and event hub</td>\n<td>Tier/capacity, partition count, retention and any Capture requirement</td>\n</tr>\n<tr>\n<td>Partition key</td>\n<td>Which related observations need per-partition ordering</td>\n</tr>\n<tr>\n<td>Publisher</td>\n<td>Supported identity/credentials and sender permission</td>\n</tr>\n<tr>\n<td>Consumer group</td>\n<td>An independent logical application’s view; not a new group for every process instance</td>\n</tr>\n<tr>\n<td>Checkpoint/lease store</td>\n<td>Supported store, access rights, retention and restart behavior</td>\n</tr>\n<tr>\n<td>Processing</td>\n<td>Batch size, concurrency, checkpoints after safe handling, malformed-event strategy</td>\n</tr>\n</tbody>\n</table></div><p><strong>Azure Event Hubs Data Sender</strong> and <strong>Azure Event Hubs Data Receiver</strong> are separate data roles. A consumer using Blob checkpoints also needs appropriate access to that store; stream access alone is insufficient.</p>\n<p>Plan for processor restarts and partition ownership changes. Reprocessing can happen after the application handled events but before it checkpointed. Persist downstream effects accordingly.</p>\n<p>Use consumer lag, processing errors, throttling and checkpoint progress as operational signals. Retained history or Capture is not an unlimited archive unless separately configured and governed.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Stream observations, then checkpoint processing</strong><p>A consumer group has its own progress. Checkpointing follows successful handling; stream retention determines available replay.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-event-stream-checkpoint-aaeace3a0d8a.svg\" alt=\"Stream observations, then checkpoint processing. Warehouse scanners to Event Hubs to Analytics consumer to Checkpoint store.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Warehouse scanners:</strong> Produce device observations <em>Next: Publish to a partition.</em></li><li><strong>Event Hubs:</strong> Retains the ordered stream <em>Next: Consumer reads events.</em></li><li><strong>Analytics consumer:</strong> Processes a partition batch <em>Next: Saves successful progress.</em></li><li><strong>Checkpoint store:</strong> Supports resume and replay</li></ol></details>\n      </figcaption>\n    </figure><p>Warehouse scanners generate a large stream of device observations. Event Hubs feeds analytics consumers. Northstar keeps order-submission commands on Service Bus because they have different processing and support requirements.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can a new consumer always replay the entire lifetime of the business?</p>\n<p><strong>Answer:</strong> No. Replay depends on retained stream history or a separately designed archive. Retention and Capture must be configured for the requirement.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about\" target=\"_blank\" rel=\"noreferrer\">Event Hubs overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features\" target=\"_blank\" rel=\"noreferrer\">Event Hubs features and terminology</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Choose partitioning, consumer groups, checkpoint timing, retention, and downstream idempotency together.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Assuming global ordering or advancing a checkpoint before the required handling is safely finished.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A retained event stream is not a Service Bus queue with per-message completion and dead-letter semantics.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "azure-messaging",
-    "slug": "event-grid",
+    "slug": "handler-delivery-and-recovery",
     "order": 16,
-    "title": "16 - Azure Event Grid",
-    "summary": "Route discrete events to interested subscribers and distinguish notification from a business command.",
     "type": "chapter",
+    "title": "Handle duplicate events and delivery failures",
+    "summary": "Inspect the compiled CloudEvent receipt handler and plan non-retryable errors, dead-lettering and safe replay.",
     "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 3,
-    "route": "#/learn/dynamics-365-integrations/event-grid",
-    "recordFile": "chapter--dynamics-365-integrations--event-grid",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery",
+    "recordFile": "topic--dynamics-365-integrations--event-grid--handler-delivery-and-recovery",
+    "readingTime": 5,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "What the compiled handler does",
+        "id": "what-the-compiled-handler-does"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Verify offline before enabling a listener",
+        "id": "verify-offline-before-enabling-a-listener"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
-      },
-      {
-        "level": 3,
-        "text": "Configure the event resource and subscription",
-        "id": "configure-the-event-resource-and-subscription"
+        "text": "Delivery is at least once, not ordered exactly once",
+        "id": "delivery-is-at-least-once-not-ordered-exactly-once"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Configure limits and dead-letter access",
+        "id": "configure-limits-and-dead-letter-access"
+      },
+      {
+        "level": 2,
+        "text": "Controlled replay",
+        "id": "controlled-replay"
       },
       {
         "level": 2,
@@ -98,41 +203,46 @@
   "next": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "azure-messaging",
-    "slug": "relay-and-hybrid-connectivity",
-    "order": 18,
-    "title": "18 - Relay and hybrid connectivity",
-    "summary": "Distinguish a running relay listener, a data gateway, and a pipeline integration runtime.",
+    "slug": "partitions-consumer-groups-and-identity",
+    "order": 17,
     "type": "chapter",
+    "title": "Configure stream partitions, consumer groups, and identity",
+    "summary": "Map stream capacity, ordering, independent consumers and both checkpoint/sink access before starting a processor.",
     "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 3,
-    "route": "#/learn/dynamics-365-integrations/relay-and-hybrid-connectivity",
-    "recordFile": "chapter--dynamics-365-integrations--relay-and-hybrid-connectivity",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity",
+    "recordFile": "topic--dynamics-365-integrations--event-hubs--partitions-consumer-groups-and-identity",
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "Why this is not the order queue",
+        "id": "why-this-is-not-the-order-queue"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Design the stream",
+        "id": "design-the-stream"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
-      },
-      {
-        "level": 3,
-        "text": "Ask where the call actually executes",
-        "id": "ask-where-the-call-actually-executes"
+        "text": "Shape the observation contract",
+        "id": "shape-the-observation-contract"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Follow all access boundaries",
+        "id": "follow-all-access-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Hosting and networking",
+        "id": "hosting-and-networking"
+      },
+      {
+        "level": 2,
+        "text": "Before enabling cloud consumption",
+        "id": "before-enabling-cloud-consumption"
       },
       {
         "level": 2,

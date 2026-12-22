@@ -7,8 +7,8 @@
   "summary": "Trace technical delivery and business completion across Dynamics, Azure, and the destination.",
   "type": "chapter",
   "level": "beginner",
-  "updated": "2026-12-18",
-  "readingTime": 2,
+  "updated": "2026-12-22",
+  "readingTime": 3,
   "route": "#/learn/dynamics-365-integrations/monitoring-and-support",
   "recordFile": "chapter--dynamics-365-integrations--monitoring-and-support",
   "headings": [
@@ -38,50 +38,155 @@
       "id": "references"
     }
   ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "production",
+      "slug": "trace-an-operation",
+      "order": 25,
+      "type": "chapter",
+      "title": "Trace one CRM operation across its evidence",
+      "summary": "Follow the business ID through capture, dispatch, processing, warehouse acceptance and source write-back without confusing it with a telemetry trace.",
+      "level": "beginner",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation",
+      "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--trace-an-operation",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Several IDs describe the same journey",
+          "id": "several-ids-describe-the-same-journey"
+        },
+        {
+          "level": 2,
+          "text": "Start with the actual operation state",
+          "id": "start-with-the-actual-operation-state"
+        },
+        {
+          "level": 2,
+          "text": "Match the Azure surfaces",
+          "id": "match-the-azure-surfaces"
+        },
+        {
+          "level": 2,
+          "text": "Configure telemetry export deliberately",
+          "id": "configure-telemetry-export-deliberately"
+        },
+        {
+          "level": 2,
+          "text": "Check what may be missing",
+          "id": "check-what-may-be-missing"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    },
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "production",
+      "slug": "queries-alerts-and-runbook",
+      "order": 25,
+      "type": "chapter",
+      "title": "Query evidence, alert on stale work, and recover safely",
+      "summary": "Use workspace KQL with a synthetic expected-result exercise and an actionable operational runbook.",
+      "level": "beginner",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook",
+      "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--queries-alerts-and-runbook",
+      "readingTime": 6,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Choose the correct query scope and table names",
+          "id": "choose-the-correct-query-scope-and-table-names"
+        },
+        {
+          "level": 2,
+          "text": "Trace all observed attempts for a business operation",
+          "id": "trace-all-observed-attempts-for-a-business-operation"
+        },
+        {
+          "level": 2,
+          "text": "Find stale work without resetting age on each retry",
+          "id": "find-stale-work-without-resetting-age-on-each-retry"
+        },
+        {
+          "level": 2,
+          "text": "Try the synthetic KQL exercise",
+          "id": "try-the-synthetic-kql-exercise"
+        },
+        {
+          "level": 2,
+          "text": "Build alerts around the right signal",
+          "id": "build-alerts-around-the-right-signal"
+        },
+        {
+          "level": 2,
+          "text": "Runbook for one failed operation",
+          "id": "runbook-for-one-failed-operation"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
   "guideTitle": "Dynamics 365 Integrations: CRM / CE",
   "partTitle": "CRM / CE production and worked architecture",
   "position": 25,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Observability lets us explain where an integration operation is, why it failed, and what to do next. Technical success and business completion are separate measurements.</p>\n<p>Azure Monitor provides monitoring capabilities; Application Insights supplies application telemetry; Log Analytics supports querying logs in workspaces. Dataverse System Jobs, plug-in traces, and workflow run histories provide additional evidence.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Signal</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Correlation and operation IDs</td>\n<td>Find all processing attempts for one submission</td>\n</tr>\n<tr>\n<td>Business status</td>\n<td>Pending, accepted, rejected, or needing intervention</td>\n</tr>\n<tr>\n<td>Latency</td>\n<td>Time from Sales confirmation to warehouse acceptance</td>\n</tr>\n<tr>\n<td>Backlog and message age</td>\n<td>Work is accumulating even if individual executions are healthy</td>\n</tr>\n<tr>\n<td>Failure and dead-letter counts</td>\n<td>Repeatedly invalid or exhausted work</td>\n</tr>\n<tr>\n<td>Reconciliation totals</td>\n<td>Expected submissions versus confirmed outcomes</td>\n</tr>\n</tbody>\n</table></div><p>Log structured identifiers, stage, attempt, duration, and useful error categories. Avoid unnecessary payloads and personal information. Configure retention, sampling, and access intentionally.</p>\n<p>An alert needs a responsible team, a useful threshold, and an action. A runbook should explain safe diagnosis, permissions, correction, replay, and verification.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Correlate technical attempts with a business outcome</strong><p>Configure collection, access, retention, sampling, and alerts. Avoid secrets and unnecessary customer payloads in telemetry.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-observability-route-8961ba666e17.svg\" alt=\"Correlate technical attempts with a business outcome. Integration worker to Application Insights to Log Analytics to Support runbook.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Integration worker:</strong> Emits structured identifiers <em>Next: Sends configured telemetry.</em></li><li><strong>Application Insights:</strong> Correlates app dependencies <em>Next: Uses its log workspace.</em></li><li><strong>Log Analytics:</strong> Supports operational queries <em>Next: Alert rule detects risk.</em></li><li><strong>Support runbook:</strong> Guides safe investigation</li></ol></details>\n      </figcaption>\n    </figure><p>The dashboard shows <code>NS-1001</code> awaiting warehouse confirmation for longer than the agreed target. Support follows the correlation ID from the Dataverse submission through the queue and worker to the warehouse response.</p>\n<p>If logs contain a successful queue send but no warehouse acceptance, the order is still pending.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does an HTTP 200 in one component prove end-to-end success?</p>\n<p><strong>Answer:</strong> No. Observe the business completion condition and correlate every relevant stage.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/overview\" target=\"_blank\" rel=\"noreferrer\">Azure Monitor overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview\" target=\"_blank\" rel=\"noreferrer\">Application Insights overview</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Observability lets us explain where an integration operation is, why it failed, and what to do next. Technical success and business completion are separate measurements.</p>\n<p>Azure Monitor provides monitoring capabilities; Application Insights supplies application telemetry; Log Analytics supports querying logs in workspaces. Dataverse System Jobs, plug-in traces, and workflow run histories provide additional evidence.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Follow <a href=\"#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation\">one operation through its evidence</a>, then use the <a href=\"#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook\">KQL, alert, and runbook workshop</a>. The examples distinguish business-operation IDs from distributed trace IDs, and explain what missing or sampled telemetry cannot prove.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-app-insights-map-callouts-090eea2aaecd.svg\" alt=\"Dependency evidence with labeled callouts.\" width=\"2570\" height=\"1080\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn Application Insights application-map example, not telemetry from this course's capstone. Map nodes, dependency timing and failure percentages help investigation but do not alone prove business completion. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-app-insights-map.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Time window:</strong> Correlate attempts in the correct observation period.</li><li><strong>Dependency links:</strong> Inspect call latency, failures, and target identity.</li><li><strong>Application map:</strong> Follow dependencies, then verify the business result.</li></ul>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Signal</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Correlation and operation IDs</td>\n<td>Find all processing attempts for one submission</td>\n</tr>\n<tr>\n<td>Business status</td>\n<td>Pending, accepted, rejected, or needing intervention</td>\n</tr>\n<tr>\n<td>Latency</td>\n<td>Time from Sales confirmation to warehouse acceptance</td>\n</tr>\n<tr>\n<td>Backlog and message age</td>\n<td>Work is accumulating even if individual executions are healthy</td>\n</tr>\n<tr>\n<td>Failure and dead-letter counts</td>\n<td>Repeatedly invalid or exhausted work</td>\n</tr>\n<tr>\n<td>Reconciliation totals</td>\n<td>Expected submissions versus confirmed outcomes</td>\n</tr>\n</tbody>\n</table></div><p>Log structured identifiers, stage, attempt, duration, and useful error categories. Avoid unnecessary payloads and personal information. Configure retention, sampling, and access intentionally.</p>\n<p>An alert needs a responsible team, a useful threshold, and an action. A runbook should explain safe diagnosis, permissions, correction, replay, and verification.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Correlate technical attempts with a business outcome</strong><p>Configure collection, access, retention, sampling, and alerts. Avoid secrets and unnecessary customer payloads in telemetry.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-observability-route-8961ba666e17.svg\" alt=\"Correlate technical attempts with a business outcome. Integration worker to Application Insights to Log Analytics to Support runbook.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Integration worker:</strong> Emits structured identifiers <em>Next: Sends configured telemetry.</em></li><li><strong>Application Insights:</strong> Correlates app dependencies <em>Next: Uses its log workspace.</em></li><li><strong>Log Analytics:</strong> Supports operational queries <em>Next: Alert rule detects risk.</em></li><li><strong>Support runbook:</strong> Guides safe investigation</li></ol></details>\n      </figcaption>\n    </figure><p>The dashboard shows <code>NS-1001</code> awaiting warehouse confirmation for longer than the agreed target. Support follows the correlation ID from the Dataverse submission through the queue and worker to the warehouse response.</p>\n<p>If logs contain a successful queue send but no warehouse acceptance, the order is still pending.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does an HTTP 200 in one component prove end-to-end success?</p>\n<p><strong>Answer:</strong> No. Observe the business completion condition and correlate every relevant stage.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/overview\" target=\"_blank\" rel=\"noreferrer\">Azure Monitor overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview\" target=\"_blank\" rel=\"noreferrer\">Application Insights overview</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Correlate attempts across systems and alert on stale pending work as well as exceptions, backlog, and dead-letter growth.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Treating an HTTP 200, successful queue send, or green final workflow action as end-to-end business completion.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Useful support evidence identifies the operation and next safe action without exposing tokens, keys, or customer payloads.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "production",
-    "slug": "reliability-and-synchronization",
+    "slug": "failure-recovery-workshop",
     "order": 24,
-    "title": "24 - Reliability and synchronization",
-    "summary": "Design for repeated messages, uncertain outcomes, ordering, conflicts, and missed work.",
     "type": "chapter",
+    "title": "Prove recovery with deliberate local failures",
+    "summary": "Exercise failed CRM write-back, frozen payloads, leases, permanent rejection and attempt exhaustion against the actual capstone engine.",
     "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 3,
-    "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization",
-    "recordFile": "chapter--dynamics-365-integrations--reliability-and-synchronization",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop",
+    "recordFile": "topic--dynamics-365-integrations--reliability-and-synchronization--failure-recovery-workshop",
+    "readingTime": 8,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "What this workshop adds",
+        "id": "what-this-workshop-adds"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
-      },
-      {
-        "level": 3,
-        "text": "Dataverse change tracking",
-        "id": "dataverse-change-tracking"
+        "text": "Failure matrix and required evidence",
+        "id": "failure-matrix-and-required-evidence"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Follow a failed write-back",
+        "id": "follow-a-failed-write-back"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Inspect the executable scenarios",
+        "id": "inspect-the-executable-scenarios"
+      },
+      {
+        "level": 2,
+        "text": "Recovery is a state decision",
+        "id": "recovery-is-a-state-decision"
+      },
+      {
+        "level": 2,
+        "text": "What to add in an approved live test",
+        "id": "what-to-add-in-an-approved-live-test"
       },
       {
         "level": 2,
@@ -93,36 +198,41 @@
   "next": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "production",
-    "slug": "deployment-and-cost",
-    "order": 26,
-    "title": "26 - Deployment, testing, and cost",
-    "summary": "Move configuration safely between environments and understand what drives the bill.",
+    "slug": "trace-an-operation",
+    "order": 25,
     "type": "chapter",
-    "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 2,
-    "route": "#/learn/dynamics-365-integrations/deployment-and-cost",
-    "recordFile": "chapter--dynamics-365-integrations--deployment-and-cost",
+    "title": "Trace one CRM operation across its evidence",
+    "summary": "Follow the business ID through capture, dispatch, processing, warehouse acceptance and source write-back without confusing it with a telemetry trace.",
+    "level": "beginner",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation",
+    "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--trace-an-operation",
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "Several IDs describe the same journey",
+        "id": "several-ids-describe-the-same-journey"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Start with the actual operation state",
+        "id": "start-with-the-actual-operation-state"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Match the Azure surfaces",
+        "id": "match-the-azure-surfaces"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Configure telemetry export deliberately",
+        "id": "configure-telemetry-export-deliberately"
+      },
+      {
+        "level": 2,
+        "text": "Check what may be missing",
+        "id": "check-what-may-be-missing"
       },
       {
         "level": 2,

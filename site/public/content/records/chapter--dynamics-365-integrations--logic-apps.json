@@ -8,7 +8,7 @@
   "type": "chapter",
   "level": "beginner",
   "updated": "2026-12-18",
-  "readingTime": 3,
+  "readingTime": 4,
   "route": "#/learn/dynamics-365-integrations/logic-apps",
   "recordFile": "chapter--dynamics-365-integrations--logic-apps",
   "headings": [
@@ -61,7 +61,7 @@
       "updated": "2026-12-18",
       "route": "#/learn/dynamics-365-integrations/logic-apps/workflow-and-connector-setup",
       "recordFile": "topic--dynamics-365-integrations--logic-apps--workflow-and-connector-setup",
-      "readingTime": 4,
+      "readingTime": 5,
       "headings": [
         {
           "level": 2,
@@ -223,46 +223,46 @@
   "partTitle": "Azure processing for CRM / CE",
   "position": 13,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure Logic Apps builds workflows from triggers, actions, and control structures. It is useful when orchestration, connectors, and Azure operations are central to an integration.</p>\n<p>Power Automate and Logic Apps overlap, but they have different deployment, licensing, hosting, and operational models. Neither is automatically the right choice for every workflow.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<h3 id=\"open-the-detailed-setup-guides\">Open the detailed setup guides</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Page</th>\n<th>What you will configure or inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/logic-apps/workflow-and-connector-setup\">Workflow and connector setup</a></td>\n<td>Standard/Consumption, workflow kind, triggers, connector execution location, and a synthetic validator call</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/logic-apps/managed-identity-and-key-vault\">Identity and Key Vault</a></td>\n<td>Which identity calls each target, HTTP audience, connector access, secret retrieval, and network checks</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/logic-apps/scopes-retries-and-observability\">Scopes, retries, and support</a></td>\n<td>A failure-safe Try/Catch/Finally design, run-after JSON, secure history, and recovery tests</td>\n</tr>\n</tbody>\n</table></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Workflow element</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Trigger</td>\n<td>Starts the workflow on a schedule, request, or supported event</td>\n</tr>\n<tr>\n<td>Connector action</td>\n<td>Calls a supported operation using a configured connection</td>\n</tr>\n<tr>\n<td>Condition, loop, scope</td>\n<td>Controls branching, iteration, and grouped processing</td>\n</tr>\n<tr>\n<td>Run-after behavior</td>\n<td>Routes execution after success, failure, timeout, or skipping</td>\n</tr>\n<tr>\n<td>Run history</td>\n<td>Helps investigate inputs, actions, durations, and outcomes</td>\n</tr>\n</tbody>\n</table></div><p>Compare Standard and Consumption before designing networking, deployment, connector usage, and cost. Stateful and stateless workflow behavior also differs.</p>\n<p>Protect sensitive inputs and outputs, limit concurrency where ordering matters, and define the retry policy for actions that can create side effects.</p>\n<p>For B2B document exchange, investigate supported XML, flat-file, EDI, and integration-account capabilities. Those are additional requirements, not default features every simple flow needs.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-the-workflow-not-just-the-happy-path\">Configure the workflow, not just the happy path</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Area</th>\n<th>What to set or verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Workflow model</td>\n<td>Standard/Consumption, stateful/stateless support, deployment and network requirements</td>\n</tr>\n<tr>\n<td>Trigger</td>\n<td>Request/schedule/event source, caller authentication, schema, filters and concurrency</td>\n</tr>\n<tr>\n<td>Connection</td>\n<td>Effective identity for each connector; managed identity only where that connector/action supports it</td>\n</tr>\n<tr>\n<td>Control flow</td>\n<td>Conditions, loops and scopes with bounded parallelism</td>\n</tr>\n<tr>\n<td>Error path</td>\n<td>Run-after conditions for failed/timed-out/skipped actions, safe error recording, and a final business status</td>\n</tr>\n<tr>\n<td>Secrets and payloads</td>\n<td>Approved secret retrieval/references and sensitive-input/output handling</td>\n</tr>\n<tr>\n<td>Operations</td>\n<td>Run-history retention, alerting, cost per operation/hosting model, and ownership</td>\n</tr>\n</tbody>\n</table></div><p>An exception scope that sends a notification should not erase the failure by reporting the business process as completed. Validate the business result before updating CRM.</p>\n<p>For private resources, verify the selected plan, connector execution location, gateway/VNet support and DNS. A connector icon does not prove that the service can reach an on-premises API.</p>\n<p>If custom code is a small part of an otherwise connector-led workflow, call a Function for that step. If almost all processing is code, a Function may be simpler than a large orchestration of HTTP actions.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A workflow controls a file-processing scenario</strong><p>Run history records action outcomes. Explicit failure scopes must preserve business failures instead of hiding them behind a successful notification.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-logic-app-file-route-d91e4dd73837.svg\" alt=\"A workflow controls a file-processing scenario. File or request trigger to Logic App scope to Backend operation to Result and exception log.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>File or request trigger:</strong> Starts an approved workflow <em>Next: Validates the input.</em></li><li><strong>Logic App scope:</strong> Coordinates controlled steps <em>Next: Uses connector identity.</em></li><li><strong>Backend operation:</strong> Processes accepted input <em>Next: Returns business status.</em></li><li><strong>Result and exception log:</strong> Records the real outcome</li></ol></details>\n      </figcaption>\n    </figure><p>A Logic App receives a supplier file notification, validates the file, calls a processing API, and sends an actionable failure notification. It records a rejected file separately from a temporary API outage.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does a green final notification action prove every earlier business operation succeeded?</p>\n<p><strong>Answer:</strong> No. Run-after paths can finish after failures. Define and inspect the actual business outcome, not only the last action’s color.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-overview\" target=\"_blank\" rel=\"noreferrer\">Azure Logic Apps overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/error-exception-handling\" target=\"_blank\" rel=\"noreferrer\">Logic Apps error handling</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Azure Logic Apps builds workflows from triggers, actions, and control structures. It is useful when orchestration, connectors, and Azure operations are central to an integration.</p>\n<p>Power Automate and Logic Apps overlap, but they have different deployment, licensing, hosting, and operational models. Neither is automatically the right choice for every workflow.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<h3 id=\"open-the-detailed-setup-guides\">Open the detailed setup guides</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Page</th>\n<th>What you will configure or inspect</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/logic-apps/workflow-and-connector-setup\">Workflow and connector setup</a></td>\n<td>Standard/Consumption, workflow kind, triggers, connector execution location, and a synthetic validator call</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/logic-apps/managed-identity-and-key-vault\">Identity and Key Vault</a></td>\n<td>Which identity calls each target, HTTP audience, connector access, secret retrieval, and network checks</td>\n</tr>\n<tr>\n<td><a href=\"#/learn/dynamics-365-integrations/logic-apps/scopes-retries-and-observability\">Scopes, retries, and support</a></td>\n<td>A failure-safe Try/Catch/Finally design, run-after JSON, secure history, and recovery tests</td>\n</tr>\n</tbody>\n</table></div><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Workflow element</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Trigger</td>\n<td>Starts the workflow on a schedule, request, or supported event</td>\n</tr>\n<tr>\n<td>Connector action</td>\n<td>Calls a supported operation using a configured connection</td>\n</tr>\n<tr>\n<td>Condition, loop, scope</td>\n<td>Controls branching, iteration, and grouped processing</td>\n</tr>\n<tr>\n<td>Run-after behavior</td>\n<td>Routes execution after success, failure, timeout, or skipping</td>\n</tr>\n<tr>\n<td>Run history</td>\n<td>Helps investigate inputs, actions, durations, and outcomes</td>\n</tr>\n</tbody>\n</table></div><p>Compare Standard and Consumption before designing networking, deployment, connector usage, and cost. Stateful and stateless workflow behavior also differs.</p>\n<p>Protect sensitive inputs and outputs, limit concurrency where ordering matters, and define the retry policy for actions that can create side effects.</p>\n<p>For B2B document exchange, investigate supported XML, flat-file, EDI, and integration-account capabilities. Those are additional requirements, not default features every simple flow needs.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<h3 id=\"configure-the-workflow-not-just-the-happy-path\">Configure the workflow, not just the happy path</h3>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Area</th>\n<th>What to set or verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Workflow model</td>\n<td>Standard/Consumption, stateful/stateless support, deployment and network requirements</td>\n</tr>\n<tr>\n<td>Trigger</td>\n<td>Request/schedule/event source, caller authentication, schema, filters and concurrency</td>\n</tr>\n<tr>\n<td>Connection</td>\n<td>Effective identity for each connector; managed identity only where that connector/action supports it</td>\n</tr>\n<tr>\n<td>Control flow</td>\n<td>Conditions, loops and scopes with bounded parallelism</td>\n</tr>\n<tr>\n<td>Error path</td>\n<td>Run-after conditions for failed/timed-out/skipped actions, safe error recording, and a final business status</td>\n</tr>\n<tr>\n<td>Secrets and payloads</td>\n<td>Approved secret retrieval/references and sensitive-input/output handling</td>\n</tr>\n<tr>\n<td>Operations</td>\n<td>Run-history retention, alerting, cost per operation/hosting model, and ownership</td>\n</tr>\n</tbody>\n</table></div><p>An exception scope that sends a notification should not erase the failure by reporting the business process as completed. Validate the business result before updating CRM.</p>\n<p>For private resources, verify the selected plan, connector execution location, gateway/VNet support and DNS. A connector icon does not prove that the service can reach an on-premises API.</p>\n<p>If custom code is a small part of an otherwise connector-led workflow, call a Function for that step. If almost all processing is code, a Function may be simpler than a large orchestration of HTTP actions.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A workflow controls a file-processing scenario</strong><p>Run history records action outcomes. Explicit failure scopes must preserve business failures instead of hiding them behind a successful notification.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-logic-app-file-route-d91e4dd73837.svg\" alt=\"A workflow controls a file-processing scenario. File or request trigger to Logic App scope to Backend operation to Result and exception log.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>File or request trigger:</strong> Starts an approved workflow <em>Next: Validates the input.</em></li><li><strong>Logic App scope:</strong> Coordinates controlled steps <em>Next: Uses connector identity.</em></li><li><strong>Backend operation:</strong> Processes accepted input <em>Next: Returns business status.</em></li><li><strong>Result and exception log:</strong> Records the real outcome</li></ol></details>\n      </figcaption>\n    </figure><p>A Logic App receives a supplier file notification, validates the file, calls a processing API, and sends an actionable failure notification. It records a rejected file separately from a temporary API outage.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does a green final notification action prove every earlier business operation succeeded?</p>\n<p><strong>Answer:</strong> No. Run-after paths can finish after failures. Define and inspect the actual business outcome, not only the last action’s color.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-overview\" target=\"_blank\" rel=\"noreferrer\">Azure Logic Apps overview</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/logic-apps/error-exception-handling\" target=\"_blank\" rel=\"noreferrer\">Logic Apps error handling</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Configure workflow state, connector identity, retries, and explicit failure paths before connecting a broad CRM trigger.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Letting a successful error notification hide the original failed or uncertain business operation.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A designer action label is not evidence that validation, fulfillment, or a destination call actually happened.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "azure-processing",
-    "slug": "durable-functions",
+    "slug": "review-timeouts-and-compensation",
     "order": 12,
-    "title": "12 - Durable Functions",
-    "summary": "Coordinate long-running work without confusing orchestration state with business transactions.",
     "type": "chapter",
+    "title": "External review, durable deadlines, and compensation",
+    "summary": "Handle approval, timeout and failed reversal without pretending a long-running workflow is a distributed transaction.",
     "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 3,
-    "route": "#/learn/dynamics-365-integrations/durable-functions",
-    "recordFile": "chapter--dynamics-365-integrations--durable-functions",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/durable-functions/review-timeouts-and-compensation",
+    "recordFile": "topic--dynamics-365-integrations--durable-functions--review-timeouts-and-compensation",
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "Review is a business event, not an open HTTP connection",
+        "id": "review-is-a-business-event-not-an-open-http-connection"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Follow each branch",
+        "id": "follow-each-branch"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
-      },
-      {
-        "level": 3,
-        "text": "Configure the orchestration boundary",
-        "id": "configure-the-orchestration-boundary"
+        "text": "What if release fails?",
+        "id": "what-if-release-fails"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Deployment and retained history",
+        "id": "deployment-and-retained-history"
+      },
+      {
+        "level": 2,
+        "text": "Local checks and cleanup",
+        "id": "local-checks-and-cleanup"
       },
       {
         "level": 2,
@@ -283,7 +283,7 @@
     "updated": "2026-12-18",
     "route": "#/learn/dynamics-365-integrations/logic-apps/workflow-and-connector-setup",
     "recordFile": "topic--dynamics-365-integrations--logic-apps--workflow-and-connector-setup",
-    "readingTime": 4,
+    "readingTime": 5,
     "headings": [
       {
         "level": 2,

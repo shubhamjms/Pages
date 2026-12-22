@@ -2,6 +2,10 @@
 title: "Create the namespace, queue, and topic design"
 summary: "Read the real portal fields, separate competing consumers from fan-out, and choose broker settings deliberately."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Keep native CRM context and synthetic training messages on compatible destinations, with deliberate entity and delivery settings."
+  commonError: "Confusing a namespace host with a queue path or leaving a true subscription rule beside an intended restrictive filter."
+  remember: "Workers share queue work; matching topic subscriptions receive independent copies and have independent failures."
 ---
 
 ## What we are building

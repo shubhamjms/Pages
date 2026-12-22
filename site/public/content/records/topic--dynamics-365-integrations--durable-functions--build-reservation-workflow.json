@@ -1,0 +1,158 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-processing",
+  "slug": "build-reservation-workflow",
+  "order": 12,
+  "type": "chapter",
+  "title": "Build and inspect the C# reservation workflow",
+  "summary": "Follow a real compiled starter, orchestrator, and activity implementation without calling a synthetic reservation a completed order.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/durable-functions/build-reservation-workflow",
+  "recordFile": "topic--dynamics-365-integrations--durable-functions--build-reservation-workflow",
+  "readingTime": 7,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Four functions with four roles",
+      "id": "four-functions-with-four-roles"
+    },
+    {
+      "level": 2,
+      "text": "Read the exact entry points",
+      "id": "read-the-exact-entry-points"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the persistent business service",
+      "id": "inspect-the-persistent-business-service"
+    },
+    {
+      "level": 2,
+      "text": "Manual local-host request",
+      "id": "manual-local-host-request"
+    },
+    {
+      "level": 2,
+      "text": "Verification levels",
+      "id": "verification-levels"
+    },
+    {
+      "level": 2,
+      "text": "Check your understanding",
+      "id": "check-your-understanding"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "Azure processing for CRM / CE",
+  "position": 12,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "12 - Durable Functions",
+    "route": "#/learn/dynamics-365-integrations/durable-functions"
+  },
+  "html": "<h2 id=\"four-functions-with-four-roles\">Four functions with four roles</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Function name</th>\n<th>Trigger/role</th>\n<th>Responsibility</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>StartTrainingReservation</code></td>\n<td>HTTP starter</td>\n<td>Parse/validate input and schedule an instance</td>\n</tr>\n<tr>\n<td><code>TrainingReservationWorkflow</code></td>\n<td>Orchestration</td>\n<td>Coordinate the reservation, optional review, timer and release</td>\n</tr>\n<tr>\n<td><code>ReserveTrainingStock</code></td>\n<td>Activity</td>\n<td>Persist/reuse a synthetic reservation</td>\n</tr>\n<tr>\n<td><code>ReleaseTrainingStock</code></td>\n<td>Activity</td>\n<td>Conditionally persist/reuse a synthetic release</td>\n</tr>\n</tbody>\n</table></div><p>All use the isolated worker. This sample’s HTTP types are <code>HttpRequestData</code>/<code>HttpResponseData</code>; do not combine them blindly with an in-process or ASP.NET Core integration tutorial.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>The starter schedules, the activity changes lab state</strong><p>The orchestration does not own real inventory. Its output describes the synthetic exercise only.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/durable-functions/figures/integration-durable-reservation-code-99e006523772.svg\" alt=\"The starter schedules, the activity changes lab state. Validated HTTP input to Orchestrator to Reservation service to Orchestration output.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Validated HTTP input:</strong> Identifies training intent <em>Next: Starter schedules instance.</em></li><li><strong>Orchestrator:</strong> Calls deterministic tasks <em>Next: Schedules reserve activity.</em></li><li><strong>Reservation service:</strong> Persists an idempotent result <em>Next: Returns the stored state.</em></li><li><strong>Orchestration output:</strong> Says ReservedOnly</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"read-the-exact-entry-points\">Read the exact entry points</h2>\n<p class=\"code-download\"><strong>Patterns/ReservationFunctions.cs</strong> · <a href=\"./content/labs/crm-capstone/Patterns/ReservationFunctions.cs\" download=\"ReservationFunctions.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Net;\r\nusing System.Text.Json;\r\nusing Microsoft.Azure.Functions.Worker;\r\nusing Microsoft.Azure.Functions.Worker.Http;\r\nusing Microsoft.DurableTask;\r\nusing Microsoft.DurableTask.Client;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmCapstone.Patterns;\r\n\r\npublic sealed class ReservationFunctions(ITrainingPatternService service, ILogger&lt;ReservationFunctions&gt; logger)\r\n{\r\n    [Function(\"StartTrainingReservation\")]\r\n    public async Task&lt;HttpResponseData&gt; Start(\r\n        [HttpTrigger(AuthorizationLevel.Function, \"post\", Route = \"patterns/reservations\")] HttpRequestData request,\r\n        [DurableClient] DurableTaskClient client, CancellationToken ct)\r\n    {\r\n        ReservationInput? input;\r\n        try\r\n        {\r\n            input = await JsonSerializer.DeserializeAsync&lt;ReservationInput&gt;(request.Body, LabJson.Options, ct);\r\n            if (input is null) throw new LabException(\"InvalidTrainingReservation\", 400, \"A request object is required.\");\r\n            TrainingPatternService.Validate(input);\r\n        }\r\n        catch (Exception error) when (error is JsonException or LabException)\r\n        {\r\n            logger.LogWarning(\"Training orchestration request rejected: {Category}.\", error.GetType().Name);\r\n            var failure = request.CreateResponse(HttpStatusCode.BadRequest);\r\n            await failure.WriteAsJsonAsync(new { error = \"InvalidTrainingReservation\" }, ct);\r\n            return failure;\r\n        }\r\n        var instanceId = await client.ScheduleNewOrchestrationInstanceAsync(\r\n            \"TrainingReservationWorkflow\", input, cancellation: ct);\r\n        logger.LogInformation(\"Scheduled instance {InstanceId} for business operation {BusinessOperationId}.\", instanceId, input.OperationId);\r\n        return await client.CreateCheckStatusResponseAsync(request, instanceId, ct);\r\n    }\r\n\r\n    [Function(\"TrainingReservationWorkflow\")]\r\n    public static async Task&lt;ReservationOutcome&gt; Orchestrate([OrchestrationTrigger] TaskOrchestrationContext context)\r\n    {\r\n        var input = context.GetInput&lt;ReservationInput&gt;()\r\n            ?? throw new InvalidOperationException(\"The orchestration input is missing.\");\r\n        TrainingPatternService.Validate(input);\r\n        var log = context.CreateReplaySafeLogger(\"TrainingReservationWorkflow\");\r\n        var options = TaskOptions.FromRetryPolicy(new RetryPolicy(3, TimeSpan.FromSeconds(2)));\r\n        var reservation = await context.CallActivityAsync&lt;ReservationResult&gt;(\"ReserveTrainingStock\", input, options);\r\n        if (reservation.State != \"Reserved\") return new ReservationOutcome(input.OperationId, \"AlreadyReleased\");\r\n        if (!input.RequireReview) return new ReservationOutcome(input.OperationId, \"ReservedOnly\");\r\n        context.SetCustomStatus(new { stage = \"WaitingForTrainingReview\", input.OperationId });\r\n        using var timerCancellation = new CancellationTokenSource();\r\n        var reviewTask = context.WaitForExternalEvent&lt;TrainingReview&gt;(\"TrainingReview\");\r\n        var timer = context.CreateTimer(context.CurrentUtcDateTime.AddMinutes(2), timerCancellation.Token);\r\n        var finished = await Task.WhenAny(reviewTask, timer);\r\n        if (finished == reviewTask)\r\n        {\r\n            timerCancellation.Cancel();\r\n            var review = await reviewTask;\r\n            if (review.OperationId != input.OperationId)\r\n                throw new InvalidOperationException(\"The review does not match the business operation. Investigate the reserved state.\");\r\n            if (review.Approve) return new ReservationOutcome(input.OperationId, \"ReviewedReservationOnly\");\r\n        }\r\n        log.LogInformation(\"Training reservation requires compensation for operation {BusinessOperationId}.\", input.OperationId);\r\n        await context.CallActivityAsync&lt;ReservationResult&gt;(\"ReleaseTrainingStock\", input, options);\r\n        return new ReservationOutcome(input.OperationId, finished == timer ? \"ReleasedAfterTimeout\" : \"ReleasedAfterReview\");\r\n    }\r\n\r\n    [Function(\"ReserveTrainingStock\")]\r\n    public Task&lt;ReservationResult&gt; Reserve([ActivityTrigger] ReservationInput input, CancellationToken ct) =&gt;\r\n        service.ReserveAsync(input, ct);\r\n\r\n    [Function(\"ReleaseTrainingStock\")]\r\n    public Task&lt;ReservationResult&gt; Release([ActivityTrigger] ReservationInput input, CancellationToken ct) =&gt;\r\n        service.ReleaseAsync(input, ct);\r\n}\r\n</code></pre><p>The starter obtains a host-generated <strong>instance ID</strong>. The caller supplies a stable <strong>business operation GUID</strong>. Multiple instances can refer to one operation; the reservation service prevents a different training order from reusing that identity, but this is not a complete concurrency policy for every possible multi-orchestration design.</p>\n<p>The three-attempt activity retry policy is a deliberate lab setting. It does not distinguish every transient business exception; a production policy must classify retry eligibility. Permanent validation failure should not produce an indefinite retry loop.</p>\n<h2 id=\"inspect-the-persistent-business-service\">Inspect the persistent business service</h2>\n<p class=\"code-download\"><strong>Patterns/TrainingPatternService.cs</strong> · <a href=\"./content/labs/crm-capstone/Patterns/TrainingPatternService.cs\" download=\"TrainingPatternService.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmCapstone.Patterns;\r\n\r\npublic sealed class TrainingPatternService(IRecordStore store, ILogger&lt;TrainingPatternService&gt; logger) : ITrainingPatternService\r\n{\r\n    public const string EventSource = \"/northstar/training-warehouse\";\r\n    public const string EventType = \"Northstar.Training.OrderAccepted.v1\";\r\n\r\n    public static void Validate(ReservationInput input)\r\n    {\r\n        if (input.OperationId == Guid.Empty || input.OrderName?.StartsWith(\"TRAINING-\", StringComparison.Ordinal) != true\r\n            || input.OrderName.Length &gt; 100)\r\n            throw new LabException(\"InvalidTrainingReservation\", 400, \"A GUID operation and TRAINING- order name are required.\");\r\n    }\r\n\r\n    public async Task&lt;ReservationResult&gt; ReserveAsync(ReservationInput input, CancellationToken ct)\r\n    {\r\n        Validate(input);\r\n        var proposed = new ReservationResult(input.OperationId, input.OrderName, \"Reserved\");\r\n        await store.TryAddAsync(\"pattern-reservations\", input.OperationId, proposed, ct);\r\n        var stored = await store.GetAsync&lt;ReservationResult&gt;(\"pattern-reservations\", input.OperationId, ct)\r\n            ?? throw new InvalidDataException(\"The reservation could not be read after persistence.\");\r\n        if (stored.Value.OrderName != input.OrderName)\r\n            throw new LabException(\"ReservationIdentityConflict\", 409, \"The operation already belongs to another training order.\");\r\n        logger.LogInformation(\"Training reservation operation {BusinessOperationId}; state {State}.\", input.OperationId, stored.Value.State);\r\n        return stored.Value;\r\n    }\r\n\r\n    public async Task&lt;ReservationResult&gt; ReleaseAsync(ReservationInput input, CancellationToken ct)\r\n    {\r\n        Validate(input);\r\n        var stored = await store.GetAsync&lt;ReservationResult&gt;(\"pattern-reservations\", input.OperationId, ct)\r\n            ?? throw new LabException(\"ReservationNotFound\", 404, \"The training reservation was not found.\");\r\n        if (stored.Value.OrderName != input.OrderName)\r\n            throw new LabException(\"ReservationIdentityConflict\", 409, \"The order does not match the stored operation.\");\r\n        if (stored.Value.State == \"Released\") return stored.Value;\r\n        var released = stored.Value with { State = \"Released\" };\r\n        if (!await store.TryReplaceAsync(\"pattern-reservations\", input.OperationId, released, stored.Version, ct))\r\n            throw new LabException(\"ReservationVersionConflict\", 409, \"Another process changed this reservation.\");\r\n        logger.LogInformation(\"Training release operation {BusinessOperationId}.\", input.OperationId);\r\n        return released;\r\n    }\r\n\r\n    public async Task&lt;bool&gt; RecordEventAsync(Guid eventId, string source, AcceptedTrainingEvent data, CancellationToken ct)\r\n    {\r\n        if (eventId == Guid.Empty || source != EventSource)\r\n            throw new LabException(\"InvalidTrainingEvent\", 400, \"The approved training source and GUID event ID are required.\");\r\n        Validate(new ReservationInput(data.OperationId, data.OrderName, false));\r\n        var receipt = new GridReceipt(eventId, source, data);\r\n        var added = await store.TryAddAsync(\"pattern-grid-receipts\", eventId, receipt, ct);\r\n        var stored = await store.GetAsync&lt;GridReceipt&gt;(\"pattern-grid-receipts\", eventId, ct)\r\n            ?? throw new InvalidDataException(\"The event receipt was not persisted.\");\r\n        if (stored.Value != receipt)\r\n            throw new LabException(\"EventIdentityConflict\", 409, \"The same event identity was reused with different data.\");\r\n        logger.LogInformation(\"Training event {EventId}; operation {BusinessOperationId}; new receipt {Created}.\",\r\n            eventId, data.OperationId, added);\r\n        return added;\r\n    }\r\n\r\n    public async Task RecordObservationAsync(string consumerGroup, string partition, ScannerObservation data, CancellationToken ct)\r\n    {\r\n        if (!consumerGroup.StartsWith(\"training-\", StringComparison.Ordinal) || partition.Length is &lt; 1 or &gt; 10\r\n            || partition.Any(character =&gt; !char.IsAsciiDigit(character))\r\n            || data.EventId == Guid.Empty || data.DeviceId?.StartsWith(\"TRAINING-\", StringComparison.Ordinal) != true\r\n            || data.DeviceId.Length &gt; 100 || data.ObservedAt == default)\r\n            throw new LabException(\"InvalidTrainingObservation\", 400, \"Use the documented synthetic scanner and training consumer-group contract.\");\r\n        var key = $\"pattern-stream-{consumerGroup}-{partition}\";\r\n        await store.TryAddAsync(key, data.EventId, data, ct);\r\n        var stored = await store.GetAsync&lt;ScannerObservation&gt;(key, data.EventId, ct)\r\n            ?? throw new InvalidDataException(\"The observation was not persisted.\");\r\n        if (stored.Value != data)\r\n            throw new LabException(\"ObservationIdentityConflict\", 409, \"An event ID has conflicting observation data.\");\r\n    }\r\n}\r\n</code></pre><p><code>ReserveAsync</code> atomically tries to add an operation. The stored order name must match any repeat. <code>ReleaseAsync</code> uses a conditional replacement; an already released operation returns the existing result.</p>\n<p>A released operation is <strong>not silently reserved again</strong> when the same intent is repeated. A genuinely new reservation needs a separately designed new business operation.</p>\n<p>The same file also contains the event-receipt and stream-observation exercises used by later pages. Those methods do not send email or submit warehouse orders.</p>\n<h2 id=\"manual-local-host-request\">Manual local-host request</h2>\n<p>After completing the <a href=\"#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage\">setup page</a>, send:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">$body = @{\n  operationId = [guid]::NewGuid().ToString()\n  orderName = 'TRAINING-reservation-1001'\n  requireReview = $false\n} | ConvertTo-Json\n$run = Invoke-RestMethod -Method Post -Uri 'http://localhost:7071/api/patterns/reservations' -ContentType 'application/json' -Body $body\n$run\n</code></pre>\n<p>Inspect the starter’s actual returned <code>statusQueryGetUri</code> and query it. Expected for a successful no-review exercise: runtime status <strong>Completed</strong>, output outcome <strong>ReservedOnly</strong>.</p>\n<p>The returned status/event/termination management URLs may contain a <strong>credential</strong>. Do not commit them, include them in a public screenshot, or log them as harmless correlation IDs.</p>\n<h2 id=\"verification-levels\">Verification levels</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Check</th>\n<th>What is verified</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>dotnet build</code></td>\n<td>C# types, bindings and project compilation</td>\n</tr>\n<tr>\n<td><code>--self-test</code></td>\n<td>Reservation/release repetition and persisted contract rules using local SQLite</td>\n</tr>\n<tr>\n<td>Approved <code>func start</code> run</td>\n<td>Actual local host/history/replay behavior under your emulator/tooling</td>\n</tr>\n<tr>\n<td>Approved cloud deployment</td>\n<td>Your target plan/backend, identity, storage, network and authentication</td>\n</tr>\n</tbody>\n</table></div><p>The course’s automated offline checks do not claim the last two levels were run against your environment.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Can <code>Completed</code> runtime status mean the business output says only <code>ReleasedAfterTimeout</code>?</p>\n<p><strong>Answer:</strong> Yes. A workflow can successfully carry out a compensating business path. Always inspect its explicit output.</p>\n<p><strong>Question:</strong> Does activity repetition create a second training reservation?</p>\n<p><strong>Answer:</strong> Not for the same operation/order in this service. That safe-repeat behavior comes from the business store, not merely from Durable hosting.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-dotnet-isolated-overview\" target=\"_blank\" rel=\"noreferrer\">Durable isolated APIs</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-error-handling\" target=\"_blank\" rel=\"noreferrer\">Durable error handling</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-instance-management\" target=\"_blank\" rel=\"noreferrer\">Durable instance management</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Keep business-operation identity separate from orchestration instance identity and make each activity safe to repeat.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Assuming a second orchestration instance cannot touch the same business operation or that host Completed means order fulfillment.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The service persists a synthetic reservation and returns its existing result on repetition; no real stock is changed.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "setup-replay-and-storage",
+    "order": 12,
+    "type": "chapter",
+    "title": "Set up isolated Durable Functions and understand replay",
+    "summary": "Choose the orchestration backend, task hub, storage and identity before enabling the reservation-only sample.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage",
+    "recordFile": "topic--dynamics-365-integrations--durable-functions--setup-replay-and-storage",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What this example actually does",
+        "id": "what-this-example-actually-does"
+      },
+      {
+        "level": 2,
+        "text": "Map the resources",
+        "id": "map-the-resources"
+      },
+      {
+        "level": 2,
+        "text": "Build and run offline checks",
+        "id": "build-and-run-offline-checks"
+      },
+      {
+        "level": 2,
+        "text": "Enable only the intended local workflow",
+        "id": "enable-only-the-intended-local-workflow"
+      },
+      {
+        "level": 2,
+        "text": "Why replay restricts code",
+        "id": "why-replay-restricts-code"
+      },
+      {
+        "level": 2,
+        "text": "Distributed deployment",
+        "id": "distributed-deployment"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-processing",
+    "slug": "review-timeouts-and-compensation",
+    "order": 12,
+    "type": "chapter",
+    "title": "External review, durable deadlines, and compensation",
+    "summary": "Handle approval, timeout and failed reversal without pretending a long-running workflow is a distributed transaction.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/durable-functions/review-timeouts-and-compensation",
+    "recordFile": "topic--dynamics-365-integrations--durable-functions--review-timeouts-and-compensation",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Review is a business event, not an open HTTP connection",
+        "id": "review-is-a-business-event-not-an-open-http-connection"
+      },
+      {
+        "level": 2,
+        "text": "Follow each branch",
+        "id": "follow-each-branch"
+      },
+      {
+        "level": 2,
+        "text": "What if release fails?",
+        "id": "what-if-release-fails"
+      },
+      {
+        "level": 2,
+        "text": "Deployment and retained history",
+        "id": "deployment-and-retained-history"
+      },
+      {
+        "level": 2,
+        "text": "Local checks and cleanup",
+        "id": "local-checks-and-cleanup"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

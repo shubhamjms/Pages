@@ -3,8 +3,16 @@ title: "25 - Monitoring and support"
 summary: "Trace technical delivery and business completion across Dynamics, Azure, and the destination."
 type: chapter
 level: beginner
-updated: "2026-12-18"
+updated: "2026-12-22"
 draft: false
+sequenceTopics: true
+topics:
+  - trace-an-operation
+  - queries-alerts-and-runbook
+learningNotes:
+  bestPractice: "Correlate attempts across systems and alert on stale pending work as well as exceptions, backlog, and dead-letter growth."
+  commonError: "Treating an HTTP 200, successful queue send, or green final workflow action as end-to-end business completion."
+  remember: "Useful support evidence identifies the operation and next safe action without exposing tokens, keys, or customer payloads."
 ---
 
 ## What it is
@@ -14,6 +22,27 @@ Observability lets us explain where an integration operation is, why it failed, 
 Azure Monitor provides monitoring capabilities; Application Insights supplies application telemetry; Log Analytics supports querying logs in workspaces. Dataverse System Jobs, plug-in traces, and workflow run histories provide additional evidence.
 
 ## How we use it
+
+Follow [one operation through its evidence](#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation), then use the [KQL, alert, and runbook workshop](#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook). The examples distinguish business-operation IDs from distributed trace IDs, and explain what missing or sampled telemetry cannot prove.
+
+```screenshot-callouts
+image: ../images/learn-app-insights-map.png
+title: Dependency evidence
+caption: Microsoft Learn Application Insights application-map example, not telemetry from this course's capstone. Map nodes, dependency timing and failure percentages help investigation but do not alone prove business completion.
+learnSource: https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 217
+    title: Time window
+    detail: Correlate attempts in the correct observation period.
+  - y: 449
+    title: Dependency links
+    detail: Inspect call latency, failures, and target identity.
+  - y: 554
+    title: Application map
+    detail: Follow dependencies, then verify the business result.
+```
 
 | Signal | Example |
 | --- | --- |

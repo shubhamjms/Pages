@@ -3,8 +3,15 @@ title: "24 - Reliability and synchronization"
 summary: "Design for repeated messages, uncertain outcomes, ordering, conflicts, and missed work."
 type: chapter
 level: intermediate
-updated: "2026-12-18"
+updated: "2026-12-22"
 draft: false
+sequenceTopics: true
+topics:
+  - failure-recovery-workshop
+learningNotes:
+  bestPractice: "Preserve operation identity and a recoverable record of intent, payload, attempt, and confirmed outcome."
+  commonError: "Creating a new operation ID after an uncertain response or assuming an upsert makes every downstream side effect idempotent."
+  remember: "Reconciliation repairs missing outcomes; retry policies alone cannot explain whether another system already succeeded."
 ---
 
 ## What it is
@@ -14,6 +21,8 @@ Reliable integration assumes components can fail between any two steps. The most
 Retries alone cannot tell whether repeating the business operation is safe.
 
 ## How we use it
+
+The [failure and recovery workshop](#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop) adds executable cases for failed CRM write-back, frozen payloads, active/expired leases, permanent rejection, attempt exhaustion, and a newer source operation.
 
 | Concern | Design response |
 | --- | --- |

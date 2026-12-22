@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Verify provider-specific operations, user/source access, query performance, and feature limitations before designing the app."
+  commonError: "Assuming a virtual table inherits every normal-table feature or provides an offline replicated copy."
+  remember: "The external source remains responsible for its data, availability, and applicable business rules."
 ---
 
 ## What it is
@@ -12,6 +16,25 @@ draft: false
 A virtual table defines a Dataverse table whose records come from an external data source through a provider. The ordinary Dataverse table definition exists, but the external system remains the data source rather than every row being normally replicated into Dataverse.
 
 ## How we use it
+
+```screenshot-callouts
+image: ../images/learn-virtual-table-settings.png
+title: Virtual connection settings
+caption: Microsoft Learn virtual-table provider selection screen. Available providers and preview status vary. The two advanced options govern connection references and environment variables; they do not themselves copy or authorize the source data.
+learnSource: https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-virtual-tables-using-connectors
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 157
+    title: Provider connection
+    detail: Select a provider whose operations meet the requirement.
+  - y: 391
+    title: Connection reference
+    detail: Use an intentional solution-aware connection binding.
+  - y: 430
+    title: Environment variables
+    detail: Keep environment-specific source settings explicit.
+```
 
 Identify an available provider or assess a custom provider. Map external columns and stable row identifiers, configure the source identity, and test the actual application experience.
 

@@ -5,6 +5,13 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+sequenceTopics: true
+topics:
+  - application-user-workshop
+learningNotes:
+  bestPractice: "Verify the effective caller, token audience, application user, and least-privilege Dataverse role in the target environment."
+  commonError: "Substituting an object ID for a client ID, or assuming a valid token grants access to every table."
+  remember: "Azure resource permissions, Key Vault secret access, and Dataverse security roles authorize different operations."
 ---
 
 ## What it is
@@ -14,6 +21,27 @@ Authentication establishes who is calling. Authorization determines what that id
 For a typical server-to-server integration, an Entra application identity is represented by an application user in the target Dataverse environment. Appropriate security roles grant the required access.
 
 ## How we use it
+
+Continue with the [application-user and access workshop](#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop) for the current admin-center path, a permission checklist, and sandbox verification.
+
+```screenshot-callouts
+image: ../images/learn-entra-app-overview.png
+title: App identity properties
+caption: Microsoft Learn's sample app overview has identifiers masked. It illustrates the ID fields only; the tutorial also describes other sign-in flows. Do not copy its Multiple organizations choice or configure username/password sign-in for this server integration by default.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-app-azure-active-directory
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 397
+    title: Application client ID
+    detail: Identifies the app; do not substitute its object ID.
+  - y: 477
+    title: Object ID
+    detail: This is a directory object identifier, not the client ID.
+  - y: 556
+    title: Directory tenant ID
+    detail: Identifies the directory issuing the token.
+```
 
 The setup sequence for a future sandbox exercise is:
 

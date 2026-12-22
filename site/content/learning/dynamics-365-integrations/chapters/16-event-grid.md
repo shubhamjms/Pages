@@ -3,8 +3,16 @@ title: "16 - Azure Event Grid"
 summary: "Route discrete events to interested subscribers and distinguish notification from a business command."
 type: chapter
 level: intermediate
-updated: "2026-12-18"
+updated: "2026-12-22"
 draft: false
+sequenceTopics: true
+topics:
+  - schemas-subscriptions-and-auth
+  - handler-delivery-and-recovery
+learningNotes:
+  bestPractice: "Choose a supported publisher, schema, subscription filter, destination identity, and delivery-recovery path."
+  commonError: "Treating Event Grid as a generic Dataverse endpoint designation or a transactional order-processing queue."
+  remember: "A discrete event announces a fact; subscribers need their own handling for repeated or out-of-order notifications."
 ---
 
 ## What it is
@@ -14,6 +22,27 @@ Azure Event Grid routes events between publishers and subscribers. An event repo
 An instruction such as "create this order and report acceptance" has a different business contract from a notification such as "this order was accepted."
 
 ## How we use it
+
+Continue with [schemas, subscriptions, and authentication](#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth), then [the compiled receipt handler and recovery guide](#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery). They separate CloudEvents validation from proprietary Event Grid validation and explain where delivery can stop.
+
+```screenshot-callouts
+image: ../images/learn-event-grid-topic.png
+title: Event Grid topic properties
+caption: Microsoft Learn custom-topic creation screen. A topic provides an event ingress; it is not a Service Bus queue, and creating it does not subscribe Dataverse automatically. Region and subscription values are publisher examples.
+learnSource: https://learn.microsoft.com/en-us/azure/event-grid/custom-event-quickstart-portal
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 283
+    title: Resource group
+    detail: Confirm ownership, lifecycle, and deployment scope.
+  - y: 410
+    title: Topic name
+    detail: Identifies this event-publishing resource.
+  - y: 450
+    title: Region
+    detail: Verify residency and supported destination paths.
+```
 
 | Element | Responsibility |
 | --- | --- |

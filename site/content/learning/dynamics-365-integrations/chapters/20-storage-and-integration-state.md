@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Use atomic claims or conditional writes for operation state and align payload retention with processing and approved replay."
+  commonError: "Reading then inserting without concurrency protection, or deleting a claim-check object while consumers still need it."
+  remember: "A private container still needs correct data-plane roles and network access for the workload."
 ---
 
 ## What it is
@@ -14,6 +18,22 @@ An integration often needs its own state: what was submitted, which external ide
 That does not mean every integration needs a new database. Reuse a suitable existing state store when its consistency, access, and retention meet the requirement.
 
 ## How we use it
+
+```screenshot-callouts
+image: ../images/learn-storage-container.png
+title: Private payload storage
+caption: Microsoft Learn container creation image. The right pane chooses a name and anonymous access level. Private does not grant the worker access automatically; it still needs identity, data permissions, and a network route.
+learnSource: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-portal
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 107
+    title: Container name
+    detail: Plan the payload namespace and retention lifecycle.
+  - y: 165
+    title: Anonymous access
+    detail: Keep sensitive integration payloads non-public.
+```
 
 | Component | Typical responsibility |
 | --- | --- |

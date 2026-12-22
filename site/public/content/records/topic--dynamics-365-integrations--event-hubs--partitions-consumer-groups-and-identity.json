@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "partitions-consumer-groups-and-identity",
+  "order": 17,
+  "type": "chapter",
+  "title": "Configure stream partitions, consumer groups, and identity",
+  "summary": "Map stream capacity, ordering, independent consumers and both checkpoint/sink access before starting a processor.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity",
+  "recordFile": "topic--dynamics-365-integrations--event-hubs--partitions-consumer-groups-and-identity",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Why this is not the order queue",
+      "id": "why-this-is-not-the-order-queue"
+    },
+    {
+      "level": 2,
+      "text": "Design the stream",
+      "id": "design-the-stream"
+    },
+    {
+      "level": 2,
+      "text": "Shape the observation contract",
+      "id": "shape-the-observation-contract"
+    },
+    {
+      "level": 2,
+      "text": "Follow all access boundaries",
+      "id": "follow-all-access-boundaries"
+    },
+    {
+      "level": 2,
+      "text": "Hosting and networking",
+      "id": "hosting-and-networking"
+    },
+    {
+      "level": 2,
+      "text": "Before enabling cloud consumption",
+      "id": "before-enabling-cloud-consumption"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 17,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "17 - Azure Event Hubs",
+    "route": "#/learn/dynamics-365-integrations/event-hubs"
+  },
+  "html": "<h2 id=\"why-this-is-not-the-order-queue\">Why this is not the order queue</h2>\n<p>Northstar’s warehouse scanners publish a series of observations. Event Hubs provides retained partitioned streams for independent analytical consumers. The CRM order command still belongs on its separately designed API/brokered-work path.</p>\n<p>An event hub, a namespace, a consumer group and a checkpoint store are distinct resources/configuration. They are not four names for a Service Bus queue.</p>\n<h2 id=\"design-the-stream\">Design the stream</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Item</th>\n<th>Teaching example</th>\n<th>Decision to make</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Namespace</td>\n<td>Approved <code>&lt;name&gt;.servicebus.windows.net</code></td>\n<td>Tier/capacity, region, network and auth support</td>\n</tr>\n<tr>\n<td>Event hub</td>\n<td><code>training-observations</code></td>\n<td>Partitions, retention and any Capture requirement</td>\n</tr>\n<tr>\n<td>Partition key</td>\n<td>An agreed device/group key</td>\n<td>Which related events need partition-local order</td>\n</tr>\n<tr>\n<td>Consumer group</td>\n<td><code>training-analysis</code></td>\n<td>One logical independent application view</td>\n</tr>\n<tr>\n<td>Processor instances</td>\n<td>Workers within that group</td>\n<td>Ownership is balanced; extra workers beyond useful partition parallelism may be idle</td>\n</tr>\n<tr>\n<td>Blob checkpoint container</td>\n<td><code>training-checkpoints</code></td>\n<td>Durable offsets/ownership for this application</td>\n</tr>\n<tr>\n<td>Receipt table</td>\n<td><code>TrainingPatternReceipts</code></td>\n<td>Idempotent synthetic sink, shared across instances</td>\n</tr>\n</tbody>\n</table></div><p>A separate independent analytical application should normally have its own consumer group and deliberately isolated checkpointing. Do not create a new group every time a process restarts.</p>\n<h2 id=\"shape-the-observation-contract\">Shape the observation contract</h2>\n<pre aria-label=\"json code sample\"><code class=\"language-json\">{\n  \"eventId\": \"89898989-8989-4898-8898-898989898989\",\n  \"deviceId\": \"TRAINING-SCANNER-1\",\n  \"reading\": 42,\n  \"observedAt\": \"2026-12-22T12:00:00+00:00\"\n}\n</code></pre>\n<p>This is the synthetic <strong>body</strong>, not the Event Hubs envelope. Partition ID, service sequence number and other transport metadata come from the stream processor, not a body field invented by the scanner.</p>\n<p>The event ID identifies the observation; a service sequence number identifies its position within an actual stream partition. Deleting/recreating an event hub changes that stream’s identity/history and can invalidate old checkpoint assumptions.</p>\n<h2 id=\"follow-all-access-boundaries\">Follow all access boundaries</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A consumer needs more than Event Hubs read access</strong><p>The reader uses separately configured access to the stream, Blob checkpoint store and receipt sink. No arrow grants another service's permissions automatically.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/event-hubs/figures/integration-stream-identity-resources-9f2b1936ee3e.svg\" alt=\"A consumer needs more than Event Hubs read access. Event Hubs to Training processor to Azure Table sink to Blob checkpoints.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Event Hubs:</strong> Authorizes the stream reader <em>Next: Delivers partition events.</em></li><li><strong>Training processor:</strong> Validates synthetic data <em>Next: Persists the receipt.</em></li><li><strong>Azure Table sink:</strong> Enforces data-plane access <em>Next: Processor saves progress.</em></li><li><strong>Blob checkpoints:</strong> Stores offsets and ownership</li></ol></details>\n      </figcaption>\n    </figure><div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Principal/action</th>\n<th>Starting permission</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Scanner/custom producer</td>\n<td>Appropriate Event Hubs Data Sender access</td>\n</tr>\n<tr>\n<td>Event processor</td>\n<td>Appropriate Event Hubs Data Receiver access</td>\n</tr>\n<tr>\n<td>Processor’s Blob operations</td>\n<td>Appropriate Storage Blob data role required by checkpoint/ownership operations</td>\n</tr>\n<tr>\n<td>Processor’s Table sink</td>\n<td>Appropriate Storage Table data access</td>\n</tr>\n<tr>\n<td>Resource/operator administration</td>\n<td>Required management rights; not a substitute for the data roles above</td>\n</tr>\n</tbody>\n</table></div><p>Use the approved developer credential for a local cloud exercise or the selected workload identity when deployed. Do not commit keys or connection strings just because a portal quickstart offers them.</p>\n<h2 id=\"hosting-and-networking\">Hosting and networking</h2>\n<p>The optional code on the next page uses <strong><code>EventProcessorClient</code></strong>, not a Functions Event Hubs trigger. Its Blob checkpoint container is explicitly configured.</p>\n<p>A Function-trigger application has its own host binding configuration and normally uses host storage for checkpoints. Changing <code>AzureWebJobsStorage</code> can change progress/replay behavior. Do not mix the SDK reader’s settings with a trigger prefix and assume both are configured.</p>\n<p>For private resources, verify the reader host’s actual route/DNS to Event Hubs, Blob, Table and identity endpoints. Passing a namespace hostname is not proof that it is reachable.</p>\n<h2 id=\"before-enabling-cloud-consumption\">Before enabling cloud consumption</h2>\n<ul>\n<li>Create only dedicated training resources and approve charges.</li>\n<li>Verify the actual reader identity, consumer group, event hub and starting/retained position.</li>\n<li>Keep synthetic bodies on this exercise’s stream.</li>\n<li>Decide what malformed data or sink failure does to progress.</li>\n<li>Monitor lag, throttling, ownership movement, persistence errors and checkpoint failures.</li>\n</ul>\n<p>The course does not send scanner data or start the cloud processor automatically.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features\" target=\"_blank\" rel=\"noreferrer\">Event Hubs concepts</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-processor-balance-partition-load\" target=\"_blank\" rel=\"noreferrer\">Partition ownership and checkpoints</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-dotnet-standard-getstarted-send\" target=\"_blank\" rel=\"noreferrer\">.NET producer and processor quickstart</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-hubs/authorize-access-azure-active-directory\" target=\"_blank\" rel=\"noreferrer\">Event Hubs authentication</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Treat event-hub access, Blob checkpoint access and durable sink access as separate permissions and failure paths.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Creating a consumer group per worker process or expecting global order and unlimited replay across all partitions.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The optional processor writes synthetic observation receipts and checkpoints; it does not submit CRM order commands.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "checkpointing-and-replay",
+    "order": 17,
+    "type": "chapter",
+    "title": "Persist observations before advancing a checkpoint",
+    "summary": "Inspect the compiled SDK processor, failure gate and replay checks, and distinguish them from Function-trigger checkpoint behavior.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay",
+    "recordFile": "topic--dynamics-365-integrations--event-hubs--checkpointing-and-replay",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "The failure that is easy to miss",
+        "id": "the-failure-that-is-easy-to-miss"
+      },
+      {
+        "level": 2,
+        "text": "Read the actual adapter",
+        "id": "read-the-actual-adapter"
+      },
+      {
+        "level": 2,
+        "text": "What the local checks establish",
+        "id": "what-the-local-checks-establish"
+      },
+      {
+        "level": 2,
+        "text": "Optional cloud command",
+        "id": "optional-cloud-command"
+      },
+      {
+        "level": 2,
+        "text": "Quarantine versus stopping",
+        "id": "quarantine-versus-stopping"
+      },
+      {
+        "level": 2,
+        "text": "The Function trigger behaves differently",
+        "id": "the-function-trigger-behaves-differently"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

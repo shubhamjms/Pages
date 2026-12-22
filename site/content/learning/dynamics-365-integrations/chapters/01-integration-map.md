@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Start from the CRM business requirement and the supported Dataverse interface; add an Azure component only when its job is clear."
+  commonError: "Treating CRM, Finance and Operations, and Business Central as one product with interchangeable endpoints and permissions."
+  remember: "Explain the source, destination, interface, identity, and meaning of success before drawing the architecture."
 ---
 
 ## What it is

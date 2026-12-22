@@ -8,7 +8,7 @@
   "type": "chapter",
   "level": "beginner",
   "updated": "2026-12-18",
-  "readingTime": 2,
+  "readingTime": 3,
   "route": "#/learn/dynamics-365-integrations/identity-and-access",
   "recordFile": "chapter--dynamics-365-integrations--identity-and-access",
   "headings": [
@@ -38,11 +38,70 @@
       "id": "references"
     }
   ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "dataverse",
+      "slug": "application-user-workshop",
+      "order": 5,
+      "type": "chapter",
+      "title": "Configure the CRM application user and verify access",
+      "summary": "Use the current admin-center path and least-privilege roles before running any real sandbox API request.",
+      "level": "beginner",
+      "updated": "2026-12-18",
+      "route": "#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop",
+      "recordFile": "topic--dynamics-365-integrations--identity-and-access--application-user-workshop",
+      "readingTime": 4,
+      "headings": [
+        {
+          "level": 2,
+          "text": "Prerequisites and safety",
+          "id": "prerequisites-and-safety"
+        },
+        {
+          "level": 2,
+          "text": "Configure the application user",
+          "id": "configure-the-application-user"
+        },
+        {
+          "level": 2,
+          "text": "Plan the privileges",
+          "id": "plan-the-privileges"
+        },
+        {
+          "level": 2,
+          "text": "Verify the effective caller",
+          "id": "verify-the-effective-caller"
+        },
+        {
+          "level": 2,
+          "text": "Configure the guarded C# workshop",
+          "id": "configure-the-guarded-c-workshop"
+        },
+        {
+          "level": 2,
+          "text": "Diagnose failures at the right boundary",
+          "id": "diagnose-failures-at-the-right-boundary"
+        },
+        {
+          "level": 2,
+          "text": "Expected learning result",
+          "id": "expected-learning-result"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
   "guideTitle": "Dynamics 365 Integrations: CRM / CE",
   "partTitle": "CRM / CE integration methods",
   "position": 5,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Authentication establishes who is calling. Authorization determines what that identity can do. A valid Microsoft Entra ID token is not a substitute for Dataverse permissions.</p>\n<p>For a typical server-to-server integration, an Entra application identity is represented by an application user in the target Dataverse environment. Appropriate security roles grant the required access.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>The setup sequence for a future sandbox exercise is:</p>\n<ol>\n<li>Identify the calling workload and its supported authentication method.</li>\n<li>Configure its Entra identity and credentials or supported secretless authentication.</li>\n<li>Create or configure the application user in the intended environment.</li>\n<li>Assign a least-privilege security role.</li>\n<li>Request a token for the correct Dataverse resource and test a permitted operation.</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Tenant</td>\n<td>The identity directory boundary</td>\n</tr>\n<tr>\n<td>App registration / service principal</td>\n<td>Application definition and its tenant identity</td>\n</tr>\n<tr>\n<td>Application user</td>\n<td>The application identity represented inside Dataverse</td>\n</tr>\n<tr>\n<td>Security role</td>\n<td>Allowed Dataverse privileges and access scope</td>\n</tr>\n<tr>\n<td>Delegated access</td>\n<td>Application acts with a signed-in user’s context</td>\n</tr>\n<tr>\n<td>Application access</td>\n<td>Workload acts without an interactive user</td>\n</tr>\n</tbody>\n</table></div><p>Managed identity can remove stored credentials when the complete calling scenario supports it. Do not assume every connector or native endpoint uses the same authentication mechanism.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>An application identity enters Dataverse</strong><p>Token issuance and Dataverse authorization are separate checks. Azure resource permissions do not replace the application user's role.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-application-access-86885ee09f86.svg\" alt=\"An application identity enters Dataverse. External worker to Microsoft Entra ID to Dataverse to Business operation.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>External worker:</strong> Uses its configured identity <em>Next: Requests a resource token.</em></li><li><strong>Microsoft Entra ID:</strong> Issues a Dataverse token <em>Next: Worker presents token.</em></li><li><strong>Dataverse:</strong> Resolves user and privileges <em>Next: Authorizes the operation.</em></li><li><strong>Business operation:</strong> Runs only with allowed rights</li></ol></details>\n      </figcaption>\n    </figure><p>Northstar’s warehouse-status worker only needs to read order identifiers and update approved integration-status fields. Giving it System Administrator because a test failed would hide a permissions problem rather than solve it.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does a token for one Dataverse environment automatically authorize another?</p>\n<p><strong>Answer:</strong> No. Check the resource audience, environment-specific application user, and privileges in the destination.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-single-tenant-server-server-authentication\" target=\"_blank\" rel=\"noreferrer\">Server-to-server authentication</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users\" target=\"_blank\" rel=\"noreferrer\">Manage application users</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Authentication establishes who is calling. Authorization determines what that identity can do. A valid Microsoft Entra ID token is not a substitute for Dataverse permissions.</p>\n<p>For a typical server-to-server integration, an Entra application identity is represented by an application user in the target Dataverse environment. Appropriate security roles grant the required access.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>Continue with the <a href=\"#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop\">application-user and access workshop</a> for the current admin-center path, a permission checklist, and sandbox verification.</p>\n<figure class=\"screenshot-callouts\">\n      <img src=\"./content/learning/dynamics-365-integrations/images/learn-entra-app-overview-callouts-272cbd6146bc.svg\" alt=\"App identity properties with labeled callouts.\" width=\"2321\" height=\"981\" loading=\"lazy\" />\n      <figcaption>Microsoft Learn's sample app overview has identifiers masked. It illustrates the ID fields only; the tutorial also describes other sign-in flows. Do not copy its Multiple organizations choice or configure username/password sign-in for this server integration by default. Used with permission from Microsoft. <a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-app-azure-active-directory\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn source</a> · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a>. <a href=\"./content/learning/dynamics-365-integrations/images/learn-entra-app-overview.png\" target=\"_blank\" rel=\"noopener noreferrer\">Original screenshot</a>\n        <ul><li><strong>Application client ID:</strong> Identifies the app; do not substitute its object ID.</li><li><strong>Object ID:</strong> This is a directory object identifier, not the client ID.</li><li><strong>Directory tenant ID:</strong> Identifies the directory issuing the token.</li></ul>\n      </figcaption>\n    </figure><p>The setup sequence for a future sandbox exercise is:</p>\n<ol>\n<li>Identify the calling workload and its supported authentication method.</li>\n<li>Configure its Entra identity and credentials or supported secretless authentication.</li>\n<li>Create or configure the application user in the intended environment.</li>\n<li>Assign a least-privilege security role.</li>\n<li>Request a token for the correct Dataverse resource and test a permitted operation.</li>\n</ol>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Term</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Tenant</td>\n<td>The identity directory boundary</td>\n</tr>\n<tr>\n<td>App registration / service principal</td>\n<td>Application definition and its tenant identity</td>\n</tr>\n<tr>\n<td>Application user</td>\n<td>The application identity represented inside Dataverse</td>\n</tr>\n<tr>\n<td>Security role</td>\n<td>Allowed Dataverse privileges and access scope</td>\n</tr>\n<tr>\n<td>Delegated access</td>\n<td>Application acts with a signed-in user’s context</td>\n</tr>\n<tr>\n<td>Application access</td>\n<td>Workload acts without an interactive user</td>\n</tr>\n</tbody>\n</table></div><p>Managed identity can remove stored credentials when the complete calling scenario supports it. Do not assume every connector or native endpoint uses the same authentication mechanism.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>An application identity enters Dataverse</strong><p>Token issuance and Dataverse authorization are separate checks. Azure resource permissions do not replace the application user's role.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-application-access-86885ee09f86.svg\" alt=\"An application identity enters Dataverse. External worker to Microsoft Entra ID to Dataverse to Business operation.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>External worker:</strong> Uses its configured identity <em>Next: Requests a resource token.</em></li><li><strong>Microsoft Entra ID:</strong> Issues a Dataverse token <em>Next: Worker presents token.</em></li><li><strong>Dataverse:</strong> Resolves user and privileges <em>Next: Authorizes the operation.</em></li><li><strong>Business operation:</strong> Runs only with allowed rights</li></ol></details>\n      </figcaption>\n    </figure><p>Northstar’s warehouse-status worker only needs to read order identifiers and update approved integration-status fields. Giving it System Administrator because a test failed would hide a permissions problem rather than solve it.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does a token for one Dataverse environment automatically authorize another?</p>\n<p><strong>Answer:</strong> No. Check the resource audience, environment-specific application user, and privileges in the destination.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-single-tenant-server-server-authentication\" target=\"_blank\" rel=\"noreferrer\">Server-to-server authentication</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users\" target=\"_blank\" rel=\"noreferrer\">Manage application users</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Verify the effective caller, token audience, application user, and least-privilege Dataverse role in the target environment.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Substituting an object ID for a client ID, or assuming a valid token grants access to every table.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Azure resource permissions, Key Vault secret access, and Dataverse security roles authorize different operations.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
@@ -54,7 +113,7 @@
     "type": "chapter",
     "level": "beginner",
     "updated": "2026-12-18",
-    "readingTime": 4,
+    "readingTime": 5,
     "route": "#/learn/dynamics-365-integrations/data-contracts",
     "recordFile": "chapter--dynamics-365-integrations--data-contracts",
     "headings": [
@@ -103,41 +162,51 @@
   "next": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "dataverse",
-    "slug": "web-api-and-sdk",
-    "order": 6,
-    "title": "06 - Dataverse APIs and SDKs",
-    "summary": "Choose the Web API or a supported SDK, then plan bulk operations, paging, concurrency, and service-protection handling.",
+    "slug": "application-user-workshop",
+    "order": 5,
     "type": "chapter",
+    "title": "Configure the CRM application user and verify access",
+    "summary": "Use the current admin-center path and least-privilege roles before running any real sandbox API request.",
     "level": "beginner",
     "updated": "2026-12-18",
-    "readingTime": 3,
-    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk",
-    "recordFile": "chapter--dynamics-365-integrations--web-api-and-sdk",
+    "route": "#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop",
+    "recordFile": "topic--dynamics-365-integrations--identity-and-access--application-user-workshop",
+    "readingTime": 4,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "Prerequisites and safety",
+        "id": "prerequisites-and-safety"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
-      },
-      {
-        "level": 3,
-        "text": "Bulk operations are not all the same",
-        "id": "bulk-operations-are-not-all-the-same"
+        "text": "Configure the application user",
+        "id": "configure-the-application-user"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Plan the privileges",
+        "id": "plan-the-privileges"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Verify the effective caller",
+        "id": "verify-the-effective-caller"
+      },
+      {
+        "level": 2,
+        "text": "Configure the guarded C# workshop",
+        "id": "configure-the-guarded-c-workshop"
+      },
+      {
+        "level": 2,
+        "text": "Diagnose failures at the right boundary",
+        "id": "diagnose-failures-at-the-right-boundary"
+      },
+      {
+        "level": 2,
+        "text": "Expected learning result",
+        "id": "expected-learning-result"
       },
       {
         "level": 2,

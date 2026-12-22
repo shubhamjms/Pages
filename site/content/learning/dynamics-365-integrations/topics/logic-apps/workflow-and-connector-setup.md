@@ -2,6 +2,10 @@
 title: "Choose and configure the Logic Apps workflow"
 summary: "Separate the hosting model, workflow state, trigger, and connector before connecting CRM to a backend."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Choose workflow state and the actual connector execution path before depending on private connectivity or a particular identity."
+  commonError: "Assuming every managed connector executes inside a Standard app's VNet or that an HTTP icon always means an inbound request."
+  remember: "Validate the limited Function result rather than renaming it to a completed CRM or warehouse business outcome."
 ---
 
 ## What this page builds toward

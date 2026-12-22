@@ -1,0 +1,113 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "schemas-subscriptions-and-auth",
+  "order": 16,
+  "type": "chapter",
+  "title": "Choose the event schema, subscription, and access path",
+  "summary": "Separate CloudEvents from the Event Grid schema, publisher access from delivery access, and validation from authorization.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth",
+  "recordFile": "topic--dynamics-365-integrations--event-grid--schemas-subscriptions-and-auth",
+  "readingTime": 4,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Scope of this workshop",
+      "id": "scope-of-this-workshop"
+    },
+    {
+      "level": 2,
+      "text": "Recognize the envelope",
+      "id": "recognize-the-envelope"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the synthetic acceptance fact",
+      "id": "inspect-the-synthetic-acceptance-fact"
+    },
+    {
+      "level": 2,
+      "text": "Configure a subscription against the actual resource",
+      "id": "configure-a-subscription-against-the-actual-resource"
+    },
+    {
+      "level": 2,
+      "text": "Validation does not authorize business work",
+      "id": "validation-does-not-authorize-business-work"
+    },
+    {
+      "level": 2,
+      "text": "Identity and network boundaries",
+      "id": "identity-and-network-boundaries"
+    },
+    {
+      "level": 2,
+      "text": "Expected learning result",
+      "id": "expected-learning-result"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 16,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "16 - Azure Event Grid",
+    "route": "#/learn/dynamics-365-integrations/event-grid"
+  },
+  "html": "<h2 id=\"scope-of-this-workshop\">Scope of this workshop</h2>\n<p>This example uses a <strong>custom event announcing a training warehouse acceptance</strong>, not a new order command and not a native Dataverse Plug-in Registration Tool designation.</p>\n<p>The compiled handler uses a Function <strong>Event Grid trigger</strong> with a <code>CloudEvent</code> parameter. A generic custom HTTP webhook has its own schema-dependent validation and delivery implementation.</p>\n<h2 id=\"recognize-the-envelope\">Recognize the envelope</h2>\n<p>Microsoft currently recommends CloudEvents for new event schemas while continuing to support the proprietary Event Grid schema.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Question</th>\n<th>CloudEvents 1.0</th>\n<th>Event Grid schema</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Type field</td>\n<td><code>type</code></td>\n<td><code>eventType</code></td>\n</tr>\n<tr>\n<td>Producer/source</td>\n<td><code>source</code></td>\n<td>Applicable <code>topic</code> metadata</td>\n</tr>\n<tr>\n<td>Identity</td>\n<td><code>id</code> within its source scope</td>\n<td><code>id</code> under the publisher contract</td>\n</tr>\n<tr>\n<td>Versioning</td>\n<td><code>specversion</code> plus an intentional business event/data version</td>\n<td><code>dataVersion</code> plus schema metadata</td>\n</tr>\n<tr>\n<td>JSON content type</td>\n<td>Applicable CloudEvents HTTP binding, commonly <code>application/cloudevents+json</code> for structured events</td>\n<td><code>application/json</code></td>\n</tr>\n<tr>\n<td>Generic webhook ownership check</td>\n<td>Documented CloudEvents OPTIONS abuse-protection handshake</td>\n<td>Documented subscription-validation event flow</td>\n</tr>\n</tbody>\n</table></div><p>CloudEvents is an envelope, not a universal business schema. <code>data</code> still needs its own required fields, types and semantic version.</p>\n<h2 id=\"inspect-the-synthetic-acceptance-fact\">Inspect the synthetic acceptance fact</h2>\n<p class=\"code-download\"><strong>Fixtures/training-cloudevent.json</strong> · <a href=\"./content/labs/crm-capstone/Fixtures/training-cloudevent.json\" download=\"training-cloudevent.json\">Download this exact file</a></p><pre aria-label=\"json code sample\"><code class=\"language-json\">{\r\n  \"specversion\": \"1.0\",\r\n  \"id\": \"12121212-1212-4212-8212-121212121212\",\r\n  \"source\": \"/northstar/training-warehouse\",\r\n  \"type\": \"Northstar.Training.OrderAccepted.v1\",\r\n  \"subject\": \"orders/TRAINING-NS-1001\",\r\n  \"time\": \"2026-12-22T12:00:00Z\",\r\n  \"datacontenttype\": \"application/json\",\r\n  \"data\": {\r\n    \"operationId\": \"44444444-4444-4444-8444-444444444444\",\r\n    \"orderName\": \"TRAINING-NS-1001\"\r\n  }\r\n}\r\n</code></pre><p>The fixed source <code>/northstar/training-warehouse</code> and type <code>Northstar.Training.OrderAccepted.v1</code> intentionally narrow the exercise. The GUID event ID identifies one fact; the business operation GUID identifies the order submission journey. A repeat delivery retains the same event identity.</p>\n<p>These are synthetic values, not an actual event captured from your tenant or automatically published by the existing capstone. Publishing a notification after a real business commit needs a deliberate reliable handoff/outbox/reconciliation design.</p>\n<h2 id=\"configure-a-subscription-against-the-actual-resource\">Configure a subscription against the actual resource</h2>\n<ol>\n<li>Select the appropriate topic/resource type and supported input schema.</li>\n<li>Select the intended output schema for the subscription.</li>\n<li>Configure the target Function using the supported Event Grid endpoint integration.</li>\n<li>Filter the intended event types and subjects; add data filters only against supported paths/types.</li>\n<li>Configure the documented delivery authentication and resource access.</li>\n<li>Configure supported delivery limits, dead-letter storage and its access.</li>\n<li>Test a matching event, a nonmatching event, an invalid contract and an unavailable handler.</li>\n</ol>\n<p>Do not treat schema conversion as arbitrary serialization: supported input/output conversions have limits. Do not copy namespace pull-delivery settings into a Basic custom-topic push walkthrough.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A subscription selects facts and delivers to a handler</strong><p>Publisher access and target access are separate. A filter limits delivery; it is not the backend's authorization policy.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/event-grid/figures/integration-grid-subscription-selection-71ae5f536ae9.svg\" alt=\"A subscription selects facts and delivers to a handler. Approved publisher to Topic and subscription to Function event trigger to Receipt store.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Approved publisher:</strong> Sends the agreed envelope <em>Next: Topic checks send access.</em></li><li><strong>Topic and subscription:</strong> Select type and subject <em>Next: Uses target authentication.</em></li><li><strong>Function event trigger:</strong> Receives the chosen schema <em>Next: Validates business data.</em></li><li><strong>Receipt store:</strong> Persists the handled fact</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"validation-does-not-authorize-business-work\">Validation does not authorize business work</h2>\n<p>For generic CloudEvents webhooks, the documented OPTIONS handshake uses headers such as <code>WebHook-Request-Origin</code> and an appropriate allowed-origin response. It proves that the destination agrees to receive traffic. It is not proof that an arbitrary POST is authorized to create an order.</p>\n<p>A supported Event Grid Function trigger integration handles its documented endpoint mechanics. Do not expose a new anonymous <code>/api/...</code> route and assume the extension configures that unrelated route.</p>\n<p>For the proprietary schema, subscription validation can arrive as a validation event with a validation code; that is a different handshake. Do not send it to the CloudEvent business decoder as though it were <code>OrderAccepted</code>.</p>\n<h2 id=\"identity-and-network-boundaries\">Identity and network boundaries</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Hop</th>\n<th>Verify</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Publisher -&gt; topic</td>\n<td>Supported Entra/data role or approved key mechanism; no keys in browser code or examples</td>\n</tr>\n<tr>\n<td>Event Grid -&gt; target</td>\n<td>Supported destination authentication and permissions for the exact target type</td>\n</tr>\n<tr>\n<td>Function -&gt; receipt store</td>\n<td>Function workload identity, Table data-plane rights and network access</td>\n</tr>\n<tr>\n<td>Operator -&gt; subscription</td>\n<td>Management rights; not automatic authority to inspect all secret values</td>\n</tr>\n</tbody>\n</table></div><p>The <code>source</code> field can be copied into an arbitrary JSON body. The training decoder’s source check validates the <strong>contract</strong>, not transport trust. Establish the authenticated source and allowed resource path separately.</p>\n<p>A Function private endpoint or internal app does not automatically make it reachable from the selected push-delivery service. Verify the supported network/endpoint combination rather than opening public access as an unexplained fallback.</p>\n<h2 id=\"expected-learning-result\">Expected learning result</h2>\n<p>You can name the exact envelope, event/data version, source, type, filters, publisher identity, delivery mechanism, handler identity and recovery destination. The course does not create that subscription for you.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema\" target=\"_blank\" rel=\"noreferrer\">CloudEvents with Event Grid</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/event-schema\" target=\"_blank\" rel=\"noreferrer\">Event Grid schema</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-cloud-events-schema\" target=\"_blank\" rel=\"noreferrer\">CloudEvents endpoint validation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-grid-trigger\" target=\"_blank\" rel=\"noreferrer\">Event Grid trigger</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/event-filtering\" target=\"_blank\" rel=\"noreferrer\">Event filtering</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Choose and test the input/output schema, subscription filters, caller identity, destination access and endpoint validation together.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Implementing the proprietary validation event for a CloudEvents webhook or treating a source string as proof of authenticity.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Event Grid Basic push routing and Event Grid namespace delivery models have different capabilities; do not combine their settings blindly.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": null,
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "handler-delivery-and-recovery",
+    "order": 16,
+    "type": "chapter",
+    "title": "Handle duplicate events and delivery failures",
+    "summary": "Inspect the compiled CloudEvent receipt handler and plan non-retryable errors, dead-lettering and safe replay.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery",
+    "recordFile": "topic--dynamics-365-integrations--event-grid--handler-delivery-and-recovery",
+    "readingTime": 5,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What the compiled handler does",
+        "id": "what-the-compiled-handler-does"
+      },
+      {
+        "level": 2,
+        "text": "Verify offline before enabling a listener",
+        "id": "verify-offline-before-enabling-a-listener"
+      },
+      {
+        "level": 2,
+        "text": "Delivery is at least once, not ordered exactly once",
+        "id": "delivery-is-at-least-once-not-ordered-exactly-once"
+      },
+      {
+        "level": 2,
+        "text": "Configure limits and dead-letter access",
+        "id": "configure-limits-and-dead-letter-access"
+      },
+      {
+        "level": 2,
+        "text": "Controlled replay",
+        "id": "controlled-replay"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

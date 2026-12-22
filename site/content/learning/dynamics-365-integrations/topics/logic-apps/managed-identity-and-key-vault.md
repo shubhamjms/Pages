@@ -2,6 +2,10 @@
 title: "Logic Apps identity, backend access, and Key Vault"
 summary: "Follow each connection's effective identity and distinguish Standard app-setting references from connector secret retrieval."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Map each connection to its effective identity, target audience, data permission, secret mechanism, and network route."
+  commonError: "Assuming managed identity satisfies an unchanged Function-key requirement or pasting an app-setting reference into any action."
+  remember: "Protect sensitive data through every consuming step; securing one action does not erase the value from all workflow history."
 ---
 
 ## Draw the permission boundary first

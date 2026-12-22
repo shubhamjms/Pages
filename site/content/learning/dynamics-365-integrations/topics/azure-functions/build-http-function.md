@@ -2,6 +2,10 @@
 title: "Build a C# isolated HTTP function"
 summary: "Build and inspect a complete validation-only training project without pretending a warehouse integration is implemented."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Use the exact downloadable files, run offline checks first, and verify deployed authentication separately from local behavior."
+  commonError: "Interpreting ValidatedOnly as a warehouse submission or copying Anonymous and retired runtime values from a source screenshot."
+  remember: "This HTTP handler validates synthetic input. Its success response explicitly says no warehouse was called."
 ---
 
 ## What this lab does and does not do
@@ -47,6 +51,30 @@ local.settings.json
 ```
 
 ## Project and startup
+
+**Version warning:** Microsoft's published image below shows **.NET 6** and **Anonymous**. Those are historical screenshot values, not this lab's recommendations. Open the downloaded project with its **.NET 10 isolated** target and retain its **Function** authorization requirement.
+
+```screenshot-callouts
+image: ../../images/learn-vs-functions-settings.png
+title: Visual Studio project fields
+caption: Original Microsoft Learn Visual Studio screenshot. Use it to locate the worker, trigger, storage, and authorization choices; do not copy the pictured retired runtime or Anonymous setting into this lab.
+learnSource: https://learn.microsoft.com/en-us/azure/azure-functions/functions-create-your-first-function-visual-studio
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 191
+    title: Functions worker
+    detail: Choose a supported isolated target; this lab uses .NET 10.
+  - y: 258
+    title: Trigger type
+    detail: HTTP creates an HTTP entry point, not a hosting plan.
+  - y: 292
+    title: Local host storage
+    detail: Configure the emulator or approved host storage.
+  - y: 377
+    title: Authorization
+    detail: Our sample uses Function, not pictured Anonymous.
+```
 
 The current Microsoft guide uses `Azure.Functions.Sdk`, an explicit Worker reference, and isolated binding extensions. The versions below are the tested sample's pins, not a statement that every future application must use those exact versions.
 
@@ -124,6 +152,25 @@ local.settings.example.json
 ```powershell
 func --version
 func start
+```
+
+```screenshot-callouts
+image: ../../images/learn-vs-functions-debug.png
+title: Local runtime route output
+caption: Historical Microsoft Learn runtime-console image launched from Visual Studio. It shows where mapped routes and local URLs appear, not the current runtime version or the names in our project. Use current Core Tools v4 and the routes in your own console.
+learnSource: https://learn.microsoft.com/en-us/azure/azure-functions/functions-create-your-first-function-visual-studio
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 229
+    title: Mapped route
+    detail: Check the actual route and allowed HTTP methods.
+  - y: 349
+    title: Development host
+    detail: Local success does not prove cloud authorization.
+  - y: 522
+    title: Local URL
+    detail: Use your current console URL, not this old sample path.
 ```
 
 Core Tools commonly relaxes HTTP key enforcement locally; do not use a local success as proof of deployed security. Verify the current `--enableAuth` behavior when testing host authorization.

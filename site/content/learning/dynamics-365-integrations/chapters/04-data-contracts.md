@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Define business keys, operation identity, correlation, types, ownership, and outcomes as part of the versioned contract."
+  commonError: "Using an order number as the only deduplication key and accidentally suppressing a legitimate amendment."
+  remember: "The same retry preserves the operation ID; a new business intent needs a new operation identity."
 ---
 
 ## What it is

@@ -1,0 +1,263 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "azure-messaging",
+  "slug": "handler-delivery-and-recovery",
+  "order": 16,
+  "type": "chapter",
+  "title": "Handle duplicate events and delivery failures",
+  "summary": "Inspect the compiled CloudEvent receipt handler and plan non-retryable errors, dead-lettering and safe replay.",
+  "level": "intermediate",
+  "updated": "2026-12-22",
+  "route": "#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery",
+  "recordFile": "topic--dynamics-365-integrations--event-grid--handler-delivery-and-recovery",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "What the compiled handler does",
+      "id": "what-the-compiled-handler-does"
+    },
+    {
+      "level": 2,
+      "text": "Verify offline before enabling a listener",
+      "id": "verify-offline-before-enabling-a-listener"
+    },
+    {
+      "level": 2,
+      "text": "Delivery is at least once, not ordered exactly once",
+      "id": "delivery-is-at-least-once-not-ordered-exactly-once"
+    },
+    {
+      "level": 2,
+      "text": "Configure limits and dead-letter access",
+      "id": "configure-limits-and-dead-letter-access"
+    },
+    {
+      "level": 2,
+      "text": "Controlled replay",
+      "id": "controlled-replay"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE messaging and hybrid connectivity",
+  "position": 16,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "16 - Azure Event Grid",
+    "route": "#/learn/dynamics-365-integrations/event-grid"
+  },
+  "html": "<h2 id=\"what-the-compiled-handler-does\">What the compiled handler does</h2>\n<p>The <code>Patterns</code> app receives the documented training CloudEvent, validates the expected type/source/IDs and persists a receipt. Repeating the same event/data returns an explicit existing-receipt outcome. Reusing an event ID for different data is an error.</p>\n<p class=\"code-download\"><strong>Patterns/GridReceiptFunction.cs</strong> · <a href=\"./content/labs/crm-capstone/Patterns/GridReceiptFunction.cs\" download=\"GridReceiptFunction.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.Json;\r\nusing Azure.Messaging;\r\nusing Microsoft.Azure.Functions.Worker;\r\nusing Microsoft.Extensions.Logging;\r\n\r\nnamespace CrmCapstone.Patterns;\r\n\r\npublic sealed class GridReceiptFunction(ITrainingPatternService service, ILogger&lt;GridReceiptFunction&gt; logger)\r\n{\r\n    public static (Guid Id, AcceptedTrainingEvent Data) Decode(CloudEvent envelope)\r\n    {\r\n        if (envelope.Type != TrainingPatternService.EventType || envelope.Source != TrainingPatternService.EventSource\r\n            || !Guid.TryParse(envelope.Id, out var id) || id == Guid.Empty || envelope.Data is null\r\n            || envelope.DataContentType != \"application/json\")\r\n            throw new LabException(\"InvalidTrainingCloudEvent\", 400, \"The documented source, type, content type and GUID event ID are required.\");\r\n        var data = envelope.Data.ToObjectFromJson&lt;AcceptedTrainingEvent&gt;(LabJson.Options)\r\n            ?? throw new LabException(\"InvalidTrainingCloudEvent\", 400, \"The data object is required.\");\r\n        TrainingPatternService.Validate(new ReservationInput(data.OperationId, data.OrderName, false));\r\n        return (id, data);\r\n    }\r\n\r\n    [Function(\"RecordTrainingGridEvent\")]\r\n    public async Task Run([EventGridTrigger] CloudEvent envelope, CancellationToken ct)\r\n    {\r\n        try\r\n        {\r\n            var decoded = Decode(envelope);\r\n            await service.RecordEventAsync(decoded.Id, envelope.Source, decoded.Data, ct);\r\n        }\r\n        catch (Exception error) when (error is LabException or JsonException)\r\n        {\r\n            logger.LogWarning(\"Training CloudEvent rejected with {Category}; inspect event delivery and recovery.\", error.GetType().Name);\r\n            throw;\r\n        }\r\n    }\r\n}\r\n</code></pre><p>The backing <code>TrainingPatternService.RecordEventAsync</code> uses the allowlisted source and GUID event ID for this narrow exercise. A general multi-source system must scope event identity by source too; event ID alone is not globally unique.</p>\n<p>The atomic receipt is the <strong>effect of this lab</strong>. If you later send an email or call another system after writing the receipt, those actions are not automatically atomic with it. Design an inbox/outbox, destination-supported repetition, or reconciliation for the added effect.</p>\n<h2 id=\"verify-offline-before-enabling-a-listener\">Verify offline before enabling a listener</h2>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet build .\\Patterns\\CrmCapstone.Patterns.csproj\ndotnet .\\Patterns\\bin\\Debug\\net10.0\\CrmCapstone.Patterns.dll --self-test\n</code></pre>\n<p>The <strong>16 offline pattern checks</strong> verify parsing, first/repeated receipt, conflicting identity and an unsupported type. They do not execute the Event Grid service, subscription handshake, host binding, delivery retry schedule, or dead-letter storage.</p>\n<p>The settings example leaves <code>RecordTrainingGridEvent</code> disabled. For approved testing, enable only the intended trigger, set the training confirmation, configure the store and supported host storage, and create the actual subscription. Local webhook delivery from a cloud service requires an explicitly approved reachability design; the course does not create a public tunnel.</p>\n<h2 id=\"delivery-is-at-least-once-not-ordered-exactly-once\">Delivery is at least once, not ordered exactly once</h2>\n<div class=\"flow-explorer\" role=\"group\" aria-labelledby=\"flow-grid-delivery-recovery-cases-title\">\n      <p class=\"flow-explorer__title\" id=\"flow-grid-delivery-recovery-cases-title\">The service's delivery decision depends on the error</p>\n      \n      <section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-grid-delivery-recovery-cases-case-1\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-grid-delivery-recovery-cases-case-1\">Successful receipt acknowledgement</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Validate source contract</strong><span>The authenticated delivery contains the expected training event.</span></li><li><strong>2. Persist receipt</strong><span>A conditional store records the event or verifies its existing data.</span></li><li><strong>3. Return successfully</strong><span>The trigger completes only after durable receipt handling.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> The acceptance fact was recorded; no email, stock change or new order was performed.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-grid-delivery-recovery-cases-case-2\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-grid-delivery-recovery-cases-case-2\">A temporary handler outage</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Delivery fails</strong><span>The endpoint cannot complete according to its contract.</span></li><li><strong>2. Apply service policy</strong><span>Retry eligibility and limits come from the chosen delivery model.</span></li><li><strong>3. Investigate exhaustion</strong><span>Dead-letter storage and alert ownership must already be configured.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> A corrected endpoint is not proof that all earlier notifications were replayed.</p>\n      </section><section class=\"flow-explorer__case flow-explorer__case--expanded\" aria-labelledby=\"flow-grid-delivery-recovery-cases-case-3\">\n        <p class=\"flow-explorer__case-label\" id=\"flow-grid-delivery-recovery-cases-case-3\">A configuration or non-retryable response</p>\n        <ol class=\"flow-explorer__path\" role=\"list\" aria-label=\"Flow steps\"><li><strong>1. Identify error class</strong><span>Some access</span></li><li><strong>2. Preserve evidence</strong><span>Use supported dead-lettering and monitor its own access failures.</span></li><li><strong>3. Correct and recover</strong><span>Replay only after the actual source and handler contract is repaired.</span></li></ol>\n        <p class=\"flow-explorer__outcome\"><strong>Result:</strong> Without a valid recovery destination, events may be dropped rather than retrying indefinitely.</p>\n      </section>\n    </div><p>The current Basic push-delivery guidance lists non-retryable response categories including <strong>400/413/403 for Azure resource endpoints</strong>, and <strong>400/413/401/403 for webhooks</strong>. Verify the live source for your exact endpoint/model. Do not assume namespace pull delivery or another service uses the same table.</p>\n<p>A Function invocation exception can have a different HTTP/service failure shape from a custom HTTP receiver deliberately returning 400. Inspect the actual delivery diagnostics rather than inferring the wire status from a thrown C# exception.</p>\n<h2 id=\"configure-limits-and-dead-letter-access\">Configure limits and dead-letter access</h2>\n<p>For the documented Basic push model, both maximum attempts and event TTL can bound retrying; whichever expires first matters. Dead-lettering is an explicitly configured storage destination with its own supported identity/network requirements.</p>\n<p>Dead-letter configuration can itself fail. A nonexistent or unreachable destination is not safe storage merely because the subscription contains its name.</p>\n<p>Alert on failed/unmatched deliveries, dead-letter growth and destination access issues. A subscription filtered out every event can appear healthy while doing no business work.</p>\n<h2 id=\"controlled-replay\">Controlled replay</h2>\n<ol>\n<li>Identify the source, event ID, event type/version, subscription, delivery error and intended consumer.</li>\n<li>Correct schema, authentication, reachability or handler behavior without silently inventing missing data.</li>\n<li>Check whether the receipt/effect already exists.</li>\n<li>Preserve the same event identity when replay represents the same fact; an amendment/new fact needs its own identity.</li>\n<li>Replay through an approved path and confirm the durable receipt plus any separately required downstream effect.</li>\n<li>Record the recovery and retain evidence according to policy.</li>\n</ol>\n<p>Do not bulk-publish a dead-letter container blindly. It can contain events from different versions or consumer responsibilities.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry\" target=\"_blank\" rel=\"noreferrer\">Event Grid delivery and retry behavior</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/manage-event-delivery\" target=\"_blank\" rel=\"noreferrer\">Manage delivery and dead-lettering</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-grid\" target=\"_blank\" rel=\"noreferrer\">Function Event Grid binding</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema\" target=\"_blank\" rel=\"noreferrer\">CloudEvents schema</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Persist a receipt or durable handoff before acknowledging a fact, and define recovery for every error class in the selected delivery model.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Assuming all HTTP failures retry until fixed, or calling a deduplicated receipt exactly-once email or warehouse processing.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The sample records an acceptance fact only. It never submits the original order again.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "schemas-subscriptions-and-auth",
+    "order": 16,
+    "type": "chapter",
+    "title": "Choose the event schema, subscription, and access path",
+    "summary": "Separate CloudEvents from the Event Grid schema, publisher access from delivery access, and validation from authorization.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth",
+    "recordFile": "topic--dynamics-365-integrations--event-grid--schemas-subscriptions-and-auth",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scope of this workshop",
+        "id": "scope-of-this-workshop"
+      },
+      {
+        "level": 2,
+        "text": "Recognize the envelope",
+        "id": "recognize-the-envelope"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the synthetic acceptance fact",
+        "id": "inspect-the-synthetic-acceptance-fact"
+      },
+      {
+        "level": 2,
+        "text": "Configure a subscription against the actual resource",
+        "id": "configure-a-subscription-against-the-actual-resource"
+      },
+      {
+        "level": 2,
+        "text": "Validation does not authorize business work",
+        "id": "validation-does-not-authorize-business-work"
+      },
+      {
+        "level": 2,
+        "text": "Identity and network boundaries",
+        "id": "identity-and-network-boundaries"
+      },
+      {
+        "level": 2,
+        "text": "Expected learning result",
+        "id": "expected-learning-result"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "azure-messaging",
+    "slug": "event-hubs",
+    "order": 17,
+    "title": "17 - Azure Event Hubs",
+    "summary": "Understand partitions, consumer groups, checkpoints, and replay for event streams.",
+    "type": "chapter",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "readingTime": 3,
+    "route": "#/learn/dynamics-365-integrations/event-hubs",
+    "recordFile": "chapter--dynamics-365-integrations--event-hubs",
+    "headings": [
+      {
+        "level": 2,
+        "text": "What it is",
+        "id": "what-it-is"
+      },
+      {
+        "level": 2,
+        "text": "How we use it",
+        "id": "how-we-use-it"
+      },
+      {
+        "level": 2,
+        "text": "Northstar example",
+        "id": "northstar-example"
+      },
+      {
+        "level": 3,
+        "text": "Configure a stream-processing application",
+        "id": "configure-a-stream-processing-application"
+      },
+      {
+        "level": 2,
+        "text": "Check your understanding",
+        "id": "check-your-understanding"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ],
+    "topics": [
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "partitions-consumer-groups-and-identity",
+        "order": 17,
+        "type": "chapter",
+        "title": "Configure stream partitions, consumer groups, and identity",
+        "summary": "Map stream capacity, ordering, independent consumers and both checkpoint/sink access before starting a processor.",
+        "level": "intermediate",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity",
+        "recordFile": "topic--dynamics-365-integrations--event-hubs--partitions-consumer-groups-and-identity",
+        "readingTime": 4,
+        "headings": [
+          {
+            "level": 2,
+            "text": "Why this is not the order queue",
+            "id": "why-this-is-not-the-order-queue"
+          },
+          {
+            "level": 2,
+            "text": "Design the stream",
+            "id": "design-the-stream"
+          },
+          {
+            "level": 2,
+            "text": "Shape the observation contract",
+            "id": "shape-the-observation-contract"
+          },
+          {
+            "level": 2,
+            "text": "Follow all access boundaries",
+            "id": "follow-all-access-boundaries"
+          },
+          {
+            "level": 2,
+            "text": "Hosting and networking",
+            "id": "hosting-and-networking"
+          },
+          {
+            "level": 2,
+            "text": "Before enabling cloud consumption",
+            "id": "before-enabling-cloud-consumption"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      },
+      {
+        "guideSlug": "dynamics-365-integrations",
+        "partKey": "azure-messaging",
+        "slug": "checkpointing-and-replay",
+        "order": 17,
+        "type": "chapter",
+        "title": "Persist observations before advancing a checkpoint",
+        "summary": "Inspect the compiled SDK processor, failure gate and replay checks, and distinguish them from Function-trigger checkpoint behavior.",
+        "level": "intermediate",
+        "updated": "2026-12-22",
+        "route": "#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay",
+        "recordFile": "topic--dynamics-365-integrations--event-hubs--checkpointing-and-replay",
+        "readingTime": 5,
+        "headings": [
+          {
+            "level": 2,
+            "text": "The failure that is easy to miss",
+            "id": "the-failure-that-is-easy-to-miss"
+          },
+          {
+            "level": 2,
+            "text": "Read the actual adapter",
+            "id": "read-the-actual-adapter"
+          },
+          {
+            "level": 2,
+            "text": "What the local checks establish",
+            "id": "what-the-local-checks-establish"
+          },
+          {
+            "level": 2,
+            "text": "Optional cloud command",
+            "id": "optional-cloud-command"
+          },
+          {
+            "level": 2,
+            "text": "Quarantine versus stopping",
+            "id": "quarantine-versus-stopping"
+          },
+          {
+            "level": 2,
+            "text": "The Function trigger behaves differently",
+            "id": "the-function-trigger-behaves-differently"
+          },
+          {
+            "level": 2,
+            "text": "References",
+            "id": "references"
+          }
+        ]
+      }
+    ],
+    "sequenceTopics": true
+  }
+}

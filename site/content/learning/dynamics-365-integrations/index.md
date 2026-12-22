@@ -61,7 +61,7 @@ Start with [28 - Finance and Operations patterns](#/learn/dynamics-365-integrati
 
 ## Microsoft documentation reviewed
 
-**Review date: 18 December 2026.** The current integration overviews, selection guidance, prerequisites, and limits linked below informed this revision. This is a scoped review of relevant guidance, not a claim that every Microsoft Learn article or sample has been exhaustively audited. Check the live source for your deployment, release, feature availability, and licensing.
+**Review date: 18 December 2026. Operational guidance refreshed 22 December 2026.** The integration overviews, selection guidance, prerequisites, and limits linked below informed this course. This is a scoped review of relevant guidance, not a claim that every Microsoft Learn article or sample has been exhaustively audited. Check the live source for your deployment, release, feature availability, and licensing.
 
 ### CRM / CE and Dataverse sources
 
@@ -76,6 +76,9 @@ Start with [28 - Finance and Operations patterns](#/learn/dynamics-365-integrati
 - **Service Bus:** [Portal setup](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quickstart-portal), [.NET sending](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dotnet-get-started-with-queues), [Entra authorization](https://learn.microsoft.com/en-us/azure/service-bus-messaging/authenticate-application), [settlement](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement), and [dead-letter queues](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues).
 - **Logic Apps:** [Managed identity](https://learn.microsoft.com/en-us/azure/logic-apps/authenticate-with-managed-identity), [scope actions](https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-control-flow-run-steps-group-scopes), and [error/retry handling](https://learn.microsoft.com/en-us/azure/logic-apps/error-exception-handling).
 - **API Management:** [Caller token validation](https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy), [backend managed identity](https://learn.microsoft.com/en-us/azure/api-management/authentication-managed-identity-policy), and [Key Vault named values](https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties).
+- **Durable coordination:** [Isolated-worker APIs](https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-dotnet-isolated-overview) and [replay constraints](https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints).
+- **Event routing and streaming:** [CloudEvents](https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema), [Event Grid delivery/retry](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry), [SDK partition checkpoints](https://learn.microsoft.com/en-us/azure/event-hubs/event-processor-balance-partition-load), and [Function stream failure behavior](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reliable-event-processing).
+- **Operating the integration:** [Functions OpenTelemetry](https://learn.microsoft.com/en-us/azure/azure-functions/opentelemetry-howto) and [AppTraces workspace schema](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/apptraces).
 
 ### Separate ERP sources
 
@@ -89,21 +92,32 @@ Start with [28 - Finance and Operations patterns](#/learn/dynamics-365-integrati
 
 **Step 2: visual foundations are available.** All **33 lessons** now include original scenario visuals or responsive labeled paths. The overview is a CRM-first course hub with scenario shortcuts and separate optional ERP sections.
 
-There are now **17 focused technical pages** without changing the 33 main lesson positions:
+There are now **35 focused technical pages** without changing the 33 main lesson positions:
 
 | Component | Focused pages | Start here |
 | --- | --- | --- |
 | Azure Functions | 6 | [Types, hosting, routes, C# handlers, Dataverse and deployment](#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting) |
+| Durable Functions | 3 | [Backend/replay setup](#/learn/dynamics-365-integrations/durable-functions/setup-replay-and-storage), [compiled reservation workflow](#/learn/dynamics-365-integrations/durable-functions/build-reservation-workflow), [review and compensation](#/learn/dynamics-365-integrations/durable-functions/review-timeouts-and-compensation) |
 | Logic Apps | 3 | [Workflow setup, identity/Key Vault, scopes and failure tests](#/learn/dynamics-365-integrations/logic-apps/workflow-and-connector-setup) |
 | API Management | 3 | [Caller/backend access, policies, named values and release checks](#/learn/dynamics-365-integrations/api-management/publish-and-secure-crm-api) |
 | Service Bus | 4 | [Entities, permissions, C# sender, settlement and recovery](#/learn/dynamics-365-integrations/service-bus/namespace-queues-and-topics) |
+| Event Grid | 2 | [Schema, subscription and access](#/learn/dynamics-365-integrations/event-grid/schemas-subscriptions-and-auth), [handler and recovery](#/learn/dynamics-365-integrations/event-grid/handler-delivery-and-recovery) |
+| Event Hubs | 2 | [Partitions and access](#/learn/dynamics-365-integrations/event-hubs/partitions-consumer-groups-and-identity), [checkpoint/replay code](#/learn/dynamics-365-integrations/event-hubs/checkpointing-and-replay) |
 | Key Vault | 1 | [Identity, data-plane roles, references, SDK access and networking](#/learn/dynamics-365-integrations/security-and-networking/key-vault-access) |
+| CRM identity and API workshops | 4 | [Application user](#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop), [queries](#/learn/dynamics-365-integrations/web-api-and-sdk/read-query-and-page), [guarded writes](#/learn/dynamics-365-integrations/web-api-and-sdk/create-update-and-associate), [keys and concurrency](#/learn/dynamics-365-integrations/web-api-and-sdk/keys-concurrency-and-bulk) |
+| Native event payload | 1 | [Target, images, field changes and compiled decoder](#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough) |
+| Working capstone | 3 | [Local recovery lab](#/learn/dynamics-365-integrations/end-to-end-order/local-capstone), [Dataverse sandbox](#/learn/dynamics-365-integrations/end-to-end-order/dataverse-sandbox-setup), [Azure adapter](#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup) |
+| Failure and support | 3 | [Executable failure matrix](#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop), [trace one operation](#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation), [KQL and runbook](#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook) |
 
-Six labeled **Microsoft Learn documentation screenshots** illustrate namespace/queue creation, Logic Apps scopes/identity, and APIM identity/Key Vault named values. The originals are preserved; labels are separate, and each figure links its source and unchanged image.
+**20 unchanged Microsoft Learn screenshots** illustrate Azure resources, Visual Studio, identity, Key Vault, orchestration, data movement, virtual tables and monitoring. The originals are preserved; labels are separate, and each figure links its source and unchanged image. Historical runtime or navigation values in published screenshots are explicitly labeled, not edited to impersonate current tenant captures.
 
 The downloadable .NET 10 training project includes **13 offline checks**, HTTP/queue **validation-only** handlers, a read-only Dataverse identity check, and a secret-access check that never returns a secret value. A separate explicitly confirmed sender writes one synthetic training message; it is not run by the site or offline checks. The workflow control-flow example makes no external calls; the APIM XML is configuration to review and test in an approved sandbox, not evidence of a deployed gateway.
 
-This is not a production warehouse dispatcher. Authorized tenant captures and further end-to-end production workshops remain future work.
+The [new capstone ZIP](./content/labs/crm-capstone/crm-capstone.zip) is a separate working implementation: a loopback local API, persistent CRM/warehouse mocks, conditional operation state, a native payload decoder, guarded Dataverse clients, and an opt-in Azure Function adapter. Local checks run without Azure; live sandbox setup remains explicitly gated. It is a bounded training lab, not a production warehouse dispatcher.
+
+The bundle now also contains a separate **Patterns** app with compiled Durable/CloudEvent examples and an explicitly gated SDK stream reader, plus downloadable monitoring queries. The capstone runs **47 offline checks** and Patterns runs **16**. Those prove the stated local business/receipt/checkpoint policies, not Durable host replay, a cloud subscription, or KQL execution in your workspace.
+
+Every lesson and detailed topic ends with highlighted **Best practice**, **Common error**, and **Learning checkpoint** guidance specific to that feature.
 
 Future captures must distinguish documentation screenshots, original illustrations, and authorized environment captures. Documentation screenshots are not live views of your tenant.
 

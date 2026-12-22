@@ -7,6 +7,7 @@ import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import YAML from "yaml";
 import { renderColumnFormats } from "./column-formats.mjs";
+import { zipSync } from "fflate";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentRoot = path.join(projectRoot, "content");
@@ -369,6 +370,30 @@ export function renderIntegrationDiagram(data, sourcePath) {
   return { id, title, caption, steps, svg, width, height, description };
 }
 
+export function renderLearningNotes(data, sourcePath) {
+  const fields = [
+    ["bestPractice", "best", "Best practice"],
+    ["commonError", "error", "Common error"],
+    ["remember", "remember", "Learning checkpoint"],
+  ];
+  if (!data || typeof data !== "object" || Array.isArray(data)
+      || Object.keys(data).some((key) => !fields.some(([name]) => name === key))) {
+    throw new Error(`${sourcePath}: learningNotes requires bestPractice, commonError, and remember text.`);
+  }
+  const notes = fields.map(([name, kind, label]) => {
+    const text = requireString(data[name], `learningNotes.${name}`, sourcePath);
+    if (text.length < 20 || text.length > 420) {
+      throw new Error(`${sourcePath}: learningNotes.${name} must contain 20-420 characters.`);
+    }
+    return { kind, label, text };
+  });
+  return {
+    html: `<aside class="learning-notes" aria-label="Learning takeaways">${notes.map(({ kind, label, text }) =>
+      `<section class="learning-notes__item learning-notes__item--${kind}" role="note" aria-label="${label}"><p class="learning-notes__label">${label}</p><p>${escapeHtml(text)}</p></section>`).join("")}</aside>`,
+    text: notes.map(({ label, text }) => `${label} ${text}`).join(" "),
+  };
+}
+
 function buildIntegrationDiagram(data, document) {
   const figure = renderIntegrationDiagram(data, document.sourcePath);
   const digest = createHash("sha256").update(figure.svg).digest("hex").slice(0, 12);
@@ -410,6 +435,55 @@ function buildTrainingCode(filename, document) {
   fs.writeFileSync(path.join(output, file), source);
   return {
     html: `<p class="code-download"><strong>${escapeHtml(file)}</strong> &middot; <a href="./content/labs/crm-functions/${file}" download="${file}">Download this exact file</a></p><pre aria-label="${language} code sample"><code class="language-${language}">${escapeHtml(source)}</code></pre>`,
+    text: source,
+  };
+}
+
+const capstoneFiles = [
+  ".gitignore", "README.md",
+  "Core/CrmCapstone.Core.csproj", "Core/Contracts.cs", "Core/LabSettings.cs",
+  "Core/SqliteRecordStore.cs", "Core/AzureTableRecordStore.cs", "Core/LocalCrmOrders.cs",
+  "Core/ExecutionContextDecoder.cs", "Core/DataverseTransport.cs", "Core/DataverseOrdersClient.cs",
+  "Core/DataverseContactsClient.cs", "Core/WarehouseServices.cs", "Core/IntegrationService.cs",
+  "LocalHost/CrmCapstone.LocalHost.csproj", "LocalHost/Program.cs", "LocalHost/IntegrationEndpoints.cs",
+  "LocalHost/WarehouseEndpoints.cs", "LocalHost/Middleware/ApiExceptionHandler.cs",
+  "LocalHost/ContactWorkshopCommands.cs", "LocalHost/LabChecks.cs", "LocalHost/OperationalChecks.cs",
+  "LocalHost/Properties/launchSettings.json", "LocalHost/requests.http",
+  "Functions/CrmCapstone.Functions.csproj", "Functions/Program.cs", "Functions/DispatchSender.cs",
+  "Functions/HttpFunctions.cs", "Functions/QueueFunctions.cs",
+  "Functions/host.json", "Functions/local.settings.example.json", "Functions/requests.http",
+  "Fixtures/salesorder-update.json", "Fixtures/training-cloudevent.json", "Fixtures/synthetic-state-history.json",
+  "Patterns/CrmCapstone.Patterns.csproj", "Patterns/Program.cs", "Patterns/PatternContracts.cs",
+  "Patterns/TrainingPatternService.cs", "Patterns/ReservationFunctions.cs", "Patterns/GridReceiptFunction.cs",
+  "Patterns/StreamCheckpointGate.cs", "Patterns/PatternChecks.cs",
+  "Patterns/host.json", "Patterns/local.settings.example.json",
+  "Monitoring/trace-operation.kql", "Monitoring/stale-business-work.kql", "Monitoring/synthetic-state-exercise.kql",
+];
+
+function publishCapstoneLab() {
+  const output = path.join(publicContentRoot, "labs", "crm-capstone");
+  fs.mkdirSync(output, { recursive: true });
+  const archive = {};
+  for (const file of capstoneFiles) {
+    const content = fs.readFileSync(path.join(projectRoot, "labs", "crm-capstone", file));
+    const destination = path.join(output, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, content);
+    archive[`crm-capstone/${file}`] = content;
+  }
+  fs.writeFileSync(path.join(output, "crm-capstone.zip"), zipSync(archive, { level: 6 }));
+}
+
+function buildCapstoneCode(filename, document) {
+  const file = filename.trim();
+  if (!capstoneFiles.includes(file)) {
+    throw new Error(`${document.sourcePath}: unsupported capstone-code file "${file}".`);
+  }
+  const source = fs.readFileSync(path.join(projectRoot, "labs", "crm-capstone", file), "utf8");
+  const language = file.endsWith(".cs") ? "csharp" : file.endsWith(".json") ? "json"
+    : file.endsWith(".csproj") ? "xml" : file.endsWith(".http") ? "http" : file.endsWith(".kql") ? "kusto" : "text";
+  return {
+    html: `<p class="code-download"><strong>${escapeHtml(file)}</strong> &middot; <a href="./content/labs/crm-capstone/${file}" download="${escapeHtml(path.basename(file))}">Download this exact file</a></p><pre aria-label="${language} code sample"><code class="language-${language}">${escapeHtml(source)}</code></pre>`,
     text: source,
   };
 }
@@ -811,6 +885,11 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
       calloutText.push(code.text);
       return code.html;
     }
+    if (language === "capstone-code") {
+      const code = buildCapstoneCode(tokens[index].content, document);
+      calloutText.push(code.text);
+      return code.html;
+    }
     if (language === "field-settings") {
       if (fieldSettingsHtml) throw new Error(`${document.sourcePath}: only one field-settings reference is allowed per page.`);
       fieldSettingsHtml = renderFieldSettings(
@@ -850,7 +929,10 @@ function renderDocument(document, rewriteLink = (href) => href, options = {}) {
   };
 
   const sourceBody = options.contentShortcuts ? expandContentShortcuts(document.body) : document.body;
-  let html = sanitizeHtml(markdown.render(sourceBody), {
+  const notes = document.data.learningNotes === undefined
+    ? null : renderLearningNotes(document.data.learningNotes, document.sourcePath);
+  if (notes) calloutText.push(notes.text);
+  let html = sanitizeHtml(markdown.render(sourceBody) + (notes?.html ?? ""), {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "figure", "figcaption", "details", "summary", "iframe", "fieldset", "legend", "label", "input"]),
     allowedAttributes: {
       "*": ["id", "class", "role", "aria-label", "aria-labelledby", "aria-describedby", "tabindex"],
@@ -2145,6 +2227,7 @@ export function generateContent() {
   const articles = buildArticles(topicSlugs);
   const linkedinArticles = buildLinkedInArticles();
   const guides = buildGuides();
+  publishCapstoneLab();
   publishResolveRequestLab();
   publishChapterLab(
     "learning/dynamics-365-crm/chapters/21-dataverse-apis-and-external-integration.md",

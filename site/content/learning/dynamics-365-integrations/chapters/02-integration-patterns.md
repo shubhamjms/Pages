@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Choose the required timing and delivery behavior before choosing a service or writing a trigger."
+  commonError: "Calling a queued or accepted operation completed before the destination confirms the actual business result."
+  remember: "A request asks for work, an event announces a fact, synchronization maintains copies, and virtualization accesses a source."
 ---
 
 ## What it is

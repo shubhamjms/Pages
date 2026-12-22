@@ -7,7 +7,7 @@
   "summary": "Design for repeated messages, uncertain outcomes, ordering, conflicts, and missed work.",
   "type": "chapter",
   "level": "intermediate",
-  "updated": "2026-12-18",
+  "updated": "2026-12-22",
   "readingTime": 3,
   "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization",
   "recordFile": "chapter--dynamics-365-integrations--reliability-and-synchronization",
@@ -43,11 +43,65 @@
       "id": "references"
     }
   ],
+  "topics": [
+    {
+      "guideSlug": "dynamics-365-integrations",
+      "partKey": "production",
+      "slug": "failure-recovery-workshop",
+      "order": 24,
+      "type": "chapter",
+      "title": "Prove recovery with deliberate local failures",
+      "summary": "Exercise failed CRM write-back, frozen payloads, leases, permanent rejection and attempt exhaustion against the actual capstone engine.",
+      "level": "intermediate",
+      "updated": "2026-12-22",
+      "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop",
+      "recordFile": "topic--dynamics-365-integrations--reliability-and-synchronization--failure-recovery-workshop",
+      "readingTime": 8,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What this workshop adds",
+          "id": "what-this-workshop-adds"
+        },
+        {
+          "level": 2,
+          "text": "Failure matrix and required evidence",
+          "id": "failure-matrix-and-required-evidence"
+        },
+        {
+          "level": 2,
+          "text": "Follow a failed write-back",
+          "id": "follow-a-failed-write-back"
+        },
+        {
+          "level": 2,
+          "text": "Inspect the executable scenarios",
+          "id": "inspect-the-executable-scenarios"
+        },
+        {
+          "level": 2,
+          "text": "Recovery is a state decision",
+          "id": "recovery-is-a-state-decision"
+        },
+        {
+          "level": 2,
+          "text": "What to add in an approved live test",
+          "id": "what-to-add-in-an-approved-live-test"
+        },
+        {
+          "level": 2,
+          "text": "References",
+          "id": "references"
+        }
+      ]
+    }
+  ],
+  "sequenceTopics": true,
   "guideTitle": "Dynamics 365 Integrations: CRM / CE",
   "partTitle": "CRM / CE production and worked architecture",
   "position": 24,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Reliable integration assumes components can fail between any two steps. The most difficult case is an uncertain outcome: the warehouse accepted an order, but the worker lost the response before recording success.</p>\n<p>Retries alone cannot tell whether repeating the business operation is safe.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Concern</th>\n<th>Design response</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Duplicate delivery</td>\n<td>Stable operation ID and destination-supported idempotency or reconciliation</td>\n</tr>\n<tr>\n<td>Temporary outage / throttling</td>\n<td>Bounded retries with backoff and applicable retry guidance</td>\n</tr>\n<tr>\n<td>Invalid business data</td>\n<td>Explicit rejection or exception handling, not endless retries</td>\n</tr>\n<tr>\n<td>Out-of-order changes</td>\n<td>Version checks or ordering where the business requires it</td>\n</tr>\n<tr>\n<td>Conflicting edits</td>\n<td>System-of-record and field-ownership rules</td>\n</tr>\n<tr>\n<td>Update loops</td>\n<td>Origin/state rules that distinguish business changes from integration bookkeeping</td>\n</tr>\n<tr>\n<td>Lost notification</td>\n<td>Durable intent capture, monitored delivery, and reconciliation</td>\n</tr>\n<tr>\n<td>Incremental synchronization</td>\n<td>Change tokens/checkpoints with a documented reset and recovery path</td>\n</tr>\n</tbody>\n</table></div><p>Upsert and alternate keys can prevent duplicate row creation, but do not automatically make every business operation idempotent. Completing an integration-state record and calling an unrelated API are separate operations unless the architecture explicitly guarantees otherwise.</p>\n<p>An outbox records business change and delivery intent within a suitable transaction boundary, then dispatches the intent separately. It still needs consumer-side repetition handling.</p>\n<h3 id=\"dataverse-change-tracking\">Dataverse change tracking</h3>\n<p>For incremental CRM exports, verify table eligibility and enable change tracking before requesting changes. Microsoft’s current guidance says enabling it cannot be reversed for that table. Persist continuation/change tokens with a recovery-safe checkpoint strategy, and plan for a full resynchronization when a token can no longer be used.</p>\n<p>Change tracking detects changes; it does not define field ownership, conflict resolution, or exactly-once processing. Apply those rules separately. Respect documented service-protection responses and <code>Retry-After</code> guidance instead of retrying at an unlimited rate.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Resolve an uncertain outcome before repeating work</strong><p>The destination needs an agreed outcome-query or idempotency contract. A new operation ID after a timeout can create duplicate business work.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-uncertain-result-recovery-07f835c1db67.svg\" alt=\"Resolve an uncertain outcome before repeating work. Worker to Destination to Integration state.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Worker:</strong> Reuses the operation identity <em>Next: Queries or safely retries.</em></li><li><strong>Destination:</strong> Finds the existing operation <em>Next: Returns its known result.</em></li><li><strong>Integration state:</strong> Persists the confirmed result</li></ol></details>\n      </figcaption>\n    </figure><p>The worker times out after submitting <code>NS-1001</code>. It queries or retries using the same operation ID according to the warehouse contract. It does not create a fresh submission ID merely because the response was lost.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is a dead-letter queue a completed recovery process?</p>\n<p><strong>Answer:</strong> No. Someone or something must classify the cause, correct it, safely replay eligible work, and verify the business result.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/retry\" target=\"_blank\" rel=\"noreferrer\">Retry pattern</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems\" target=\"_blank\" rel=\"noreferrer\">Dataverse change tracking</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert records</a></li>\n</ul>\n",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>Reliable integration assumes components can fail between any two steps. The most difficult case is an uncertain outcome: the warehouse accepted an order, but the worker lost the response before recording success.</p>\n<p>Retries alone cannot tell whether repeating the business operation is safe.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>The <a href=\"#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop\">failure and recovery workshop</a> adds executable cases for failed CRM write-back, frozen payloads, active/expired leases, permanent rejection, attempt exhaustion, and a newer source operation.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Concern</th>\n<th>Design response</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Duplicate delivery</td>\n<td>Stable operation ID and destination-supported idempotency or reconciliation</td>\n</tr>\n<tr>\n<td>Temporary outage / throttling</td>\n<td>Bounded retries with backoff and applicable retry guidance</td>\n</tr>\n<tr>\n<td>Invalid business data</td>\n<td>Explicit rejection or exception handling, not endless retries</td>\n</tr>\n<tr>\n<td>Out-of-order changes</td>\n<td>Version checks or ordering where the business requires it</td>\n</tr>\n<tr>\n<td>Conflicting edits</td>\n<td>System-of-record and field-ownership rules</td>\n</tr>\n<tr>\n<td>Update loops</td>\n<td>Origin/state rules that distinguish business changes from integration bookkeeping</td>\n</tr>\n<tr>\n<td>Lost notification</td>\n<td>Durable intent capture, monitored delivery, and reconciliation</td>\n</tr>\n<tr>\n<td>Incremental synchronization</td>\n<td>Change tokens/checkpoints with a documented reset and recovery path</td>\n</tr>\n</tbody>\n</table></div><p>Upsert and alternate keys can prevent duplicate row creation, but do not automatically make every business operation idempotent. Completing an integration-state record and calling an unrelated API are separate operations unless the architecture explicitly guarantees otherwise.</p>\n<p>An outbox records business change and delivery intent within a suitable transaction boundary, then dispatches the intent separately. It still needs consumer-side repetition handling.</p>\n<h3 id=\"dataverse-change-tracking\">Dataverse change tracking</h3>\n<p>For incremental CRM exports, verify table eligibility and enable change tracking before requesting changes. Microsoft’s current guidance says enabling it cannot be reversed for that table. Persist continuation/change tokens with a recovery-safe checkpoint strategy, and plan for a full resynchronization when a token can no longer be used.</p>\n<p>Change tracking detects changes; it does not define field ownership, conflict resolution, or exactly-once processing. Apply those rules separately. Respect documented service-protection responses and <code>Retry-After</code> guidance instead of retrying at an unlimited rate.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Resolve an uncertain outcome before repeating work</strong><p>The destination needs an agreed outcome-query or idempotency contract. A new operation ID after a timeout can create duplicate business work.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-uncertain-result-recovery-07f835c1db67.svg\" alt=\"Resolve an uncertain outcome before repeating work. Worker to Destination to Integration state.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Worker:</strong> Reuses the operation identity <em>Next: Queries or safely retries.</em></li><li><strong>Destination:</strong> Finds the existing operation <em>Next: Returns its known result.</em></li><li><strong>Integration state:</strong> Persists the confirmed result</li></ol></details>\n      </figcaption>\n    </figure><p>The worker times out after submitting <code>NS-1001</code>. It queries or retries using the same operation ID according to the warehouse contract. It does not create a fresh submission ID merely because the response was lost.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Is a dead-letter queue a completed recovery process?</p>\n<p><strong>Answer:</strong> No. Someone or something must classify the cause, correct it, safely replay eligible work, and verify the business result.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/azure/architecture/patterns/retry\" target=\"_blank\" rel=\"noreferrer\">Retry pattern</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems\" target=\"_blank\" rel=\"noreferrer\">Dataverse change tracking</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record\" target=\"_blank\" rel=\"noreferrer\">Upsert records</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Preserve operation identity and a recoverable record of intent, payload, attempt, and confirmed outcome.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Creating a new operation ID after an uncertain response or assuming an upsert makes every downstream side effect idempotent.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Reconciliation repairs missing outcomes; retry policies alone cannot explain whether another system already succeeded.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
@@ -118,36 +172,46 @@
   "next": {
     "guideSlug": "dynamics-365-integrations",
     "partKey": "production",
-    "slug": "monitoring-and-support",
-    "order": 25,
-    "title": "25 - Monitoring and support",
-    "summary": "Trace technical delivery and business completion across Dynamics, Azure, and the destination.",
+    "slug": "failure-recovery-workshop",
+    "order": 24,
     "type": "chapter",
-    "level": "beginner",
-    "updated": "2026-12-18",
-    "readingTime": 2,
-    "route": "#/learn/dynamics-365-integrations/monitoring-and-support",
-    "recordFile": "chapter--dynamics-365-integrations--monitoring-and-support",
+    "title": "Prove recovery with deliberate local failures",
+    "summary": "Exercise failed CRM write-back, frozen payloads, leases, permanent rejection and attempt exhaustion against the actual capstone engine.",
+    "level": "intermediate",
+    "updated": "2026-12-22",
+    "route": "#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop",
+    "recordFile": "topic--dynamics-365-integrations--reliability-and-synchronization--failure-recovery-workshop",
+    "readingTime": 8,
     "headings": [
       {
         "level": 2,
-        "text": "What it is",
-        "id": "what-it-is"
+        "text": "What this workshop adds",
+        "id": "what-this-workshop-adds"
       },
       {
         "level": 2,
-        "text": "How we use it",
-        "id": "how-we-use-it"
+        "text": "Failure matrix and required evidence",
+        "id": "failure-matrix-and-required-evidence"
       },
       {
         "level": 2,
-        "text": "Northstar example",
-        "id": "northstar-example"
+        "text": "Follow a failed write-back",
+        "id": "follow-a-failed-write-back"
       },
       {
         "level": 2,
-        "text": "Check your understanding",
-        "id": "check-your-understanding"
+        "text": "Inspect the executable scenarios",
+        "id": "inspect-the-executable-scenarios"
+      },
+      {
+        "level": 2,
+        "text": "Recovery is a state decision",
+        "id": "recovery-is-a-state-decision"
+      },
+      {
+        "level": 2,
+        "text": "What to add in an approved live test",
+        "id": "what-to-add-in-an-approved-live-test"
       },
       {
         "level": 2,

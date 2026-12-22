@@ -2,6 +2,10 @@
 title: "All main CRM-to-Function integration routes"
 summary: "Choose HTTP, brokered events, orchestration, scheduled reads, or outbound Dataverse calls without confusing their contracts."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Name the actual source schema and caller identity before writing the handler or choosing its response."
+  commonError: "Treating a native execution-context payload as the synthetic TrainingOrder JSON used by the validation exercise."
+  remember: "A direct webhook, brokered event, workflow call, scheduled pull, and outbound Dataverse request have different contracts."
 ---
 
 ## Start with direction and the actual payload

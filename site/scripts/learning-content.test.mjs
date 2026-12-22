@@ -11,7 +11,8 @@ import matter from "gray-matter";
 import YAML from "yaml";
 import { transformWithOxc } from "vite";
 import sanitizeHtml from "sanitize-html";
-import { renderAppTypeExplorer, renderFieldSettings, renderFlowExplorer, renderIntegrationDiagram, renderScreenshotCallouts } from "./generate-content.mjs";
+import { unzipSync, strFromU8 } from "fflate";
+import { renderAppTypeExplorer, renderFieldSettings, renderFlowExplorer, renderIntegrationDiagram, renderLearningNotes, renderScreenshotCallouts } from "./generate-content.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generated = fs.readFileSync(path.join(root, "src", "generated", "content-index.ts"), "utf8");
@@ -129,8 +130,9 @@ test("Integrations completes CRM production before separate F&O and cross-produc
     "finance-integration-patterns", "finance-and-scm-apis", "finance-events-and-dual-write",
     "dual-write", "finance-virtual-tables", "business-central",
   ]);
-  assert.equal(record(core.at(-1)).next.route, appendix[0].route);
-  assert.equal(record(appendix[0]).previous.route, core.at(-1).route);
+  assert.equal(record(core.at(-1)).next.route, core.at(-1).topics[0].route);
+  assert.equal(record(core.at(-1).topics.at(-1)).next.route, appendix[0].route);
+  assert.equal(record(appendix[0]).previous.route, core.at(-1).topics.at(-1).route);
   const lessons = [...core, ...appendix];
   for (const slug of [
     "security-and-networking", "reliability-and-synchronization", "monitoring-and-support",
@@ -197,15 +199,19 @@ test("Integrations labels original visuals and resolves chapter and deep-dive re
   }
 });
 
-test("Integrations sequences 17 focused guides without changing core lesson positions", () => {
+test("Integrations sequences 35 focused guides without changing core lesson positions", () => {
   const course = index.guides.find(({ slug }) => slug === "dynamics-365-integrations");
   assert(course);
   const lessons = course.parts.flatMap(({ chapters }) => chapters);
   const expected = new Map([
     ["azure-functions", 6], ["logic-apps", 3], ["api-management", 3],
     ["service-bus", 4], ["security-and-networking", 1],
+    ["identity-and-access", 1], ["web-api-and-sdk", 3],
+    ["webhooks", 1], ["end-to-end-order", 3],
+    ["durable-functions", 3], ["event-grid", 2], ["event-hubs", 2],
+    ["reliability-and-synchronization", 1], ["monitoring-and-support", 2],
   ]);
-  assert.equal(lessons.reduce((sum, lesson) => sum + (lesson.topics?.length ?? 0), 0), 17);
+  assert.equal(lessons.reduce((sum, lesson) => sum + (lesson.topics?.length ?? 0), 0), 35);
   for (const [slug, count] of expected) {
     const parent = lessons.find((lesson) => lesson.slug === slug);
     assert(parent, slug);
@@ -219,7 +225,7 @@ test("Integrations sequences 17 focused guides without changing core lesson posi
       assert.equal(page.parentChapter.route, parent.route);
       assert.equal(page.previous?.route ?? null, topics[i - 1]?.route ?? null);
       assert.equal(page.next?.route ?? null, (topics[i + 1] ?? lessons[parent.order])?.route ?? null);
-      assert(page.html.includes('class="integration-diagram"'));
+      assert(page.html.includes('class="integration-diagram"') || page.html.includes('class="flow-explorer"'), topic.route);
       assert(page.html.includes('href="https://learn.microsoft.com/'));
     });
   }
@@ -254,7 +260,7 @@ test("Integrations in-page navigation follows every lesson and topic at both end
   assert(course);
   const pages = course.parts.flatMap(({ chapters }) => chapters)
     .flatMap((chapter) => [chapter, ...(chapter.topics ?? [])]).map(record);
-  assert.equal(pages.length, 50);
+  assert.equal(pages.length, 68);
   for (const page of pages) {
     for (const placement of ["start", "end"]) {
       const html = render(page, false, placement);
@@ -285,6 +291,176 @@ test("Integrations in-page navigation follows every lesson and topic at both end
   assert(legacy.includes('aria-label="Chapter navigation"'));
   assert(!legacy.includes("chapter-navigation--in-page"));
   assert(!legacy.includes("Next page"));
+});
+
+test("Integrations resource and IDE screenshots preserve originals and state historical values honestly", () => {
+  const base = path.join(root, "content", "learning", "dynamics-365-integrations");
+  const metadata = JSON.parse(fs.readFileSync(path.join(base, "images", "crm-workshop-screenshot-sources.json"), "utf8"));
+  assert.equal(metadata.screenshots.length, 14);
+  const images = new Map(metadata.screenshots.map((item) => [item.file, item]));
+  const course = index.guides.find(({ slug }) => slug === "dynamics-365-integrations");
+  const pages = course.parts.flatMap(({ chapters }) => chapters).flatMap((chapter) => [chapter, ...(chapter.topics ?? [])]);
+  const used = new Set();
+  for (const page of pages) {
+    const html = record(page).html;
+    for (const [, image] of html.matchAll(/href="\.\/content\/learning\/dynamics-365-integrations\/images\/([^"]+\.png)"/g)) {
+      if (!images.has(image)) continue;
+      used.add(image);
+      const item = images.get(image);
+      const original = fs.readFileSync(path.join(base, "images", image));
+      assert.equal(original.readUInt32BE(16), item.width, image);
+      assert.equal(original.readUInt32BE(20), item.height, image);
+      assert.equal(createHash("sha256").update(original).digest("hex"), item.sha256, image);
+      assert.equal(new URL(item.source).hostname, "learn.microsoft.com");
+      assert.equal(new URL(item.originalImage).hostname, "learn.microsoft.com");
+      assert(html.includes(item.source), image);
+      assert(original.equals(fs.readFileSync(path.join(root, "public", "content", "learning",
+        course.slug, "images", image))), image);
+    }
+  }
+  assert.deepEqual([...used].sort(), [...images.keys()].sort());
+  const functions = pages.find(({ route }) => route.endsWith("/azure-functions/build-http-function"));
+  const html = record(functions).html;
+  assert(html.includes("<strong>.NET 6</strong>"));
+  assert(html.includes("historical screenshot values"));
+  assert(html.includes("<strong>.NET 10 isolated</strong>"));
+  assert(html.includes("Function"));
+  const secretGuide = pages.find(({ route }) => route.endsWith("/security-and-networking/key-vault-access"));
+  assert(record(secretGuide).html.includes("value hidden"));
+});
+
+test("Integrations appends feature-specific best practice, common error, and learning checkpoints to all 68 pages", () => {
+  const course = index.guides.find(({ slug }) => slug === "dynamics-365-integrations");
+  const pages = course.parts.flatMap(({ chapters }) => chapters).flatMap((chapter) => [chapter, ...(chapter.topics ?? [])]);
+  assert.equal(pages.length, 68);
+  const notes = new Set();
+  for (const page of pages) {
+    const html = record(page).html;
+    const block = html.match(/<aside class="learning-notes"[\s\S]*?<\/aside>/)?.[0];
+    assert(block, page.route);
+    assert.equal((block.match(/role="note"/g) ?? []).length, 3, page.route);
+    for (const kind of ["best", "error", "remember"]) assert(block.includes(`learning-notes__item--${kind}`));
+    assert(block.includes("Best practice") && block.includes("Common error") && block.includes("Learning checkpoint"));
+    assert(html.trimEnd().endsWith("</aside>"), "Learning notes belong at the bottom of the published content.");
+    assert(!notes.has(block), `Generic duplicate notes: ${page.route}`);
+    notes.add(block);
+  }
+  const data = {
+    bestPractice: "<script>Use the approved sandbox and identity.</script>",
+    commonError: "Do not treat a broker acknowledgement as a business result.",
+    remember: "Check the exact source and destination contract."
+  };
+  const rendered = renderLearningNotes(data, "notes.md");
+  assert(rendered.html.includes("&lt;script&gt;"));
+  assert(!rendered.html.includes("<script>"));
+  assert.throws(() => renderLearningNotes({}, "notes.md"), /learningNotes/);
+  assert.throws(() => renderLearningNotes({ ...data, bestPractice: "short" }, "notes.md"), /20-420/);
+});
+
+test("Integrations packages the actual capstone code and only allowlisted training files", () => {
+  const output = path.join(root, "public", "content", "labs", "crm-capstone");
+  const zip = unzipSync(fs.readFileSync(path.join(output, "crm-capstone.zip")));
+  assert(Object.keys(zip).length >= 30);
+  for (const [entry, bytes] of Object.entries(zip)) {
+    assert(entry.startsWith("crm-capstone/"), entry);
+    const relative = entry.slice("crm-capstone/".length);
+    assert(!/(?:^|\/)(?:bin|obj|data)(?:\/|$)|(^|\/)local\.settings\.json$|\.db(?:$|-)/i.test(relative), entry);
+    const original = fs.readFileSync(path.join(root, "labs", "crm-capstone", relative));
+    assert(Buffer.from(bytes).equals(original), relative);
+    assert(original.equals(fs.readFileSync(path.join(output, relative))), relative);
+  }
+  const core = strFromU8(zip["crm-capstone/Core/IntegrationService.cs"]);
+  assert(core.includes("TryReplaceAsync") && core.includes("LeaseUntil"));
+  assert(core.includes("Request is null"));
+  assert(core.includes("RetryPending"));
+  const warehouse = strFromU8(zip["crm-capstone/Core/WarehouseServices.cs"]);
+  assert(warehouse.includes("IdempotencyConflict"));
+  const transport = strFromU8(zip["crm-capstone/Core/DataverseTransport.cs"]);
+  assert(transport.includes("UntrustedDataverseLink"));
+  assert(transport.includes("If-Match"));
+  const local = strFromU8(zip["crm-capstone/LocalHost/Program.cs"]);
+  assert(local.includes("listen.IsLoopback"));
+  assert(local.includes("app.MapOpenApi()"));
+  assert(local.includes("app.UseExceptionHandler()"));
+  const sandbox = JSON.parse(strFromU8(zip["crm-capstone/Functions/local.settings.example.json"]));
+  assert.equal(sandbox.Values.Lab__AllowWrites, "false");
+  assert(sandbox.Values.Lab__SandboxConfirmation.startsWith("REPLACE_"));
+});
+
+test("Integrations advanced patterns compile from the bundle with cloud execution disabled by default", () => {
+  const directory = path.join(root, "labs", "crm-capstone", "Patterns");
+  const settings = JSON.parse(fs.readFileSync(path.join(directory, "local.settings.example.json"), "utf8"));
+  assert(settings.Values.PatternLab__Confirmation.startsWith("REPLACE_"));
+  const disabled = Object.entries(settings.Values).filter(([name]) => name.endsWith(".Disabled"));
+  assert.equal(disabled.length, 5);
+  assert(disabled.every(([, value]) => value === "true"));
+  const program = fs.readFileSync(path.join(directory, "Program.cs"), "utf8");
+  assert(program.indexOf('args is ["--self-test"]') < program.indexOf("FunctionsApplication.CreateBuilder"));
+  assert(program.includes('"--read-training-stream", "--confirm-training"'));
+  assert(program.includes('PatternLab:Store"] != "AzureTable"'));
+  const orchestratorSource = fs.readFileSync(path.join(directory, "ReservationFunctions.cs"), "utf8");
+  const orchestrator = orchestratorSource.slice(orchestratorSource.indexOf('[Function("TrainingReservationWorkflow")]'),
+    orchestratorSource.indexOf('[Function("ReserveTrainingStock")]'));
+  for (const required of [
+    "context.CurrentUtcDateTime", "context.CreateTimer", "WaitForExternalEvent<TrainingReview>",
+    'CallActivityAsync<ReservationResult>("ReleaseTrainingStock"', "timerCancellation.Cancel()", "CreateReplaySafeLogger",
+  ]) assert(orchestrator.includes(required), required);
+  for (const forbidden of ["DateTime.UtcNow", "Guid.NewGuid()", "HttpClient", "Task.Delay(", "GetSecretAsync"]) {
+    assert(!orchestrator.includes(forbidden), forbidden);
+  }
+  const receipt = fs.readFileSync(path.join(directory, "GridReceiptFunction.cs"), "utf8");
+  assert(receipt.includes("[EventGridTrigger] CloudEvent"));
+  assert(receipt.includes("TrainingPatternService.EventSource"));
+  const fixture = JSON.parse(fs.readFileSync(path.join(root, "labs", "crm-capstone",
+    "Fixtures", "training-cloudevent.json"), "utf8"));
+  assert.equal(fixture.specversion, "1.0");
+  assert.equal(fixture.type, "Northstar.Training.OrderAccepted.v1");
+  assert.equal(fixture.source, "/northstar/training-warehouse");
+  assert(fixture.data.orderName.startsWith("TRAINING-"));
+  const reader = fs.readFileSync(path.join(directory, "StreamCheckpointGate.cs"), "utf8");
+  assert(reader.indexOf("await persist()") < reader.indexOf("await checkpoint()"));
+  assert(reader.includes("_blocked.TryAdd(partition"));
+  assert(reader.includes("failure.TrySetException"));
+  assert(reader.includes("await processor.StopProcessingAsync"));
+});
+
+test("Integrations monitoring fixture matches the published KQL data and expected stale result", () => {
+  const base = path.join(root, "labs", "crm-capstone");
+  const fixture = JSON.parse(fs.readFileSync(path.join(base, "Fixtures", "synthetic-state-history.json"), "utf8"));
+  const query = fs.readFileSync(path.join(base, "Monitoring", "synthetic-state-exercise.kql"), "utf8");
+  const input = [...query.matchAll(/datetime\(([^)]+)\), dynamic\((\{[^\n]+\})\)/g)].map(([, time, json]) => {
+    const data = JSON.parse(json);
+    return { time, operation: data.BusinessOperationId, state: data.BusinessState, step: data.Step, attempt: data.Attempt };
+  });
+  assert.deepEqual(input, fixture.rows);
+  assert(query.includes(`AsOf=datetime(${fixture.asOf})`));
+  assert(query.includes(`ObservedAge > ${fixture.staleAfterMinutes}m`));
+  const operations = new Map();
+  for (const row of input.filter(({ step }) => ["OperationState", "ProcessingStarted"].includes(step))) {
+    const existing = operations.get(row.operation);
+    const time = Date.parse(row.time);
+    if (!existing) operations.set(row.operation, { ...row, first: time, last: time });
+    else {
+      existing.first = Math.min(existing.first, time);
+      if (time > existing.last) Object.assign(existing, row, { last: time });
+    }
+  }
+  const stale = [...operations.values()].filter((row) =>
+    ["Pending", "Processing", "RetryPending"].includes(row.state)
+    && Date.parse(fixture.asOf) - row.first > fixture.staleAfterMinutes * 60_000);
+  assert.deepEqual(stale.map(({ operation }) => operation), fixture.expectedStaleOperations);
+  assert.equal((Date.parse(fixture.asOf) - stale[0].first) / 60_000, 50);
+  const live = fs.readFileSync(path.join(base, "Monitoring", "trace-operation.kql"), "utf8");
+  assert(live.includes("AppTraces") && live.includes("AppRequests") && live.includes("AppDependencies"));
+  assert(live.includes("TraceId in (relatedTraceIds)"));
+  assert(live.includes('Properties["BusinessOperationId"]'));
+  const stateQuery = fs.readFileSync(path.join(base, "Monitoring", "stale-business-work.kql"), "utf8");
+  assert(stateQuery.includes("arg_max(TimeGenerated, *)"));
+  assert(stateQuery.includes("FirstObserved=min(TimeGenerated)"));
+  assert(stateQuery.includes("ago(24h)"));
+  const documentation = fs.readFileSync(path.join(root, "content", "learning", "dynamics-365-integrations",
+    "topics", "monitoring-and-support", "queries-alerts-and-runbook.md"), "utf8");
+  assert(documentation.includes("do not run the Kusto engine"));
 });
 
 test("Integrations component screenshots preserve the documented originals and correctly placed visible labels", () => {

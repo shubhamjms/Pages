@@ -1,0 +1,173 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "dataverse",
+  "slug": "create-update-and-associate",
+  "order": 6,
+  "type": "chapter",
+  "title": "Create, conditionally update, and associate CRM rows",
+  "summary": "Run a guarded contact workshop, inspect actual HTTP semantics, and keep cleanup limited to the record you created.",
+  "level": "beginner",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/create-update-and-associate",
+  "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--create-update-and-associate",
+  "readingTime": 5,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Prerequisites and safety",
+      "id": "prerequisites-and-safety"
+    },
+    {
+      "level": 2,
+      "text": "Create and read the returned identity",
+      "id": "create-and-read-the-returned-identity"
+    },
+    {
+      "level": 2,
+      "text": "Update only the observed version",
+      "id": "update-only-the-observed-version"
+    },
+    {
+      "level": 2,
+      "text": "Associate a lookup deliberately",
+      "id": "associate-a-lookup-deliberately"
+    },
+    {
+      "level": 2,
+      "text": "Inspect the exact C# helper and commands",
+      "id": "inspect-the-exact-c-helper-and-commands"
+    },
+    {
+      "level": 2,
+      "text": "Clean up exactly your created Contact",
+      "id": "clean-up-exactly-your-created-contact"
+    },
+    {
+      "level": 2,
+      "text": "Failure checks",
+      "id": "failure-checks"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE integration methods",
+  "position": 6,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "06 - Dataverse APIs and SDKs",
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk"
+  },
+  "html": "<h2 id=\"prerequisites-and-safety\">Prerequisites and safety</h2>\n<p><strong>Lab type: opt-in Dataverse sandbox.</strong> Complete the <a href=\"#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop\">application-user workshop</a> first.</p>\n<p>The C# helper creates a Contact whose last name starts <code>TRAINING-CRMAPI-</code>, then permits read/update/delete only after verifying that prefix. The prefix is a code guard, not a substitute for least-privilege Dataverse security.</p>\n<p>Never use a production URL, an administrator token as a troubleshooting shortcut, or an arbitrary customer GUID for cleanup.</p>\n<h2 id=\"create-and-read-the-returned-identity\">Create and read the returned identity</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Create once, then protect later changes</strong><p>The record ID and version come from the real sandbox response. This path is not executed by the page.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/web-api-and-sdk/figures/integration-crm-contact-write-62921066cb83.svg\" alt=\"Create once, then protect later changes. Approved CRM client to Dataverse response to Conditional update.\" width=\"480\" height=\"540\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Approved CRM client:</strong> Creates a synthetic contact <em>Next: Records GUID and ETag.</em></li><li><strong>Dataverse response:</strong> Identifies the created row <em>Next: Client re-reads the row.</em></li><li><strong>Conditional update:</strong> Uses the observed version</li></ol></details>\n      </figcaption>\n    </figure><pre aria-label=\"http code sample\"><code class=\"language-http\">POST [Sandbox URI]/api/data/v9.2/contacts\nAuthorization: Bearer [Dataverse token]\nContent-Type: application/json\nAccept: application/json\nPrefer: return=representation\n\n{\n  \"firstname\": \"Northstar\",\n  \"lastname\": \"TRAINING-CRMAPI-example\"\n}\n</code></pre>\n<p>With <code>return=representation</code>, expect <strong>201 Created</strong> and data from the created record. Without that preference, Dataverse’s default successful create can return <strong>204 No Content</strong> with <code>OData-EntityId</code>.</p>\n<p>Capture the actual GUID and inspect the returned/read <code>@odata.etag</code>. Do not assume a name identifies one record or reconstruct an ID from display text.</p>\n<h2 id=\"update-only-the-observed-version\">Update only the observed version</h2>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">PATCH [Sandbox URI]/api/data/v9.2/contacts([created-contact-guid])\nAuthorization: Bearer [Dataverse token]\nContent-Type: application/json\nIf-Match: W/\"[observed-version]\"\n\n{\"firstname\":\"Northstar updated\"}\n</code></pre>\n<p>The exact ETag is opaque. A conditional update can fail with <strong>412 Precondition Failed</strong> if another change occurred; reload and decide, rather than automatically overwriting.</p>\n<p>Dataverse PATCH updates selected supplied properties. An absent property does not mean “clear it”; an explicit null may mean clear where the column allows it.</p>\n<h2 id=\"associate-a-lookup-deliberately\">Associate a lookup deliberately</h2>\n<p>For an explicitly approved synthetic Account parent, a Contact update can use:</p>\n<pre aria-label=\"http code sample\"><code class=\"language-http\">PATCH [Sandbox URI]/api/data/v9.2/contacts([created-contact-guid])\nContent-Type: application/json\nIf-Match: W/\"[observed-version]\"\n\n{\"parentcustomerid_account@odata.bind\":\"/accounts([approved-training-account-guid])\"}\n</code></pre>\n<p>This is a <strong>separate optional relationship exercise</strong>, not performed by the contact helper. Verify the actual navigation property, target type, target existence, Append/Append To and access scope. Do not set a lookup to <code>\"Contoso\"</code> and expect the API to identify the right Account.</p>\n<h2 id=\"inspect-the-exact-c-helper-and-commands\">Inspect the exact C# helper and commands</h2>\n<p class=\"code-download\"><strong>Core/DataverseContactsClient.cs</strong> · <a href=\"./content/labs/crm-capstone/Core/DataverseContactsClient.cs\" download=\"DataverseContactsClient.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.Json;\r\n\r\nnamespace CrmCapstone;\r\n\r\n/// &lt;summary&gt;A training contact and the ETag returned with its current representation.&lt;/summary&gt;\r\npublic sealed record TrainingContactResponse(Guid ContactId, string LastName, string Version);\r\n\r\npublic sealed class DataverseContactsClient(DataverseTransport transport, LabSettings settings)\r\n{\r\n    public async Task&lt;TrainingContactResponse&gt; CreateAsync(CancellationToken ct)\r\n    {\r\n        settings.ConfirmSandbox(writes: true);\r\n        var name = $\"TRAINING-CRMAPI-{Guid.NewGuid():N}\";\r\n        using var response = await transport.SendAsync(HttpMethod.Post, \"contacts\",\r\n            new { firstname = \"Northstar\", lastname = name }, null, ct, returnRepresentation: true);\r\n        using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);\r\n        return Read(json.RootElement);\r\n    }\r\n\r\n    public async Task&lt;TrainingContactResponse&gt; GetAsync(Guid id, CancellationToken ct)\r\n    {\r\n        using var json = await transport.GetAsync($\"contacts({id:D})?$select=contactid,lastname\", ct);\r\n        var contact = Read(json.RootElement);\r\n        if (!contact.LastName.StartsWith(\"TRAINING-CRMAPI-\", StringComparison.Ordinal))\r\n            throw new LabException(\"NotATrainingContact\", 403, \"The contact does not have the dedicated workshop prefix.\");\r\n        return contact;\r\n    }\r\n\r\n    public async Task&lt;TrainingContactResponse&gt; UpdateAsync(Guid id, string expectedVersion, CancellationToken ct)\r\n    {\r\n        var current = await GetAsync(id, ct);\r\n        if (current.Version != expectedVersion)\r\n            throw new LabException(\"StaleContactVersion\", 409, \"Read the current contact before attempting a conditional update.\");\r\n        using var response = await transport.SendAsync(HttpMethod.Patch, $\"contacts({id:D})\",\r\n            new { firstname = \"Northstar updated\" }, expectedVersion, ct);\r\n        return await GetAsync(id, ct);\r\n    }\r\n\r\n    public async Task DeleteAsync(Guid id, string expectedVersion, CancellationToken ct)\r\n    {\r\n        var current = await GetAsync(id, ct);\r\n        if (current.Version != expectedVersion)\r\n            throw new LabException(\"StaleContactVersion\", 409, \"Read the current contact before attempting a conditional delete.\");\r\n        using var response = await transport.SendAsync(HttpMethod.Delete, $\"contacts({id:D})\",\r\n            null, expectedVersion, ct);\r\n    }\r\n\r\n    private static TrainingContactResponse Read(JsonElement row) =&gt; new(\r\n        DataverseTransport.Id(row, \"contactid\"), DataverseTransport.Text(row, \"lastname\"),\r\n        DataverseTransport.Text(row, \"@odata.etag\"));\r\n}\r\n</code></pre><p class=\"code-download\"><strong>LocalHost/ContactWorkshopCommands.cs</strong> · <a href=\"./content/labs/crm-capstone/LocalHost/ContactWorkshopCommands.cs\" download=\"ContactWorkshopCommands.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.Json;\r\nusing Azure.Identity;\r\nusing CrmCapstone;\r\n\r\nnamespace CrmCapstone.LocalHost;\r\n\r\npublic static class ContactWorkshopCommands\r\n{\r\n    public static async Task RunAsync(string[] args, IConfiguration configuration, CancellationToken ct)\r\n    {\r\n        var settings = new LabSettings(configuration);\r\n        settings.ConfirmSandbox(writes: false);\r\n        using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })\r\n        { Timeout = TimeSpan.FromSeconds(20) };\r\n        var client = new DataverseContactsClient(new DataverseTransport(http,\r\n            new DefaultAzureCredential(new DefaultAzureCredentialOptions { ExcludeInteractiveBrowserCredential = true }),\r\n            settings), settings);\r\n        switch (args)\r\n        {\r\n            case [\"create\", \"--confirm-training-write\"]:\r\n                var created = await client.CreateAsync(ct);\r\n                Console.WriteLine(JsonSerializer.Serialize(created, LabJson.Options));\r\n                break;\r\n            case [\"get\", var readId] when Guid.TryParse(readId, out var readGuid):\r\n                Console.WriteLine(JsonSerializer.Serialize(await client.GetAsync(readGuid, ct), LabJson.Options));\r\n                break;\r\n            case [\"update\", var updateId, var updateVersion, \"--confirm-training-write\"] when Guid.TryParse(updateId, out var updateGuid):\r\n                Console.WriteLine(JsonSerializer.Serialize(await client.UpdateAsync(updateGuid, updateVersion, ct), LabJson.Options));\r\n                break;\r\n            case [\"delete\", var deleteId, var deleteVersion, \"--confirm-training-delete\"] when Guid.TryParse(deleteId, out var deleteGuid):\r\n                await client.DeleteAsync(deleteGuid, deleteVersion, ct);\r\n                Console.WriteLine(\"Only the verified TRAINING-CRMAPI- contact was deleted.\");\r\n                break;\r\n            default:\r\n                throw new ArgumentException(\"Use --crm-contacts create|get|update|delete with the documented GUID, ETag, and explicit write/delete confirmation.\");\r\n        }\r\n    }\r\n}\r\n</code></pre><p>Download and extract the <a href=\"./content/labs/crm-capstone/crm-capstone.zip\">complete source</a>, then configure the approved credential externally:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">$env:Lab__Mode = 'Sandbox'\n$env:Lab__SandboxConfirmation = 'I-CONFIRM-THIS-IS-A-SANDBOX'\n$env:Lab__DataverseUrl = 'https://REPLACE-WITH-APPROVED-SANDBOX.crm.dynamics.com/'\n$env:Lab__AllowWrites = 'true'\ndotnet build .\\LocalHost\\CrmCapstone.LocalHost.csproj\n</code></pre>\n<p>Replace the URL first. The commands below use the built DLL, avoiding a host launch:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet .\\LocalHost\\bin\\Debug\\net10.0\\CrmCapstone.LocalHost.dll --crm-contacts create --confirm-training-write\ndotnet .\\LocalHost\\bin\\Debug\\net10.0\\CrmCapstone.LocalHost.dll --crm-contacts get &lt;created-guid&gt;\ndotnet .\\LocalHost\\bin\\Debug\\net10.0\\CrmCapstone.LocalHost.dll --crm-contacts update &lt;created-guid&gt; 'W/\"&lt;observed-version&gt;\"' --confirm-training-write\n</code></pre>\n<p>The angle-bracket values are placeholders. Use the actual returned GUID and unchanged ETag string. Each update command re-reads and checks the prefix/version before sending a conditional PATCH.</p>\n<h2 id=\"clean-up-exactly-your-created-contact\">Clean up exactly your created Contact</h2>\n<p>Read the contact again, then:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">dotnet .\\LocalHost\\bin\\Debug\\net10.0\\CrmCapstone.LocalHost.dll --crm-contacts delete &lt;created-guid&gt; 'W/\"&lt;latest-version&gt;\"' --confirm-training-delete\n</code></pre>\n<p>This performs an approved <strong>DELETE of one verified training contact</strong>, not an environment cleanup or bulk deletion. If delete rights were not approved, leave a precise cleanup request for the authorized owner instead of elevating the integration identity.</p>\n<p>Clear the temporary environment variables when finished; stop only any process you started. Do not place tokens, secrets, or local settings in the archive/source repository.</p>\n<h2 id=\"failure-checks\">Failure checks</h2>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Case</th>\n<th>Expected behavior</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>No sandbox confirmation</td>\n<td>Code refuses access</td>\n</tr>\n<tr>\n<td>Writes disabled</td>\n<td>Create/update/delete refuses the write</td>\n</tr>\n<tr>\n<td>Wrong prefix</td>\n<td>Helper refuses the selected record</td>\n</tr>\n<tr>\n<td>Stale observed version</td>\n<td>Explicit conflict/precondition failure, not blind overwrite</td>\n</tr>\n<tr>\n<td>Create response lost</td>\n<td>Investigate the existing row; no automatic create retry in this helper</td>\n</tr>\n<tr>\n<td>Missing privileges</td>\n<td>Actual authorization failure remains visible</td>\n</tr>\n</tbody>\n</table></div><h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/create-table-row\" target=\"_blank\" rel=\"noreferrer\">Create rows and return representation</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/update-delete-entities-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Update and delete rows</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Conditional operations and ETags</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/associate-disassociate-entities-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Associate and disassociate rows</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Capture the created GUID, re-read its version, and use conditional writes on only the approved synthetic record.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Retrying a create blindly after a lost response or adding a lookup display name where the API requires a relationship reference.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>A row create may return 204 by default or 201 with return=representation; neither changes the permission requirements.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "read-query-and-page",
+    "order": 6,
+    "type": "chapter",
+    "title": "Read CRM records, lookups, and all pages",
+    "summary": "Construct a limited query, understand related data, and follow only trusted server-provided continuation links.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/read-query-and-page",
+    "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--read-query-and-page",
+    "readingTime": 8,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you will read",
+        "id": "what-you-will-read"
+      },
+      {
+        "level": 2,
+        "text": "Read one row",
+        "id": "read-one-row"
+      },
+      {
+        "level": 2,
+        "text": "Filter and select a bounded list",
+        "id": "filter-and-select-a-bounded-list"
+      },
+      {
+        "level": 2,
+        "text": "Retrieve related information",
+        "id": "retrieve-related-information"
+      },
+      {
+        "level": 2,
+        "text": "Follow all pages safely",
+        "id": "follow-all-pages-safely"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the compiled client",
+        "id": "inspect-the-compiled-client"
+      },
+      {
+        "level": 2,
+        "text": "Expected result and checks",
+        "id": "expected-result-and-checks"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "dataverse",
+    "slug": "keys-concurrency-and-bulk",
+    "order": 6,
+    "type": "chapter",
+    "title": "Match records, protect concurrency, and choose bulk APIs",
+    "summary": "Separate alternate keys, upsert, ETags, request batches, same-table bulk operations, and safe throttling recovery.",
+    "level": "beginner",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/web-api-and-sdk/keys-concurrency-and-bulk",
+    "recordFile": "topic--dynamics-365-integrations--web-api-and-sdk--keys-concurrency-and-bulk",
+    "readingTime": 4,
+    "headings": [
+      {
+        "level": 2,
+        "text": "Four identifiers with different jobs",
+        "id": "four-identifiers-with-different-jobs"
+      },
+      {
+        "level": 2,
+        "text": "Alternate keys and upsert",
+        "id": "alternate-keys-and-upsert"
+      },
+      {
+        "level": 2,
+        "text": "Optimistic concurrency",
+        "id": "optimistic-concurrency"
+      },
+      {
+        "level": 2,
+        "text": "Batch is not one universal transaction",
+        "id": "batch-is-not-one-universal-transaction"
+      },
+      {
+        "level": 2,
+        "text": "Throttling and recovery",
+        "id": "throttling-and-recovery"
+      },
+      {
+        "level": 2,
+        "text": "Expected learning result",
+        "id": "expected-learning-result"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

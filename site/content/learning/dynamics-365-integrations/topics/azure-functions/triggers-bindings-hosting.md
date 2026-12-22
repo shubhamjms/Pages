@@ -2,6 +2,10 @@
 title: "Function types, triggers, bindings, and hosting"
 summary: "Separate what starts a function, how it connects, how C# runs, and where the app is hosted."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Choose the trigger, connection, isolated worker, and hosting plan as four separate decisions and verify their compatibility."
+  commonError: "Calling HTTP a hosting plan, adding two triggers to one function, or copying retired in-process packages."
+  remember: "Exactly one trigger starts a function; optional bindings or SDK clients connect its other resources."
 ---
 
 ## Four different decisions

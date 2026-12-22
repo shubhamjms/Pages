@@ -5,6 +5,10 @@ type: chapter
 level: beginner
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Filter relevant changes and deliberately bind each action to its intended connection and identity."
+  commonError: "Updating an integration-status column and unintentionally triggering the same submission again."
+  remember: "A connector describes operations; a connection supplies identity; a connection reference supports environment-specific binding."
 ---
 
 ## What it is

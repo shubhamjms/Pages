@@ -2,6 +2,10 @@
 title: "Key Vault access from Azure Functions"
 summary: "Configure identity, secret data-plane permissions, networking, references, SDK calls, rotation, and safe diagnostics."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Grant the actual resolver or SDK identity secret data-plane access and verify network and rotation behavior independently."
+  commonError: "Revealing a secret in logs or assuming Contributor, an attached identity, or a private endpoint automatically grants secret reads."
+  remember: "App-setting references, SecretClient calls, and APIM named values use different configuration and refresh mechanisms."
 ---
 
 ## What Key Vault does
@@ -70,6 +74,25 @@ Verify the vault's actual access model. Microsoft's current guidance makes RBAC 
 Do not configure both mechanisms for the same value without a reason. Do not fall back to a hardcoded secret if either path fails.
 
 ## Option A: Key Vault reference
+
+```screenshot-callouts
+image: ../../images/learn-key-vault-secret-properties.png
+title: Secret-version properties
+caption: Microsoft Learn secret-version screen with the value hidden. The identifier shown belongs to a version; use a versionless reference when that mechanism requires automatic adoption of later versions. Do not reveal or screenshot a real secret to prove access.
+learnSource: https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-portal
+labelsExpanded: true
+railSide: right
+callouts:
+  - y: 486
+    title: Secret identifier
+    detail: Distinguish the secret name from a version-pinned URI.
+  - y: 739
+    title: Enabled state
+    detail: A disabled version cannot be treated as a valid credential.
+  - y: 1042
+    title: Show secret value
+    detail: Do not reveal the value for routine troubleshooting.
+```
 
 1. Open the **Function app's Identity** configuration and enable/attach the intended identity.
 2. In the **vault's Access control (IAM)**, grant the workload an appropriate secret-read role for an RBAC vault. For a legacy policy vault, configure the required secret permission instead.

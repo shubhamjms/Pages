@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Inspect the actual F&O event catalog and payload, activate only needed events, and scope company-specific delivery intentionally."
+  commonError: "Using lightweight business events for bulk export or assuming an entity data event configures dual-write."
+  remember: "ERP business milestones, entity data changes, and Dataverse business-event catalogs are related ideas but separate capabilities."
 ---
 
 ## What it is

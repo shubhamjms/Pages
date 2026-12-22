@@ -2,6 +2,10 @@
 title: "Service Bus identity, Dataverse delivery, and Key Vault"
 summary: "Configure the CRM sender and Function receiver independently and follow each credential and network boundary."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Configure and test the native Dataverse producer and managed-identity Function receiver as separate callers."
+  commonError: "Disabling SAS before replacing a SAS-dependent producer or assuming a VNet gives Dataverse SaaS a private network route."
+  remember: "Key Vault protects a credential only through a supported resolver; it does not change the destination's access contract."
 ---
 
 ## One namespace, several distinct callers

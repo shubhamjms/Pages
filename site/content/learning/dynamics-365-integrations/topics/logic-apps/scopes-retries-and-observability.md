@@ -2,6 +2,10 @@
 title: "Scopes, retries, and honest workflow results"
 summary: "Build and test failure handling without turning a successful notification into a false business success."
 updated: "2026-12-18"
+learningNotes:
+  bestPractice: "Test failed, timed-out, and skipped paths and preserve the original business outcome after Catch and Finally."
+  commonError: "Calling a successful Compose or notification action proof that validation, fulfillment, or recovery actually happened."
+  remember: "The no-external-call exercise teaches control flow; it does not verify CRM, Azure permissions, or a production backend."
 ---
 
 ## Name the business outcome separately

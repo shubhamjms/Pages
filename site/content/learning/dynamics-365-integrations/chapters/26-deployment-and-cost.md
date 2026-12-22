@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Promote tested code and compatible contracts with target-specific configuration, identities, connections, monitoring, and recovery."
+  commonError: "Assuming publishing code creates every dependency or that a code rollback can undo completed external business effects."
+  remember: "Test both expected and failure paths in a sandbox, and include telemetry, storage, requests, connectors, and capacity in cost planning."
 ---
 
 ## What it is

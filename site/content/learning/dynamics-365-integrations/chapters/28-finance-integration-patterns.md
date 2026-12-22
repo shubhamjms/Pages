@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Choose the ERP interface from timing, entity behavior, company context, volume, and recovery rather than reusing a CRM recipe."
+  commonError: "Assuming Finance and Operations shares Dataverse endpoints, event catalogs, or deployment support."
+  remember: "This is an optional ERP track; general CRM integration does not require adopting F&O or dual-write."
 ---
 
 ## What it is

@@ -1,0 +1,203 @@
+{
+  "guideSlug": "dynamics-365-integrations",
+  "partKey": "production",
+  "slug": "dataverse-sandbox-setup",
+  "order": 27,
+  "type": "chapter",
+  "title": "Connect the capstone to an approved Dataverse sandbox",
+  "summary": "Configure the actual application identity, source fields and training order before enabling guarded real reads and writes.",
+  "level": "intermediate",
+  "updated": "2026-12-18",
+  "route": "#/learn/dynamics-365-integrations/end-to-end-order/dataverse-sandbox-setup",
+  "recordFile": "topic--dynamics-365-integrations--end-to-end-order--dataverse-sandbox-setup",
+  "readingTime": 7,
+  "headings": [
+    {
+      "level": 2,
+      "text": "Scope and approval",
+      "id": "scope-and-approval"
+    },
+    {
+      "level": 2,
+      "text": "Required source fields",
+      "id": "required-source-fields"
+    },
+    {
+      "level": 2,
+      "text": "Prepare one real training order",
+      "id": "prepare-one-real-training-order"
+    },
+    {
+      "level": 2,
+      "text": "Configure identity and permission",
+      "id": "configure-identity-and-permission"
+    },
+    {
+      "level": 2,
+      "text": "Explicitly opt in",
+      "id": "explicitly-opt-in"
+    },
+    {
+      "level": 2,
+      "text": "Submit and verify the actual source",
+      "id": "submit-and-verify-the-actual-source"
+    },
+    {
+      "level": 2,
+      "text": "Missed notifications and amendments",
+      "id": "missed-notifications-and-amendments"
+    },
+    {
+      "level": 2,
+      "text": "Cleanup and expected evidence",
+      "id": "cleanup-and-expected-evidence"
+    },
+    {
+      "level": 2,
+      "text": "References",
+      "id": "references"
+    }
+  ],
+  "guideTitle": "Dynamics 365 Integrations: CRM / CE",
+  "partTitle": "CRM / CE production and worked architecture",
+  "position": 27,
+  "chapterCount": 33,
+  "parentChapter": {
+    "title": "27 - Follow an order end to end",
+    "route": "#/learn/dynamics-365-integrations/end-to-end-order"
+  },
+  "html": "<h2 id=\"scope-and-approval\">Scope and approval</h2>\n<p><strong>Lab type: opt-in Dataverse sandbox plus local mock warehouse.</strong> Run the local checks first. This page describes configuration and provides working adapters; the course does not sign in, create an application user, or change a tenant for you.</p>\n<p>Choose an approved development environment, appropriately authorized identity, and explicitly synthetic order data. Do not reuse real customer orders.</p>\n<h2 id=\"required-source-fields\">Required source fields</h2>\n<p>Create these <strong>text</strong> columns on <code>salesorder</code> in the approved solution:</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Default logical name</th>\n<th>Suggested lab length</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>learn_integrationoperationid</code></td>\n<td>100</td>\n<td>A stable submission GUID string</td>\n</tr>\n<tr>\n<td><code>learn_integrationstate</code></td>\n<td>100</td>\n<td><code>Pending</code>, <code>Completed</code>, or <code>Rejected</code> source status</td>\n</tr>\n<tr>\n<td><code>learn_externalorderid</code></td>\n<td>100</td>\n<td>Mock warehouse acceptance identity</td>\n</tr>\n</tbody>\n</table></div><p>These are proposed workshop fields, not built-in Dynamics columns. If your publisher prefix differs, set <code>Lab__OperationColumn</code>, <code>Lab__StateColumn</code>, and <code>Lab__ExternalIdColumn</code> to the <strong>actual logical names</strong>. Update image selections and registration filters to match.</p>\n<p>Do not create a Choice column and send text strings as if the types were interchangeable.</p>\n<h2 id=\"prepare-one-real-training-order\">Prepare one real training order</h2>\n<p>Use the existing Sales order application and approved setup:</p>\n<ul>\n<li>Name starts with <code>TRAINING-</code>.</li>\n<li>Customer lookup points to an approved synthetic customer.</li>\n<li>Transaction currency has a valid ISO currency code.</li>\n<li>One to five product-based lines, each with a valid product reference.</li>\n<li>Lab quantities are greater than 0 and at most 10; price is nonnegative.</li>\n<li>Required product/pricing/application data satisfies the real Sales business rules.</li>\n<li>No unrelated automated process overwrites the training integration columns.</li>\n</ul>\n<p>The adapter does not manufacture product/catalog/currency records or bypass Sales pricing/validation. Write-in products without a product GUID need a different mapper; this lab rejects them explicitly.</p>\n<p>Read the actual order GUID and ETag. Do not use the fixture’s GUID as if it existed in your environment.</p>\n<h2 id=\"configure-identity-and-permission\">Configure identity and permission</h2>\n<p>Follow the <a href=\"#/learn/dynamics-365-integrations/identity-and-access/application-user-workshop\">application-user workshop</a>. The local adapter uses an approved developer <code>DefaultAzureCredential</code>; the deployed Function adapter selects its managed identity.</p>\n<p>Discuss source Read/Write, order lines, product/currency/customer reads, business-unit access and any secured custom columns. Azure Table or Service Bus roles do not authorize Dataverse.</p>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>A real sandbox source can use the local processor</strong><p>The source is Dataverse, while operation state and warehouse remain local. This proves a different boundary from an Azure deployment.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/topics/end-to-end-order/figures/integration-sandbox-source-to-local-3601e75a182c.svg\" alt=\"A real sandbox source can use the local processor. Approved local identity to Dataverse sandbox to SQLite and HTTP mock to Dataverse training row.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Approved local identity:</strong> Obtains a Dataverse token <em>Next: Reads the training order.</em></li><li><strong>Dataverse sandbox:</strong> Stores conditional intent <em>Next: Local processor captures.</em></li><li><strong>SQLite and HTTP mock:</strong> Process the frozen request <em>Next: Writes confirmed result.</em></li><li><strong>Dataverse training row:</strong> Shows guarded status update</li></ol></details>\n      </figcaption>\n    </figure><h2 id=\"explicitly-opt-in\">Explicitly opt in</h2>\n<p>Set in the terminal that will start the host:</p>\n<pre aria-label=\"powershell code sample\"><code class=\"language-powershell\">$env:Lab__Mode = 'Sandbox'\n$env:Lab__SandboxConfirmation = 'I-CONFIRM-THIS-IS-A-SANDBOX'\n$env:Lab__AllowWrites = 'true'\n$env:Lab__DataverseUrl = 'https://REPLACE-WITH-APPROVED-SANDBOX.crm.dynamics.com/'\ndotnet run --project .\\LocalHost\\CrmCapstone.LocalHost.csproj --no-launch-profile\n</code></pre>\n<p>Replace the URL before execution. <strong>Do not use the <code>TrainingLocal</code> launch profile here</strong>: it intentionally sets local mode. Keep the host on loopback.</p>\n<p>The flags authorize code paths, not real platform permissions. A missing application user or role still fails.</p>\n<h2 id=\"submit-and-verify-the-actual-source\">Submit and verify the actual source</h2>\n<p>Use the same local API sequence, but select the real training order ID:</p>\n<ol>\n<li><code>GET /api/lab/orders/&lt;real-training-guid&gt;</code> returns current selected data and ETag.</li>\n<li><code>POST .../submit</code> with a <strong>new stable operation GUID</strong> and observed <code>ExpectedVersion</code> conditionally writes the source operation + Pending.</li>\n<li><code>POST /api/lab/operations/&lt;operation-guid&gt;/process</code> maps and freezes the request, calls the local HTTP mock, and conditionally writes CRM status.</li>\n<li>Inspect both operation status and the actual Dataverse row.</li>\n<li>Repeat the same operation deliberately; verify no second mock effect.</li>\n</ol>\n<p class=\"code-download\"><strong>Core/DataverseOrdersClient.cs</strong> · <a href=\"./content/labs/crm-capstone/Core/DataverseOrdersClient.cs\" download=\"DataverseOrdersClient.cs\">Download this exact file</a></p><pre aria-label=\"csharp code sample\"><code class=\"language-csharp\">using System.Text.Json;\r\n\r\nnamespace CrmCapstone;\r\n\r\npublic sealed class DataverseOrdersClient(DataverseTransport transport, LabSettings settings) : ICrmOrders\r\n{\r\n    public async Task&lt;CrmOrderResponse&gt; GetAsync(Guid id, CancellationToken ct)\r\n    {\r\n        using var page = await transport.GetAsync(\r\n            $\"salesorders({id:D})?$select=name,ordernumber,_customerid_value,_transactioncurrencyid_value,{settings.OperationColumn},{settings.StateColumn},{settings.ExternalIdColumn}\", ct);\r\n        var row = page.RootElement;\r\n        var name = DataverseTransport.Text(row, \"name\");\r\n        if (!name.StartsWith(\"TRAINING-\", StringComparison.Ordinal))\r\n            throw new LabException(\"NotATrainingOrder\", 403, \"The selected source order is not explicitly named TRAINING-.\");\r\n        using var currency = await transport.GetAsync(\r\n            $\"transactioncurrencies({DataverseTransport.Id(row, \"_transactioncurrencyid_value\"):D})?$select=isocurrencycode\", ct);\r\n        var detailRows = await transport.PagesAsync(\r\n            $\"salesorderdetails?$select=salesorderdetailid,quantity,priceperunit,_productid_value&amp;$filter=_salesorderid_value eq {id:D}\", ct);\r\n        var lines = detailRows.Select(line =&gt; new OrderLine(DataverseTransport.Id(line, \"_productid_value\"),\r\n            Number(line, \"quantity\"), Number(line, \"priceperunit\"))).OrderBy(line =&gt; line.ProductId).ToArray();\r\n        Guid? operation = null;\r\n        if (row.TryGetProperty(settings.OperationColumn, out var op) &amp;&amp; op.ValueKind != JsonValueKind.Null)\r\n        {\r\n            if (!Guid.TryParse(op.GetString(), out var parsed) || parsed == Guid.Empty)\r\n                throw new LabException(\"InvalidSourceOperation\", 409, \"The source operation column is not a valid GUID string.\");\r\n            operation = parsed;\r\n        }\r\n        var result = new CrmOrderResponse(id, name, DataverseTransport.Text(row, \"ordernumber\"),\r\n            DataverseTransport.Id(row, \"_customerid_value\"),\r\n            DataverseTransport.Text(currency.RootElement, \"isocurrencycode\"), lines,\r\n            DataverseTransport.Text(row, \"@odata.etag\"), operation,\r\n            OptionalText(row, settings.StateColumn) ?? \"Ready\", OptionalText(row, settings.ExternalIdColumn));\r\n        LabRules.TrainingOrder(result);\r\n        return result;\r\n    }\r\n\r\n    public async Task SubmitAsync(Guid id, Guid operationId, string expectedVersion, CancellationToken ct)\r\n    {\r\n        settings.ConfirmSandbox(writes: true);\r\n        var order = await GetAsync(id, ct);\r\n        if (order.OperationId == operationId) return;\r\n        if (order.Version != expectedVersion || order.IntegrationState == \"Pending\")\r\n            throw new LabException(\"StaleOrPendingOrder\", 409, \"Use the current ETag and resolve an existing pending operation first.\");\r\n        using var response = await transport.SendAsync(HttpMethod.Patch, $\"salesorders({id:D})\",\r\n            new Dictionary&lt;string, object?&gt;\r\n            {\r\n                [settings.OperationColumn] = operationId.ToString(\"D\"),\r\n                [settings.StateColumn] = \"Pending\",\r\n                [settings.ExternalIdColumn] = null\r\n            }, expectedVersion, ct);\r\n    }\r\n\r\n    public async Task WriteOutcomeAsync(Guid id, Guid operationId, string outcome, string? externalId, CancellationToken ct)\r\n    {\r\n        settings.ConfirmSandbox(writes: true);\r\n        var order = await GetAsync(id, ct);\r\n        if (order.OperationId != operationId)\r\n            throw new LabException(\"NewerIntentExists\", 409, \"This result must not overwrite a newer CRM submission.\");\r\n        using var response = await transport.SendAsync(HttpMethod.Patch, $\"salesorders({id:D})\",\r\n            new Dictionary&lt;string, object?&gt;\r\n            {\r\n                [settings.StateColumn] = outcome,\r\n                [settings.ExternalIdColumn] = externalId\r\n            }, order.Version, ct);\r\n    }\r\n\r\n    public async Task&lt;IReadOnlyList&lt;IntegrationIntent&gt;&gt; PendingAsync(CancellationToken ct)\r\n    {\r\n        var rows = await transport.PagesAsync(\r\n            $\"salesorders?$select=salesorderid,{settings.OperationColumn}&amp;$filter=startswith(name,'TRAINING-') and {settings.StateColumn} eq 'Pending' and {settings.OperationColumn} ne null\", ct);\r\n        return rows.Select(row =&gt; new IntegrationIntent(DataverseTransport.Id(row, settings.OperationColumn),\r\n            DataverseTransport.Id(row, \"salesorderid\"), Guid.NewGuid())).ToArray();\r\n    }\r\n\r\n    private static decimal Number(JsonElement row, string property) =&gt;\r\n        row.TryGetProperty(property, out var value) &amp;&amp; value.TryGetDecimal(out var result)\r\n            ? result : throw new UpstreamException(\"DataverseNumericColumn\", 502);\r\n\r\n    private static string? OptionalText(JsonElement row, string property) =&gt;\r\n        row.TryGetProperty(property, out var value) &amp;&amp; value.ValueKind != JsonValueKind.Null\r\n            ? value.GetString() : null;\r\n}\r\n</code></pre><p>The mapper retrieves required lines separately and does not assume the event contains them. The mock’s order number uses the training name, not a claim about real ERP numbering.</p>\n<h2 id=\"missed-notifications-and-amendments\">Missed notifications and amendments</h2>\n<p>The source operation field is a durable reference to submitted intent. If the second system never captured the event, <code>POST /api/lab/reconcile</code> scans approved Pending source rows and captures them.</p>\n<p>An actual business amendment needs a new operation identity and an explicit policy. Do not edit quantities of a pending submission and expect a retry to remap it: the operation’s request is deliberately frozen.</p>\n<p>The old operation must not overwrite a newer source operation. The code checks this before initial mapping and before result write-back.</p>\n<h2 id=\"cleanup-and-expected-evidence\">Cleanup and expected evidence</h2>\n<ul>\n<li>Remove temporary opt-in environment variables after stopping the host.</li>\n<li>Reset only the approved custom integration fields/order data according to your sandbox owner’s process.</li>\n<li>Delete only synthetic records you created and were authorized to remove.</li>\n<li>Retain a sanitized record of the order GUID, operation, attempts, external ID and final status.</li>\n</ul>\n<p><strong>Verification boundary:</strong> local mocks and compiled adapters can be tested without a tenant. Real Dataverse responses, permissions and business rules are verified only when you run this approved sandbox path.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users\" target=\"_blank\" rel=\"noreferrer\">Application users</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-single-tenant-server-server-authentication\" target=\"_blank\" rel=\"noreferrer\">Server-to-server access</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api\" target=\"_blank\" rel=\"noreferrer\">Conditional operations</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Approve the environment and permissions, create explicit training data, and test the actual ETag and source schema before writing.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Using fixture GUIDs as live row IDs or treating a TRAINING- prefix as a replacement for Dataverse authorization.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>The local host remains loopback-only; opting into Dataverse does not deploy Azure or provision a real warehouse.</p></section></aside>",
+  "hasMermaid": false,
+  "previous": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "local-capstone",
+    "order": 27,
+    "type": "chapter",
+    "title": "Run the local CRM integration and recovery lab",
+    "summary": "Use a loopback API, durable SQLite state, seeded CRM mock and idempotent HTTP mock warehouse to prove the complete path.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/end-to-end-order/local-capstone",
+    "recordFile": "topic--dynamics-365-integrations--end-to-end-order--local-capstone",
+    "readingTime": 12,
+    "headings": [
+      {
+        "level": 2,
+        "text": "What you will build",
+        "id": "what-you-will-build"
+      },
+      {
+        "level": 2,
+        "text": "Download and build",
+        "id": "download-and-build"
+      },
+      {
+        "level": 2,
+        "text": "Run the successful recovery sequence",
+        "id": "run-the-successful-recovery-sequence"
+      },
+      {
+        "level": 2,
+        "text": "Read the durable processing path",
+        "id": "read-the-durable-processing-path"
+      },
+      {
+        "level": 2,
+        "text": "Inspect the API and warehouse",
+        "id": "inspect-the-api-and-warehouse"
+      },
+      {
+        "level": 2,
+        "text": "Failure and recovery checks",
+        "id": "failure-and-recovery-checks"
+      },
+      {
+        "level": 2,
+        "text": "Cleanup",
+        "id": "cleanup"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  },
+  "next": {
+    "guideSlug": "dynamics-365-integrations",
+    "partKey": "production",
+    "slug": "azure-capstone-setup",
+    "order": 27,
+    "type": "chapter",
+    "title": "Run the optional Azure Functions capstone adapter",
+    "summary": "Wire native CRM context, durable Table state, a separate dispatch queue and a protected mock warehouse without treating a compile as a cloud deployment.",
+    "level": "intermediate",
+    "updated": "2026-12-18",
+    "route": "#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup",
+    "recordFile": "topic--dynamics-365-integrations--end-to-end-order--azure-capstone-setup",
+    "readingTime": 8,
+    "headings": [
+      {
+        "level": 2,
+        "text": "This is a separate cloud path",
+        "id": "this-is-a-separate-cloud-path"
+      },
+      {
+        "level": 2,
+        "text": "Architecture and contracts",
+        "id": "architecture-and-contracts"
+      },
+      {
+        "level": 2,
+        "text": "Resources to create and approve",
+        "id": "resources-to-create-and-approve"
+      },
+      {
+        "level": 2,
+        "text": "Identity matrix",
+        "id": "identity-matrix"
+      },
+      {
+        "level": 2,
+        "text": "Configure the example settings",
+        "id": "configure-the-example-settings"
+      },
+      {
+        "level": 2,
+        "text": "Choose one native delivery route",
+        "id": "choose-one-native-delivery-route"
+      },
+      {
+        "level": 3,
+        "text": "HTTP webhook",
+        "id": "http-webhook"
+      },
+      {
+        "level": 3,
+        "text": "Native Azure endpoint",
+        "id": "native-azure-endpoint"
+      },
+      {
+        "level": 2,
+        "text": "Inspect receiver, sender, worker, and reconciliation",
+        "id": "inspect-receiver-sender-worker-and-reconciliation"
+      },
+      {
+        "level": 2,
+        "text": "Build and verify live only after approval",
+        "id": "build-and-verify-live-only-after-approval"
+      },
+      {
+        "level": 2,
+        "text": "Cleanup and limits",
+        "id": "cleanup-and-limits"
+      },
+      {
+        "level": 2,
+        "text": "References",
+        "id": "references"
+      }
+    ]
+  }
+}

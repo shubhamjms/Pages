@@ -5,6 +5,10 @@ type: chapter
 level: intermediate
 updated: "2026-12-18"
 draft: false
+learningNotes:
+  bestPractice: "Validate the caller before replacing credentials for the backend, and review the effective inherited policy."
+  commonError: "Assuming a gateway token, a Function key, and Dataverse permissions are interchangeable."
+  remember: "APIM governs an API; it does not replace the worker, durable store, or backend business authorization."
 sequenceTopics: true
 topics:
   - publish-and-secure-crm-api
