@@ -1,7 +1,7 @@
 ---
 title: "All main CRM-to-Function integration routes"
 summary: "Choose HTTP, brokered events, orchestration, scheduled reads, or outbound Dataverse calls without confusing their contracts."
-updated: "2026-12-18"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Name the actual source schema and caller identity before writing the handler or choosing its response."
   commonError: "Treating a native execution-context payload as the synthetic TrainingOrder JSON used by the validation exercise."
@@ -23,6 +23,25 @@ An Azure Function is code hosting. Dynamics 365 does not automatically know its 
 | **Function -> Dataverse** | Any approved trigger starts a read or operation | Your code makes an authenticated request | Token audience, application user and Dataverse roles still apply |
 | **Function -> Durable workflow** | A starter schedules an orchestration | An explicitly designed orchestration input | Persisted workflow coordination does not make an ERP call exactly once |
 
+## Choose the actual PRT command
+
+```screenshot-callouts
+image: ../../../plugin-registration-tool/images/prt-webhook-menu.png
+title: Real PRT menu, two routes
+caption: Unchanged Microsoft Learn menu reused from the Plug-in Registration Tool course. There is no Register New Azure Function command. Register the HTTP URL as a Web Hook, or register the queue consumed by a Service Bus-triggered Function.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook
+labelsExpanded: true
+callouts:
+  - y: 332
+    title: Brokered route
+    detail: Service Endpoint registers the queue; the Function listens separately.
+  - y: 371
+    title: Direct HTTP route
+    detail: Web Hook registers the HTTP Function's protected URL.
+```
+
+The existing registration learning has the full [HTTP Function procedure](#/learn/plugin-registration-tool/endpoint-function-http) and [queue-triggered Function procedure](#/learn/plugin-registration-tool/endpoint-function-listener). Reuse those field instructions rather than inventing a Function designation in the service-endpoint dialog.
+
 ## Route A: HTTP delivery
 
 ```integration-diagram
@@ -40,11 +59,22 @@ steps:
     detail: Supports deferred processing
 ```
 
-For native webhook registration, a Function key can be supplied through the supported header/key mechanism, such as a configured `x-functions-key` header. Keep it secret and plan rotation. Do not assume the native webhook obtains an arbitrary Entra token for your receiver.
+![Original Azure-style training illustration of CaptureCrmContext, its protected POST route, and the URL/key split used by PRT WebhookKey.](../../images/training-function-http.svg)
 
-For Entra-protected APIs, design the supported caller path explicitly, for example an authenticated backend or a properly configured workflow/APIM route. A Function key is a shared secret, not a user identity or a Dataverse security role.
+*Original training illustration, not a live portal screenshot. It shows the complete capstone receiver `CaptureCrmContext`, not the validation-only HTTP sample. The app name is fictional and the key is hidden.*
 
-An HTTP receiver should return success only for the result its contract actually guarantees. If work continues later, persist it before acknowledging. Do not start an in-memory background task after returning and call that durable processing.
+| Label | Use in this lab | Simple reason |
+| --- | --- | --- |
+| **1 - Receiver** | `CaptureCrmContext`, `POST /api/capstone/context` | Accepts native context, unlike the small validator |
+| **2 - URL** | Endpoint without `?code=` | WebhookKey adds the query value |
+| **3 - Key** | Function-scoped WebhookKey, value only | Protect this endpoint; never use `_master` |
+| **4 - Body** | Native execution-context JSON | Target/images must be decoded before business mapping |
+
+An approved **HttpHeader** carrying `x-functions-key` is another supported option. Keep secrets out of logs. Native webhook registration does not obtain an arbitrary Entra token.
+
+Persist deferred work before acknowledging it. HTTP needs a reachable receiver; Service Bus can retain accepted work while its consumer is unavailable.
+
+**More detail:** [Microsoft Learn: webhook authentication](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook), [Function keys](https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to).
 
 ## Route B: durable brokered delivery
 
@@ -67,6 +97,8 @@ steps:
 ```
 
 Configure producer and consumer permissions separately. Native Dataverse Azure endpoint authorization settings are not automatically the same as the Function trigger's identity-based connection.
+
+In the full capstone, **both ingress choices still use the dispatch queue and operation store** after capture. Choosing HTTP does not turn this implementation into a brokerless synchronous warehouse API. The [capstone configuration decisions](#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup) explain disabling an unused ingress listener and keeping only the intended registration.
 
 ## Route C: a scheduled pull
 

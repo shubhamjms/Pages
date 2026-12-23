@@ -7,8 +7,8 @@
   "summary": "Send event execution context to an HTTP receiver and understand what delivery does not guarantee.",
   "type": "chapter",
   "level": "intermediate",
-  "updated": "2026-12-18",
-  "readingTime": 2,
+  "updated": "2026-12-23",
+  "readingTime": 3,
   "route": "#/learn/dynamics-365-integrations/webhooks",
   "recordFile": "chapter--dynamics-365-integrations--webhooks",
   "headings": [
@@ -21,6 +21,11 @@
       "level": 2,
       "text": "How we use it",
       "id": "how-we-use-it"
+    },
+    {
+      "level": 3,
+      "text": "See where the CRM event data starts",
+      "id": "see-where-the-crm-event-data-starts"
     },
     {
       "level": 2,
@@ -48,10 +53,10 @@
       "title": "Read the native Dataverse event payload",
       "summary": "Decode Target and entity images, distinguish field inclusion from actual change, and map a real submission intent without assuming the whole order is present.",
       "level": "intermediate",
-      "updated": "2026-12-18",
+      "updated": "2026-12-23",
       "route": "#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough",
       "recordFile": "topic--dynamics-365-integrations--webhooks--execution-context-walkthrough",
-      "readingTime": 8,
+      "readingTime": 10,
       "headings": [
         {
           "level": 2,
@@ -62,6 +67,16 @@
           "level": 2,
           "text": "Match the event registration",
           "id": "match-the-event-registration"
+        },
+        {
+          "level": 3,
+          "text": "Use the existing PRT step learning",
+          "id": "use-the-existing-prt-step-learning"
+        },
+        {
+          "level": 3,
+          "text": "Register two explicitly named images",
+          "id": "register-two-explicitly-named-images"
         },
         {
           "level": 2,
@@ -106,7 +121,7 @@
   "partTitle": "CRM / CE integration methods",
   "position": 9,
   "chapterCount": 33,
-  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A Dataverse webhook sends an HTTP POST containing event execution-context data to a registered endpoint. The receiver can be an Azure Function, a hosted API, or another compatible HTTPS service.</p>\n<p>The payload is not automatically a complete business document. Available attributes depend on the message, execution context, and configured images.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>The <a href=\"#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough\">execution-context walkthrough</a> annotates the real native JSON shape, compares Target with images, and uses the capstone’s compiled decoder. Its fixture is synthetic, not a capture of your tenant.</p>\n<ol>\n<li>Define the receiver’s contract and supported authentication.</li>\n<li>Host it and verify that Dataverse can reach it.</li>\n<li>Register the webhook and a narrowly scoped processing step.</li>\n<li>Choose synchronous or asynchronous execution deliberately.</li>\n<li>Validate payloads, handle repeated delivery, and monitor failures.</li>\n</ol>\n<p>The registration supports documented key/header options; do not assume it automatically obtains an arbitrary OAuth token for your receiver. Protect secrets from logs and URLs where possible.</p>\n<p>A webhook is not a queue. When the destination needs long processing or outage buffering, design a durable handoff. Acknowledging before work is durably accepted can lose business work.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Dataverse delivers context to HTTPS</strong><p>A receiver must durably accept deferred work before acknowledging it. This is execution-context delivery, not automatically a warehouse order document.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-webhook-route-5601a189a3b0.svg\" alt=\"Dataverse delivers context to HTTPS. Dataverse event to Webhook receiver to Durable handoff to Dataverse delivery.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse event:</strong> Produces execution context <em>Next: Authenticated HTTP POST.</em></li><li><strong>Webhook receiver:</strong> Validates caller and payload <em>Next: Persists deferred work.</em></li><li><strong>Durable handoff:</strong> Retains accepted work <em>Next: Receiver acknowledges.</em></li><li><strong>Dataverse delivery:</strong> Observes the HTTP response</li></ol></details>\n      </figcaption>\n    </figure><p>Northstar receives an order-change notification, validates the request, and records durable work before acknowledging it. Warehouse completion is tracked separately.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does an HTTP success response always mean the warehouse created the order?</p>\n<p><strong>Answer:</strong> No. Its meaning depends on the receiver’s contract. It may acknowledge only durable acceptance.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Use Dataverse webhooks</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noreferrer\">Register a webhook</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Parse the actual execution-context contract and acknowledge deferred work only after a durable handoff.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Deserializing native Dataverse context as a custom order object or assuming Target contains every current field.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Receiver authentication, payload interpretation, durable acceptance, and downstream completion are separate responsibilities.</p></section></aside>",
+  "html": "<h2 id=\"what-it-is\">What it is</h2>\n<p>A Dataverse webhook sends an HTTP POST containing event execution-context data to a registered endpoint. The receiver can be an Azure Function, a hosted API, or another compatible HTTPS service.</p>\n<p>The payload is not automatically a complete business document. Available attributes depend on the message, execution context, and configured images.</p>\n<h2 id=\"how-we-use-it\">How we use it</h2>\n<p>The <a href=\"#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough\">execution-context walkthrough</a> annotates the real native JSON shape, compares Target with images, and uses the capstone’s compiled decoder. Its fixture is synthetic, not a capture of your tenant.</p>\n<ol>\n<li>Define the receiver’s contract and supported authentication.</li>\n<li>Host it and verify that Dataverse can reach it.</li>\n<li>Register the webhook and a narrowly scoped processing step.</li>\n<li>Choose synchronous or asynchronous execution deliberately.</li>\n<li>Validate payloads, handle repeated delivery, and monitor failures.</li>\n</ol>\n<p>The registration supports documented key/header options; do not assume it automatically obtains an arbitrary OAuth token for your receiver. Protect secrets from logs and URLs where possible.</p>\n<p>A webhook is not a queue. When the destination needs long processing or outage buffering, design a durable handoff. Acknowledging before work is durably accepted can lose business work.</p>\n<h3 id=\"see-where-the-crm-event-data-starts\">See where the CRM event data starts</h3>\n<p><img src=\"./content/learning/dynamics-365-integrations/images/training-crm-source.svg\" alt=\"Original training illustration of a CRM sales order with numbered labels for the source row, business operation column, Pending status, and the registered Update event.\" loading=\"lazy\" /></p>\n<p><em>Original CRM-style training illustration, not a live form or tenant capture. The integration columns and their placement are custom to the lab. Open the image with the reader’s expand control to inspect the labels.</em></p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable data table\" tabindex=\"0\"><table><thead>\n<tr>\n<th>Label</th>\n<th>Where the data comes from</th>\n<th>What happens next</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>1 - Source row</strong></td>\n<td>The actual <code>salesorder</code> row; the fixture uses <code>TRAINING-NS-1001</code></td>\n<td>The context identifies this row, not every related order line</td>\n</tr>\n<tr>\n<td><strong>2 - Business operation</strong></td>\n<td>The custom text column <code>learn_integrationoperationid</code></td>\n<td>A new submission uses a stable GUID, preserved across retries</td>\n</tr>\n<tr>\n<td><strong>3 - Pending state</strong></td>\n<td>The guarded submission writes the operation and <code>Pending</code> together</td>\n<td>This records intent; it is not warehouse completion</td>\n</tr>\n<tr>\n<td><strong>4 - Event step</strong></td>\n<td>The saved webhook’s <code>Update</code> step, filtered to the operation column</td>\n<td>Asynchronous PostOperation delivery posts context after the source operation</td>\n</tr>\n</tbody>\n</table></div><p>The drawn operation GUID is copied from the downloadable native fixture. The command that creates the submission is lab code, not a built-in Sales command. Filtering means the column was <strong>included</strong> in the Update; the receiver still compares <code>PreImage</code> and <code>PostImage</code> to decide whether its value changed.</p>\n<p>Continue with <a href=\"#/learn/dynamics-365-integrations/azure-functions/crm-integration-options\">the actual PRT command and HTTP Function URL</a>, then <a href=\"#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough\">the step, image aliases, and full native payload</a>. For the brokered route, use <a href=\"#/learn/dynamics-365-integrations/azure-service-endpoints\">the Azure service endpoint</a> instead of registering the queue as a webhook.</p>\n<h2 id=\"northstar-example\">Northstar example</h2>\n<figure class=\"integration-diagram\">\n      <div class=\"integration-diagram__heading\"><strong>Dataverse delivers context to HTTPS</strong><p>A receiver must durably accept deferred work before acknowledging it. This is execution-context delivery, not automatically a warehouse order document.</p></div>\n      <img src=\"./content/learning/dynamics-365-integrations/chapters/figures/integration-webhook-route-5601a189a3b0.svg\" alt=\"Dataverse delivers context to HTTPS. Dataverse event to Webhook receiver to Durable handoff to Dataverse delivery.\" width=\"480\" height=\"722\" loading=\"lazy\" />\n      <figcaption>Original scenario illustration, not a portal screenshot.\n        <details><summary>Read the diagram labels</summary><ol><li><strong>Dataverse event:</strong> Produces execution context <em>Next: Authenticated HTTP POST.</em></li><li><strong>Webhook receiver:</strong> Validates caller and payload <em>Next: Persists deferred work.</em></li><li><strong>Durable handoff:</strong> Retains accepted work <em>Next: Receiver acknowledges.</em></li><li><strong>Dataverse delivery:</strong> Observes the HTTP response</li></ol></details>\n      </figcaption>\n    </figure><p>Northstar receives an order-change notification, validates the request, and records durable work before acknowledging it. Warehouse completion is tracked separately.</p>\n<h2 id=\"check-your-understanding\">Check your understanding</h2>\n<p><strong>Question:</strong> Does an HTTP success response always mean the warehouse created the order?</p>\n<p><strong>Answer:</strong> No. Its meaning depends on the receiver’s contract. It may acknowledge only durable acceptance.</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks\" target=\"_blank\" rel=\"noreferrer\">Use Dataverse webhooks</a></li>\n<li><a href=\"https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook\" target=\"_blank\" rel=\"noreferrer\">Register a webhook</a></li>\n</ul>\n<aside class=\"learning-notes\" aria-label=\"Learning takeaways\"><section class=\"learning-notes__item learning-notes__item--best\" role=\"note\" aria-label=\"Best practice\"><p class=\"learning-notes__label\">Best practice</p><p>Parse the actual execution-context contract and acknowledge deferred work only after a durable handoff.</p></section><section class=\"learning-notes__item learning-notes__item--error\" role=\"note\" aria-label=\"Common error\"><p class=\"learning-notes__label\">Common error</p><p>Deserializing native Dataverse context as a custom order object or assuming Target contains every current field.</p></section><section class=\"learning-notes__item learning-notes__item--remember\" role=\"note\" aria-label=\"Learning checkpoint\"><p class=\"learning-notes__label\">Learning checkpoint</p><p>Receiver authentication, payload interpretation, durable acceptance, and downstream completion are separate responsibilities.</p></section></aside>",
   "hasMermaid": false,
   "previous": {
     "guideSlug": "dynamics-365-integrations",
@@ -163,10 +178,10 @@
     "title": "Read the native Dataverse event payload",
     "summary": "Decode Target and entity images, distinguish field inclusion from actual change, and map a real submission intent without assuming the whole order is present.",
     "level": "intermediate",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "route": "#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough",
     "recordFile": "topic--dynamics-365-integrations--webhooks--execution-context-walkthrough",
-    "readingTime": 8,
+    "readingTime": 10,
     "headings": [
       {
         "level": 2,
@@ -177,6 +192,16 @@
         "level": 2,
         "text": "Match the event registration",
         "id": "match-the-event-registration"
+      },
+      {
+        "level": 3,
+        "text": "Use the existing PRT step learning",
+        "id": "use-the-existing-prt-step-learning"
+      },
+      {
+        "level": 3,
+        "text": "Register two explicitly named images",
+        "id": "register-two-explicitly-named-images"
       },
       {
         "level": 2,

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1220" viewBox="0 0 960 1220" role="img" aria-labelledby="title desc">
+  <title id="title">Separate the Function identity, Azure data roles and CRM application user</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot. A Function system-assigned identity is enabled, then receives receiver access on the native queue, sender and receiver access on dispatch, and appropriate Table access. Dataverse application-user authorization and the native producer SAS policy are separate. Turning identity on grants none of these roles automatically.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:32px;font-weight:650}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1218" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">func-crm-training &gt; Identity | related access checks</text>
+  <text x="32" y="171" class="heading">An identity is not a permission grant</text>
+  <rect x="32" y="208" width="896" height="194" rx="8" fill="#f7fafc" stroke="#d4dee8"/>
+  <circle cx="62" cy="249" r="18" fill="#0067b8"/><text x="62" y="257" class="number">1</text>
+  <text x="98" y="257" style="font-weight:650">System assigned</text>
+  <text x="56" y="306" style="font-size:22px">Desired training configuration</text>
+  <rect x="580" y="278" width="114" height="42" rx="21" fill="#0067b8"/>
+  <circle cx="672" cy="299" r="16" fill="#fff"/>
+  <text x="714" y="307" style="font-size:22px">On</text>
+  <text x="56" y="363" class="small">Principal: [synthetic Function managed identity, not a user account]</text>
+  <rect x="32" y="429" width="896" height="327" rx="8" fill="#eef6ff" stroke="#a9cbea"/>
+  <circle cx="62" cy="469" r="18" fill="#0067b8"/><text x="62" y="477" class="number">2</text>
+  <text x="98" y="477" style="font-weight:650">Grant data access on the target Azure resources.</text>
+  <text x="56" y="527" class="mono">crm-capstone-context</text>
+  <text x="56" y="562" style="font-size:22px">Azure Service Bus Data Receiver</text>
+  <path d="M56 582H904" stroke="#c9ddef"/>
+  <text x="56" y="620" class="mono">crm-capstone-dispatch</text>
+  <text x="56" y="655" style="font-size:22px">Azure Service Bus Data Sender + Data Receiver</text>
+  <path d="M56 675H904" stroke="#c9ddef"/>
+  <text x="56" y="719" style="font-size:22px">Operation Table: Storage Table Data Contributor at approved scope</text>
+  <rect x="32" y="783" width="896" height="164" rx="8" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <circle cx="62" cy="823" r="18" fill="#0067b8"/><text x="62" y="831" class="number">3</text>
+  <text x="98" y="831" style="font-weight:650">Authorize the same workload in Dataverse.</text>
+  <text x="56" y="880" style="font-size:22px">Approved application user + a narrowly scoped CRM security role.</text>
+  <text x="56" y="920" style="font-size:22px">Azure IAM does not grant salesorder or salesorderdetail privileges.</text>
+  <rect x="32" y="974" width="896" height="143" rx="8" fill="#fff7ed" stroke="#edc68f"/>
+  <text x="56" y="1014" style="font-weight:650">Other boundaries still exist.</text>
+  <text x="56" y="1056" style="font-size:22px">Dataverse producer: its own Send policy. Host storage: its own access.</text>
+  <text x="56" y="1092" style="font-size:22px">Key Vault reference: its resolver identity, secret-read role and network.</text>
+  <text x="32" y="1180" class="small">Not a live portal screenshot. Identity On and Contributor do not grant data roles.</text>
+</svg>

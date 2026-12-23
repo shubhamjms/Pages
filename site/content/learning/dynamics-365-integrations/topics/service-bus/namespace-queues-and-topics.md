@@ -1,7 +1,7 @@
 ---
 title: "Create the namespace, queue, and topic design"
 summary: "Read the real portal fields, separate competing consumers from fan-out, and choose broker settings deliberately."
-updated: "2026-12-18"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Keep native CRM context and synthetic training messages on compatible destinations, with deliberate entity and delivery settings."
   commonError: "Confusing a namespace host with a queue path or leaving a true subscription rule beside an intended restrictive filter."
@@ -17,10 +17,17 @@ Use an approved sandbox. Creating Azure resources can incur charges. This page d
 | Teaching route | Example entity | Body contract |
 | --- | --- | --- |
 | Synthetic C# sender and validation-only Function | `training-orders` | The small `TrainingOrder` JSON used by the lab |
-| Native Dataverse Azure service endpoint | `crm-order-context` | Dataverse execution context, not `TrainingOrder` |
+| Native Dataverse Azure service endpoint in the full capstone | `crm-capstone-context` | Dataverse execution context, not `TrainingOrder` |
+| Captured-operation worker in the full capstone | `crm-capstone-dispatch` | `DispatchEnvelope`, sent after durable capture |
 | Illustrative topic fan-out | `crm-order-events` | An explicitly versioned event shared with independent subscribers |
 
-Keep the first two queues separate. A native Dataverse message must not be sent to a consumer that only understands the synthetic training schema.
+Keep these contracts on separate queues. A native Dataverse message must not be sent to a consumer that only understands the synthetic training schema.
+
+![Original Azure-style training illustration locating the namespace host, native context queue and separate dispatch queue used by the CRM capstone.](../../images/training-servicebus-queue.svg)
+
+*Original training illustration, not a live portal screenshot. The example counts are drawn, and the namespace is fictional. The queue names match the capstone configuration.*
+
+Read **1** as the namespace host, **2** as the native CRM context entity, and **3** as the separate dispatch entity. **Service Bus Explorer** inspects messages; **Shared access policies** supplies the native producer's approved SAS setup. The Function receiver's Entra role is configured separately. See [the policy and read-only Peek walkthrough](#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery).
 
 ## Create the namespace
 
@@ -48,7 +55,17 @@ callouts:
     detail: Standard or Premium is needed for topics.
 ```
 
-**Basic** supports simpler queue scenarios but not topics/subscriptions. **Standard** is a useful teaching starting point when those capabilities are required. **Premium** has a different capacity/isolation model and features such as supported private networking; verify the current tier matrix and regional availability. Do not select Premium or public access solely to make a tutorial pass.
+### Why choose this Service Bus tier?
+
+| Need | Consider |
+| --- | --- |
+| Compatible queue-only exercise | **Basic** |
+| Topics, sessions or duplicate detection | **Standard** |
+| Required dedicated capacity/private-network features | **Premium** |
+
+Use the approved subscription, region and network policy. A costlier tier does not fix missing permissions or enlarge Dataverse's native context limit.
+
+**More detail:** [Microsoft Learn: Service Bus tier comparison](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging).
 
 After creation, record the namespace host, for example `<approved-name>.servicebus.windows.net`. A .NET SDK or Function identity-based setting normally takes that **host without `https://`**.
 
@@ -78,18 +95,22 @@ callouts:
     detail: Keep off for the non-session training consumer.
 ```
 
-| Setting | Deliberate teaching choice | Why / production consideration |
+| Setting | Lab choice | Simple reason |
 | --- | --- | --- |
-| Queue name | `training-orders` | The sample sender deliberately targets only this name |
-| Sessions | Off | The existing sample is not a session-enabled consumer; enable sessions only with matching producer and receiver design |
-| Duplicate detection | Off for the repeat-observation exercise | Lets you observe repeated sends; enable/configure broker deduplication separately when required, without assuming exactly-once business work |
-| Default message TTL | A short approved training window, such as 30 minutes | The sample message also requests 30 minutes; entity limits and actual expiry behavior still apply |
-| Max delivery count | An explicitly chosen lab value, such as 5 | Determines when repeated delivery needs investigation; not a universal recommendation |
-| Lock duration | One minute is enough to start the validation-only lab | Real processing needs measured duration, renewal, concurrency, and deadline decisions |
-| Expired-message dead-lettering | Decide explicitly; enable for an expiry-inspection exercise | Otherwise do not assume every expired message appears in the DLQ |
-| Auto-delete on idle | Off while learning unless intentionally planned | Do not let a quiet business queue disappear unexpectedly |
+| Queue name | `training-orders` | Matches the small sender/validator |
+| Sessions | Off | Matches this non-session handler |
+| Duplicate detection | Off for repeat observation | Lets the exercise observe repeated sends |
+| TTL | Approved short window, e.g. 30 minutes | Disposable training retention; not a production recommendation |
+| Max delivery count | Chosen lab value, e.g. 5 | Repeated failures go to the DLQ |
+| Lock duration | One minute for the quick validator | Temporary processing ownership; not message retention |
+| Expired-message dead-lettering | Enable for the expiry exercise | Makes expired work inspectable |
+| Auto-delete on idle | Off | Avoid deleting the queue between lessons |
 
-Some properties cannot be changed freely after creation. Review immutable features before deciding to recreate an entity; a delete/recreate action can discard messages and disrupt senders.
+The capstone's five business attempts are a different counter. Its fresh delivery IDs do not replace the stable business-operation ID. Do not delete/recreate a populated queue just to change a setting.
+
+**More detail:** [Microsoft Learn: locks and settlement](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement), [message expiration](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration).
+
+Keep the two capstone queues separate: native context and `DispatchEnvelope` need different parsers. A topic/subscription design needs matching bindings, not a topic name pasted into the queue setting.
 
 ## Queue versus topic: what changes?
 

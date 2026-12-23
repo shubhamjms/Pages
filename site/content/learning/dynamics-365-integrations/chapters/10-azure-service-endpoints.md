@@ -3,7 +3,7 @@ title: "10 - Registered Azure service endpoints"
 summary: "Separate the Dataverse endpoint registration, event step, Azure destination, and listener."
 type: chapter
 level: intermediate
-updated: "2026-12-18"
+updated: "2026-12-23"
 draft: false
 learningNotes:
   bestPractice: "Verify the resource, registration, filtered asynchronous step, producer access, and consumer using real delivery evidence."
@@ -37,7 +37,69 @@ The Dataverse Azure integration documentation describes a **192 KB** HTTP-payloa
 
 This is a Dataverse integration limit, not simply the selected Service Bus tier's message-size limit. Keep context small, inspect truncation indicators, and retrieve required data through an authorized follow-up operation when the contract needs it.
 
-The [Plug-in Registration Tool course](#/learn/plugin-registration-tool) provides the existing dialog-by-dialog reference. This course explains why to choose each architecture rather than duplicating those screens.
+The [Plug-in Registration Tool course](#/learn/plugin-registration-tool) provides the dialog-by-dialog reference. The selected original screen below is reused from that course and paired with the complete capstone's queue and contract values.
+
+### Get the producer settings from the Azure queue
+
+![Original Azure-style training illustration showing the Send-only Dataverse policy, masked entity connection string, and EntityPath for crm-capstone-context.](../images/training-servicebus-policy.svg)
+
+*Original training illustration, not a live Azure portal screenshot. No working key is included. This view explains the native SAS producer; it is not the Function's managed-identity connection.*
+
+1. In the approved namespace, open **Queues > crm-capstone-context > Shared access policies**.
+2. Use an approved queue-scoped policy with **Send**, not a namespace management key.
+3. Copy **Primary Connection String**, including `EntityPath=crm-capstone-context`. A namespace-only string does not identify this queue.
+4. In PRT, choose **Register New Service Endpoint**, paste that entity string, and continue to the contract screen.
+
+The native SAS route requires an approved SAS-enabled configuration. If organizational policy disallows it, choose and validate another supported route; do not bypass the policy to reproduce the picture.
+
+### Reuse the real PRT endpoint screen
+
+```screenshot-callouts
+image: ../../plugin-registration-tool/images/prt-endpoint-registration.png
+title: Actual PRT endpoint dialog
+caption: Unchanged Microsoft Learn screen reused from the Plug-in Registration Tool course. Its queue is myqueue, not our capstone queue. The labels identify real controls; use the values in the table below. The published SAS key is masked.
+learnSource: https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration
+labelsExpanded: true
+callouts:
+  - y: 131
+    title: Namespace address
+    detail: Filled from the approved entity connection string.
+  - y: 159
+    title: Designation Queue
+    detail: Register the queue, not the Function app or its URL.
+  - y: 186
+    title: Queue name
+    detail: Our complete capstone uses crm-capstone-context.
+  - y: 213
+    title: JSON format
+    detail: The native capstone decoder expects JSON, not XML or binary.
+  - y: 239
+    title: Producer authorization
+    detail: SASKey here is separate from the Function receiver identity.
+  - y: 448
+    title: Save, then add a step
+    detail: A saved endpoint alone does not subscribe to a CRM event.
+```
+
+### Why the endpoint contract choices matter
+
+Use these values for this decoder:
+
+| Setting | Lab value | Simple reason |
+| --- | --- | --- |
+| Namespace Address | From the approved entity connection string | Identifies the broker destination |
+| Designation Type | **Queue** | Matches the queue-triggered consumer |
+| Queue Name / `EntityPath` | `crm-capstone-context` | Must match `NativeContextQueue` |
+| Message Format | **JSON** | This decoder does not read XML or .NET Binary |
+| Authorization Type | **SASKey**, approved Send policy | Authorizes the native Dataverse producer |
+| User Information Sent | **None**, unless approved otherwise | Avoid requesting unnecessary caller information |
+| Event step | `salesorder` Update, PostOperation, asynchronous | Matches the sample's stage 40 / mode 1 checks |
+| Image aliases | `PreImage`, `PostImage` | Compare selected before/after values |
+| Function listener | `CaptureNativeCrmMessage`, `NativeBus` | Receives the queue; do not register the app as another destination |
+
+**More detail:** [Microsoft Learn: native Azure integration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration), [SAS endpoint registration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-configure-azure-sas-integration).
+
+Use the [PRT queue field reference](#/learn/plugin-registration-tool/endpoint-queue) for each field. Then follow [the real step/image screens and native JSON](#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough) and [the Function bindings](#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations). **Do not register the Service Bus-triggered Function as a second endpoint.**
 
 ## Northstar example
 

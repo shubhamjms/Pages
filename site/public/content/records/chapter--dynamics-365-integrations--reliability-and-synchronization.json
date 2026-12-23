@@ -112,10 +112,10 @@
     "title": "Key Vault access from Azure Functions",
     "summary": "Configure identity, secret data-plane permissions, networking, references, SDK calls, rotation, and safe diagnostics.",
     "level": "intermediate",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "route": "#/learn/dynamics-365-integrations/security-and-networking/key-vault-access",
     "recordFile": "topic--dynamics-365-integrations--security-and-networking--key-vault-access",
-    "readingTime": 7,
+    "readingTime": 6,
     "headings": [
       {
         "level": 2,

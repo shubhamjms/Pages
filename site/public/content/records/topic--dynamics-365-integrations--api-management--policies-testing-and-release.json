@@ -133,8 +133,8 @@
     "summary": "Use queues and topics for durable business work, with locks, retries, and dead-letter handling.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 3,
+    "updated": "2026-12-23",
+    "readingTime": 4,
     "route": "#/learn/dynamics-365-integrations/service-bus",
     "recordFile": "chapter--dynamics-365-integrations--service-bus",
     "headings": [
@@ -152,6 +152,11 @@
         "level": 3,
         "text": "Open the broker setup and coding guides",
         "id": "open-the-broker-setup-and-coding-guides"
+      },
+      {
+        "level": 3,
+        "text": "See which queue contains which CRM data",
+        "id": "see-which-queue-contains-which-crm-data"
       },
       {
         "level": 2,
@@ -184,10 +189,10 @@
         "title": "Create the namespace, queue, and topic design",
         "summary": "Read the real portal fields, separate competing consumers from fan-out, and choose broker settings deliberately.",
         "level": "intermediate",
-        "updated": "2026-12-18",
+        "updated": "2026-12-23",
         "route": "#/learn/dynamics-365-integrations/service-bus/namespace-queues-and-topics",
         "recordFile": "topic--dynamics-365-integrations--service-bus--namespace-queues-and-topics",
-        "readingTime": 5,
+        "readingTime": 6,
         "headings": [
           {
             "level": 2,
@@ -198,6 +203,11 @@
             "level": 2,
             "text": "Create the namespace",
             "id": "create-the-namespace"
+          },
+          {
+            "level": 3,
+            "text": "Why choose this Service Bus tier?",
+            "id": "why-choose-this-service-bus-tier"
           },
           {
             "level": 2,
@@ -240,10 +250,10 @@
         "title": "Service Bus identity, Dataverse delivery, and Key Vault",
         "summary": "Configure the CRM sender and Function receiver independently and follow each credential and network boundary.",
         "level": "intermediate",
-        "updated": "2026-12-18",
+        "updated": "2026-12-23",
         "route": "#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery",
         "recordFile": "topic--dynamics-365-integrations--service-bus--identity-and-dataverse-delivery",
-        "readingTime": 5,
+        "readingTime": 7,
         "headings": [
           {
             "level": 2,
@@ -259,6 +269,11 @@
             "level": 2,
             "text": "Configure native Dataverse delivery separately",
             "id": "configure-native-dataverse-delivery-separately"
+          },
+          {
+            "level": 2,
+            "text": "Inspect what arrived before choosing the consumer",
+            "id": "inspect-what-arrived-before-choosing-the-consumer"
           },
           {
             "level": 2,

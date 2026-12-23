@@ -1,7 +1,7 @@
 ---
 title: "Build a C# isolated HTTP function"
 summary: "Build and inspect a complete validation-only training project without pretending a warehouse integration is implemented."
-updated: "2026-12-18"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Use the exact downloadable files, run offline checks first, and verify deployed authentication separately from local behavior."
   commonError: "Interpreting ValidatedOnly as a warehouse submission or copying Anonymous and retired runtime values from a source screenshot."
@@ -76,7 +76,18 @@ callouts:
     detail: Our sample uses Function, not pictured Anonymous.
 ```
 
-The current Microsoft guide uses `Azure.Functions.Sdk`, an explicit Worker reference, and isolated binding extensions. The versions below are the tested sample's pins, not a statement that every future application must use those exact versions.
+### Why these project selections?
+
+| Use in this lab | Simple reason |
+| --- | --- |
+| **.NET 10 isolated** | Matches the downloaded project; do not copy the screenshot's old runtime |
+| **HTTP trigger** | The test client sends a request |
+| **Function authorization** | Protects the deployed endpoint; do not switch to Anonymous to fix access |
+| Local emulator storage | Supports local host testing; not a cloud storage setting |
+| Tested package set | Keeps the sample compatible and reproducible |
+| **200 with `ValidatedOnly`** | Validation finished; no warehouse was called |
+
+**More detail:** [Microsoft Learn: create a C# Function](https://learn.microsoft.com/en-us/azure/azure-functions/functions-create-your-first-function-visual-studio), [HTTP authorization](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger). For a hosting choice, use the [short hosting guide](#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting).
 
 ```training-code
 CrmIntegrationTraining.csproj
@@ -86,9 +97,7 @@ CrmIntegrationTraining.csproj
 Program.cs
 ```
 
-`FunctionsApplication.CreateBuilder` sets up the isolated application. Dependency injection reuses credential, HTTP-client factory and secret-client services. The secret client factory is resolved when needed; startup does not read a secret.
-
-Development uses `DefaultAzureCredential` without interactive-browser fallback. Deployment uses the system-assigned `ManagedIdentityCredential`. Your local developer identity is **not** the deployed managed identity. The Service Bus **host binding** also has its own identity configuration; changing the worker's credential object does not configure that binding.
+Startup reuses SDK/HTTP clients and does not read a secret. Local development uses a developer credential; deployment uses the system-assigned identity. The queue host binding is configured separately.
 
 The separate `--send-training-message ... --confirm-training` mode deliberately writes one synthetic broker message when an authorized learner invokes it. It does not start the Functions host. Follow the [sender guide](#/learn/dynamics-365-integrations/service-bus/message-contract-and-sender) before using that mode; the offline `--self-test` path never sends.
 

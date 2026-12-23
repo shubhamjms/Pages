@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1130" viewBox="0 0 960 1130" role="img" aria-labelledby="title desc">
+  <title id="title">Service Bus queue that receives the CRM execution context</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot. The synthetic namespace sb-crm-training contains crm-capstone-context for native Dataverse context and a different crm-capstone-dispatch queue for captured operations. The Function binding NativeContextQueue selects the context queue. Drawn message counts are not telemetry.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:32px;font-weight:650}.nav{font-size:20px}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1128" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">Service Bus &gt; sb-crm-training &gt; Queues</text>
+  <rect x="1" y="114" width="176" height="950" fill="#f4f6f8"/>
+  <rect x="9" y="234" width="159" height="46" rx="3" fill="#dfedfa"/>
+  <text x="24" y="163" class="nav">Search</text>
+  <text x="24" y="213" class="nav">Overview</text>
+  <text x="24" y="264" class="nav" style="font-weight:650">Queues</text>
+  <text x="24" y="315" class="nav">Topics</text>
+  <text x="24" y="386" class="nav">Access control</text>
+  <text x="24" y="437" class="nav">Monitoring</text>
+  <text x="201" y="169" class="heading">crm-capstone-context</text>
+  <text x="201" y="209" class="small">Service Bus queue | selected training entity</text>
+  <rect x="201" y="240" width="731" height="55" rx="5" fill="#f5f7fa" stroke="#d4dee8"/>
+  <text x="220" y="275" style="font-size:22px;fill:#0067b8">Service Bus Explorer</text>
+  <text x="521" y="275" style="font-size:22px">Shared access policies</text>
+  <circle cx="221" cy="340" r="18" fill="#0067b8"/><text x="221" y="348" class="number">1</text>
+  <text x="254" y="347" style="font-weight:650">The host is not the queue path.</text>
+  <text x="213" y="392" class="mono">sb-crm-training.servicebus.windows.net</text>
+  <text x="213" y="428" class="small">Host used by identity-based SDK and trigger connections.</text>
+  <rect x="201" y="462" width="229" height="112" rx="6" fill="#f7fafc" stroke="#d4dee8"/>
+  <rect x="451" y="462" width="229" height="112" rx="6" fill="#f7fafc" stroke="#d4dee8"/>
+  <rect x="701" y="462" width="231" height="112" rx="6" fill="#f7fafc" stroke="#d4dee8"/>
+  <text x="218" y="497" class="small">Active</text><text x="218" y="546" style="font-size:35px">1</text>
+  <text x="468" y="497" class="small">Dead-letter</text><text x="468" y="546" style="font-size:35px">0</text>
+  <text x="718" y="497" class="small">Scheduled</text><text x="718" y="546" style="font-size:35px">0</text>
+  <text x="213" y="606" class="small">Illustrative counts only - not collected from Azure.</text>
+  <rect x="201" y="635" width="731" height="142" rx="8" fill="#eef6ff" stroke="#a9cbea"/>
+  <circle cx="225" cy="672" r="18" fill="#0067b8"/><text x="225" y="680" class="number">2</text>
+  <text x="259" y="679" style="font-weight:650">NativeContextQueue</text>
+  <text x="221" y="723" class="mono">crm-capstone-context</text>
+  <text x="221" y="758" class="small">RemoteExecutionContext JSON from the Dataverse endpoint.</text>
+  <rect x="201" y="802" width="731" height="142" rx="8" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <circle cx="225" cy="839" r="18" fill="#0067b8"/><text x="225" y="847" class="number">3</text>
+  <text x="259" y="846" style="font-weight:650">DispatchQueue - a separate queue</text>
+  <text x="221" y="890" class="mono">crm-capstone-dispatch</text>
+  <text x="221" y="925" class="small">DispatchEnvelope only, after durable intent has been captured.</text>
+  <text x="213" y="998" style="font-size:22px;font-weight:650">Queue acceptance is not warehouse completion.</text>
+  <path d="M24 1064H936" stroke="#d4dee8"/>
+  <text x="24" y="1101" class="small">Not a live portal screenshot. Names and counts are synthetic.</text>
+</svg>

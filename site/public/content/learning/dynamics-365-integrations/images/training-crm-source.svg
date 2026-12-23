@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1140" viewBox="0 0 960 1140" role="img" aria-labelledby="title desc">
+  <title id="title">CRM source row and the event that starts the integration</title>
+  <desc id="desc">Original training illustration, not a live CRM form. A synthetic salesorder named TRAINING-NS-1001 has a new business operation identifier and Pending state. A registered asynchronous PostOperation Update step selects the operation column. The warehouse has not completed yet.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:34px;font-weight:650}.label{font-size:20px;fill:#526579}
+    .white{fill:#fff}.number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1138" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#514183"/>
+  <text x="24" y="42" class="white">Dynamics 365 - integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#f1eef7"/>
+  <text x="28" y="97" class="small">Sales &gt; Orders &gt; Synthetic training record</text>
+  <text x="32" y="166" class="heading">TRAINING-NS-1001</text>
+  <text x="32" y="207" class="small">Sales order | logical table name: salesorder</text>
+  <rect x="32" y="239" width="896" height="57" rx="6" fill="#f5f7fa" stroke="#d4dee8"/>
+  <rect x="48" y="250" width="100" height="35" rx="4" fill="#514183"/>
+  <text x="71" y="276" class="white" style="font-size:21px">Save</text>
+  <text x="177" y="276" style="font-size:21px">Refresh</text>
+  <text x="310" y="276" class="small">Illustrated controls only - no live actions</text>
+  <text x="34" y="343" style="font-weight:650">Training integration</text>
+  <path d="M32 357H276" stroke="#514183" stroke-width="4"/>
+  <rect x="32" y="378" width="896" height="350" rx="8" fill="#fff" stroke="#d4dee8"/>
+  <circle cx="61" cy="425" r="18" fill="#0067b8"/><text x="61" y="433" class="number">1</text>
+  <text x="96" y="409" class="label">Order name</text>
+  <text x="96" y="446">TRAINING-NS-1001</text>
+  <path d="M56 470H904" stroke="#e0e7ef"/>
+  <circle cx="61" cy="523" r="18" fill="#0067b8"/><text x="61" y="531" class="number">2</text>
+  <text x="96" y="507" class="label">learn_integrationoperationid - custom text column</text>
+  <text x="96" y="546" class="mono">44444444-4444-4444-8444-444444444444</text>
+  <path d="M56 572H904" stroke="#e0e7ef"/>
+  <circle cx="61" cy="623" r="18" fill="#0067b8"/><text x="61" y="631" class="number">3</text>
+  <text x="96" y="608" class="label">learn_integrationstate</text>
+  <rect x="96" y="620" width="130" height="39" rx="19" fill="#fff0c2"/>
+  <text x="116" y="647" style="font-size:22px;fill:#714600">Pending</text>
+  <text x="460" y="608" class="label">learn_externalorderid</text>
+  <text x="460" y="648" style="fill:#526579">Not assigned yet</text>
+  <text x="56" y="700" class="small">These integration columns are supplied by the lab, not built in.</text>
+  <rect x="32" y="756" width="896" height="113" rx="8" fill="#eef6ff" stroke="#a9cbea"/>
+  <text x="56" y="793" style="font-weight:650">A submission records intent, not warehouse completion.</text>
+  <text x="56" y="830" style="font-size:22px">The guarded submission writes a new operation ID and Pending.</text>
+  <rect x="32" y="895" width="896" height="155" rx="8" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <circle cx="61" cy="934" r="18" fill="#0067b8"/><text x="61" y="942" class="number">4</text>
+  <text x="96" y="941" style="font-weight:650">The registered step selects this Update.</text>
+  <text x="56" y="986" class="mono">salesorder | PostOperation (40) | Asynchronous (1)</text>
+  <text x="56" y="1023" style="font-size:22px">Filter: learn_integrationoperationid; compare before/after values.</text>
+  <text x="32" y="1102" class="small">Not a live CRM form. Synthetic values; no tenant is connected.</text>
+</svg>

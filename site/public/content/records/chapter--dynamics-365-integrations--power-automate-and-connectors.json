@@ -104,8 +104,8 @@
     "summary": "Send event execution context to an HTTP receiver and understand what delivery does not guarantee.",
     "type": "chapter",
     "level": "intermediate",
-    "updated": "2026-12-18",
-    "readingTime": 2,
+    "updated": "2026-12-23",
+    "readingTime": 3,
     "route": "#/learn/dynamics-365-integrations/webhooks",
     "recordFile": "chapter--dynamics-365-integrations--webhooks",
     "headings": [
@@ -118,6 +118,11 @@
         "level": 2,
         "text": "How we use it",
         "id": "how-we-use-it"
+      },
+      {
+        "level": 3,
+        "text": "See where the CRM event data starts",
+        "id": "see-where-the-crm-event-data-starts"
       },
       {
         "level": 2,
@@ -145,10 +150,10 @@
         "title": "Read the native Dataverse event payload",
         "summary": "Decode Target and entity images, distinguish field inclusion from actual change, and map a real submission intent without assuming the whole order is present.",
         "level": "intermediate",
-        "updated": "2026-12-18",
+        "updated": "2026-12-23",
         "route": "#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough",
         "recordFile": "topic--dynamics-365-integrations--webhooks--execution-context-walkthrough",
-        "readingTime": 8,
+        "readingTime": 10,
         "headings": [
           {
             "level": 2,
@@ -159,6 +164,16 @@
             "level": 2,
             "text": "Match the event registration",
             "id": "match-the-event-registration"
+          },
+          {
+            "level": 3,
+            "text": "Use the existing PRT step learning",
+            "id": "use-the-existing-prt-step-learning"
+          },
+          {
+            "level": 3,
+            "text": "Register two explicitly named images",
+            "id": "register-two-explicitly-named-images"
           },
           {
             "level": 2,

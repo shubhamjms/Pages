@@ -62,7 +62,7 @@
     "title": "Build a Service Bus-triggered C# function",
     "summary": "Configure identity-based consumption, validate synthetic messages, and settle or dead-letter explicitly.",
     "level": "beginner",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "route": "#/learn/dynamics-365-integrations/azure-functions/build-queue-function",
     "recordFile": "topic--dynamics-365-integrations--azure-functions--build-queue-function",
     "readingTime": 4,
@@ -106,12 +106,12 @@
     "order": 11,
     "type": "chapter",
     "title": "Deploy and operate the Function connection",
-    "summary": "Make configuration, identity, host storage, networking, monitoring, and recovery part of the implementation.",
+    "summary": "Publish the CRM lab, connect its queues, grant access, and check one training operation.",
     "level": "beginner",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "route": "#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations",
     "recordFile": "topic--dynamics-365-integrations--azure-functions--deployment-and-operations",
-    "readingTime": 4,
+    "readingTime": 5,
     "headings": [
       {
         "level": 2,
@@ -122,6 +122,26 @@
         "level": 2,
         "text": "Configuration ownership",
         "id": "configuration-ownership"
+      },
+      {
+        "level": 3,
+        "text": "Why the creation-screen settings matter",
+        "id": "why-the-creation-screen-settings-matter"
+      },
+      {
+        "level": 2,
+        "text": "Why the runtime connection settings matter",
+        "id": "why-the-runtime-connection-settings-matter"
+      },
+      {
+        "level": 2,
+        "text": "Read the capstone's deployed settings visually",
+        "id": "read-the-capstones-deployed-settings-visually"
+      },
+      {
+        "level": 3,
+        "text": "Follow the identity to each permission",
+        "id": "follow-the-identity-to-each-permission"
       },
       {
         "level": 2,

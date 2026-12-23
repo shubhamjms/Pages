@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1180" viewBox="0 0 960 1180" role="img" aria-labelledby="title desc">
+  <title id="title">Find the HTTP Function endpoint used by the CRM webhook</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot. The compiled capstone Function CaptureCrmContext accepts POST at api/capstone/context with Function authorization and native execution-context JSON. The function URL is separated from its hidden function-scoped key for PRT WebhookKey registration. An accepted response does not confirm warehouse completion.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:32px;font-weight:650}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1178" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">func-crm-training &gt; Functions &gt; CaptureCrmContext</text>
+  <text x="32" y="172" class="heading">CaptureCrmContext</text>
+  <text x="32" y="213" class="small">Complete capstone adapter | C# isolated worker | HTTP trigger</text>
+  <rect x="32" y="245" width="896" height="59" rx="5" fill="#f5f7fa" stroke="#d4dee8"/>
+  <text x="54" y="283" style="fill:#0067b8;font-weight:650">Get function URL</text>
+  <text x="328" y="283" style="font-size:22px">Integration</text>
+  <text x="520" y="283" style="font-size:22px">Monitor</text>
+  <rect x="32" y="334" width="896" height="134" rx="8" fill="#f7fafc" stroke="#d4dee8"/>
+  <circle cx="62" cy="373" r="18" fill="#0067b8"/><text x="62" y="381" class="number">1</text>
+  <text x="98" y="381" style="font-weight:650">A real entry point in the downloadable code</text>
+  <text x="56" y="426" class="mono">POST /api/capstone/context | AuthorizationLevel.Function</text>
+  <circle cx="51" cy="517" r="18" fill="#0067b8"/><text x="51" y="525" class="number">2</text>
+  <text x="87" y="525" style="font-weight:650">PRT Endpoint URL - without the code query</text>
+  <rect x="32" y="550" width="896" height="111" rx="6" fill="#eef6ff" stroke="#a9cbea"/>
+  <text x="54" y="591" class="mono">https://func-crm-training.azurewebsites.net</text>
+  <text x="54" y="632" class="mono">/api/capstone/context</text>
+  <circle cx="51" cy="710" r="18" fill="#0067b8"/><text x="51" y="718" class="number">3</text>
+  <text x="87" y="718" style="font-weight:650">PRT WebhookKey - secret value only</text>
+  <rect x="32" y="743" width="896" height="63" rx="6" fill="#f4f6f8" stroke="#d4dee8"/>
+  <text x="54" y="784" class="mono">[HIDDEN - approved function-scoped key]</text>
+  <text x="32" y="845" style="font-size:22px">WebhookKey adds ?code= for you. Do not paste the suffix twice.</text>
+  <rect x="32" y="881" width="896" height="193" rx="8" fill="#fff7ed" stroke="#edc68f"/>
+  <circle cx="62" cy="920" r="18" fill="#0067b8"/><text x="62" y="928" class="number">4</text>
+  <text x="98" y="928" style="font-weight:650">Body: RemoteExecutionContext JSON</text>
+  <text x="56" y="974" style="font-size:22px">Not the TrainingOrder used by the separate validation-only sample.</text>
+  <text x="56" y="1015" style="font-size:22px">202 means the changed intent was captured and dispatch was sent.</text>
+  <text x="56" y="1051" style="font-size:22px">It does not mean the mock warehouse or CRM write-back finished.</text>
+  <text x="32" y="1138" class="small">Not a live portal screenshot. No endpoint is deployed by this image.</text>
+</svg>

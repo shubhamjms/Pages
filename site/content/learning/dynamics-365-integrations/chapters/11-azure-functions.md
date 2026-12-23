@@ -3,7 +3,7 @@ title: "11 - Azure Functions"
 summary: "Choose function types and hosting, compare CRM integration routes, and build C# isolated-worker HTTP, queue, Dataverse, and Key Vault examples."
 type: chapter
 level: beginner
-updated: "2026-12-18"
+updated: "2026-12-23"
 draft: false
 learningNotes:
   bestPractice: "Separate trigger, binding, worker model, hosting plan, identity, and business responsibility when configuring a Function."
@@ -37,7 +37,7 @@ Azure Functions hosts code that responds to a trigger. The function can validate
 
 | Page | What it explains |
 | --- | --- |
-| [Types, triggers, bindings, and hosting](#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting) | HTTP, Timer, Service Bus, Event Grid, Event Hubs, Blob, and other triggers; Durable roles; hosting and worker models |
+| [Types, triggers, bindings, and hosting](#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting) | Core triggers, a simple hosting choice, and Microsoft Learn links for advanced options |
 | [CRM integration options](#/learn/dynamics-365-integrations/azure-functions/crm-integration-options) | Webhook, brokered event, flow/Logic App, API gateway, scheduled pull, and outbound Dataverse routes |
 | [Build an HTTP function](#/learn/dynamics-365-integrations/azure-functions/build-http-function) | A complete C# project, exact downloadable files, JSON validation, responses, and local checks |
 | [Build a queue function](#/learn/dynamics-365-integrations/azure-functions/build-queue-function) | Trigger binding, identity-based connection, settlement, dead-lettering, and repeated delivery |
@@ -50,9 +50,17 @@ Choose the trigger from the integration pattern. An HTTP function receives a req
 
 Then define validation, authentication, dependency timeouts, retry ownership, and telemetry. Hosting-plan and trigger behavior matter: do not copy a timeout or scaling assumption from a different plan.
 
-The examples use **C# / .NET isolated worker**, not the retired in-process model. Microsoft's current guidance says in-process support ended on November 10, 2026. The training project targets .NET 10; .NET 11 is also documented for isolated workers. Verify the supported runtime/plan combination instead of interpreting ".NET" as a hosting plan.
+Use the downloaded **C# / .NET 10 isolated** project. For other runtime targets, App Service or Container Apps options, use [Microsoft Learn: hosting comparison](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale).
 
-App Service or Container Apps may be better hosts when the workload needs a different application model. A small integration does not need all three.
+### See the actual capstone names together
+
+![Original Azure-style training illustration connecting CaptureNativeCrmMessage, ProcessCrmOperation, their two queues, and the exact NativeBus and DispatchBus setting prefixes.](../images/training-function-bindings.svg)
+
+*Original training illustration, not a live Azure portal screenshot. This is the complete capstone's two-queue design, not the smaller validation-only project. Names of functions and configuration keys match the downloadable code; the namespace is fictional.*
+
+**CRM context** enters `CaptureNativeCrmMessage` through `crm-capstone-context`. After intent is persisted, a different `DispatchEnvelope` wakes `ProcessCrmOperation` through `crm-capstone-dispatch`. `ReconcilePendingCrmOrders` is a Timer function, not another queue registration.
+
+The [deployment visual guide](#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations) explains the numbered settings and permissions. The [Azure capstone](#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup) contains the exact downloadable settings and receiver/worker code.
 
 ## Northstar example
 

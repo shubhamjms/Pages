@@ -58,10 +58,10 @@
     "title": "Run the optional Azure Functions capstone adapter",
     "summary": "Wire native CRM context, durable Table state, a separate dispatch queue and a protected mock warehouse without treating a compile as a cloud deployment.",
     "level": "intermediate",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "route": "#/learn/dynamics-365-integrations/end-to-end-order/azure-capstone-setup",
     "recordFile": "topic--dynamics-365-integrations--end-to-end-order--azure-capstone-setup",
-    "readingTime": 8,
+    "readingTime": 11,
     "headings": [
       {
         "level": 2,
@@ -90,6 +90,11 @@
       },
       {
         "level": 2,
+        "text": "Safety switches and sample limits",
+        "id": "safety-switches-and-sample-limits"
+      },
+      {
+        "level": 2,
         "text": "Choose one native delivery route",
         "id": "choose-one-native-delivery-route"
       },
@@ -102,6 +107,11 @@
         "level": 3,
         "text": "Native Azure endpoint",
         "id": "native-azure-endpoint"
+      },
+      {
+        "level": 3,
+        "text": "What if only one ingress is needed?",
+        "id": "what-if-only-one-ingress-is-needed"
       },
       {
         "level": 2,

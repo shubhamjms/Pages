@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1320" viewBox="0 0 960 1320" role="img" aria-labelledby="title desc">
+  <title id="title">Connect the capstone Functions to the two correct Service Bus queues</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot. CaptureNativeCrmMessage uses NativeContextQueue and NativeBus. ProcessCrmOperation uses DispatchQueue and DispatchBus. ReconcilePendingCrmOrders is a timer. The environment settings use the exact capstone names, and the sender Lab settings must agree with the dispatch receiver.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:32px;font-weight:650}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1318" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">func-crm-training &gt; Functions and Environment variables</text>
+  <text x="32" y="171" class="heading">Follow the trigger, not just the app name</text>
+  <text x="32" y="212" class="small">Selected functions from the complete capstone; not the validation-only app</text>
+  <rect x="32" y="244" width="896" height="224" rx="7" fill="#fff" stroke="#d4dee8"/>
+  <rect x="33" y="245" width="894" height="42" rx="6" fill="#eef3f8"/>
+  <text x="52" y="274" class="small">Function entry point</text>
+  <text x="539" y="274" class="small">Trigger configuration</text>
+  <text x="52" y="329" class="mono">CaptureNativeCrmMessage</text>
+  <text x="539" y="329" class="mono">NativeContextQueue / NativeBus</text>
+  <path d="M48 348H912" stroke="#e0e7ef"/>
+  <text x="52" y="389" class="mono">ProcessCrmOperation</text>
+  <text x="539" y="389" class="mono">DispatchQueue / DispatchBus</text>
+  <path d="M48 408H912" stroke="#e0e7ef"/>
+  <text x="52" y="449" class="mono">ReconcilePendingCrmOrders</text>
+  <text x="539" y="449" class="mono">Timer: every five minutes</text>
+  <circle cx="51" cy="517" r="18" fill="#0067b8"/><text x="51" y="525" class="number">1</text>
+  <text x="87" y="525" style="font-weight:650">Native input - posted execution context</text>
+  <rect x="32" y="549" width="896" height="111" rx="7" fill="#eef6ff" stroke="#a9cbea"/>
+  <text x="54" y="587" class="mono">NativeContextQueue</text>
+  <text x="54" y="631" style="font-weight:650">crm-capstone-context</text>
+  <rect x="32" y="676" width="896" height="111" rx="7" fill="#eef6ff" stroke="#a9cbea"/>
+  <text x="54" y="714" class="mono">NativeBus__fullyQualifiedNamespace</text>
+  <text x="54" y="758" class="mono">sb-crm-training.servicebus.windows.net</text>
+  <circle cx="51" cy="835" r="18" fill="#0067b8"/><text x="51" y="843" class="number">2</text>
+  <text x="87" y="843" style="font-weight:650">Dispatch - a captured-operation wake-up</text>
+  <rect x="32" y="867" width="896" height="111" rx="7" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <text x="54" y="905" class="mono">DispatchQueue = Lab__DispatchQueue</text>
+  <text x="54" y="949" style="font-weight:650">crm-capstone-dispatch</text>
+  <rect x="32" y="994" width="896" height="152" rx="7" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <text x="54" y="1032" class="mono">DispatchBus__fullyQualifiedNamespace</text>
+  <text x="54" y="1072" class="mono">Lab__DispatchNamespace</text>
+  <text x="54" y="1116" class="mono">sb-crm-training.servicebus.windows.net</text>
+  <text x="32" y="1190" style="font-size:22px">Binding prefixes configure the host; Lab settings configure the code sender.</text>
+  <text x="32" y="1230" class="small">Partial settings view. Host storage, Table state, Dataverse and the mock need setup too.</text>
+  <text x="32" y="1283" class="small">Not a live portal screenshot. Values are synthetic; use approved resource names.</text>
+</svg>

@@ -1,7 +1,7 @@
 ---
 title: "Function types, triggers, bindings, and hosting"
-summary: "Separate what starts a function, how it connects, how C# runs, and where the app is hosted."
-updated: "2026-12-18"
+summary: "Pick the trigger and basic hosting setup for the CRM lab; use Microsoft Learn for advanced options."
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Choose the trigger, connection, isolated worker, and hosting plan as four separate decisions and verify their compatibility."
   commonError: "Calling HTTP a hosting plan, adding two triggers to one function, or copying retired in-process packages."
@@ -10,14 +10,14 @@ learningNotes:
 
 ## Four different decisions
 
-"What type of Azure Function?" can mean four different things. Do not answer an HTTP requirement with a hosting-plan name.
+"What starts the function?" and "where does it run?" are different choices.
 
 | Decision | Examples | What it controls |
 | --- | --- | --- |
 | Trigger | HTTP, Timer, Service Bus, Event Grid | What starts one execution |
 | Connection mechanism | Input/output binding or an SDK/HTTP client | How code reads or writes another service |
 | Programming model | C# isolated worker | How your code runs relative to the Functions host |
-| Hosting plan | Flex Consumption, Premium, Dedicated, Container Apps | Scaling, network features, cost, and supported runtime/OS combinations |
+| Hosting plan | Flex Consumption or Premium | Where the app runs and how it scales/bills |
 
 Each function has **exactly one trigger**. Bindings are optional; one function can have several input/output bindings. A Function app can contain several functions with different triggers.
 
@@ -38,45 +38,46 @@ steps:
 
 ## Trigger catalog for integration work
 
-| Trigger | CRM-related use | What you write or configure |
+| Use in this course | Trigger | Simple reason |
 | --- | --- | --- |
-| **HTTP** | Receive a webhook, API request, or flow call | `[HttpTrigger]`, verbs, route, access controls, request/response contract |
-| **Timer** | Scheduled reconciliation or incremental pull | `[TimerTrigger]`, schedule/time zone, checkpointing, overlap and recovery policy |
-| **Service Bus** | Process queue/subscription work independently | `[ServiceBusTrigger]`, entity, connection prefix, lock/settlement, DLQ handling |
-| **Event Grid** | React to a supported discrete event | `[EventGridTrigger]`, event subscription, filtering, validation and delivery settings |
-| **Event Hubs** | Process telemetry or activity streams | `[EventHubTrigger]`, consumer group, partitions, batch handling, checkpoints |
-| **Blob Storage** | Process an arriving file | `[BlobTrigger]`, supported source mode, path, storage identity and poison handling |
-| **Queue Storage** | Consume a simpler storage queue | `[QueueTrigger]`, visibility/retry/poison behavior and storage access |
-| **Cosmos DB change feed** | React to supported document changes | `[CosmosDBTrigger]`, monitored container, lease storage, identity and replay behavior |
-| **Other extensions** | SQL changes, Kafka, or another supported event source | Verify the extension's current runtime, hosting, identity, and delivery support |
+| Receive a CRM webhook or API call | **HTTP** | A caller sends a request |
+| Process queued CRM work | **Service Bus** | Work can wait until a worker is available |
+| Recover missed/pending work | **Timer** | Check on a schedule |
 
-Attributes and extension packages must match the **isolated worker**. Do not copy `Microsoft.Azure.WebJobs.*` in-process examples into this project.
+Use the matching isolated-worker attribute and extension. Other sources, including Event Grid, Event Hubs and Blob Storage, have their own triggers.
 
-The downloadable project deliberately implements HTTP and Service Bus examples, not every extension in this table. The other triggers need their matching packages, configuration, and tests.
+**More detail:** [Microsoft Learn: triggers and bindings](https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings).
 
 ## Durable Functions is a coordination model
 
-Durable adds **client/starter**, **orchestrator**, **activity**, and optionally **entity** roles. An HTTP or queue function can start an orchestration. Activities perform external work; deterministic orchestrator code coordinates it and can replay. Durable entities manage small stateful objects.
+Use Durable when a process has several coordinated steps or waits. It is not a hosting plan. Continue with the [Durable Functions lesson](#/learn/dynamics-365-integrations/durable-functions).
 
-This is different from selecting Premium or increasing an HTTP timeout. Continue with [Durable Functions](#/learn/dynamics-365-integrations/durable-functions).
+## Why this hosting plan, not another?
 
-## Choose a hosting plan
+For a new small sandbox, start by checking **Flex Consumption** support for your region, runtime and organization. No resource is deployed by this page.
 
-| Option | Investigate when | Check carefully |
+| Need | Starting choice | Simple reason |
 | --- | --- | --- |
-| **Flex Consumption** | New supported serverless workloads, variable load, VNet integration | Region/runtime support, memory/concurrency, always-ready cost, deployment model |
-| **Premium** | Event-driven scaling with prewarmed capacity and richer hosting needs | Minimum running capacity, scaling, network and container requirements |
-| **Dedicated / App Service plan** | Existing suitable plan or predictable provisioned capacity | Always On, scaling responsibility, shared capacity, billing |
-| **Container Apps** | Functions alongside containerized services | Container image, environment/network, scaling and operational model |
-| **Legacy Consumption** | Assessing an existing application | Current migration/support guidance; do not use old Linux Consumption assumptions for .NET 10+ |
+| Occasional CRM API/queue work | **Flex Consumption, Linux** | Scales with usage; a useful starting point for this lab |
+| Warm capacity or stricter startup requirements | **Premium** | Keeps capacity ready, with a higher minimum cost |
 
-Microsoft's current hosting comparison recommends Flex for new serverless apps and lists Linux Consumption as retired. Availability and limits change: verify the linked plan documentation before deployment.
+Have an existing App Service plan, container requirement, or older application? Use Microsoft's comparison rather than changing the lab blindly.
+
+**More detail:** [Microsoft Learn: hosting-plan comparison, limits and migration guidance](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale).
+
+## Memory, warm capacity, and timeouts
+
+- **Memory:** 2,048 MB is the initial Flex measurement point; tune only after observing the workload.
+- **Warm capacity:** enable only when startup latency or policy justifies its extra cost.
+- **Long work:** use the queue or Durable; increasing a timeout does not keep an HTTP caller waiting indefinitely.
+
+**More detail:** [Microsoft Learn: Flex memory and always-ready settings](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan), [concurrency](https://learn.microsoft.com/en-us/azure/azure-functions/functions-concurrency).
 
 ## C# worker and runtime choice
 
-The sample uses **Functions v4, .NET 10, isolated worker**, with the current `Azure.Functions.Sdk` project model. The isolated guide also documents .NET 11. New projects should not use the in-process model: its support ended on **10 November 2026**.
+Use the downloaded **Functions v4 / .NET 10 isolated** project. Keep its worker and extensions compatible; changing a portal dropdown does not retarget the compiled code.
 
-The SDK version, worker package, binding extensions, .NET target, operating system, and hosting plan must be compatible. A successful local compile does not prove a region/plan supports deployment.
+**More detail:** [Microsoft Learn: supported isolated-worker setup](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide).
 
 ## Check your understanding
 
@@ -87,6 +88,10 @@ The SDK version, worker package, binding extensions, .NET target, operating syst
 **Question:** Does using an SDK client mean a binding is required too?
 
 **Answer:** No. SDK/HTTP clients can perform connections directly and often give more explicit error/transaction control.
+
+**Question:** Will a larger plan fix a missing Dataverse role?
+
+**Answer:** No. Capacity and authorization are different decisions. Inspect the denied identity and permission instead of increasing the plan.
 
 ## References
 

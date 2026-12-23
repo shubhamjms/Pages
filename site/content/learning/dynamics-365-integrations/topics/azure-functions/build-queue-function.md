@@ -1,7 +1,7 @@
 ---
 title: "Build a Service Bus-triggered C# function"
 summary: "Configure identity-based consumption, validate synthetic messages, and settle or dead-letter explicitly."
-updated: "2026-12-18"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Keep the validation consumer on a dedicated training queue and configure its identity prefix, receiver role, and settlement."
   commonError: "Binding validation-only code to a business queue, where completing a message could discard real unprocessed work."
@@ -58,14 +58,23 @@ SDK/transport failures are allowed to fail the invocation so the configured retr
 
 ## Configure delivery behavior deliberately
 
-| Concern | What to decide |
-| --- | --- |
-| Lock and lock renewal | Can processing complete safely before the lock is lost? |
-| `maxConcurrentCalls` | How many operations can the destination tolerate? The sample starts at 1 for teaching, not as a platform recommendation |
-| Prefetch | How many messages may be locally acquired before handling? High prefetch can increase lock-expiry risk |
-| Delivery count / DLQ | When does repeatedly failing work need operator attention? |
-| Sessions | Needed for ordered groups? Queue/subscription, trigger, and consumers must agree |
-| Duplicate handling | Destination-supported idempotency or outcome lookup, not just broker duplicate detection |
+| Setting | Lab value | Simple reason |
+| --- | --- | --- |
+| `AutoCompleteMessages = false` | Explicit settlement | Code completes valid input or dead-letters invalid input |
+| `maxConcurrentCalls=1` | Small teaching value | Makes individual deliveries easier to follow; not globally serial processing |
+| `prefetchCount=0` | No prefetched backlog | Keeps the first exercise easy to inspect |
+| Sessions | Off | Matches this non-session consumer |
+| Lock / retry policy | Match the queue setup | Processing can be redelivered; handle duplicates safely |
+
+The exact downloaded host file is:
+
+```training-code
+host.json
+```
+
+Neither sample host file sets `functionTimeout`; it inherits the plan default. A longer timeout does not renew the message lock. Keep these teaching values for the first run.
+
+**More detail:** [Microsoft Learn: Service Bus binding settings](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus), [fixed and dynamic concurrency](https://learn.microsoft.com/en-us/azure/azure-functions/functions-concurrency).
 
 For real order processing, replace the **purpose** of the training worker through a designed business implementation: map execution context, call the approved destination, persist the outcome, and settle only after the required work is safely handled. Do not rename `ValidatedOnly` to `WarehouseAccepted`.
 
@@ -81,4 +90,5 @@ For real order processing, replace the **purpose** of the training worker throug
 
 - [Service Bus trigger](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger)
 - [Binding connections and identity](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus)
+- [Fixed and dynamic concurrency](https://learn.microsoft.com/en-us/azure/azure-functions/functions-concurrency)
 - [Message locks and settlement](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement)

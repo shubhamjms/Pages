@@ -1,7 +1,7 @@
 ---
 title: "Key Vault access from Azure Functions"
 summary: "Configure identity, secret data-plane permissions, networking, references, SDK calls, rotation, and safe diagnostics."
-updated: "2026-12-18"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Grant the actual resolver or SDK identity secret data-plane access and verify network and rotation behavior independently."
   commonError: "Revealing a secret in logs or assuming Contributor, an attached identity, or a private endpoint automatically grants secret reads."
@@ -37,41 +37,24 @@ steps:
 
 ## Know which identity and identifier you are configuring
 
-| Item | Meaning |
-| --- | --- |
-| System-assigned identity | Belongs to the Function app; lifecycle is tied to that resource |
-| User-assigned identity | Separate Azure resource attached to one or more workloads; useful when identity must exist before app creation |
-| Principal/object ID | The directory object used as the role-assignment subject |
-| Client ID | Identifies an application/user-assigned identity for supported credential selection |
-| Tenant ID | Identifies the directory issuing the token |
-| Resource ID | Full Azure resource path; for example the user-assigned identity selected by `keyVaultReferenceIdentity` |
-
-Your Azure CLI/Visual Studio developer identity is not automatically the deployed Function identity.
+Use the sample's system-assigned Function identity in Azure. Your local developer identity is separate and needs its own approved access.
 
 ## Control plane is not secret read access
 
-| Permission | What it is for |
-| --- | --- |
-| Azure resource management roles | Manage the vault/app resource; not automatically secret-value read access under the RBAC model |
-| **Key Vault Secrets User** | Read secret contents through the data plane; suitable starting point for a read-only workload |
-| **Key Vault Secrets Officer** | Manage secrets; an authoring/admin need, not the default worker role |
-| Key/certificate-specific roles | Different operations; do not grant them just to read an application secret |
-| Legacy access-policy model | Uses permissions such as secret **Get** rather than an RBAC data role |
-
-Verify the vault's actual access model. Microsoft's current guidance makes RBAC the default for vaults created with newer API versions; an older vault can still have another configuration. Scope rights deliberately and allow for role propagation.
+For an RBAC vault, grant the intended reader **Key Vault Secrets User** at the approved scope. Contributor is not secret-read permission. If the vault uses access policies instead, configure the corresponding secret permission.
 
 ## Choose one of two access mechanisms
 
-| Option | App-setting reference | Direct .NET SDK |
-| --- | --- | --- |
-| Who obtains the value | App Service/Functions platform resolves the reference | Your code calls `SecretClient` |
-| Code reads | A normal configuration value | The SDK's secret result |
-| Typical use | Existing code already expects a configuration setting | Explicit retrieval, metadata/version handling, or code-controlled behavior |
-| Identity choice | System-assigned by default; `keyVaultReferenceIdentity` can select an attached user-assigned identity resource | Configure the intended managed-identity credential in code |
-| Refresh | Platform caches and refreshes references; understand its documented refresh behavior | Application controls when retrieval/caching occurs |
-| Failure evidence | Reference-resolution diagnostics plus app behavior | SDK error status/code plus application telemetry |
+| Use | Choose |
+| --- | --- |
+| Code already reads a configuration key, such as `Lab__WarehouseKey` | App-setting reference |
+| Code explicitly retrieves a secret | `SecretClient`; the read-only example is below |
 
 Do not configure both mechanisms for the same value without a reason. Do not fall back to a hardcoded secret if either path fails.
+
+An unresolved capstone reference fails with `UnresolvedSecretReference`; do not print or hardcode the secret to fix it.
+
+**More detail:** [Microsoft Learn: Key Vault references, identities and refresh](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references), [secret access with RBAC](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide).
 
 ## Option A: Key Vault reference
 

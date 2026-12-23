@@ -109,10 +109,10 @@
         "title": "Trace one CRM operation across its evidence",
         "summary": "Follow the business ID through capture, dispatch, processing, warehouse acceptance and source write-back without confusing it with a telemetry trace.",
         "level": "beginner",
-        "updated": "2026-12-22",
+        "updated": "2026-12-23",
         "route": "#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation",
         "recordFile": "topic--dynamics-365-integrations--monitoring-and-support--trace-an-operation",
-        "readingTime": 4,
+        "readingTime": 5,
         "headings": [
           {
             "level": 2,
@@ -123,6 +123,11 @@
             "level": 2,
             "text": "Start with the actual operation state",
             "id": "start-with-the-actual-operation-state"
+          },
+          {
+            "level": 2,
+            "text": "See the expected result without mistaking it for live evidence",
+            "id": "see-the-expected-result-without-mistaking-it-for-live-evidence"
           },
           {
             "level": 2,

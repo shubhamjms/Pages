@@ -1,7 +1,7 @@
 ---
 title: "Service Bus identity, Dataverse delivery, and Key Vault"
 summary: "Configure the CRM sender and Function receiver independently and follow each credential and network boundary."
-updated: "2026-12-18"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Configure and test the native Dataverse producer and managed-identity Function receiver as separate callers."
   commonError: "Disabling SAS before replacing a SAS-dependent producer or assuming a VNet gives Dataverse SaaS a private network route."
@@ -57,13 +57,17 @@ These are application-setting names and values, not commands. `Connection = "Tra
 4. Verify the supported binding-extension version, host-storage requirements, and network route.
 5. In local development, sign in with an approved developer identity and grant **that** identity only the required training access.
 
-For a user-assigned identity, current extension guidance uses settings such as `TrainingBus__credential = managedidentity` and `TrainingBus__clientId = <identity-client-id>` in the deployed app. Verify support for the specific host/binding version. Do not substitute an object ID or resource ID where a client ID is required, and do not force the cloud-only managed-identity endpoint in a workstation test.
+This lab uses the system-assigned identity in Azure and an approved developer identity locally. For user-assigned identity settings, follow the Microsoft connection guide below.
 
 An exact-match `TrainingBus` connection-string setting can take precedence over prefix-based identity settings. Do not leave an old secret setting beside the new configuration and assume the app has switched to identity.
 
+**Keep the callers separate:** the Function uses its selected identity; native Dataverse uses its approved sending setup. One does not configure the other.
+
+**More detail:** [Microsoft Learn: Service Bus identity connections](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus), [Service Bus authorization](https://learn.microsoft.com/en-us/azure/service-bus-messaging/authenticate-application).
+
 ## Configure native Dataverse delivery separately
 
-Use a **separate context queue**, such as `crm-order-context`.
+Use a **separate context queue**. The complete capstone uses `crm-capstone-context`; the smaller validator continues to use `training-orders`.
 
 1. Create the Azure destination and its approved sender authorization.
 2. In the Plug-in Registration Tool, register the supported service endpoint and select the intended queue/topic contract.
@@ -73,7 +77,35 @@ Use a **separate context queue**, such as `crm-order-context`.
 
 The [existing endpoint walkthrough](#/learn/plugin-registration-tool/service-endpoints) explains the registration dialogs. The Function validation sample accepts a custom `TrainingOrder`; it does **not** deserialize `RemoteExecutionContext` or create a warehouse document.
 
+![Original Azure-style training illustration of the queue-scoped Dataverse Send policy and masked connection-string parts copied into the real PRT service-endpoint dialog.](../../images/training-servicebus-policy.svg)
+
+*Original training illustration, not a live portal screenshot. The connection string is intentionally unusable and split across lines for explanation. The illustrated key is hidden, not an actual credential.*
+
+| Label | Comes from | Goes to |
+| --- | --- | --- |
+| **1 - Send permission** | An approved policy on the **context queue** | Authorizes the native Dataverse post; it does not authorize receiving |
+| **2 - Entity connection string** | Queue policy **Primary Connection String**, including `EntityPath` | PRT **Register New Service Endpoint**, followed by Queue and JSON choices |
+| **3 - Caller boundary** | Dataverse's saved SAS setup versus the Function's managed identity | Two independent authorization configurations |
+
+In the complete capstone, `CaptureNativeCrmMessage` uses `NativeContextQueue` and the `NativeBus` identity-based connection prefix. `ProcessCrmOperation` uses the **other queue**, selected by `DispatchQueue` and `DispatchBus`. The code sender separately uses `Lab__DispatchNamespace` and `Lab__DispatchQueue`.
+
+Follow [the actual PRT endpoint dialog and capstone values](#/learn/dynamics-365-integrations/azure-service-endpoints), or open the [original queue registration reference](#/learn/plugin-registration-tool/endpoint-queue). If SAS is not approved, do not disable an organizational control to reproduce this route.
+
 Native Dataverse context can omit attributes or be reduced by its documented **192 KB** payload behavior. Do not promise that a complete order with all lines always arrives. Check the context, version, truncation indicators, and permitted follow-up reads.
+
+## Inspect what arrived before choosing the consumer
+
+![Original Azure-style training illustration of Service Bus Explorer Peek showing the native Target and Attributes key/value arrays and the synthetic business operation GUID.](../../images/training-servicebus-peek.svg)
+
+*Original training illustration, not a live portal screenshot or captured broker message. The displayed JSON is a valid **excerpt**, not the complete request accepted by the decoder.*
+
+1. Open the approved **context queue**, not `training-orders` or the dispatch queue.
+2. Use **Service Bus Explorer > Peek** for read-only inspection. Do not receive, complete, abandon or delete shared messages to get an image.
+3. Identify native `MessageName`, table, `Stage`, `Mode`, and the `InputParameters` key/value array. Its `Target.Attributes` is another key/value array, not a flat order.
+4. Inspect the complete context for required identities, `PreImage`, `PostImage`, and truncation indicators. These are deliberately omitted from the image's compact excerpt.
+5. Match the shape with [the full downloadable native fixture and compiled decoder](#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough), then verify the Function binding and identity.
+
+A running consumer can drain a queue before inspection, so an active count of zero does not prove that Dataverse failed to send. The drawn counts elsewhere in this course are not evidence of delivery. Use the actual System Job, broker/receiver evidence and persisted business state together.
 
 ## Where a SAS key and Key Vault fit
 
@@ -81,16 +113,7 @@ For a native endpoint configured with SAS, use the narrowly scoped required righ
 
 **Disabling local/SAS authentication on the namespace can break a producer that still relies on SAS.** Do not toggle it merely because the Function consumer uses Entra ID. Either retain the approved native configuration or design and validate a supported replacement path.
 
-Key Vault storage does not automatically make a native registration understand a reference string:
-
-| Mechanism | Who resolves it? | What it does not do |
-| --- | --- | --- |
-| Function app `@Microsoft.KeyVault(...)` setting | App Service/Functions platform | Does not configure Dataverse endpoint credentials |
-| `SecretClient` in custom code | Your workload identity | Does not change Service Bus authorization |
-| Saved native endpoint SAS settings | Native Dataverse integration | Does not automatically resolve an App Service Key Vault reference |
-| Identity-based Function connection | Host extension and Entra | Does not need a Service Bus key when supported/configured correctly |
-
-Use the [Key Vault guide](#/learn/dynamics-365-integrations/security-and-networking/key-vault-access) for secret-read roles, rotation, reference refresh, and private DNS. Do not add a vault secret to a route that can already authenticate without one.
+The Function platform can resolve a Key Vault app-setting reference; a native PRT key field does not do that automatically. Use the [Key Vault guide](#/learn/dynamics-365-integrations/security-and-networking/key-vault-access) where a secret is required. Do not add a secret to a route that already supports direct identity.
 
 ## Network and access checks
 

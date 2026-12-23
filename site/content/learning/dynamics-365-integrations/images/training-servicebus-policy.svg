@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1160" viewBox="0 0 960 1160" role="img" aria-labelledby="title desc">
+  <title id="title">Where the native Dataverse Service Bus sending credentials come from</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot. A Send-only shared access policy belongs to crm-capstone-context. Its masked entity connection string includes EntityPath and is used by Plug-in Registration. The Function consumer instead uses managed identity with Azure Service Bus Data Receiver. No secret is present.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:32px;font-weight:650}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1158" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">crm-capstone-context &gt; Shared access policies</text>
+  <text x="32" y="171" class="heading">DataverseSendOnly</text>
+  <text x="32" y="211" class="small">Queue-scoped policy for the native Dataverse producer</text>
+  <rect x="32" y="246" width="896" height="136" rx="8" fill="#f7fafc" stroke="#d4dee8"/>
+  <circle cx="62" cy="283" r="18" fill="#0067b8"/><text x="62" y="291" class="number">1</text>
+  <text x="98" y="291" style="font-weight:650">Only the required sending right</text>
+  <rect x="62" y="321" width="24" height="24" fill="#0067b8" rx="3"/>
+  <path d="M67 332L73 338L82 326" fill="none" stroke="#fff" stroke-width="3"/>
+  <text x="100" y="343">Send</text>
+  <rect x="270" y="321" width="24" height="24" fill="#fff" stroke="#879bad" rx="3"/>
+  <text x="308" y="343" style="fill:#526579">Listen</text>
+  <rect x="500" y="321" width="24" height="24" fill="#fff" stroke="#879bad" rx="3"/>
+  <text x="538" y="343" style="fill:#526579">Manage</text>
+  <text x="32" y="432" style="font-weight:650">Primary key</text>
+  <rect x="32" y="452" width="896" height="59" rx="5" fill="#f4f6f8" stroke="#d4dee8"/>
+  <text x="53" y="490" class="mono">[HIDDEN - no secret included in this illustration]</text>
+  <circle cx="51" cy="562" r="18" fill="#0067b8"/><text x="51" y="570" class="number">2</text>
+  <text x="87" y="570" style="font-weight:650">Primary Connection String - entity-scoped</text>
+  <rect x="32" y="592" width="896" height="199" rx="7" fill="#f4f8fd" stroke="#a9cbea"/>
+  <text x="54" y="631" class="mono">Endpoint=sb://sb-crm-training.servicebus.windows.net/;</text>
+  <text x="54" y="673" class="mono">SharedAccessKeyName=DataverseSendOnly;</text>
+  <text x="54" y="715" class="mono">SharedAccessKey=[HIDDEN];</text>
+  <rect x="46" y="739" width="866" height="37" rx="3" fill="#fff0c2"/>
+  <text x="54" y="766" class="mono">EntityPath=crm-capstone-context</text>
+  <text x="32" y="829" class="small">Shown on separate lines for reading, not a usable connection string.</text>
+  <rect x="32" y="857" width="896" height="205" rx="8" fill="#fff7ed" stroke="#edc68f"/>
+  <circle cx="62" cy="896" r="18" fill="#0067b8"/><text x="62" y="904" class="number">3</text>
+  <text x="98" y="904" style="font-weight:650">This secret belongs to the Dataverse posting path.</text>
+  <text x="56" y="950" style="font-size:22px">Paste the approved entity string into Register New Service Endpoint.</text>
+  <text x="56" y="991" style="font-size:22px">The Function receiver uses managed identity and receiver RBAC.</text>
+  <text x="56" y="1032" style="font-size:22px">Do not give it this Send-only policy or a namespace Manage key.</text>
+  <text x="32" y="1120" class="small">Not a live portal screenshot. Never publish or log a working SAS key.</text>
+</svg>

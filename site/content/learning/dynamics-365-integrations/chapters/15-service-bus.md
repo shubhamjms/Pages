@@ -3,7 +3,7 @@ title: "15 - Azure Service Bus"
 summary: "Use queues and topics for durable business work, with locks, retries, and dead-letter handling."
 type: chapter
 level: intermediate
-updated: "2026-12-18"
+updated: "2026-12-23"
 draft: false
 learningNotes:
   bestPractice: "Design producer identity, consumer identity, settlement, duplicate handling, and dead-letter ownership independently."
@@ -45,6 +45,20 @@ With PeekLock, a consumer temporarily locks a message and settles it after proce
 Sessions support ordered processing for a related message group when configured correctly. Duplicate detection can suppress repeated sends within its configured window; it does not guarantee exactly-once warehouse effects.
 
 Plan message size, TTL, lock duration, delivery count, backlog alerts, and dead-letter recovery. A native Dataverse endpoint can impose payload constraints beyond the selected broker tier.
+
+### See which queue contains which CRM data
+
+![Original Azure-style training illustration of the native CRM context queue, its namespace host, and the separate captured-operation dispatch queue.](../images/training-servicebus-queue.svg)
+
+*Original training illustration, not a live portal screenshot. The displayed counts are drawn examples, not measured Azure telemetry.*
+
+| Label | What to identify | Do not confuse it with |
+| --- | --- | --- |
+| **1 - Namespace host** | The host used in the Function's identity-based connection | A queue name or an HTTPS Function URL |
+| **2 - Context queue** | `crm-capstone-context`, carrying native Dataverse execution context | The synthetic `TrainingOrder` contract |
+| **3 - Dispatch queue** | `crm-capstone-dispatch`, carrying a captured operation's `DispatchEnvelope` | A second native Dataverse endpoint |
+
+The smaller sender/validator project uses a third, deliberately separate queue: `training-orders`. Follow [the native sender policy and read-only message inspection](#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery) to see what CRM actually posts before choosing a consumer.
 
 ## Northstar example
 

@@ -72,10 +72,10 @@
     "title": "Service Bus identity, Dataverse delivery, and Key Vault",
     "summary": "Configure the CRM sender and Function receiver independently and follow each credential and network boundary.",
     "level": "intermediate",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "route": "#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery",
     "recordFile": "topic--dynamics-365-integrations--service-bus--identity-and-dataverse-delivery",
-    "readingTime": 5,
+    "readingTime": 7,
     "headings": [
       {
         "level": 2,
@@ -91,6 +91,11 @@
         "level": 2,
         "text": "Configure native Dataverse delivery separately",
         "id": "configure-native-dataverse-delivery-separately"
+      },
+      {
+        "level": 2,
+        "text": "Inspect what arrived before choosing the consumer",
+        "id": "inspect-what-arrived-before-choosing-the-consumer"
       },
       {
         "level": 2,

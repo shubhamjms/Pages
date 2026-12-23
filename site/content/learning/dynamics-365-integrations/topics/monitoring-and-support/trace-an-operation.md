@@ -1,7 +1,7 @@
 ---
 title: "Trace one CRM operation across its evidence"
 summary: "Follow the business ID through capture, dispatch, processing, warehouse acceptance and source write-back without confusing it with a telemetry trace."
-updated: "2026-12-22"
+updated: "2026-12-23"
 learningNotes:
   bestPractice: "Carry a stable business-operation ID across attempts and inspect both telemetry and the durable source/destination state."
   commonError: "Searching only one invocation or distributed trace and concluding that another retry or component never ran."
@@ -44,6 +44,20 @@ The engine now logs named **`BusinessOperationId`**, **`Step`**, **`BusinessStat
 | `OperationState` / Completed or Rejected | The engine reached its explicit terminal outcome | Every other independent business process completed |
 
 Reconciliation of an already captured operation does not generate a fake new Pending transition just to reset its apparent age.
+
+## See the expected result without mistaking it for live evidence
+
+![Original Azure-style training illustration of a synthetic Application Insights result showing the business operation, persisted warehouse result, Completed state and conditional CRM write-back.](../../images/training-operation-trace.svg)
+
+*Original training illustration, not a live portal screenshot or an executed KQL result. The business GUID comes from the native fixture. The sequence illustrates named fields emitted by the engine; it does not prove that telemetry reached your workspace.*
+
+| Label | What it shows | What you must verify in a sandbox |
+| --- | --- | --- |
+| **1 - Business operation** | The same submission GUID observed in the CRM operation column | Exported `BusinessOperationId`, attempts and related technical traces |
+| Warehouse result row | `WarehouseResultStored` still has a Processing business state | The confirmed mock/destination ID was persisted before source write-back |
+| **2 - Source outcome** | `learn_integrationstate` and `learn_externalorderid` after completion | Read the actual source row and confirm that it still owns this operation |
+
+The image uses a short workspace-query excerpt. Use the [downloadable tracing and stale-work queries](#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook) only after configuring export and inspecting actual field names. The operation-state store remains authoritative for the lab; a drawn green row is not a verification result.
 
 ```integration-diagram
 id: tracing-business-evidence

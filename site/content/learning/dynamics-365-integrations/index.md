@@ -49,6 +49,26 @@ You can stop after [27 - Follow an order end to end](#/learn/dynamics-365-integr
 
 Original illustrations have text descriptions and use the reader's expand/zoom controls. Flow diagrams stack on narrow screens; they are not live tenant connections.
 
+### Follow the CRM-to-Azure screen walkthrough
+
+The original Azure/CRM-style training screens below show **where each value comes from and what uses it next**. They are clearly marked illustrations, not live tenant captures. Actual Microsoft Learn PRT screenshots are reused unchanged beside the capstone-specific values.
+
+| Follow the data | Open this section |
+| --- | --- |
+| CRM row, new operation ID, Pending state, and the selected event | [09 - Webhooks: source record](#/learn/dynamics-365-integrations/webhooks) |
+| Queue Send policy, entity connection string, and the real PRT endpoint dialog | [10 - Azure service endpoints](#/learn/dynamics-365-integrations/azure-service-endpoints) |
+| Real PRT menu and the HTTP Function URL/key split | [Function integration routes](#/learn/dynamics-365-integrations/azure-functions/crm-integration-options) |
+| Actual PRT step/image controls and the exact native JSON | [Native payload walkthrough](#/learn/dynamics-365-integrations/webhooks/execution-context-walkthrough) |
+| Context queue, dispatch queue, producer credentials, and read-only Peek | [Service Bus identity and delivery](#/learn/dynamics-365-integrations/service-bus/identity-and-dataverse-delivery) |
+| Function bindings, environment variables, identity and CRM permissions | [Function deployment and operations](#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations) |
+| Confirmed warehouse result and conditional CRM write-back | [Trace one operation](#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation) |
+
+### Keep the first setup simple
+
+Follow the lab values, a short reason, and the practical CRM steps. Screenshots are examples; sample contracts and safety checks still apply.
+
+Use the [short hosting guide](#/learn/dynamics-365-integrations/azure-functions/triggers-bindings-hosting) and [deployment checklist](#/learn/dynamics-365-integrations/azure-functions/deployment-and-operations) to get started. For full plan comparisons, scaling, limits and pricing behavior, read [Microsoft Learn: hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale) and [Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan). Nothing here deploys a resource automatically.
+
 ## Optional ERP appendices - after CRM / CE
 
 | Separate section | Lessons | Scope |
@@ -88,9 +108,9 @@ Start with [28 - Finance and Operations patterns](#/learn/dynamics-365-integrati
 - **CE/F&O connection:** [Dual-write](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/dual-write/dual-write-overview) and [F&O virtual tables](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/power-platform/virtual-entities-overview).
 - **Business Central:** [REST, OData, and SOAP comparison](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/webservices/web-services).
 
-## Screenshots and deeper labs come next
+## Visuals, screenshots, and hands-on labs
 
-**Step 2: visual foundations are available.** All **33 lessons** now include original scenario visuals or responsive labeled paths. The overview is a CRM-first course hub with scenario shortcuts and separate optional ERP sections.
+**Visual foundations and detailed workshops are available.** All **33 lessons** include original scenario visuals or responsive labeled paths. The overview is a CRM-first course hub with scenario shortcuts and separate optional ERP sections.
 
 There are now **35 focused technical pages** without changing the 33 main lesson positions:
 
@@ -110,6 +130,8 @@ There are now **35 focused technical pages** without changing the 33 main lesson
 | Failure and support | 3 | [Executable failure matrix](#/learn/dynamics-365-integrations/reliability-and-synchronization/failure-recovery-workshop), [trace one operation](#/learn/dynamics-365-integrations/monitoring-and-support/trace-an-operation), [KQL and runbook](#/learn/dynamics-365-integrations/monitoring-and-support/queries-alerts-and-runbook) |
 
 **20 unchanged Microsoft Learn screenshots** illustrate Azure resources, Visual Studio, identity, Key Vault, orchestration, data movement, virtual tables and monitoring. The originals are preserved; labels are separate, and each figure links its source and unchanged image. Historical runtime or navigation values in published screenshots are explicitly labeled, not edited to impersonate current tenant captures.
+
+**Eight original portal-style training illustrations** now connect the CRM source row, Service Bus queue, native sending policy, read-only message Peek, HTTP Function, two-queue bindings, identity boundaries and operation trace. **Four existing Microsoft Learn PRT screenshots** are reused from the registration course: menu, endpoint form, step form and image form. Their original example values remain unchanged; adjacent tables supply this capstone's values. Registration and visual mapping were checked against the referenced Microsoft guidance on **23 December 2026**. Drawn message counts, settings and log results are not live verification evidence.
 
 The downloadable .NET 10 training project includes **13 offline checks**, HTTP/queue **validation-only** handlers, a read-only Dataverse identity check, and a secret-access check that never returns a secret value. A separate explicitly confirmed sender writes one synthetic training message; it is not run by the site or offline checks. The workflow control-flow example makes no external calls; the APIM XML is configuration to review and test in an approved sandbox, not evidence of a deployed gateway.
 

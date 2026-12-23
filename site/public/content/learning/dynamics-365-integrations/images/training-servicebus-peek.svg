@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1320" viewBox="0 0 960 1320" role="img" aria-labelledby="title desc">
+  <title id="title">Peek at the CRM context without consuming the Service Bus message</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot. Service Bus Explorer uses Peek on crm-capstone-context. A valid JSON excerpt preserves the native InputParameters Target and Attributes key/value arrays with the synthetic business operation identifier. The full fixture also has row identities, correlation, PreImage and PostImage. Peek does not complete or abandon a message.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.code{font-family:Consolas,monospace;font-size:21px}
+    .heading{font-size:32px;font-weight:650}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1318" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">crm-capstone-context &gt; Service Bus Explorer</text>
+  <text x="32" y="170" class="heading">Inspect the posted CRM event</text>
+  <rect x="32" y="204" width="104" height="46" rx="4" fill="#0067b8"/>
+  <text x="56" y="236" class="white">Peek</text>
+  <text x="164" y="236" style="fill:#526579">Receive mode is not used in this walkthrough.</text>
+  <circle cx="51" cy="296" r="18" fill="#0067b8"/><text x="51" y="304" class="number">1</text>
+  <text x="87" y="304" style="font-weight:650">Read-only inspection, not message settlement</text>
+  <text x="32" y="346" class="small">Content type: application/json | delivery identifier is not the business key</text>
+  <rect x="32" y="377" width="896" height="674" rx="8" fill="#f4f8fd" stroke="#a9cbea"/>
+  <text x="54" y="414" style="font-size:22px;font-weight:650">Selected body properties - valid JSON excerpt only</text>
+  <g id="native-context-excerpt" class="code" xml:space="preserve">
+    <text x="54" y="457">{</text>
+    <text x="54" y="488">  "MessageName": "Update",</text>
+    <text x="54" y="519">  "PrimaryEntityName": "salesorder",</text>
+    <text x="54" y="550">  "Stage": 40, "Mode": 1,</text>
+    <text x="54" y="581">  "InputParameters": [</text>
+    <text x="54" y="612">    { "key": "Target", "value": {</text>
+    <text x="54" y="643">      "LogicalName": "salesorder",</text>
+    <text x="54" y="674">      "Attributes": [</text>
+    <text x="54" y="705">        {</text>
+    <text x="54" y="736">          "key": "learn_integrationoperationid",</text>
+    <text x="54" y="767">          "value":</text>
+    <text x="54" y="798">            "44444444-4444-4444-8444-444444444444"</text>
+    <text x="54" y="829">        }</text>
+    <text x="54" y="860">      ]</text>
+    <text x="54" y="891">    } }</text>
+    <text x="54" y="922">  ]</text>
+    <text x="54" y="953">}</text>
+  </g>
+  <text x="54" y="1005" class="small">Not a complete receiver request. Required IDs and images are omitted here.</text>
+  <rect x="32" y="1079" width="896" height="151" rx="8" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <circle cx="62" cy="1118" r="18" fill="#0067b8"/><text x="62" y="1126" class="number">2</text>
+  <text x="98" y="1126" style="font-weight:650">Compare the full fixture with the PRT images.</text>
+  <text x="56" y="1170" style="font-size:22px">PreEntityImages: PreImage | PostEntityImages: PostImage</text>
+  <text x="56" y="1206" style="font-size:22px">The decoder validates identities and compares the operation values.</text>
+  <text x="32" y="1281" class="small">Not a live portal screenshot. Peek does not complete or abandon work.</text>
+</svg>

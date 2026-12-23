@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1160" viewBox="0 0 960 1160" role="img" aria-labelledby="title desc">
+  <title id="title">Trace a captured CRM operation to confirmed business completion</title>
+  <desc id="desc">Original Azure-style training illustration, not a live portal screenshot or executed KQL result. Synthetic business operation 44444444-4444-4444-8444-444444444444 moves through Pending, Processing, WarehouseResultStored and Completed. The final CRM fields are checked separately from queue and Function success. A technical trace identifier is not the business operation identifier.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#172b4d;font-size:24px}
+    .small{font-size:20px;fill:#526579}.mono{font-family:Consolas,monospace;font-size:22px}
+    .heading{font-size:32px;font-weight:650}.white{fill:#fff}
+    .number{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="1158" rx="14" fill="#fff" stroke="#bdcbd8" stroke-width="2"/>
+  <path d="M14 1H946Q959 1 959 14V64H1V14Q1 1 14 1Z" fill="#005a9e"/>
+  <text x="24" y="42" class="white">Azure-style integration lab</text>
+  <rect x="608" y="15" width="328" height="34" rx="17" fill="#fff0c2"/>
+  <text x="626" y="39" style="font-size:18px;fill:#714600;font-weight:700">TRAINING ILLUSTRATION</text>
+  <rect x="1" y="64" width="958" height="50" fill="#eef3f8"/>
+  <text x="24" y="97" class="small">Application Insights &gt; Logs | synthetic result illustration</text>
+  <text x="32" y="171" class="heading">Follow the business operation</text>
+  <circle cx="51" cy="219" r="18" fill="#0067b8"/><text x="51" y="227" class="number">1</text>
+  <text x="87" y="227" class="mono">44444444-4444-4444-8444-444444444444</text>
+  <rect x="32" y="255" width="896" height="126" rx="7" fill="#f4f8fd" stroke="#a9cbea"/>
+  <text x="54" y="294" class="mono">AppTraces</text>
+  <text x="54" y="329" class="mono">| where tostring(Properties["BusinessOperationId"])</text>
+  <text x="54" y="364" class="mono">    == "44444444-4444-4444-8444-444444444444"</text>
+  <text x="32" y="421" class="small">Illustrative sequence only. No workspace query was executed.</text>
+  <rect x="32" y="451" width="896" height="287" rx="7" fill="#fff" stroke="#d4dee8"/>
+  <rect x="33" y="452" width="894" height="43" rx="6" fill="#eef3f8"/>
+  <text x="52" y="482" class="small">Step</text><text x="456" y="482" class="small">BusinessState</text><text x="770" y="482" class="small">Attempt</text>
+  <text x="52" y="540" class="mono">OperationState</text><text x="456" y="540">Pending</text><text x="791" y="540">0</text>
+  <path d="M48 557H912" stroke="#e0e7ef"/>
+  <text x="52" y="600" class="mono">ProcessingStarted</text><text x="456" y="600">Processing</text><text x="791" y="600">1</text>
+  <path d="M48 617H912" stroke="#e0e7ef"/>
+  <text x="52" y="660" class="mono">WarehouseResultStored</text><text x="456" y="660">Processing</text><text x="791" y="660">1</text>
+  <path d="M48 677H912" stroke="#e0e7ef"/>
+  <text x="52" y="720" class="mono">OperationState</text><text x="456" y="720" style="fill:#176744;font-weight:650">Completed</text><text x="791" y="720">1</text>
+  <rect x="32" y="767" width="896" height="192" rx="8" fill="#f2f8f5" stroke="#b7d7c6"/>
+  <circle cx="62" cy="808" r="18" fill="#0067b8"/><text x="62" y="816" class="number">2</text>
+  <text x="98" y="816" style="font-weight:650">Verify the source row, not just a successful invocation.</text>
+  <text x="56" y="864" class="mono">learn_integrationstate = Completed</text>
+  <text x="56" y="906" class="mono">learn_externalorderid = [confirmed mock warehouse ID]</text>
+  <text x="56" y="940" class="small">Write-back is conditional on the source still owning this operation.</text>
+  <rect x="32" y="986" width="896" height="81" rx="8" fill="#fff7ed" stroke="#edc68f"/>
+  <text x="56" y="1022" style="font-size:22px">BusinessOperationId, Dataverse CorrelationId and technical OperationId</text>
+  <text x="56" y="1054" style="font-size:22px">are different identifiers. Configure telemetry and inspect the real schema.</text>
+  <text x="32" y="1120" class="small">Not a live portal screenshot. These are drawn expectations, not cloud evidence.</text>
+</svg>

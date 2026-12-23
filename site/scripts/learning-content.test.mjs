@@ -42,8 +42,9 @@ test("Integrations publishes 33 ordered lessons with a CRM-first core and option
   const lessons = course.parts.flatMap(({ chapters }) => chapters);
   assert.deepEqual(lessons.map(({ order }) => order), Array.from({ length: 33 }, (_, i) => i + 1));
   assert.equal(new Set(lessons.map(({ route }) => route)).size, 33);
-  assert(course.introductionHtml.includes("Step 2: visual foundations are available."));
-  assert(course.introductionHtml.includes("Screenshots and deeper labs come next"));
+  assert(course.introductionHtml.includes("Visual foundations and detailed workshops are available."));
+  assert(course.introductionHtml.includes("Visuals, screenshots, and hands-on labs"));
+  assert(!course.introductionHtml.includes("Screenshots and deeper labs come next"));
   assert(course.introductionHtml.includes("not live views of your tenant"));
 });
 
@@ -665,6 +666,231 @@ test("Integrations original foundation illustrations are accessible, local, and 
     assert.equal(createHash("sha256").update(fs.readFileSync(publishedPath)).digest("hex"),
       createHash("sha256").update(fs.readFileSync(sourcePath)).digest("hex"), filename);
   }
+});
+
+test("Integrations keeps practical lab choices and links platform details to Microsoft Learn", () => {
+  const course = index.guides.find(({ slug }) => slug === "dynamics-365-integrations");
+  assert(course);
+  const pages = new Map(course.parts.flatMap(({ chapters }) => chapters).flatMap((chapter) =>
+    [chapter, ...(chapter.topics ?? [])]).map((page) => [page.route.slice(course.route.length + 1), record(page)]));
+  const coverage = {
+    "azure-functions/triggers-bindings-hosting": ["HTTP", "Service Bus", "Timer", "Flex Consumption",
+      "Premium", "Linux", ".NET 10"],
+    "azure-functions/deployment-and-operations": ["Application Insights", "NativeBus", "DispatchBus",
+      "Lab__DataverseUrl", "Contributor"],
+    "azure-functions/build-http-function": ["isolated", "HTTP trigger", "Function authorization",
+      "emulator", "ValidatedOnly"],
+    "azure-functions/build-queue-function": ["maxConcurrentCalls=1", "prefetchCount=0",
+      "globally serial", "functionTimeout"],
+    "azure-functions/crm-integration-options": ["CaptureCrmContext", "WebhookKey", "x-functions-key",
+      "both ingress choices"],
+    "service-bus/namespace-queues-and-topics": ["Basic", "Standard", "Premium", "Sessions", "Duplicate detection",
+      "30 minutes", "Max delivery count", "Lock duration", "Auto-delete on idle"],
+    "service-bus/identity-and-dataverse-delivery": ["managed identity", "Receiver", "Sender",
+      "TrainingBus__fullyQualifiedNamespace", "Key Vault", "Peek"],
+    "azure-service-endpoints": ["Designation Type", "JSON", ".NET Binary", "SASKey", "192 KB",
+      "CaptureNativeCrmMessage"],
+    "webhooks/execution-context-walkthrough": ["PostOperation", "Asynchronous", "PreImage", "PostImage",
+      "Filtering attribute", "salesorder", "TRAINING-"],
+    "security-and-networking/key-vault-access": ["within 24 hours", "SecretClient",
+      "Secrets User", "UnresolvedSecretReference"],
+    "end-to-end-order/azure-capstone-setup": ["Safety switches and sample limits", "Lab__AllowWrites=false",
+      "Two-minute operation lease", "Five business attempts", "100-record", "unused"],
+  };
+  for (const [route, terms] of Object.entries(coverage)) {
+    const page = pages.get(route);
+    assert(page, route);
+    assert(page.html.includes("<strong>More detail:</strong>"), route);
+    assert.match(page.html, /href="https:\/\/learn\.microsoft\.com\//, route);
+    for (const term of terms) assert(page.html.toLowerCase().includes(term.toLowerCase()), `${route}: ${term}`);
+  }
+  const hosting = pages.get("azure-functions/triggers-bindings-hosting").html;
+  assert(hosting.includes("https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"));
+  assert(hosting.includes("https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan"));
+  assert(course.introductionHtml.includes("Keep the first setup simple"));
+  assert(course.introductionHtml.includes("short reason"));
+});
+
+test("Integrations keeps the main Azure setup guides within concise prose budgets", () => {
+  const base = path.join(root, "content", "learning", "dynamics-365-integrations", "topics");
+  const budgets = [
+    ["azure-functions", "triggers-bindings-hosting.md", 600],
+    ["azure-functions", "deployment-and-operations.md", 800],
+    ["service-bus", "namespace-queues-and-topics.md", 800],
+  ];
+  for (const [directory, filename, limit] of budgets) {
+    const body = matter(fs.readFileSync(path.join(base, directory, filename), "utf8")).content;
+    const prose = body.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+    const words = (prose.match(/[A-Za-z0-9_]+(?:['-][A-Za-z0-9_]+)*/g) ?? []).length;
+    assert(words <= limit, `${filename}: ${words} prose words exceeds ${limit}; link detailed platform guidance instead.`);
+  }
+});
+
+test("Integrations brief setup preserves actual host values, guards and bounded capstone policies", () => {
+  const base = path.join(root, "content", "learning", "dynamics-365-integrations", "topics");
+  const queueGuide = fs.readFileSync(path.join(base, "azure-functions", "build-queue-function.md"), "utf8");
+  for (const directory of [path.join(root, "labs", "crm-functions"),
+    path.join(root, "labs", "crm-capstone", "Functions")]) {
+    const host = JSON.parse(fs.readFileSync(path.join(directory, "host.json"), "utf8"));
+    assert.equal(host.extensions.serviceBus.maxConcurrentCalls, 1);
+    assert.equal(host.extensions.serviceBus.prefetchCount, 0);
+    assert.equal(host.logging.logLevel.default, "Information");
+    assert(!Object.hasOwn(host, "functionTimeout"));
+    assert.notEqual(host.concurrency?.dynamicConcurrencyEnabled, true);
+  }
+  assert(queueGuide.includes("maxConcurrentCalls=1") && queueGuide.includes("prefetchCount=0"));
+  assert(queueGuide.includes("inherits the plan default"));
+  const validation = fs.readFileSync(path.join(root, "labs", "crm-functions", "QueueValidationFunction.cs"), "utf8");
+  assert(validation.includes("AutoCompleteMessages = false"));
+  assert(queueGuide.includes("AutoCompleteMessages = false"));
+  const lab = path.join(root, "labs", "crm-capstone");
+  const settings = JSON.parse(fs.readFileSync(path.join(lab, "Functions", "local.settings.example.json"), "utf8")).Values;
+  assert.equal(settings.Lab__AllowWrites, "false");
+  assert.equal(settings.Lab__Mode, "Sandbox");
+  assert(settings.Lab__SandboxConfirmation.startsWith("REPLACE"));
+  const capstone = fs.readFileSync(path.join(base, "end-to-end-order", "azure-capstone-setup.md"), "utf8");
+  const program = fs.readFileSync(path.join(lab, "Functions", "Program.cs"), "utf8");
+  assert(program.includes("settings.ConfirmSandbox(writes: true)"));
+  assert.equal((program.match(/TimeSpan\.FromSeconds\(15\)/g) ?? []).length, 2);
+  assert(capstone.includes("15-second dependency HTTP timeouts"));
+  assert(capstone.includes("false intentionally refuses startup"));
+  const engine = fs.readFileSync(path.join(lab, "Core", "IntegrationService.cs"), "utf8");
+  assert(engine.includes("now.AddMinutes(2)"));
+  assert(engine.includes("Attempts >= 5"));
+  assert(capstone.includes("Two-minute operation lease") && capstone.includes("Five business attempts"));
+  const transport = fs.readFileSync(path.join(lab, "Core", "DataverseTransport.cs"), "utf8");
+  const rules = fs.readFileSync(path.join(lab, "Core", "LabSettings.cs"), "utf8");
+  assert(transport.includes("rows.Count > 100"));
+  assert(rules.includes("order.Lines.Count is < 1 or > 5"));
+  assert(capstone.includes("100-record") && capstone.includes("at most five order lines"));
+  for (const [name, filename] of [["CaptureNativeCrmMessage", "QueueFunctions.cs"],
+    ["CaptureCrmContext", "HttpFunctions.cs"]]) {
+    const code = fs.readFileSync(path.join(lab, "Functions", filename), "utf8");
+    assert(code.includes(`[Function("${name}")]`), name);
+    assert(capstone.includes(`AzureWebJobs.${name}.Disabled=true`), name);
+  }
+  assert(capstone.includes("not an authorization boundary"));
+  const vault = fs.readFileSync(path.join(base, "security-and-networking", "key-vault-access.md"), "utf8");
+  assert(rules.includes('"UnresolvedSecretReference"'));
+  assert(vault.includes("UnresolvedSecretReference"));
+});
+
+test("Integrations portal-style illustrations use capstone contracts without pretending to be live captures", () => {
+  const course = index.guides.find(({ slug }) => slug === "dynamics-365-integrations");
+  assert(course);
+  const pages = new Map(course.parts.flatMap(({ chapters }) => chapters).flatMap((chapter) =>
+    [chapter, ...(chapter.topics ?? [])]).map((page) => [page.route.slice(course.route.length + 1), record(page)]));
+  const base = path.join(root, "content", "learning", course.slug, "images");
+  const assets = new Map([
+    ["training-crm-source.svg", ["webhooks"]],
+    ["training-servicebus-queue.svg", ["service-bus", "service-bus/namespace-queues-and-topics"]],
+    ["training-servicebus-policy.svg", ["azure-service-endpoints", "service-bus/identity-and-dataverse-delivery"]],
+    ["training-servicebus-peek.svg", ["service-bus/identity-and-dataverse-delivery"]],
+    ["training-function-http.svg", ["azure-functions/crm-integration-options", "end-to-end-order/azure-capstone-setup"]],
+    ["training-function-bindings.svg", ["azure-functions", "azure-functions/deployment-and-operations",
+      "end-to-end-order/azure-capstone-setup"]],
+    ["training-function-identity.svg", ["azure-functions/deployment-and-operations"]],
+    ["training-operation-trace.svg", ["monitoring-and-support/trace-an-operation"]],
+  ]);
+  const sources = new Map();
+  for (const [filename, destinations] of assets) {
+    const bytes = fs.readFileSync(path.join(base, filename));
+    const svg = bytes.toString("utf8");
+    sources.set(filename, svg);
+    const dimensions = /width="(\d+)" height="(\d+)" viewBox="0 0 (\d+) (\d+)"/.exec(svg);
+    assert(dimensions, filename);
+    assert.equal(Number(dimensions[1]), 960);
+    assert(Number(dimensions[2]) <= 1400);
+    assert.equal(dimensions[1], dimensions[3]);
+    assert.equal(dimensions[2], dimensions[4]);
+    assert(svg.includes('role="img" aria-labelledby="title desc"'), filename);
+    assert.match(svg, /<title id="title">[^<]{30,}<\/title>/);
+    assert.match(svg, /<desc id="desc">[^<]{80,}<\/desc>/);
+    assert.match(svg, /<text[^>]*>TRAINING ILLUSTRATION<\/text>/);
+    assert.match(svg, /Not a live (?:CRM form|portal screenshot)/);
+    assert(!/<script|<foreignObject|\son[a-z]+=|(?:href|src)="https?:/i.test(svg), filename);
+    assert(bytes.equals(fs.readFileSync(path.join(root, "public", "content", "learning",
+      course.slug, "images", filename))), filename);
+    for (const destination of destinations) {
+      const page = pages.get(destination);
+      assert(page, destination);
+      const image = [...page.html.matchAll(/<img [^>]+>/g)].find(([tag]) => tag.includes(filename))?.[0];
+      assert(image && /alt="[^"]{40,}"/.test(image), `${destination}: ${filename}`);
+      assert.match(page.html, /not a live|not a deployed Function/i);
+    }
+  }
+  const lab = path.join(root, "labs", "crm-capstone");
+  const settings = JSON.parse(fs.readFileSync(path.join(lab, "Functions", "local.settings.example.json"), "utf8")).Values;
+  const bindings = sources.get("training-function-bindings.svg");
+  for (const key of ["NativeContextQueue", "NativeBus__fullyQualifiedNamespace", "DispatchQueue",
+    "DispatchBus__fullyQualifiedNamespace", "Lab__DispatchNamespace", "Lab__DispatchQueue"]) {
+    assert(Object.hasOwn(settings, key), key);
+    assert(bindings.includes(key), key);
+  }
+  assert.equal(settings.DispatchQueue, settings.Lab__DispatchQueue);
+  assert(bindings.includes(settings.NativeContextQueue));
+  assert(bindings.includes(settings.DispatchQueue));
+  const functions = fs.readFileSync(path.join(lab, "Functions", "QueueFunctions.cs"), "utf8");
+  for (const name of ["CaptureNativeCrmMessage", "ProcessCrmOperation", "ReconcilePendingCrmOrders"]) {
+    assert(functions.includes(`[Function("${name}")]`), name);
+    assert(bindings.includes(name), name);
+  }
+  const http = fs.readFileSync(path.join(lab, "Functions", "HttpFunctions.cs"), "utf8");
+  assert(http.includes('[Function("CaptureCrmContext")]'));
+  assert(http.includes('Route = "capstone/context"'));
+  assert(sources.get("training-function-http.svg").includes("POST /api/capstone/context"));
+  const fixture = JSON.parse(fs.readFileSync(path.join(lab, "Fixtures", "salesorder-update.json"), "utf8"));
+  const peek = sources.get("training-servicebus-peek.svg");
+  const code = /<g id="native-context-excerpt"[^>]*>([\s\S]*?)<\/g>/.exec(peek);
+  assert(code);
+  const excerpt = JSON.parse([...code[1].matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text).join("\n"));
+  for (const key of ["MessageName", "PrimaryEntityName", "Stage", "Mode"]) assert.equal(excerpt[key], fixture[key]);
+  assert.deepEqual(excerpt.InputParameters[0].value.Attributes, fixture.InputParameters[0].value.Attributes);
+  assert(!Object.hasOwn(excerpt, "PreEntityImages"), "The figure must state that this is an excerpt.");
+  assert(peek.includes("Not a complete receiver request"));
+  const operation = fixture.InputParameters[0].value.Attributes[0].value;
+  assert(sources.get("training-crm-source.svg").includes(operation));
+  assert(sources.get("training-operation-trace.svg").includes(operation));
+  assert(sources.get("training-servicebus-policy.svg").includes("EntityPath=crm-capstone-context"));
+  assert(sources.get("training-function-identity.svg").includes("Azure Service Bus Data Receiver"));
+  assert(course.introductionHtml.includes("Eight original portal-style training illustrations"));
+});
+
+test("Integrations reuses unchanged PRT screens with explicit capstone-specific field guidance", () => {
+  const course = index.guides.find(({ slug }) => slug === "dynamics-365-integrations");
+  assert(course);
+  const pages = course.parts.flatMap(({ chapters }) => chapters).flatMap((chapter) => [chapter, ...(chapter.topics ?? [])]);
+  const expected = [
+    ["prt-endpoint-registration.png", "azure-service-endpoints", "crm-capstone-context"],
+    ["prt-webhook-menu.png", "azure-functions/crm-integration-options", "Register New Azure Function"],
+    ["prt-step-dialog.png", "webhooks/execution-context-walkthrough", "salesorder"],
+    ["prt-image-dialog.png", "webhooks/execution-context-walkthrough", "one shared alias"],
+  ];
+  for (const [filename, destination, guidance] of expected) {
+    const metadata = pages.find(({ route }) => route === `${course.route}/${destination}`);
+    assert(metadata, destination);
+    const html = record(metadata).html;
+    const figure = [...html.matchAll(/<figure class="screenshot-callouts">[\s\S]*?<\/figure>/g)]
+      .find(([block]) => block.includes(`/plugin-registration-tool/images/${filename}`))?.[0];
+    assert(figure, filename);
+    assert(figure.includes("Unchanged Microsoft Learn"), filename);
+    assert(figure.includes("Microsoft Learn source") && figure.includes("Original screenshot"), filename);
+    assert(html.includes(guidance), `${destination}: ${guidance}`);
+    const original = fs.readFileSync(path.join(root, "content", "learning", "plugin-registration-tool", "images", filename));
+    assert(original.equals(fs.readFileSync(path.join(root, "public", "content", "learning",
+      "plugin-registration-tool", "images", filename))), filename);
+    const image = /<img[^>]+src="([^"]+\.svg)"/.exec(figure);
+    assert(image, filename);
+    const svg = fs.readFileSync(path.join(root, "public", ...image[1].slice(2).split("/")), "utf8");
+    assert(svg.includes(`data:image/png;base64,${original.toString("base64")}`), filename);
+  }
+  const payload = record(pages.find(({ route }) =>
+    route === `${course.route}/webhooks/execution-context-walkthrough`)).html;
+  assert(payload.includes('#/learn/plugin-registration-tool/register-a-step'));
+  assert(payload.includes('#/learn/plugin-registration-tool/register-an-image'));
+  assert(payload.includes("PreImage") && payload.includes("PostImage"));
+  assert(course.introductionHtml.includes("Four existing Microsoft Learn PRT screenshots"));
 });
 
 test("Integrations pattern and decision paths stay numbered, expanded, and fully explained", () => {
